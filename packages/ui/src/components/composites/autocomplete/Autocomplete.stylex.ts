@@ -1,0 +1,61 @@
+import * as stylex from '@stylexjs/stylex';
+
+// On the root, so the toggle can see that the list is open.
+export const openMarker = stylex.defineMarker();
+
+export const styles = stylex.create({
+  root: {
+    position: 'relative',
+    display: 'flex',
+    width: '100%',
+  },
+  field: {
+    width: '100%',
+  },
+  toggle: {
+    display: 'flex',
+    flex: 'none',
+    padding: '2px',
+    color: {
+      'default': 'var(--faint)',
+      ':hover': 'var(--foreground)',
+    },
+    borderRadius: 'var(--radius-xs)',
+    // An explicit base, because a rotate transition from the initial `none` cannot interpolate
+    // and parks at its start value.
+    rotate: {
+      default: '0deg',
+      [stylex.when.ancestor('[data-open]', openMarker)]: '180deg',
+    },
+    transition: {
+      'default': 'rotate var(--motion-state), color var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  listbox: {
+    position: 'fixed',
+    zIndex: 60,
+    padding: '5px',
+    margin: 0,
+    borderRadius: 'var(--radius-xl)',
+    listStyle: 'none',
+    maxHeight: 'var(--lnt-listbox-max, 15.5rem)',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    transformOrigin: {
+      'default': 'top center',
+      ':is([data-side="top"])': 'bottom center',
+    },
+    display: {
+      'default': 'block',
+      ':is([hidden])': 'none',
+    },
+  },
+  empty: {
+    paddingBlock: '14px',
+    paddingInline: '9px',
+    fontSize: 'var(--text-body)',
+    color: 'var(--faint)',
+    textAlign: 'center',
+  },
+});

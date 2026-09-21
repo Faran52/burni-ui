@@ -6,7 +6,7 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { styles } from './Button.stylex.ts';
 
-import type { PassthroughProps } from '@types';
+import type { PassthroughProps, StyleProp } from '@types';
 import type {
   ButtonHTMLAttributes,
   FC,
@@ -28,6 +28,7 @@ export interface ButtonProps extends PassthroughProps {
   readonly onClick?: (() => void)
     | undefined;
   readonly className?: string | undefined;
+  readonly style?: StyleProp | undefined;
 }
 
 const RAISED = new Set<ButtonVariant>(['subtle', 'primary', 'destructive']);
@@ -47,6 +48,7 @@ export const Button: FC<ButtonProps> = ({
   type = 'button',
   onClick,
   className,
+  style,
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
@@ -59,6 +61,7 @@ export const Button: FC<ButtonProps> = ({
     flat && styles.flatBase,
     flat && FLAT[variant],
     busy && styles.disabled,
+    style,
   );
 
   return (

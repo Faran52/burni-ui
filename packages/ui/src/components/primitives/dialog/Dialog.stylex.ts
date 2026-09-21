@@ -1,0 +1,90 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const styles = stylex.create({
+  // place-items is start, not center: a dialog that grows downward from a fixed offset stays put
+  // as its content changes, and one centred vertically walks up the screen while you read it.
+  scrim: {
+    position: 'fixed',
+    inset: 0,
+    zIndex: 60,
+    display: {
+      'default': 'grid',
+      ':is([hidden])': 'none',
+    },
+    placeItems: 'start center',
+    paddingTop: '12vh',
+    paddingRight: '16px',
+    paddingBottom: '16px',
+    paddingLeft: '16px',
+    backgroundColor: 'rgb(0 0 0 / .42)',
+    backdropFilter: 'blur(3px)',
+  },
+  root: {
+    width: 'min(440px, 100%)',
+    padding: '20px',
+    outlineWidth: 0,
+    outlineStyle: 'none',
+    borderRadius: 'var(--radius-lg)',
+  },
+  sm: {
+    width: 'min(360px, 100%)',
+  },
+  lg: {
+    width: 'min(640px, 100%)',
+  },
+  // A sheet pins its head and foot and scrolls only the body, so the actions never leave the
+  // screen no matter how long the content is.
+  sheet: {
+    display: 'flex',
+    flexDirection: 'column',
+    width: 'min(560px, 100%)',
+    height: 'min(620px, 76vh)',
+    padding: 0,
+  },
+  head: {
+    display: 'flex',
+    gap: '12px',
+    alignItems: 'flex-start',
+  },
+  headSheet: {
+    paddingTop: '18px',
+    paddingRight: '20px',
+    paddingBottom: '14px',
+    paddingLeft: '20px',
+  },
+  title: {
+    flexGrow: 1,
+    fontSize: 'var(--text-value)',
+    fontWeight: 500,
+    color: 'var(--foreground)',
+  },
+  note: {
+    marginTop: '6px',
+    fontSize: 'var(--text-body)',
+    lineHeight: 1.55,
+    color: 'var(--muted-foreground)',
+  },
+  bodySheet: {
+    flexGrow: 1,
+    minHeight: 0,
+    paddingBlock: 0,
+    paddingInline: '20px',
+    overflowY: 'auto',
+  },
+  foot: {
+    display: 'flex',
+    gap: '8px',
+    justifyContent: 'flex-end',
+    marginTop: '18px',
+  },
+  footSheet: {
+    paddingTop: '14px',
+    paddingRight: '20px',
+    paddingBottom: '18px',
+    paddingLeft: '20px',
+    marginTop: 0,
+    borderBlockStartWidth: '1px',
+    borderBlockStartStyle: 'solid',
+    borderBlockStartColor: 'var(--hair)',
+  },
+});

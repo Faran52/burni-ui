@@ -19,6 +19,20 @@ export const reset = stylex.create({
     borderStyle: 'none',
     appearance: 'none',
   },
+  // Present to a screen reader, absent to everything else. A label that has to exist but must not
+  // be seen is a reset, not a component style.
+  srOnly: {
+    position: 'absolute',
+    width: '1px',
+    height: '1px',
+    padding: 0,
+    margin: '-1px',
+    overflow: 'hidden',
+    whiteSpace: 'nowrap',
+    borderWidth: 0,
+    borderStyle: 'none',
+    clipPath: 'inset(50%)',
+  },
   focusRing: {
     outlineWidth: {
       'default': 0,

@@ -74,6 +74,25 @@ export const elevation = {
   'ring-expanded':
     'var(--sink-edge), inset 0 0 0 1px var(--ring), '
     + '0 0 0 2px color-mix(in oklab, var(--ring) 40%, transparent)',
+  'ring-invalid':
+    'var(--sink-edge), inset 0 0 0 1px var(--destructive), '
+    + '0 0 0 2px color-mix(in oklab, var(--destructive) 40%, transparent)',
+  /* The content sheet, and the two states an interactive one takes. */
+  'shadow-card':
+    'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .045), '
+    + '0 1px 2px rgb(0 0 0 / .3), 0 6px 20px rgb(0 0 0 / .2)',
+  'shadow-card-lift':
+    'inset 0 1px 0 rgb(255 255 255 / .15), inset 0 0 0 1px rgb(255 255 255 / .07), '
+    + '0 1px 2px rgb(0 0 0 / .34), 0 8px 26px rgb(0 0 0 / .26)',
+  'shadow-card-press':
+    'inset 0 1px 3px rgb(0 0 0 / .3), inset 0 0 0 1px rgb(255 255 255 / .04)',
+  /* A control the hand holds: lit along the top, and lifted off the track it rides. */
+  'shadow-thumb':
+    'inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(0 0 0 / .08), '
+    + '0 1px 1px rgb(0 0 0 / .28), 0 2px 5px rgb(0 0 0 / .3)',
+  'shadow-lens':
+    'inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 0 rgb(0 0 0 / .05), '
+    + 'inset 0 0 0 1px rgb(255 255 255 / .1), 0 2px 5px rgb(0 0 0 / .34), 0 7px 18px rgb(0 0 0 / .22)',
   'hairline': 'inset 0 0 0 1px var(--border)',
   'rim':
     'linear-gradient(180deg, rgb(255 255 255 / .24) 0, rgb(255 255 255 / .12) 2px, '

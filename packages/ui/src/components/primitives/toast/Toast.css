@@ -1,19 +1,5 @@
 /* Reports something that already happened. Six positions from two axes. */
 
-/* Shared with Select (getLabelProps' visually-hidden label): moving this to StyleX here would
-   leave that other component's plain "lnt-sr" class with no rule behind it. */
-.lnt-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  white-space: nowrap;
-  border: 0;
-  clip-path: inset(50%);
-}
-
 /* data-material lives on an ancestor Card/Material this component never renders, so there is no
    prop to key a StyleX conditional on without threading new context through. Kept as CSS. */
 [data-material="flat"] .lnt-toast {

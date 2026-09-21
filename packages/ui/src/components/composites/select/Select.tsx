@@ -114,7 +114,7 @@ export const Select: FC<SelectProps> = ({
       {...passthrough(rest)}
     >
       <span {...api.getRootProps()}>
-        <span {...api.getLabelProps()} className="lnt-sr">{label}</span>
+        <span {...api.getLabelProps()} {...stylex.props(reset.srOnly)}>{label}</span>
         <button
           {...api.getTriggerProps()}
           {...controlProps}

@@ -28,8 +28,12 @@
     "@linteljs/tokens": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
     "@zag-js/collapsible": "^1.44.0",
+    "@zag-js/combobox": "^1.44.0",
+    "@zag-js/dialog": "^1.44.0",
+    "@zag-js/menu": "^1.44.0",
     "@zag-js/react": "catalog:",
     "@zag-js/select": "^1.44.0",
+    "@zag-js/slider": "^1.44.0",
     "es-toolkit": "^1.39.0",
     "motion": "catalog:"
   },

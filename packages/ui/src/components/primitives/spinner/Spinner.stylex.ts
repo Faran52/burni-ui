@@ -1,0 +1,53 @@
+import * as stylex from '@stylexjs/stylex';
+
+const turn = stylex.keyframes({
+  to: { rotate: '360deg' },
+});
+
+export const styles = stylex.create({
+  // The size is read from a variable rather than set here, because Button sets it from outside on
+  // a Spinner it does not render. A StyleX rule would win that argument, and should not.
+  root: {
+    'position': 'relative',
+    'display': 'inline-block',
+    'flex': 'none',
+    'width': 'var(--lnt-spinner-size, 16px)',
+    'height': 'var(--lnt-spinner-size, 16px)',
+    'color': 'currentColor',
+    // Named so the gradient and the mask below fit on one line each, which is what the lint rule
+    // asking for literals is really asking for.
+    '--lnt-arc': 'color-mix(in oklab, currentColor 85%, transparent)',
+    '--lnt-ring-edge': 'calc(100% - var(--lnt-spinner-stroke, 2px))',
+    // The track. Without it the arc has nothing to measure against.
+    '::before': {
+      borderColor: 'color-mix(in oklab, currentColor 16%, transparent)',
+      borderRadius: '50%',
+      borderStyle: 'solid',
+      borderWidth: 'var(--lnt-spinner-stroke, 2px)',
+      content: '""',
+      inset: 0,
+      position: 'absolute',
+    },
+    '::after': {
+      animationDuration: {
+        'default': '1.1s',
+        '@media (prefers-reduced-motion: reduce)': '3s',
+      },
+      animationIterationCount: 'infinite',
+      animationName: turn,
+      animationTimingFunction: 'linear',
+      backgroundImage: 'conic-gradient(from 0deg, transparent 0deg, var(--lnt-arc) 90deg, transparent 150deg)',
+      borderRadius: '50%',
+      content: '""',
+      inset: 0,
+      mask: 'radial-gradient(farthest-side, #0000 var(--lnt-ring-edge), #000 var(--lnt-ring-edge))',
+      position: 'absolute',
+    },
+  },
+  // The ring is a frame as well as a mark: Loader puts a glyph in the middle of it, and one
+  // centred child is cheaper than a second positioned element over the top.
+  hosting: {
+    display: 'grid',
+    placeItems: 'center',
+  },
+});

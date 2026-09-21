@@ -1,13 +1,5 @@
-/* A short arc on a static track. Without the track the arc has nothing to measure against. */
-
-.lnt-spinner {
-  position: relative;
-  display: inline-block;
-  flex: none;
-  width: var(--lnt-spinner-size, 16px);
-  height: var(--lnt-spinner-size, 16px);
-  color: currentColor;
-}
+/* Plain rules on purpose: a StyleX rule carries specificity hacks that no stylesheet can outrank,
+   and Button has to be able to size a Spinner it does not render. */
 
 .lnt-spinner[data-size="sm"] {
   --lnt-spinner-size: 13px;
@@ -28,46 +20,3 @@
   --lnt-spinner-size: 64px;
   --lnt-spinner-stroke: 2px;
 }
-
-.lnt-spinner::before {
-  position: absolute;
-  inset: 0;
-  content: "";
-  border: var(--lnt-spinner-stroke, 2px) solid
-         color-mix(in oklab, currentColor 16%, transparent);
-  border-radius: 50%;
-  corner-shape: round;
-}
-
-.lnt-spinner::after {
-  position: absolute;
-  inset: 0;
-  content: "";
-  background: conic-gradient(from 0deg,
-    transparent 0deg,
-    color-mix(in oklab, currentColor 85%, transparent) 90deg,
-    transparent 150deg,
-    transparent 360deg);
-  border-radius: 50%;
-  corner-shape: round;
-  -webkit-mask: radial-gradient(farthest-side,
-    #0000 calc(100% - var(--lnt-spinner-stroke, 2px)),
-    #000  calc(100% - var(--lnt-spinner-stroke, 2px)));
-  mask: radial-gradient(farthest-side,
-    #0000 calc(100% - var(--lnt-spinner-stroke, 2px)),
-    #000  calc(100% - var(--lnt-spinner-stroke, 2px)));
-  animation: lnt-spinner-turn 1.1s linear infinite;
-}
-
-@keyframes lnt-spinner-turn {
-to {
-    rotate: 360deg;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-.lnt-spinner::after {
-    animation-duration: 3s;
-  }
-}
-

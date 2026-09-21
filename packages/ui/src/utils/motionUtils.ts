@@ -1,4 +1,12 @@
-import { collapse as COLLAPSE, reorder as REORDER } from '@linteljs/tokens';
+import {
+  collapse as COLLAPSE,
+  fill as FILL,
+  grab as GRAB,
+  popover as POPOVER,
+  release as RELEASE,
+  reorder as REORDER,
+  stagger as STAGGER,
+} from '@linteljs/tokens';
 import { animate } from 'motion';
 
 import type { Axis } from '@types';
@@ -11,6 +19,35 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 // Below a pixel a collapsing panel shows only line leading while the rule under it keeps drifting.
 // Motion ignores restDelta alongside visualDuration, so the threshold is watched by hand.
 const REST_THRESHOLD_PX = 0.5;
+
+// The inset the track gives the thumb, so the first option lands at zero rather than at 2.
+const PADDING_PX = 2;
+
+// The thumb widens under the finger and springs back. Its resting width lives in the stylesheet,
+// so only the stretched one is stated here.
+const THUMB_REST_PX = 28;
+const THUMB_SQUASH_PX = 34;
+
+/*
+ * macOS grows the thing under the finger and stretches it along the drag axis. It does not grow
+ * upright and it does not gain a halo: a halo reads as a glow, which is a web effect rather than
+ * a material. The alpha rides a custom property rather than the colour, because an inline colour
+ * beats every rule and the flat tier has to be able to say the thumb is opaque.
+ */
+const LENS_REST = {
+  'width': '28px',
+  'height': '18px',
+  'borderRadius': '9px',
+  '--lnt-thumb-alpha': 1,
+};
+const LENS_HELD = {
+  'width': '46px',
+  'height': '28px',
+  'borderRadius': '14px',
+  '--lnt-thumb-alpha': 0.34,
+};
+const BAR_REST = { height: '6px' };
+const BAR_HELD = { height: '7px' };
 
 // Keyed per element so a second press takes the first animation over rather than racing it.
 const running = new WeakMap<HTMLElement, Running>();
@@ -149,4 +186,111 @@ export const flipRows = (container: HTMLElement): void => {
   }
 
   record(container);
+};
+
+// Long lists stop feeling like a queue. Capped at about a dozen, past which the last bar is
+// waiting on nothing the reader is still watching.
+const MAX_STAGGERED = 12;
+
+// The bar is already at its real width when this runs: it animates in from zero and hands the
+// value straight back, so a skipped animation leaves the chart correct rather than empty.
+export const fillBars = (list: HTMLElement): void => {
+  if (prefersReducedMotion()) {
+    return;
+  }
+
+  const bars = list.querySelectorAll<HTMLElement>('.lnt-bar__fill');
+
+  bars.forEach((bar, index) => {
+    const to = bar.style.transform;
+
+    animate(bar, { transform: ['scaleX(0)', to] }, {
+      ...FILL,
+      delay: Math.min(index, MAX_STAGGERED) * STAGGER,
+    });
+  });
+};
+
+// One element that moves, not three that cross-fade. The width is measured rather than declared
+// because the options are sized by their own labels.
+export const slideThumb = (group: HTMLElement, value: string): void => {
+  const thumb = group.querySelector<HTMLElement>('.lnt-segmented__thumb');
+  const option = group.querySelector<HTMLElement>(`[data-value="${value}"]`);
+
+  if (thumb === null || option === null) {
+    return;
+  }
+
+  const x = option.offsetLeft - PADDING_PX;
+
+  thumb.style.width = `${String(option.offsetWidth)}px`;
+
+  if (prefersReducedMotion()) {
+    thumb.style.transform = `translateX(${String(x)}px)`;
+
+    return;
+  }
+
+  void animate(thumb, { x }, POPOVER);
+};
+
+export const squashThumb = (track: HTMLElement | null, pressed: boolean): void => {
+  const thumb = track?.querySelector<HTMLElement>('.lnt-switch__thumb');
+
+  if (thumb === undefined || thumb === null || prefersReducedMotion()) {
+    return;
+  }
+
+  const width = `${String(pressed ? THUMB_SQUASH_PX : THUMB_REST_PX)}px`;
+
+  void animate(thumb, { width }, pressed ? GRAB : RELEASE);
+};
+
+/**
+ * Pin the start before asking for the end.
+ *
+ * The state attribute has already flipped by the time this runs, so the stylesheet is answering
+ * with the target and there is nothing left to travel. The old value is captured first, the inline
+ * override cleared so CSS can say what the new one is, and the old value put back for the spring
+ * to leave from. The inline value is left in place: it always equals what CSS would compute, and
+ * the next change clears it before reading, so removing it would only add a race.
+ */
+export const travel = (element: HTMLElement, reference: string): void => {
+  // StyleX hands back `var(--name)`, and both getComputedStyle and animate want the bare name.
+  const property = reference.replace(/^var\(|\)$/g, '');
+  const read = (): string => {
+    return getComputedStyle(element).getPropertyValue(property).trim() || '0px';
+  };
+
+  const from = read();
+
+  element.style.removeProperty(property);
+
+  const to = read();
+
+  if (prefersReducedMotion()) {
+    return;
+  }
+
+  element.style.setProperty(property, from);
+  void animate(element, { [property]: to }, RELEASE);
+};
+
+// The rail and the fill move together because they are two halves of one bar.
+export const morphThumb = (control: HTMLElement | null, held: boolean): void => {
+  if (control === null || prefersReducedMotion()) {
+    return;
+  }
+
+  const thumb = control.querySelector<HTMLElement>('.lnt-slider__thumb');
+  const bars = control.querySelectorAll<HTMLElement>('.lnt-slider__rail, .lnt-slider__fill');
+  const spec = held ? GRAB : RELEASE;
+
+  if (thumb !== null) {
+    void animate(thumb, held ? LENS_HELD : LENS_REST, spec);
+  }
+
+  bars.forEach((bar) => {
+    void animate(bar, held ? BAR_HELD : BAR_REST, spec);
+  });
 };
