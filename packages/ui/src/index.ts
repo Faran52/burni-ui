@@ -86,6 +86,7 @@ export { Spinner } from './components/primitives/spinner/Spinner.tsx';
 export type { SwitchProps } from './components/primitives/switch/Switch.tsx';
 export { Switch } from './components/primitives/switch/Switch.tsx';
 export type {
+  CellVariant,
   Column,
   SortDirection,
   SortState,
