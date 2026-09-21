@@ -1,0 +1,128 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const styles = stylex.create({
+  select: {
+    // data-block arrives through the passthrough escape hatch rather than as a typed prop, so it
+    // is matched on the element instead of keyed off a boolean that does not exist.
+    display: {
+      'default': 'inline-flex',
+      ':is([data-block])': 'flex',
+    },
+    width: {
+      'default': 'auto',
+      ':is([data-block])': '100%',
+    },
+    position: 'relative',
+    alignItems: 'center',
+  },
+  control: {
+    display: 'flex',
+    gap: '7px',
+    alignItems: 'center',
+    width: '100%',
+    font: 'inherit',
+    fontSize: 'var(--text-body)',
+    textAlign: 'start',
+    appearance: 'none',
+    cursor: 'pointer',
+    background: 'var(--sink)',
+    borderRadius: 'var(--radius-md)',
+    // :focus-visible is browser-driven and controlExpanded is api.open-driven, but they are one
+    // ring, so the open state reuses the token rather than restating it.
+    boxShadow: {
+      'default': 'var(--sink-edge)',
+      ':focus-visible': 'var(--ring-expanded)',
+    },
+    outlineWidth: 0,
+    outlineStyle: 'none',
+    transition: 'box-shadow var(--motion-fast) var(--motion-ease), color var(--motion-fast)',
+    color: {
+      'default': 'var(--foreground)',
+      ':hover': 'var(--foreground)',
+    },
+  },
+  controlSm: {
+    height: '28px',
+    paddingTop: '0',
+    paddingRight: '26px',
+    paddingBottom: '0',
+    paddingLeft: '9px',
+  },
+  controlMd: {
+    height: '36px',
+    paddingTop: '0',
+    paddingRight: '30px',
+    paddingBottom: '0',
+    paddingLeft: '11px',
+  },
+  controlExpanded: {
+    outline: '0',
+    boxShadow: 'var(--ring-expanded)',
+  },
+  controlDisabled: {
+    pointerEvents: 'none',
+    opacity: '.5',
+  },
+  value: {
+    flex: '1',
+    minWidth: '0',
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+  },
+  valuePlaceholder: {
+    color: 'var(--dim)',
+  },
+  mark: {
+    position: 'absolute',
+    insetInlineEnd: '9px',
+    display: 'grid',
+    placeItems: 'center',
+    color: 'var(--faint)',
+    pointerEvents: 'none',
+    rotate: '0deg',
+    transition: 'rotate var(--motion-fast) var(--motion-ease)',
+  },
+  markIcon: {
+    width: '12px',
+    height: '12px',
+  },
+  markOpen: {
+    color: 'var(--muted-foreground)',
+    rotate: '180deg',
+  },
+  label: {
+    marginInlineEnd: '8px',
+    fontSize: 'var(--text-figure)',
+    color: 'var(--faint)',
+    whiteSpace: 'nowrap',
+  },
+  // One element now: Zag puts hidden and data-side on whatever takes getContentProps, so the
+  // panel and the list are the same node. Both attributes are read off it directly.
+  listbox: {
+    position: 'fixed',
+    zIndex: 60,
+    padding: '5px',
+    margin: '0',
+    borderRadius: 'var(--radius-xl)',
+    listStyle: 'none',
+    transformOrigin: {
+      'default': 'top center',
+      ':is([data-side="top"])': 'bottom center',
+    },
+    display: {
+      'default': 'block',
+      ':is([hidden])': 'none',
+    },
+    maxHeight: 'var(--lnt-listbox-max, 15.5rem)',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+  },
+  listboxEmpty: {
+    paddingBlock: '16px',
+    paddingInline: '9px',
+    fontSize: 'var(--text-body)',
+    color: 'var(--faint)',
+    textAlign: 'center',
+  },
+});

@@ -7,3 +7,5 @@ packages/ui/src/components/**/stylex/
 
 .idea/
 .vscode/
+
+coverage

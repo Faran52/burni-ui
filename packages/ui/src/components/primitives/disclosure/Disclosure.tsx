@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import {
   useEffect,
   useId,
@@ -9,6 +10,9 @@ import { collapse } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { Icon } from '@internal/icons/Icon.tsx';
+import { reset } from '@internal/reset/Reset.stylex.ts';
+
+import { rootMarker, styles } from './Disclosure.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type { FC, ReactNode } from 'react';
@@ -70,31 +74,58 @@ export const Disclosure: FC<DisclosureProps> = ({
     onOpenChange?.(!isOpen);
   };
 
+  const rootProps = stylex.props(styles.root, rootMarker);
+  const triggerProps = stylex.props(reset.bareButton, reset.focusRing, styles.trigger);
+  const metaProps = stylex.props(styles.meta);
+  const markProps = stylex.props(
+    styles.mark,
+    meta === undefined && styles.markPushed,
+    isOpen && styles.markOpen,
+    markStatic && styles.markStaticOverride,
+  );
+  const panelProps = stylex.props(styles.panel);
+  const bodyProps = stylex.props(styles.body);
+
   return (
     <div
-      className={cx('lnt-disclosure', className)}
       data-open={isOpen || undefined}
       {...passthrough(rest)}
+      {...rootProps}
+      className={cx('lnt-disclosure', rootProps.className, className)}
     >
       <button
         type="button"
-        className="lnt-disclosure__trigger"
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={toggle}
+        {...triggerProps}
+        className={cx('lnt-disclosure__trigger', triggerProps.className)}
       >
         {label}
-        {meta !== undefined && <span className="lnt-disclosure__meta">{meta}</span>}
+        {meta !== undefined && (
+          <span {...metaProps} className={cx('lnt-disclosure__meta', metaProps.className)}>
+            {meta}
+          </span>
+        )}
         <span
-          className="lnt-disclosure__mark"
           data-static={markStatic || undefined}
           aria-hidden="true"
+          {...markProps}
+          className={cx('lnt-disclosure__mark', markProps.className)}
         >
           {mark ?? <Icon name="chevronDown" />}
         </span>
       </button>
-      <div ref={panelRef} className="lnt-disclosure__panel" id={panelId} hidden>
-        <div className="lnt-disclosure__body">{children}</div>
+      <div
+        ref={panelRef}
+        id={panelId}
+        hidden
+        {...panelProps}
+        className={cx('lnt-disclosure__panel', panelProps.className)}
+      >
+        <div {...bodyProps} className={cx('lnt-disclosure__body', bodyProps.className)}>
+          {children}
+        </div>
       </div>
     </div>
   );

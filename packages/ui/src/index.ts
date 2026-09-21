@@ -1,4 +1,3 @@
-import './components/internal/material/Material.css';
 import './components/internal/option/Option.css';
 import './components/primitives/button/Button.css';
 import './components/primitives/card/Card.css';
@@ -44,6 +43,14 @@ export type {
   DisclosureCardProps,
 } from './components/primitives/disclosure-card/DisclosureCard.tsx';
 export { DisclosureCard } from './components/primitives/disclosure-card/DisclosureCard.tsx';
+export type {
+  MaterialProps,
+  MaterialTier,
+} from './components/primitives/material/Material.tsx';
+export {
+  Material,
+  useMaterialTier,
+} from './components/primitives/material/Material.tsx';
 export type {
   Column,
   SortDirection,

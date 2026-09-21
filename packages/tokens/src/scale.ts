@@ -47,9 +47,43 @@ export const material = {
   'glass-opacity': '54%',
 } as const;
 
+/*
+ * A lit top edge and a shaded bottom are the two ends of one bevel, not a ring. An evenly bright
+ * border reads as a sticker outline the moment the fill goes translucent, so the rim runs 180deg
+ * with its stops in pixels at the top: a 44px titlebar and a 400px dialog get the same bevel
+ * rather than one getting a highlight ten times the depth of the other.
+ *
+ * Tokens rather than constants inside the components, because a raised control and a glass panel
+ * should retune together, and because a role is the unit a consumer can override.
+ */
+export const elevation = {
+  'shadow-raised':
+    'inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -1px 0 rgb(0 0 0 / .24), '
+    + 'inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 1px rgb(0 0 0 / .4), 0 2px 6px rgb(0 0 0 / .22)',
+  'shadow-pressed':
+    'inset 0 1px 3px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .05), '
+    + '0 1px 1px rgb(0 0 0 / .25)',
+  'shadow-panel': 'inset 0 -1px 0 rgb(0 0 0 / .16), 0 12px 40px rgb(0 0 0 / .34)',
+  'shadow-sheet':
+    'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .045), '
+    + '0 10px 30px rgb(0 0 0 / .34)',
+  /* The raised treatment on a mark small enough that the outer drop would be most of it. */
+  'shadow-mark':
+    'inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -1px 0 rgb(0 0 0 / .24), '
+    + 'inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 1px rgb(0 0 0 / .4)',
+  'ring-expanded':
+    'var(--sink-edge), inset 0 0 0 1px var(--ring), '
+    + '0 0 0 2px color-mix(in oklab, var(--ring) 40%, transparent)',
+  'hairline': 'inset 0 0 0 1px var(--border)',
+  'rim':
+    'linear-gradient(180deg, rgb(255 255 255 / .24) 0, rgb(255 255 255 / .12) 2px, '
+    + 'rgb(255 255 255 / .05) 38%, rgb(255 255 255 / .03) 72%, rgb(255 255 255 / .13) 100%)',
+} as const;
+
 export const scale = {
   ...text,
   ...fonts,
   ...radius,
   ...material,
+  ...elevation,
 } as const;

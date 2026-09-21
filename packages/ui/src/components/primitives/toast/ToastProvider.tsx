@@ -11,8 +11,6 @@ import { ToastStack } from './partials/ToastStack.tsx';
 
 import type { FC, ReactNode } from 'react';
 
-const DISMISS_MS = 4000;
-
 export type ToastTone = 'info' | 'success' | 'warn' | 'error';
 
 export type ToastPosition
@@ -45,6 +43,8 @@ export interface ToastProviderProps {
   readonly children: ReactNode;
   readonly position?: ToastPosition | undefined;
 }
+
+const DISMISS_MS = 4000;
 
 const ToastContext = createContext<ToastApi | null>(null);
 

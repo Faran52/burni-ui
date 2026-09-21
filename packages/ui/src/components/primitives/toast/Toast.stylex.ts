@@ -1,0 +1,135 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const styles = stylex.create({
+  stack: {
+    position: 'fixed',
+    zIndex: 70,
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '8px',
+    padding: '14px',
+    pointerEvents: 'none',
+  },
+  top: {
+    top: '0',
+  },
+  bottom: {
+    bottom: '0',
+    flexDirection: 'column-reverse',
+  },
+  start: {
+    insetInlineStart: '0',
+    alignItems: 'flex-start',
+  },
+  end: {
+    insetInlineEnd: '0',
+    alignItems: 'flex-end',
+  },
+  center: {
+    insetInline: '0',
+    alignItems: 'center',
+  },
+  toast: {
+    display: 'flex',
+    gap: '9px',
+    alignItems: 'flex-start',
+    width: 'max-content',
+    maxWidth: 'min(22rem, calc(100vw - 28px))',
+    paddingTop: '10px',
+    paddingRight: '10px',
+    paddingBottom: '10px',
+    paddingLeft: '12px',
+    fontSize: 'var(--text-body)',
+    color: 'var(--foreground-2)',
+    pointerEvents: 'auto',
+    backgroundColor: 'color-mix(in oklab, var(--lnt-toast-tint, var(--card)) 62%, transparent)',
+    borderRadius: 'var(--radius-lg)',
+    boxShadow: 'var(--shadow-sheet)',
+    backdropFilter: 'blur(22px) saturate(190%)',
+  },
+  toneSuccess: {
+    '--lnt-toast-tint': 'color-mix(in oklab, var(--ok) 26%, var(--card))',
+  },
+  toneWarn: {
+    '--lnt-toast-tint': 'color-mix(in oklab, var(--warn) 26%, var(--card))',
+  },
+  toneError: {
+    '--lnt-toast-tint': 'color-mix(in oklab, var(--destructive) 26%, var(--card))',
+  },
+  icon: {
+    display: 'flex',
+    flex: 'none',
+    marginBlockStart: '1px',
+    color: 'var(--faint)',
+  },
+  iconSvg: {
+    width: '15px',
+    height: '15px',
+  },
+  iconToneSuccess: {
+    color: 'var(--ok)',
+  },
+  iconToneWarn: {
+    color: 'var(--warn)',
+  },
+  iconToneError: {
+    color: 'var(--destructive)',
+  },
+  body: {
+    display: 'grid',
+    flex: '1',
+    gap: '2px',
+    minWidth: '0',
+  },
+  text: {
+    lineHeight: 1.45,
+    color: 'var(--foreground)',
+  },
+  detail: {
+    fontSize: 'var(--text-figure)',
+    color: 'var(--muted-foreground)',
+  },
+  action: {
+    justifySelf: 'start',
+    padding: '0',
+    marginBlockStart: '4px',
+    font: 'inherit',
+    fontSize: 'var(--text-figure)',
+    color: 'var(--primary)',
+    cursor: 'pointer',
+    background: 'none',
+    borderRadius: 'var(--radius-xs)',
+    textDecoration: {
+      'default': 'none',
+      ':hover': 'underline',
+    },
+    outlineOffset: '3px',
+  },
+  close: {
+    display: 'flex',
+    flex: 'none',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: '3px',
+    marginTop: '-2px',
+    marginRight: '-2px',
+    marginBottom: '0',
+    marginLeft: '0',
+    cursor: 'pointer',
+    background: 'none',
+    borderRadius: 'var(--radius-sm)',
+    color: {
+      'default': 'var(--faint)',
+      ':hover': 'var(--foreground)',
+    },
+    backgroundColor: {
+      'default': 'transparent',
+      ':hover': 'rgb(255 255 255 / .08)',
+    },
+    outlineOffset: '1px',
+  },
+  closeSvg: {
+    width: '13px',
+    height: '13px',
+  },
+});

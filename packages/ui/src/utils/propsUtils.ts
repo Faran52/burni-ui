@@ -1,4 +1,8 @@
-import type { PassthroughKey, PassthroughProps, PassthroughValue } from '@types';
+import type {
+  PassthroughKey,
+  PassthroughProps,
+  PassthroughValue,
+} from '@types';
 
 const allowed = (key: string): key is PassthroughKey => {
   return key.startsWith('data-') || key.startsWith('aria-');
@@ -19,7 +23,7 @@ export const passthrough = (rest: PassthroughProps): PassthroughProps => {
       out.id = value;
     }
     else if (allowed(key) && value !== undefined) {
-      out[key] = value as PassthroughValue;
+      out[key] = value;
     }
   }
 

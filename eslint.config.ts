@@ -11,12 +11,13 @@ import { base } from '@linteljs/eslint-config/base';
 import { react } from '@linteljs/eslint-config/react';
 import { typescript } from '@linteljs/eslint-config/typescript';
 import { vitest } from '@linteljs/eslint-config/vitest';
-
-const TSCONFIG = 'packages/ui/tsconfig.json';
+import stylex from '@stylexjs/eslint-plugin';
 
 interface Paths {
   readonly compilerOptions: { readonly paths: Readonly<Record<string, readonly string[]>> };
 }
+
+const TSCONFIG = 'packages/ui/tsconfig.json';
 
 /**
  * Read from the tsconfig rather than restated here. The compiler already owns where an alias
@@ -25,13 +26,14 @@ interface Paths {
  * free and stay honest.
  */
 const aliasMap = (): Readonly<Record<string, string>> => {
-  const { compilerOptions } = JSON.parse(readFileSync(TSCONFIG, 'utf8')) as Paths;
+  const parsed: Paths = JSON.parse(readFileSync(TSCONFIG, 'utf8')) as Paths;
+  const entries = Object.entries(parsed.compilerOptions.paths).map(([key, targets]) => {
+    const target: string = targets[0] ?? '';
 
-  return Object.fromEntries(
-    Object.entries(compilerOptions.paths).map(([key, [target]]) => {
-      return [key, `packages/ui/${(target ?? '').replace('./', '')}`];
-    }),
-  );
+    return [key, `packages/ui/${target.replace('./', '')}`] as const;
+  });
+
+  return Object.fromEntries(entries);
 };
 
 const config = [
@@ -54,6 +56,26 @@ const config = [
   ...typescript(),
   ...react(),
   ...vitest(),
+
+  /**
+   * `valid-styles` is the guard against the worst failure mode this package has: StyleX drops
+   * `background`, `border` and `animation` from the output with no error at all, so a component
+   * typechecks, builds, lints and ships with no fill.
+   *
+   * It also refuses a value read from a module constant, which the compiler resolves perfectly
+   * well. That is a good accident: a shadow shared by four variants is a role, and a role belongs
+   * in `@linteljs/tokens` as a custom property the consumer can retheme.
+   */
+  {
+    files: ['**/*.stylex.ts', '**/*.tsx'],
+    plugins: { '@stylexjs': stylex },
+    rules: {
+      '@stylexjs/valid-styles': 'error',
+      '@stylexjs/valid-shorthands': 'error',
+      '@stylexjs/no-conflicting-props': 'error',
+      '@stylexjs/no-unused': 'error',
+    },
+  },
 ];
 
 export default config;

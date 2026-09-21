@@ -1,4 +1,10 @@
+import * as stylex from '@stylexjs/stylex';
+
 import { cx, passthrough } from '@utils/propsUtils.ts';
+
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { styles } from './Button.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type {
@@ -24,6 +30,15 @@ export interface ButtonProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+const RAISED = new Set<ButtonVariant>(['subtle', 'primary', 'destructive']);
+
+const FLAT = {
+  subtle: styles.flatSubtle,
+  primary: styles.flatPrimary,
+  destructive: styles.flatDestructive,
+  ghost: styles.flatGhost,
+} as const;
+
 export const Button: FC<ButtonProps> = ({
   children,
   variant = 'subtle',
@@ -34,15 +49,28 @@ export const Button: FC<ButtonProps> = ({
   className,
   ...rest
 }) => {
+  const flat = useMaterialTier() === 'flat';
+  const stylexProps = stylex.props(
+    styles.base,
+    RAISED.has(variant) && styles.raised,
+    styles[variant],
+    variant === 'ghost' && rest['data-tone'] === 'destructive' && styles.ghostDestructive,
+    styles[size],
+    flat && styles.flatBase,
+    flat && FLAT[variant],
+    busy && styles.disabled,
+  );
+
   return (
     <button
       type={type}
-      className={cx('lnt-button', className)}
       data-variant={variant}
       data-size={size}
       aria-disabled={busy || undefined}
       onClick={busy ? undefined : onClick}
       {...passthrough(rest)}
+      {...stylexProps}
+      className={cx('lnt-button', stylexProps.className, className)}
     >
       {children}
     </button>

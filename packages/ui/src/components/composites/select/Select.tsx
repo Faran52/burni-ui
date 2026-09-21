@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as select from '@zag-js/select';
 import { useId } from 'react';
@@ -5,9 +6,14 @@ import { createPortal } from 'react-dom';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
+import { styles as material } from '@primitives/material/Material.stylex.ts';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
 import { Icon } from '@internal/icons/Icon.tsx';
+import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { SelectOptionRow } from './partials/SelectOptionRow.tsx';
+import { styles } from './Select.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type { FC, ReactNode } from 'react';
@@ -45,6 +51,7 @@ export const Select: FC<SelectProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const flat = useMaterialTier() === 'flat';
   const collection = select.collection({
     items: [...options],
     itemToString: (item) => {
@@ -78,9 +85,30 @@ export const Select: FC<SelectProps> = ({
     return option.value === value;
   });
 
+  const rootProps = stylex.props(styles.select);
+  const controlProps = stylex.props(
+    reset.bareButton,
+    styles.control,
+    size === 'sm' && styles.controlSm,
+    size === 'md' && styles.controlMd,
+    api.open && styles.controlExpanded,
+    disabled && styles.controlDisabled,
+  );
+  const valueProps = stylex.props(styles.value, chosen === undefined && styles.valuePlaceholder);
+  const markProps = stylex.props(styles.mark, api.open && styles.markOpen);
+  const markIconProps = stylex.props(styles.markIcon);
+  // The tier arrives through context, not through a marked ancestor: this list portals to
+  // document.body, so no Material root is above it in the DOM.
+  const listboxProps = stylex.props(
+    material.surface,
+    flat && material.surfaceFlat,
+    styles.listbox,
+  );
+
   return (
     <span
-      className={cx('lnt-select', className)}
+      {...rootProps}
+      className={cx('lnt-select', rootProps.className, className)}
       data-size={size}
       data-open={api.open || undefined}
       {...passthrough(rest)}
@@ -89,26 +117,36 @@ export const Select: FC<SelectProps> = ({
         <span {...api.getLabelProps()} className="lnt-sr">{label}</span>
         <button
           {...api.getTriggerProps()}
-          className="lnt-select__control"
+          {...controlProps}
+          className={cx('lnt-select__control', controlProps.className)}
           data-placeholder={chosen === undefined ? '' : undefined}
         >
-          <span className="lnt-select__value">{chosen?.label ?? placeholder}</span>
+          <span {...valueProps} className={cx('lnt-select__value', valueProps.className)}>
+            {chosen?.label ?? placeholder}
+          </span>
         </button>
       </span>
 
-      <span className="lnt-select__mark" aria-hidden="true"><Icon name="chevronDown" /></span>
+      <span {...markProps} className={cx('lnt-select__mark', markProps.className)} aria-hidden="true">
+        <Icon name="chevronDown" className={markIconProps.className} />
+      </span>
 
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
       {createPortal(
         <div {...api.getPositionerProps()}>
-          <div className="lnt-listbox lnt-material">
-            <ul {...api.getContentProps()} className="lnt-listbox__list">
-              {options.map((option) => {
-                return <SelectOptionRow key={option.value} api={api} option={option} />;
-              })}
-            </ul>
-          </div>
+          {/* One element, not a wrapper plus a list. Zag puts `hidden` and `data-side` on whatever
+              takes getContentProps, so a decorative wrapper around it is a panel that never hides:
+              the list goes away and the glass stays, floating over the page. */}
+          <ul
+            {...api.getContentProps()}
+            {...listboxProps}
+            className={cx('lnt-listbox', listboxProps.className)}
+          >
+            {options.map((option) => {
+              return <SelectOptionRow key={option.value} api={api} option={option} />;
+            })}
+          </ul>
         </div>,
         document.body,
       )}

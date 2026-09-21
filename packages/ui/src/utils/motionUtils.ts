@@ -1,6 +1,5 @@
-import { animate } from 'motion';
-
 import { collapse as COLLAPSE, reorder as REORDER } from '@linteljs/tokens';
+import { animate } from 'motion';
 
 import type { Axis } from '@types';
 

@@ -1,0 +1,171 @@
+import * as stylex from '@stylexjs/stylex';
+
+export const styles = stylex.create({
+  base: {
+    position: 'relative',
+    display: 'inline-flex',
+    gap: '6px',
+    alignItems: 'center',
+    justifyContent: 'center',
+    font: 'inherit',
+    fontWeight: 500,
+    whiteSpace: 'nowrap',
+    cursor: 'pointer',
+    borderWidth: 0,
+    borderStyle: 'none',
+    borderRadius: 'var(--radius-md)',
+    transition: {
+      'default': 'background var(--motion-state), box-shadow var(--motion-state), translate 90ms var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    translate: {
+      'default': null,
+      ':active': '0 1px',
+    },
+    outline: {
+      'default': null,
+      ':focus-visible': '2px solid var(--ring)',
+    },
+    outlineOffset: {
+      'default': null,
+      ':focus-visible': '2px',
+    },
+  },
+  disabled: {
+    pointerEvents: 'none',
+    opacity: 0.55,
+  },
+  sm: {
+    height: '28px',
+    paddingInline: '10px',
+    fontSize: 'var(--text-body)',
+  },
+  md: {
+    height: '36px',
+    paddingInline: '14px',
+    fontSize: 'var(--text-ui)',
+  },
+  // One gradient shape, three ramps. The stops move on hover rather than the whole declaration,
+  // which is what keeps each variant to two readable lines.
+  raised: {
+    backgroundImage: 'linear-gradient(var(--lnt-lit), var(--lnt-shade))',
+    boxShadow: {
+      'default': 'var(--shadow-raised)',
+      ':active': 'var(--shadow-pressed)',
+    },
+  },
+  subtle: {
+    'color': 'var(--foreground)',
+    '--lnt-lit': {
+      'default': 'var(--accent)',
+      ':hover': 'color-mix(in oklab, var(--accent) 80%, #fff)',
+    },
+    '--lnt-shade': {
+      'default': 'var(--muted)',
+      ':hover': 'var(--accent)',
+    },
+  },
+  primary: {
+    'color': 'var(--foreground)',
+    '--lnt-lit': {
+      'default': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
+      ':hover': 'color-mix(in oklab, var(--primary) 88%, var(--accent))',
+    },
+    '--lnt-shade': {
+      'default': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
+      ':hover': 'color-mix(in oklab, var(--primary) 80%, var(--recess))',
+    },
+  },
+  destructive: {
+    'color': 'var(--foreground)',
+    '--lnt-lit': {
+      'default': 'color-mix(in oklab, var(--destructive) 74%, var(--accent))',
+      ':hover': 'color-mix(in oklab, var(--destructive) 84%, var(--accent))',
+    },
+    '--lnt-shade': {
+      'default': 'color-mix(in oklab, var(--destructive) 68%, var(--recess))',
+      ':hover': 'color-mix(in oklab, var(--destructive) 76%, var(--recess))',
+    },
+  },
+  ghost: {
+    'color': {
+      'default': 'var(--muted-foreground)',
+      ':hover': 'var(--foreground)',
+    },
+    '--lnt-lit': 'var(--accent)',
+    '--lnt-shade': 'var(--muted)',
+    'backgroundColor': {
+      'default': null,
+      ':active': 'var(--muted)',
+    },
+    'backgroundImage': {
+      'default': 'none',
+      ':hover': 'linear-gradient(var(--lnt-lit), var(--lnt-shade))',
+    },
+    'boxShadow': {
+      'default': null,
+      ':hover': 'var(--shadow-raised)',
+      ':active': 'var(--shadow-pressed)',
+    },
+  },
+  // data-tone is an untyped passthrough attribute, not a ButtonProps field.
+  ghostDestructive: {
+    color: {
+      'default': 'var(--destructive)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 80%, #fff)',
+    },
+    backgroundColor: {
+      'default': null,
+      ':hover': 'color-mix(in oklab, var(--destructive) 16%, transparent)',
+    },
+    backgroundImage: 'none',
+  },
+
+  flatBase: {
+    translate: {
+      'default': null,
+      ':active': '0',
+    },
+  },
+  flatSubtle: {
+    backgroundColor: {
+      'default': 'var(--muted)',
+      ':hover': 'var(--accent)',
+      ':active': 'var(--recess)',
+    },
+    backgroundImage: 'none',
+    boxShadow: 'var(--hairline)',
+  },
+  flatPrimary: {
+    color: 'var(--primary-foreground)',
+    backgroundColor: {
+      'default': 'var(--primary)',
+      ':hover': 'color-mix(in oklab, var(--primary) 86%, #fff)',
+      ':active': 'color-mix(in oklab, var(--primary) 86%, #000)',
+    },
+    backgroundImage: 'none',
+    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
+  },
+  flatDestructive: {
+    color: '#fff',
+    backgroundColor: {
+      'default': 'var(--destructive)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 86%, #fff)',
+      ':active': 'color-mix(in oklab, var(--destructive) 86%, #000)',
+    },
+    backgroundImage: 'none',
+    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--destructive) 70%, #fff)',
+  },
+  flatGhost: {
+    backgroundColor: {
+      'default': null,
+      ':hover': 'var(--accent)',
+      ':active': 'var(--muted)',
+    },
+    backgroundImage: 'none',
+    boxShadow: {
+      'default': null,
+      ':hover': 'var(--hairline)',
+    },
+  },
+});

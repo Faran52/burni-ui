@@ -1,3 +1,4 @@
+import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
 import { flipRows } from '@utils/motionUtils.ts';
@@ -5,6 +6,7 @@ import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
+import { styles } from './Table.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type { CSSProperties, ReactNode } from 'react';
@@ -101,14 +103,25 @@ export const Table = <Row,>({
     }
   }, [rows]);
 
+  const tableProps = stylex.props(styles.table, layout === 'fixed' && styles.fixedLayout);
+  const footProps = stylex.props(styles.foot);
+  const scrollProps = stylex.props(styles.scroll);
+
   const table = (
     <table
-      className={cx('lnt-table', className)}
+      {...tableProps}
+      className={cx('lnt-table', tableProps.className, className)}
       data-busy={busy || undefined}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       {...passthrough(rest)}
     >
-      <TableHead columns={columns} sort={sort} onSort={onSort} />
+      <TableHead
+        columns={columns}
+        sort={sort}
+        onSort={onSort}
+        sticky={maxHeight !== undefined}
+        layout={layout}
+      />
       <TableBody
         ref={bodyRef}
         columns={columns}
@@ -116,6 +129,8 @@ export const Table = <Row,>({
         rowKey={rowKey}
         loading={loading}
         empty={empty}
+        busy={busy}
+        layout={layout}
       />
     </table>
   );
@@ -126,7 +141,9 @@ export const Table = <Row,>({
       : (
           <>
             {table}
-            <div className="lnt-table__foot">{footer}</div>
+            <div {...footProps} className={cx('lnt-table__foot', footProps.className)}>
+              {footer}
+            </div>
           </>
         );
   }
@@ -135,8 +152,12 @@ export const Table = <Row,>({
     <>
       <div
         ref={scrollRef}
-        className="lnt-table__scroll"
-        style={{ '--lnt-table-max': maxHeight } as CSSProperties}
+        {...scrollProps}
+        className={cx('lnt-table__scroll', scrollProps.className)}
+        style={{
+          ...scrollProps.style,
+          '--lnt-table-max': maxHeight,
+        } as CSSProperties}
         onScroll={(event) => {
         // A sticky fill is earned by overlap; worn without one it reads as a patch.
           const el = event.currentTarget;
@@ -147,7 +168,11 @@ export const Table = <Row,>({
       >
         {table}
       </div>
-      {footer !== undefined && <div className="lnt-table__foot">{footer}</div>}
+      {footer !== undefined && (
+        <div {...footProps} className={cx('lnt-table__foot', footProps.className)}>
+          {footer}
+        </div>
+      )}
     </>
   );
 };

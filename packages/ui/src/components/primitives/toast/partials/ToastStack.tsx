@@ -1,10 +1,15 @@
 import { leave as LEAVE, rise as RISE } from '@linteljs/tokens';
+import * as stylex from '@stylexjs/stylex';
 import { animate } from 'motion';
 import { useEffect, useRef } from 'react';
 
 import { prefersReducedMotion } from '@utils/motionUtils.ts';
+import { cx } from '@utils/propsUtils.ts';
 
 import { Icon } from '@internal/icons/Icon.tsx';
+import { reset } from '@internal/reset/Reset.stylex.ts';
+
+import { styles } from '../Toast.stylex.ts';
 
 import { ToastIcon } from './ToastIcon.tsx';
 
@@ -23,6 +28,43 @@ interface ToastRowProps {
   readonly onDismiss: (id: number) => void;
 }
 
+const TONE_TINT = {
+  info: undefined,
+  success: styles.toneSuccess,
+  warn: styles.toneWarn,
+  error: styles.toneError,
+};
+
+const TONE_ICON = {
+  info: undefined,
+  success: styles.iconToneSuccess,
+  warn: styles.iconToneWarn,
+  error: styles.iconToneError,
+};
+
+/**
+ * Six positions, two axes: which edge, which inline side. Left for TypeScript to infer rather
+ * than annotated as Record<ToastPosition, ...>: StyleX gives styles.top and styles.bottom
+ * distinct structural types, so a shared annotation would reject half the table.
+ */
+const POSITION_EDGE = {
+  'top-start': styles.top,
+  'top-center': styles.top,
+  'top-end': styles.top,
+  'bottom-start': styles.bottom,
+  'bottom-center': styles.bottom,
+  'bottom-end': styles.bottom,
+};
+
+const POSITION_SIDE = {
+  'top-start': styles.start,
+  'top-center': styles.center,
+  'top-end': styles.end,
+  'bottom-start': styles.start,
+  'bottom-center': styles.center,
+  'bottom-end': styles.end,
+};
+
 export const ToastStack: FC<ToastStackProps> = ({
   toasts,
   position,
@@ -35,9 +77,15 @@ export const ToastStack: FC<ToastStackProps> = ({
     return toast.tone !== 'error';
   });
 
+  const stackProps = stylex.props(styles.stack, POSITION_EDGE[position], POSITION_SIDE[position]);
+
   return (
     <>
-      <div className="lnt-toast-stack" data-position={position}>
+      <div
+        {...stackProps}
+        className={cx('lnt-toast-stack', stackProps.className)}
+        data-position={position}
+      >
         {toasts.map((toast) => {
           return (
             <ToastRow
@@ -107,20 +155,38 @@ const ToastRow: FC<ToastRowProps> = ({
     }, LEAVE.duration * 1000);
   };
 
+  const toastProps = stylex.props(styles.toast, TONE_TINT[toast.tone]);
+  const iconWrapProps = stylex.props(styles.icon, TONE_ICON[toast.tone]);
+  const bodyProps = stylex.props(styles.body);
+  const textProps = stylex.props(styles.text);
+  const detailProps = stylex.props(styles.detail);
+  const actionProps = stylex.props(reset.bareButton, reset.focusRing, styles.action);
+  const closeProps = stylex.props(reset.bareButton, reset.focusRing, styles.close);
+
   return (
-    <div ref={rowRef} className="lnt-toast" data-tone={toast.tone}>
-      <span className="lnt-toast__icon">
+    <div
+      ref={rowRef}
+      {...toastProps}
+      className={cx('lnt-toast', toastProps.className)}
+      data-tone={toast.tone}
+    >
+      <span {...iconWrapProps} className={cx('lnt-toast__icon', iconWrapProps.className)}>
         <ToastIcon tone={toast.tone} />
       </span>
-      <div className="lnt-toast__body">
-        <span className="lnt-toast__text">{toast.text}</span>
+      <div {...bodyProps} className={cx('lnt-toast__body', bodyProps.className)}>
+        <span {...textProps} className={cx('lnt-toast__text', textProps.className)}>
+          {toast.text}
+        </span>
         {toast.detail !== undefined && (
-          <span className="lnt-toast__detail">{toast.detail}</span>
+          <span {...detailProps} className={cx('lnt-toast__detail', detailProps.className)}>
+            {toast.detail}
+          </span>
         )}
         {toast.action !== undefined && (
           <button
             type="button"
-            className="lnt-toast__action"
+            {...actionProps}
+            className={cx('lnt-toast__action', actionProps.className)}
             onClick={() => {
               toast.onAction?.();
               dismiss();
@@ -132,11 +198,12 @@ const ToastRow: FC<ToastRowProps> = ({
       </div>
       <button
         type="button"
-        className="lnt-toast__close"
+        {...closeProps}
+        className={cx('lnt-toast__close', closeProps.className)}
         aria-label="Dismiss"
         onClick={dismiss}
       >
-        <Icon name="close" />
+        <Icon name="close" className={stylex.props(styles.closeSvg).className} />
       </button>
     </div>
   );

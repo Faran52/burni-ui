@@ -31,6 +31,7 @@ export {
 } from './motion.ts';
 export type { ScaleToken } from './scale.ts';
 export {
+  elevation,
   fonts,
   material,
   radius,

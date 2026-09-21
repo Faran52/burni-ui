@@ -1,8 +1,11 @@
+import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { Icon } from '@internal/icons/Icon.tsx';
+
+import { inputMarker, styles } from './Checkbox.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type { FC, ReactNode } from 'react';
@@ -44,15 +47,27 @@ export const Checkbox: FC<CheckboxProps> = ({
     }
   }, [checked]);
 
+  const rootProps = stylex.props(styles.root, styles[size], disabled && styles.disabled);
+  const boxProps = stylex.props(
+    styles.box,
+    checked !== false && styles.boxActive,
+    checked === true && styles.boxCheckedMark,
+    checked === 'indeterminate' && styles.boxIndeterminateMark,
+    invalid && styles.boxInvalid,
+  );
+  const labelProps = stylex.props(styles.label);
+  const detailProps = stylex.props(styles.detail);
+
   return (
     <label
-      className={cx('lnt-checkbox', className)}
       data-size={size}
       data-invalid={invalid || undefined}
       aria-disabled={disabled || undefined}
       {...passthrough(rest)}
+      {...rootProps}
+      className={cx('lnt-checkbox', rootProps.className, className)}
     >
-      <span className="lnt-checkbox__box">
+      <span {...boxProps} className={cx('lnt-checkbox__box', boxProps.className)}>
         <input
           ref={inputRef}
           type="checkbox"
@@ -63,12 +78,20 @@ export const Checkbox: FC<CheckboxProps> = ({
           onChange={(event) => {
             onCheckedChange(event.target.checked);
           }}
+          {...stylex.props(styles.input, inputMarker)}
         />
-        <Icon name="checkboxMark" className="lnt-checkbox__mark" />
+        <Icon
+          name="checkboxMark"
+          className={cx('lnt-checkbox__mark', stylex.props(styles.mark).className)}
+        />
       </span>
-      <span className="lnt-checkbox__label">
+      <span {...labelProps} className={cx('lnt-checkbox__label', labelProps.className)}>
         {label}
-        {detail !== undefined && <span className="lnt-checkbox__detail">{detail}</span>}
+        {detail !== undefined && (
+          <span {...detailProps} className={cx('lnt-checkbox__detail', detailProps.className)}>
+            {detail}
+          </span>
+        )}
       </span>
     </label>
   );

@@ -104,4 +104,6 @@ export const springs = {
 export const motionCss = {
   'motion-fast': '160ms',
   'motion-ease': 'cubic-bezier(.2,0,0,1)',
+  /* The pair, for the transition lists that name three properties and would not otherwise fit. */
+  'motion-state': 'var(--motion-fast) var(--motion-ease)',
 } as const;

@@ -1,101 +1,12 @@
 /* The expansion panel. Height is animated from collapseUtils. */
 
-.lnt-disclosure {
-  display: grid;
-}
-
-.lnt-disclosure + .lnt-disclosure {
-  box-shadow: inset 0 1px 0 var(--hair);
-}
-
-.lnt-disclosure__trigger {
-  display: flex;
-  gap: 9px;
-  align-items: center;
-  width: 100%;
-  padding: 10px 4px;
-  font: inherit;
-  font-size: var(--text-body);
-  color: var(--foreground-2);
-  text-align: start;
-  cursor: pointer;
-  background: none;
-  border: 0;
-  border-radius: var(--radius-sm);
-  transition: color var(--motion-fast);
-}
-
-.lnt-disclosure__trigger:hover {
-  color: var(--foreground);
-}
-
-.lnt-disclosure__trigger:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.lnt-disclosure__mark {
-  display: grid;
-  flex: none;
-  place-items: center;
-  order: 1;
-  width: 16px;
-  height: 16px;
-  color: var(--faint);
-  rotate: 0deg;
-  transition: rotate var(--motion-fast) var(--motion-ease), color var(--motion-fast);
-}
-
+/* mark's child is either a consumer's own node or Icon's svg, neither of which Disclosure renders. */
 .lnt-disclosure__mark svg {
   width: 12px;
   height: 12px;
 }
 
-.lnt-disclosure[data-open] .lnt-disclosure__mark {
-  color: var(--muted-foreground);
-  rotate: 180deg;
-}
-
-.lnt-disclosure__mark[data-static],
-.lnt-disclosure[data-open] .lnt-disclosure__mark[data-static] {
-  rotate: 0deg;
-}
-
-.lnt-disclosure__trigger:hover .lnt-disclosure__mark {
-  color: var(--muted-foreground);
-}
-
-.lnt-disclosure__trigger:not(:has(.lnt-disclosure__meta)) .lnt-disclosure__mark {
-  margin-inline-start: auto;
-}
-
-.lnt-disclosure__meta {
-  margin-inline-start: auto;
-  margin-inline-end: 2px;
-  font-family: var(--font-mono);
-  font-size: var(--text-figure);
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
-}
-
-.lnt-disclosure__panel {
-  overflow: hidden;
-}
-
+/* hidden is toggled imperatively by the ref effect (to skip the mount animation), not by a render-time prop. */
 .lnt-disclosure__panel[hidden] {
   display: none;
 }
-
-.lnt-disclosure__body {
-  padding: 0 4px 12px;
-  font-size: var(--text-body);
-  line-height: 1.6;
-  color: var(--muted-foreground);
-}
-
-@media (prefers-reduced-motion: reduce) {
-.lnt-disclosure__mark {
-    transition: none;
-  }
-}
-
