@@ -1,0 +1,28 @@
+{
+  "name": "@linteljs/tokens",
+  "version": "0.0.0",
+  "description": "The scales behind @linteljs/ui: colour roles, type, radius and the motion vocabulary, as CSS custom properties and as typed data.",
+  "license": "MIT",
+  "author": "Faran Ali",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./tokens.css": "./dist/tokens.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown && node --experimental-strip-types src/emit.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "tsdown": "catalog:",
+    "typescript": "catalog:"
+  }
+}

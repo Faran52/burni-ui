@@ -1,0 +1,364 @@
+/* Nothing prints a dash. Success is silence. Mono for every figure. */
+
+.lnt-table__scroll {
+  min-width: 0;
+  max-height: var(--lnt-table-max, none);
+  margin-inline: -4px;
+  overflow: auto;
+}
+
+.lnt-table {
+  width: 100%;
+  font-size: var(--text-body);
+  border-spacing: 0;
+  border-collapse: separate;
+}
+
+.lnt-table thead th {
+  position: relative;
+  padding: 7px 10px;
+  font-size: var(--text-figure);
+  font-weight: 500;
+  color: var(--faint);
+  text-align: start;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  white-space: nowrap;
+  box-shadow: inset 0 -1px 0 var(--border);
+}
+
+.lnt-table th[aria-sort] {
+  color: var(--foreground-2);
+}
+
+.lnt-table__scroll .lnt-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.lnt-table__scroll[data-scrolled-y] .lnt-table thead th {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.lnt-table td {
+  padding: 9px 10px;
+  vertical-align: middle;
+  color: var(--foreground-2);
+  border-block-end: 1px solid var(--hair);
+}
+
+.lnt-table tbody tr:last-child td {
+  border-block-end: 0;
+}
+
+.lnt-table tbody tr:not(:has(.lnt-table__empty, .lnt-table__first-load)):hover td {
+  background: var(--accent);
+}
+
+.lnt-table tbody tr:not(:has(.lnt-table__empty, .lnt-table__first-load)):hover td:first-child {
+  border-start-start-radius: var(--radius-md);
+  border-end-start-radius: var(--radius-md);
+}
+
+.lnt-table tbody tr:not(:has(.lnt-table__empty, .lnt-table__first-load)):hover td:last-child {
+  border-start-end-radius: var(--radius-md);
+  border-end-end-radius: var(--radius-md);
+}
+
+.lnt-table__subject {
+  color: var(--foreground);
+}
+
+.lnt-table [data-align="end"] {
+  text-align: end;
+}
+
+.lnt-table [data-figure] {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+}
+
+.lnt-table [data-literal] {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+}
+
+.lnt-table__sort {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.lnt-table__sort:hover {
+  color: var(--foreground-2);
+}
+
+.lnt-table__sort:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.lnt-table th[aria-sort] .lnt-table__sort {
+  color: var(--foreground-2);
+}
+
+.lnt-table__sort svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+
+.lnt-table th[aria-sort] .lnt-table__sort svg {
+  color: var(--primary);
+  opacity: 1;
+}
+
+.lnt-table th[aria-sort="descending"] .lnt-table__sort svg {
+  rotate: 180deg;
+}
+
+.lnt-table__status {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.lnt-table__status[data-tone="warn"] {
+  color: var(--warn);
+}
+
+.lnt-table__status[data-tone="error"] {
+  color: var(--destructive);
+}
+
+.lnt-table__status svg {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+
+.lnt-table__empty {
+  padding: 26px 10px;
+  font-size: var(--text-body);
+  color: var(--faint);
+  text-align: center;
+}
+
+.lnt-table tbody tr[hidden] {
+  display: none;
+}
+
+@property --lnt-row-open {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.lnt-table tbody tr[data-child] td {
+  padding-block: calc(9px * var(--lnt-row-open));
+  border-block-end-width: calc(1px * var(--lnt-row-open));
+}
+
+.lnt-table tbody tr[data-child] .lnt-table__cell {
+  display: block;
+  height: calc(1lh * var(--lnt-row-open));
+  overflow: hidden;
+  opacity: var(--lnt-row-open);
+}
+
+@keyframes lnt-row-in {
+from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.lnt-table tbody tr[data-arriving] {
+  animation: lnt-row-in 260ms var(--motion-ease) backwards;
+  animation-delay: calc(var(--lnt-row-i, 0) * 28ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+.lnt-table tbody tr[data-arriving] {
+    animation: none;
+  }
+}
+
+.lnt-table td.lnt-table__subject {
+  padding-inline-start: calc(10px + var(--lnt-row-depth, 0) * 17px);
+}
+
+.lnt-table tbody tr[data-depth="1"] {
+  --lnt-row-depth: 1;
+}
+
+.lnt-table tbody tr[data-depth="2"] {
+  --lnt-row-depth: 2;
+}
+
+.lnt-table tbody tr[data-depth]:not([data-depth="0"]) .lnt-table__subject {
+  color: var(--foreground-2);
+}
+
+.lnt-table__twisty {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  margin-inline-start: -3px;
+  margin-inline-end: 5px;
+  vertical-align: -2px;
+  color: var(--faint);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+  rotate: 0deg;
+  transition: rotate var(--motion-fast), color var(--motion-fast);
+}
+
+.lnt-table__twisty:hover {
+  color: var(--foreground-2);
+}
+
+.lnt-table__twisty:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lnt-table__twisty[aria-expanded="true"] {
+  rotate: 90deg;
+}
+
+.lnt-table__twisty svg {
+  width: 12px;
+  height: 12px;
+}
+
+.lnt-table__twisty[data-leaf] {
+  visibility: hidden;
+}
+
+.lnt-table[data-busy] tbody {
+  pointer-events: none;
+  opacity: .45;
+  transition: opacity 220ms;
+}
+
+.lnt-table__loading {
+  float: inline-end;
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  color: var(--faint);
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.lnt-table__first-load {
+  padding: 44px 10px;
+}
+
+.lnt-table__foot {
+  display: grid;
+  padding-block-start: 12px;
+  margin-block-start: 2px;
+  box-shadow: inset 0 1px 0 var(--hair);
+}
+
+.lnt-table[data-layout="fixed"] {
+  width: max-content;
+  min-width: 100%;
+  table-layout: fixed;
+}
+
+.lnt-table[data-layout="fixed"] td,
+.lnt-table[data-layout="fixed"] th {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lnt-table [data-frozen] {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+}
+
+.lnt-table thead [data-frozen] {
+  z-index: 2;
+}
+
+.lnt-table__scroll[data-scrolled] [data-frozen] {
+  background: color-mix(in oklab, var(--card) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.lnt-table__scroll[data-scrolled] [data-frozen]::after {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: 14px;
+  pointer-events: none;
+  content: "";
+  background: linear-gradient(to right, rgb(0 0 0 / .22), transparent);
+  translate: 100% 0;
+}
+
+.lnt-table__resize {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -5px;
+  z-index: 3;
+  width: 9px;
+  padding: 0;
+  touch-action: none;
+  cursor: col-resize;
+  background: none;
+  border: 0;
+}
+
+.lnt-table__resize::before {
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: 1px;
+  content: "";
+  background: var(--ring);
+  opacity: 0;
+  transition: opacity var(--motion-fast);
+}
+
+.lnt-table__resize:hover::before,
+.lnt-table__resize:focus-visible::before,
+.lnt-table[data-resizing] .lnt-table__resize[data-active]::before {
+  opacity: 1;
+}
+
+.lnt-table[data-resizing] {
+  cursor: col-resize;
+  user-select: none;
+}
+

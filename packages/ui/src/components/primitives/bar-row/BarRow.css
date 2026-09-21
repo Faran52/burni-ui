@@ -1,0 +1,83 @@
+/* One row form for everything ranked. */
+
+.lnt-bars {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(3.5rem, 1fr) max-content;
+  gap: 9px 12px;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.lnt-bars[data-trailing] {
+  grid-template-columns: minmax(0, max-content) minmax(3.5rem, 1fr) max-content max-content;
+}
+
+.lnt-bar {
+  display: contents;
+}
+
+.lnt-bar__label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-family: var(--font-mono);
+  font-size: var(--text-body);
+  color: var(--foreground);
+  white-space: nowrap;
+}
+
+.lnt-bar__track {
+  height: 6px;
+  overflow: hidden;
+  background: var(--sink-deep);
+  border-radius: 999px;
+  corner-shape: round;
+  box-shadow: var(--sink-edge);
+}
+
+.lnt-bar__fill {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 999px;
+  corner-shape: round;
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.lnt-bars:dir(rtl) .lnt-bar__fill {
+  transform-origin: right;
+}
+
+.lnt-bar__value,
+.lnt-bar__trailing {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.lnt-bar__trailing {
+  color: var(--faint);
+}
+
+.lnt-bar__label-cell {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.lnt-bar__qualifier {
+  flex: none;
+  font-family: var(--font-sans);
+  font-size: var(--text-eyebrow);
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+}
+

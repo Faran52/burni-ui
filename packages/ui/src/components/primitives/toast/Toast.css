@@ -1,0 +1,180 @@
+/* Reports something that already happened. Six positions from two axes. */
+
+.lnt-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.lnt-toast-stack {
+  position: fixed;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  pointer-events: none;
+}
+
+.lnt-toast-stack > * {
+  pointer-events: auto;
+}
+
+.lnt-toast-stack[data-position^="top"] {
+  top: 0;
+}
+
+.lnt-toast-stack[data-position^="bottom"] {
+  bottom: 0;
+  flex-direction: column-reverse;
+}
+
+.lnt-toast-stack[data-position$="start"] {
+  inset-inline-start: 0;
+  align-items: flex-start;
+}
+
+.lnt-toast-stack[data-position$="end"] {
+  inset-inline-end: 0;
+  align-items: flex-end;
+}
+
+.lnt-toast-stack[data-position$="center"] {
+  inset-inline: 0;
+  align-items: center;
+}
+
+.lnt-toast {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  width: max-content;
+  max-width: min(22rem, calc(100vw - 28px));
+  padding: 10px 10px 10px 12px;
+  font-size: var(--text-body);
+  color: var(--foreground-2);
+  background: color-mix(in oklab, var(--lnt-toast-tint, var(--card)) 62%, transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 
+    inset 0 1px 0 rgb(255 255 255 / .1),
+    inset 0 0 0 1px rgb(255 255 255 / .045),
+    0 10px 30px rgb(0 0 0 / .34);
+  backdrop-filter: blur(22px) saturate(190%);
+}
+
+.lnt-toast[data-tone="success"] {
+  --lnt-toast-tint: color-mix(in oklab, var(--ok) 26%, var(--card));
+}
+
+.lnt-toast[data-tone="warn"] {
+  --lnt-toast-tint: color-mix(in oklab, var(--warn) 26%, var(--card));
+}
+
+.lnt-toast[data-tone="error"] {
+  --lnt-toast-tint: color-mix(in oklab, var(--destructive) 26%, var(--card));
+}
+
+.lnt-toast__icon {
+  display: flex;
+  flex: none;
+  margin-block-start: 1px;
+  color: var(--faint);
+}
+
+.lnt-toast__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.lnt-toast[data-tone="success"] .lnt-toast__icon {
+  color: var(--ok);
+}
+
+.lnt-toast[data-tone="warn"]    .lnt-toast__icon {
+  color: var(--warn);
+}
+
+.lnt-toast[data-tone="error"]   .lnt-toast__icon {
+  color: var(--destructive);
+}
+
+.lnt-toast__body {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+
+.lnt-toast__text {
+  line-height: 1.45;
+  color: var(--foreground);
+}
+
+.lnt-toast__detail {
+  font-size: var(--text-figure);
+  color: var(--muted-foreground);
+}
+
+.lnt-toast__action {
+  justify-self: start;
+  padding: 0;
+  margin-block-start: 4px;
+  font: inherit;
+  font-size: var(--text-figure);
+  color: var(--primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.lnt-toast__action:hover {
+  text-decoration: underline;
+}
+
+.lnt-toast__action:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.lnt-toast__close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  margin: -2px -2px 0 0;
+  color: var(--faint);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.lnt-toast__close:hover {
+  color: var(--foreground);
+  background: rgb(255 255 255 / .08);
+}
+
+.lnt-toast__close:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
+}
+
+.lnt-toast__close svg {
+  width: 13px;
+  height: 13px;
+}
+
+[data-material="flat"] .lnt-toast {
+  background: var(--lnt-toast-tint, var(--popover));
+  box-shadow: inset 0 0 0 1px var(--raised), 0 10px 30px rgb(0 0 0 / .34);
+  backdrop-filter: none;
+}
+

@@ -1,0 +1,99 @@
+/* The content layer: a sheet of frost, not the slab a dialog gets. */
+
+.lnt-card {
+  position: relative;
+  min-width: 0;
+  padding: 16px;
+  background: color-mix(in oklab, var(--card) var(--card-frost, 62%), transparent);
+  border-radius: var(--radius-lg);
+  box-shadow: 
+    inset 0 1px 0 rgb(255 255 255 / .1),
+    inset 0 0 0 1px rgb(255 255 255 / .045),
+    0 1px 2px rgb(0 0 0 / .3),
+    0 6px 20px rgb(0 0 0 / .2);
+  backdrop-filter: blur(var(--card-blur, 22px)) saturate(190%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+.lnt-card {
+    background: var(--card);
+    backdrop-filter: none;
+  }
+}
+
+.lnt-card__title {
+  margin-bottom: 13px;
+  font-size: var(--text-eyebrow);
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.lnt-card[data-interactive] {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background var(--motion-fast) var(--motion-ease),
+             border-color var(--motion-fast) var(--motion-ease),
+             box-shadow var(--motion-fast) var(--motion-ease),
+             translate 90ms var(--motion-ease);
+}
+
+.lnt-card[data-interactive]:hover {
+  background: color-mix(in oklab, var(--popover) 72%, transparent);
+  box-shadow: 
+    inset 0 1px 0 rgb(255 255 255 / .15),
+    inset 0 0 0 1px rgb(255 255 255 / .07),
+    0 1px 2px rgb(0 0 0 / .34),
+    0 8px 26px rgb(0 0 0 / .26);
+}
+
+.lnt-card[data-interactive]:active {
+  background: color-mix(in oklab, var(--muted) 94%, transparent);
+  box-shadow: 
+    inset 0 1px 3px rgb(0 0 0 / .3),
+    inset 0 0 0 1px rgb(255 255 255 / .04);
+}
+
+.lnt-card[data-interactive]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lnt-card[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: .42;
+}
+
+.lnt-card__name {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--text-ui);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.lnt-card__note {
+  display: block;
+  font-size: var(--text-figure);
+  line-height: 1.5;
+  color: var(--faint);
+}
+
+[data-material="flat"] .lnt-card {
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--border);
+  backdrop-filter: none;
+}
+
+[data-material="flat"] .lnt-card[data-interactive]:hover {
+  background: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+
+[data-material="flat"] .lnt-card[data-interactive]:active {
+  background: var(--muted);
+  box-shadow: inset 0 0 0 1px var(--raised);
+}
+

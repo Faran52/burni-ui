@@ -1,0 +1,115 @@
+/* A recessed field. The recess comes from the control, not from the surface behind it. */
+
+.lnt-field {
+  display: grid;
+  gap: 5px;
+}
+
+.lnt-field__label {
+  font-size: var(--text-eyebrow);
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+}
+
+.lnt-input {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  background: var(--sink);
+  border-radius: var(--radius-md);
+  box-shadow: var(--sink-edge);
+  transition: box-shadow var(--motion-fast) var(--motion-ease);
+}
+
+.lnt-input[data-size="sm"] {
+  height: 28px;
+  padding-inline: 9px;
+}
+
+.lnt-input[data-size="md"] {
+  height: 36px;
+  padding-inline: 11px;
+}
+
+.lnt-input:focus-within {
+  box-shadow: var(--sink-edge), inset 0 0 0 1px var(--ring),
+              0 0 0 2px color-mix(in oklab, var(--ring) 40%, transparent);
+}
+
+.lnt-input[data-invalid="true"] {
+  box-shadow: var(--sink-edge), inset 0 0 0 1px var(--destructive);
+}
+
+.lnt-input[data-invalid="true"]:focus-within {
+  box-shadow: var(--sink-edge), inset 0 0 0 1px var(--destructive),
+              0 0 0 2px color-mix(in oklab, var(--destructive) 40%, transparent);
+}
+
+.lnt-input[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: .5;
+}
+
+.lnt-input__control {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-body);
+  color: var(--foreground);
+  outline: 0;
+  background: none;
+  border: 0;
+}
+
+.lnt-input__control::placeholder {
+  color: var(--dim);
+}
+
+.lnt-input__control[data-literal="true"] {
+  font-family: var(--font-mono);
+  font-size: var(--text-figure);
+}
+
+.lnt-input__mark {
+  display: flex;
+  flex: none;
+  color: var(--faint);
+}
+
+.lnt-input__mark svg {
+  width: 13px;
+  height: 13px;
+}
+
+.lnt-input__clear {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  color: var(--faint);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.lnt-input__clear:hover {
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+.lnt-input__clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+.lnt-field__hint {
+  font-size: var(--text-figure);
+  color: var(--faint);
+}
+
+.lnt-field__hint[data-tone="error"] {
+  color: var(--destructive);
+}
+

@@ -1,0 +1,208 @@
+/* Four variants over one raised surface. The accent is mixed toward the surface ramp so one edge treatment serves a dark fill and a saturated one. */
+
+.lnt-button {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 0;
+  border-radius: var(--radius-md);
+  transition: 
+    background var(--motion-fast) var(--motion-ease),
+    box-shadow  var(--motion-fast) var(--motion-ease),
+    translate   90ms var(--motion-ease);
+}
+
+.lnt-button[data-size="sm"] {
+  height: 28px;
+  padding-inline: 10px;
+  font-size: var(--text-body);
+}
+
+.lnt-button[data-size="md"] {
+  height: 36px;
+  padding-inline: 14px;
+  font-size: var(--text-ui);
+}
+
+.lnt-button[data-variant="subtle"],
+.lnt-button[data-variant="primary"],
+.lnt-button[data-variant="destructive"],
+.lnt-button[data-variant="ghost"]:hover {
+  box-shadow: 
+    inset 0 1px 0 rgb(255 255 255 / .13),
+    inset 0 -1px 0 rgb(0 0 0 / .24),
+    inset 0 0 0 1px rgb(255 255 255 / .07),
+    0 1px 1px rgb(0 0 0 / .4),
+    0 2px 6px rgb(0 0 0 / .22);
+}
+
+.lnt-button:active {
+  translate: 0 1px;
+}
+
+.lnt-button[data-variant="subtle"]:active,
+.lnt-button[data-variant="primary"]:active,
+.lnt-button[data-variant="destructive"]:active,
+.lnt-button[data-variant="ghost"]:active {
+  box-shadow: 
+    inset 0 1px 3px rgb(0 0 0 / .38),
+    inset 0 0 0 1px rgb(255 255 255 / .05),
+    0 1px 1px rgb(0 0 0 / .25);
+}
+
+.lnt-button[data-variant="subtle"] {
+  color: var(--foreground);
+  background: linear-gradient(var(--accent), var(--muted));
+}
+
+.lnt-button[data-variant="subtle"]:hover {
+  background: linear-gradient(
+    color-mix(in oklab, var(--accent) 80%, #fff), var(--accent));
+}
+
+.lnt-button[data-variant="primary"] {
+  color: var(--foreground);
+  background: linear-gradient(
+    color-mix(in oklab, var(--primary) 78%, var(--accent)),
+    color-mix(in oklab, var(--primary) 72%, var(--recess)));
+}
+
+.lnt-button[data-variant="primary"]:hover {
+  background: linear-gradient(
+    color-mix(in oklab, var(--primary) 88%, var(--accent)),
+    color-mix(in oklab, var(--primary) 80%, var(--recess)));
+}
+
+.lnt-button[data-variant="destructive"] {
+  color: var(--foreground);
+  background: linear-gradient(
+    color-mix(in oklab, var(--destructive) 74%, var(--accent)),
+    color-mix(in oklab, var(--destructive) 68%, var(--recess)));
+}
+
+.lnt-button[data-variant="destructive"]:hover {
+  background: linear-gradient(
+    color-mix(in oklab, var(--destructive) 84%, var(--accent)),
+    color-mix(in oklab, var(--destructive) 76%, var(--recess)));
+}
+
+.lnt-button[data-variant="ghost"] {
+  color: var(--muted-foreground);
+  background: none;
+}
+
+.lnt-button[data-variant="ghost"]:hover {
+  color: var(--foreground);
+  background: linear-gradient(var(--accent), var(--muted));
+}
+
+.lnt-button[data-variant="ghost"]:active {
+  background: var(--muted);
+}
+
+.lnt-button[data-variant="ghost"][data-tone="destructive"] {
+  color: var(--destructive);
+}
+
+.lnt-button[data-variant="ghost"][data-tone="destructive"]:hover {
+  color: color-mix(in oklab, var(--destructive) 80%, #fff);
+  background: color-mix(in oklab, var(--destructive) 16%, transparent);
+}
+
+.lnt-button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.lnt-button[aria-disabled="true"] {
+  pointer-events: none;
+  opacity: .55;
+}
+
+.lnt-button > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}
+
+.lnt-button[data-size="sm"] .lnt-spinner {
+  --lnt-spinner-size: 12px;
+  --lnt-spinner-stroke: 1.5px;
+}
+
+.lnt-button[data-size="md"] .lnt-spinner {
+  --lnt-spinner-size: 14px;
+  --lnt-spinner-stroke: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+.lnt-button {
+    transition: none;
+  }
+}
+
+[data-material="flat"] .lnt-button[data-variant="subtle"],
+[data-material="flat"] .lnt-button[data-variant="primary"],
+[data-material="flat"] .lnt-button[data-variant="destructive"],
+[data-material="flat"] .lnt-button[data-variant="ghost"]:hover {
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+[data-material="flat"] .lnt-button:active {
+  translate: 0;
+}
+
+[data-material="flat"] .lnt-button[data-variant="subtle"] {
+  background: var(--muted);
+}
+
+[data-material="flat"] .lnt-button[data-variant="subtle"]:hover {
+  background: var(--accent);
+}
+
+[data-material="flat"] .lnt-button[data-variant="subtle"]:active {
+  background: var(--recess);
+}
+
+[data-material="flat"] .lnt-button[data-variant="primary"] {
+  color: var(--primary-foreground);
+  background: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff);
+}
+
+[data-material="flat"] .lnt-button[data-variant="primary"]:hover {
+  background: color-mix(in oklab, var(--primary) 86%, #fff);
+}
+
+[data-material="flat"] .lnt-button[data-variant="primary"]:active {
+  background: color-mix(in oklab, var(--primary) 86%, #000);
+}
+
+[data-material="flat"] .lnt-button[data-variant="destructive"] {
+  color: #fff;
+  background: var(--destructive);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--destructive) 70%, #fff);
+}
+
+[data-material="flat"] .lnt-button[data-variant="destructive"]:hover {
+  background: color-mix(in oklab, var(--destructive) 86%, #fff);
+}
+
+[data-material="flat"] .lnt-button[data-variant="destructive"]:active {
+  background: color-mix(in oklab, var(--destructive) 86%, #000);
+}
+
+[data-material="flat"] .lnt-button[data-variant="ghost"]:hover {
+  background: var(--accent);
+}
+
+[data-material="flat"] .lnt-button[data-variant="ghost"]:active {
+  background: var(--muted);
+}
+

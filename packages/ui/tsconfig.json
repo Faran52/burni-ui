@@ -1,0 +1,30 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@types": [
+        "./src/types.ts"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
+      ],
+      "@internal/*": [
+        "./src/components/internal/*"
+      ],
+      "@primitives/*": [
+        "./src/components/primitives/*"
+      ],
+      "@composites/*": [
+        "./src/components/composites/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "scripts"
+  ]
+}
