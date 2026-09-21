@@ -1,17 +1,25 @@
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { flipRows } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
+import { flattenRows } from './partials/flattenRows.ts';
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
-import { styles } from './Table.stylex.ts';
+import { useColumnResize } from './partials/useColumnResize.ts';
+import { scrollMarker, styles } from './Table.stylex.ts';
 
 import type { PassthroughProps } from '@types';
 import type { CSSProperties, ReactNode } from 'react';
 
 export type SortDirection = 'ascending' | 'descending';
+
+export type CellVariant = 'figure' | 'literal';
 
 export interface SortState {
   readonly key: string;
@@ -24,8 +32,12 @@ export interface Column<Row> {
   // Figures right-align so digits line up down the column.
   readonly align?: 'start' | 'end' | undefined;
   readonly sortable?: boolean | undefined;
+  // Mono and tabular. Declared by the column rather than marked up by whatever `render` returns,
+  // so a figure is a figure whichever caller draws it.
+  readonly variant?: CellVariant | undefined;
   // Required by resizing and by virtualisation, both of which need `layout: 'fixed'`.
   readonly width?: string | undefined;
+  readonly resizable?: boolean | undefined;
   readonly frozen?: boolean | undefined;
   // Return `undefined` to print nothing. Never a dash.
   readonly render: (row: Row) => ReactNode;
@@ -41,8 +53,32 @@ export interface TableProps<Row> extends PassthroughProps {
   // Omit it and no head is a button.
   readonly onSort?: ((key: string) => void)
     | undefined;
+  /**
+   * Pass it and rows nest. Children are drawn as siblings one level deeper, which is what keeps
+   * every level on the same column grid: a nested table has its own widths and lines up with
+   * nothing.
+   */
+  readonly getChildren?: ((row: Row) => readonly Row[] | undefined)
+    | undefined;
+  // Controlled, like everything else here. Absent means every row is collapsed.
+  readonly expanded?: ReadonlySet<string> | undefined;
+  readonly onExpandedChange?: ((key: string, open: boolean) => void)
+    | undefined;
+  // Names the twisty, so a screen reader hears which row it opens rather than "expand".
+  readonly expandLabel?: ((row: Row) => string)
+    | undefined;
+  /**
+   * Reports the dragged width; the caller feeds it back as `Column.width`, the same shape sorting
+   * has. Needs `layout: 'fixed'`, because `table-layout: auto` rescales every declared width and
+   * silently undoes the drag.
+   */
+  readonly onColumnResize?: ((key: string, width: number) => void)
+    | undefined;
+  readonly resizeLabel?: ((column: Column<Row>) => string)
+    | undefined;
   // A refetch: dims the rows, spinner in the head, nothing unmounts. Not the same as `loading`.
   readonly busy?: boolean | undefined;
+  readonly busyLabel?: string | undefined;
   // A first load: there is nothing to show yet, so this replaces the body with a Loader.
   readonly loading?: ReactNode | undefined;
   // Shown in place of rows. Says what was looked for, never "no data".
@@ -58,13 +94,22 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+const NONE: ReadonlySet<string> = new Set();
+
 export const Table = <Row,>({
   columns,
   rows,
   rowKey,
   sort,
   onSort,
+  getChildren,
+  expanded = NONE,
+  onExpandedChange,
+  expandLabel,
+  onColumnResize,
+  resizeLabel,
   busy = false,
+  busyLabel,
   loading,
   empty,
   layout = 'auto',
@@ -77,7 +122,20 @@ export const Table = <Row,>({
   const scrollRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef<readonly string[]>([]);
 
-  const keys = rows.map(rowKey);
+  const nested = getChildren !== undefined;
+  const flat = useMemo(() => {
+    return flattenRows({
+      rows,
+      rowKey,
+      getChildren,
+      expanded,
+    });
+  }, [expanded, getChildren, rowKey, rows]);
+
+  const keys = flat.map((entry) => {
+    return entry.key;
+  });
+  const { resizing, start } = useColumnResize(onColumnResize);
 
   useEffect(() => {
     const before = previousRef.current;
@@ -103,15 +161,20 @@ export const Table = <Row,>({
     }
   }, [rows]);
 
-  const tableProps = stylex.props(styles.table, layout === 'fixed' && styles.fixedLayout);
+  const tableProps = stylex.props(
+    styles.table,
+    layout === 'fixed' && styles.fixedLayout,
+    resizing !== undefined && styles.resizing,
+  );
   const footProps = stylex.props(styles.foot);
-  const scrollProps = stylex.props(styles.scroll);
+  const scrollProps = stylex.props(scrollMarker, styles.scroll);
 
   const table = (
     <table
       {...tableProps}
       className={cx('lnt-table', tableProps.className, className)}
       data-busy={busy || undefined}
+      data-resizing={resizing === undefined ? undefined : ''}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       {...passthrough(rest)}
     >
@@ -119,14 +182,27 @@ export const Table = <Row,>({
         columns={columns}
         sort={sort}
         onSort={onSort}
+        resizable={onColumnResize !== undefined}
+        resizing={resizing}
+        onResizeStart={start}
+        resizeLabel={resizeLabel ?? (() => {
+          return 'Resize column';
+        })}
         sticky={maxHeight !== undefined}
+        busy={busy}
+        busyLabel={busyLabel}
         layout={layout}
       />
       <TableBody
         ref={bodyRef}
         columns={columns}
-        rows={rows}
-        rowKey={rowKey}
+        rows={flat}
+        expanded={expanded}
+        onToggle={onExpandedChange}
+        expandLabel={expandLabel ?? (() => {
+          return 'Show rows';
+        })}
+        nested={nested}
         loading={loading}
         empty={empty}
         busy={busy}
@@ -159,7 +235,8 @@ export const Table = <Row,>({
           '--lnt-table-max': maxHeight,
         } as CSSProperties}
         onScroll={(event) => {
-        // A sticky fill is earned by overlap; worn without one it reads as a patch.
+          // A sticky fill is earned by overlap; worn without one it reads as a patch. Toggled on
+          // the element rather than held in state, so a scroll frame re-renders nothing.
           const el = event.currentTarget;
 
           el.toggleAttribute('data-scrolled', el.scrollLeft > 0);

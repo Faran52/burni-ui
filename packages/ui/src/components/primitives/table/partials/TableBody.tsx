@@ -1,38 +1,140 @@
+import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/tokens';
 import * as stylex from '@stylexjs/stylex';
+import { useEffect, useRef } from 'react';
 
+import { travel } from '@utils/motionUtils.ts';
 import { cx } from '@utils/propsUtils.ts';
 
-import { rowMarker, styles } from '../Table.stylex.ts';
+import { Icon } from '@internal/icons/Icon.tsx';
+import { reset } from '@internal/reset/Reset.stylex.ts';
+
+import {
+  rowMarker,
+  styles,
+  vars,
+} from '../Table.stylex.ts';
 
 import type {
   CSSProperties,
   ReactNode,
-  Ref,
+  RefObject,
 } from 'react';
 import type { Column } from '../Table.tsx';
+import type { FlatRow } from './flattenRows.ts';
 
 export interface TableBodyProps<Row> {
-  readonly ref: Ref<HTMLTableSectionElement>;
+  readonly ref: RefObject<HTMLTableSectionElement | null>;
   readonly columns: readonly Column<Row>[];
-  readonly rows: readonly Row[];
-  readonly rowKey: (row: Row) => string;
+  readonly rows: readonly FlatRow<Row>[];
+  readonly expanded: ReadonlySet<string>;
+  readonly onToggle: ((key: string, open: boolean) => void)
+    | undefined;
+  readonly expandLabel: (row: Row) => string;
+  readonly nested: boolean;
   readonly loading: ReactNode | undefined;
   readonly empty: ReactNode | undefined;
   readonly busy: boolean;
   readonly layout: 'auto' | 'fixed';
 }
 
+interface TwistyProps {
+  readonly leaf: boolean;
+  readonly open: boolean;
+  readonly label: string;
+  readonly onToggle: (() => void)
+    | undefined;
+}
+
+const VARIANT = {
+  figure: styles.figure,
+  literal: styles.literal,
+} as const;
+
+const Twisty = ({
+  leaf,
+  open,
+  label,
+  onToggle,
+}: TwistyProps): ReactNode => {
+  const props = stylex.props(
+    reset.bareButton,
+    reset.focusRing,
+    styles.twisty,
+    leaf && styles.twistyLeaf,
+  );
+
+  return (
+    <button
+      type="button"
+      aria-expanded={leaf ? undefined : open}
+      aria-label={leaf ? undefined : label}
+      aria-hidden={leaf || undefined}
+      tabIndex={leaf ? -1 : undefined}
+      data-leaf={leaf ? '' : undefined}
+      onClick={leaf ? undefined : onToggle}
+      {...props}
+      className={cx('lnt-table__twisty', props.className)}
+    >
+      {!leaf && <Icon name="chevronRight" />}
+    </button>
+  );
+};
+
 export const TableBody = <Row,>({
   ref,
   columns,
   rows,
-  rowKey,
+  expanded,
+  onToggle,
+  expandLabel,
+  nested,
   loading,
   empty,
   busy,
   layout,
 }: TableBodyProps<Row>): ReactNode => {
   const bodyProps = stylex.props(busy && styles.busyBody);
+  const openRef = useRef(new Map<string, boolean>());
+
+  // Each child springs its own height, staggered in reading order opening and in reverse closing,
+  // so a list peels away from the row that owns it rather than all of it landing at once.
+  useEffect(() => {
+    const body = ref.current;
+
+    if (body === null) {
+      return;
+    }
+
+    const seen = openRef.current;
+    const changed = rows.filter((entry) => {
+      return entry.parent !== undefined && seen.get(entry.key) !== entry.open;
+    });
+
+    for (const entry of rows) {
+      seen.set(entry.key, entry.open);
+    }
+
+    const opening = changed.filter((entry) => {
+      return entry.open;
+    });
+    const closing = changed.filter((entry) => {
+      return !entry.open;
+    }).reverse();
+
+    for (const [index, entry] of [...opening, ...closing].entries()) {
+      const element = body.querySelector<HTMLTableRowElement>(`[data-key="${entry.key}"]`);
+
+      if (element !== null) {
+        travel(element, {
+          reference: vars['--lnt-row-open'],
+          attribute: 'data-open',
+          open: entry.open,
+          spring: COLLAPSE,
+          delay: index * STAGGER,
+        });
+      }
+    }
+  }, [ref, rows]);
 
   if (loading !== undefined) {
     const firstLoadProps = stylex.props(styles.firstLoad);
@@ -73,38 +175,70 @@ export const TableBody = <Row,>({
 
   return (
     <tbody ref={ref} {...bodyProps}>
-      {rows.map((row, index) => {
+      {rows.map((entry, index) => {
         const isLast = index === rows.length - 1;
-        const rowProps = stylex.props(styles.row, rowMarker);
+        const child = entry.parent !== undefined;
+        const rowProps = stylex.props(styles.row, rowMarker, child && styles.openable);
 
         return (
           <tr
-            key={rowKey(row)}
+            key={entry.key}
             data-arriving
+            data-key={entry.key}
+            data-depth={nested ? entry.depth : undefined}
+            data-open={child && entry.open ? '' : undefined}
             {...rowProps}
-            style={{ '--lnt-row-i': index } as CSSProperties}
+            style={{
+              '--lnt-row-i': index,
+              '--lnt-row-depth': entry.depth,
+            } as CSSProperties}
           >
             {columns.map((column, cell) => {
+              const subject = cell === 0;
               const cellProps = stylex.props(
                 styles.cell,
-                cell === 0 && styles.cellFirst,
+                subject && styles.cellFirst,
                 cell === columns.length - 1 && styles.cellLast,
                 isLast && styles.cellNoBorder,
-                cell === 0 && styles.subject,
+                subject && styles.subject,
+                subject && entry.depth > 0 && styles.subjectNested,
+                column.variant !== undefined && VARIANT[column.variant],
                 column.align === 'end' && styles.alignEnd,
                 layout === 'fixed' && styles.fixedCell,
                 column.frozen === true && styles.frozenCell,
+                child && styles.childCell,
               );
+              const boxProps = stylex.props(styles.childBox);
 
               return (
                 <td
                   key={column.key}
                   {...cellProps}
-                  className={cx(cell === 0 && 'lnt-table__subject', cellProps.className)}
+                  className={cx(subject && 'lnt-table__subject', cellProps.className)}
                   data-align={column.align}
                   data-frozen={column.frozen === true ? '' : undefined}
                 >
-                  {column.render(row)}
+                  {subject && nested && (
+                    <Twisty
+                      leaf={!entry.hasChildren}
+                      open={expanded.has(entry.key)}
+                      label={expandLabel(entry.row)}
+                      onToggle={onToggle === undefined
+                        ? undefined
+                        : () => {
+                            onToggle(entry.key, !expanded.has(entry.key));
+                          }}
+                    />
+                  )}
+                  {/* The box is what has a height to animate. A `<td>` does not, and a `<tr>`
+                      does not either, which is the whole reason for the extra element. */}
+                  {child
+                    ? (
+                        <span {...boxProps} className={cx('lnt-table__cell', boxProps.className)}>
+                          {column.render(entry.row)}
+                        </span>
+                      )
+                    : column.render(entry.row)}
                 </td>
               );
             })}

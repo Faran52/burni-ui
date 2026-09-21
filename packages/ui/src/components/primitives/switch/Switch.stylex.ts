@@ -17,22 +17,35 @@ export const styles = stylex.create({
     flex: 'none',
     width: '52px',
     height: '24px',
-    backgroundColor: 'var(--sink)',
     borderRadius: '999px',
-    boxShadow: 'var(--sink-edge)',
     transition: {
       'default': 'background-color var(--motion-state)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     outlineOffset: '2px',
   },
-  trackChecked: {
-    [vars['--lnt-switch-x']]: '20px',
-    backgroundColor: 'var(--primary)',
-    boxShadow: 'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12)',
+  // Keyed off the attribute rather than a second class, because the travel animation measures
+  // both ends by flipping it, and a class it cannot toggle would leave it with one end.
+  checkable: {
+    [vars['--lnt-switch-x']]: {
+      'default': '0px',
+      ':is([data-checked])': '20px',
+    },
+    backgroundColor: {
+      'default': 'var(--sink)',
+      ':is([data-checked])': 'var(--primary)',
+    },
+    boxShadow: {
+      'default': 'var(--sink-edge)',
+      ':is([data-checked])':
+        'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12)',
+    },
   },
   trackCheckedFlat: {
-    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
+    boxShadow: {
+      'default': 'var(--sink-edge)',
+      ':is([data-checked])': 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
+    },
   },
   trackDisabled: {
     pointerEvents: 'none',

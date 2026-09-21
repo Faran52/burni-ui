@@ -9,10 +9,21 @@ import {
 } from '@linteljs/tokens';
 import { animate } from 'motion';
 
+import type { Spring } from '@linteljs/tokens';
 import type { Axis } from '@types';
 
 type Dimension = 'width' | 'height';
 type Running = ReturnType<typeof animate>;
+
+export interface Travel {
+  // The `var(--name)` StyleX hands back for the registered property being sprung.
+  readonly reference: string;
+  // The attribute the stylesheet keys both resting values off.
+  readonly attribute: string;
+  readonly open: boolean;
+  readonly spring?: Spring | undefined;
+  readonly delay?: number | undefined;
+}
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -247,33 +258,62 @@ export const squashThumb = (track: HTMLElement | null, pressed: boolean): void =
 };
 
 /**
- * Pin the start before asking for the end.
+ * Ask CSS for both ends, then travel between them.
  *
- * The state attribute has already flipped by the time this runs, so the stylesheet is answering
- * with the target and there is nothing left to travel. The old value is captured first, the inline
- * override cleared so CSS can say what the new one is, and the old value put back for the spring
- * to leave from. The inline value is left in place: it always equals what CSS would compute, and
- * the next change clears it before reading, so removing it would only add a race.
+ * React has already applied the new state by the time an effect runs, so reading the element
+ * gives the target twice and there is nothing left to animate. Both ends are measured instead:
+ * the attribute is flipped back to read where the element was, forward to read where it is going,
+ * and the start pinned inline for the spring to leave from. The numbers stay in the stylesheet,
+ * which is the point. CSS owns every resting state and this only animates between them, so an
+ * element is correct before any of this runs and after it is skipped.
  */
-export const travel = (element: HTMLElement, reference: string): void => {
+/**
+ * Handed back to the stylesheet once it lands, so a later render is not fighting an inline value
+ * that outlived the animation which wrote it. A stopped animation rejects, and the winner clears
+ * the property itself, so there is nothing to do on that path.
+ */
+const release = async (element: HTMLElement, property: string, anim: Running): Promise<void> => {
+  try {
+    await anim.finished;
+  }
+  catch {
+    return;
+  }
+
+  element.style.removeProperty(property);
+};
+
+export const travel = (element: HTMLElement, {
+  reference,
+  attribute,
+  open,
+  spring = RELEASE,
+  delay = 0,
+}: Travel): void => {
   // StyleX hands back `var(--name)`, and both getComputedStyle and animate want the bare name.
   const property = reference.replace(/^var\(|\)$/g, '');
   const read = (): string => {
-    return getComputedStyle(element).getPropertyValue(property).trim() || '0px';
+    return getComputedStyle(element).getPropertyValue(property).trim();
   };
+
+  element.style.removeProperty(property);
+  element.toggleAttribute(attribute, !open);
 
   const from = read();
 
-  element.style.removeProperty(property);
+  element.toggleAttribute(attribute, open);
 
   const to = read();
 
-  if (prefersReducedMotion()) {
+  if (prefersReducedMotion() || from === to) {
     return;
   }
 
   element.style.setProperty(property, from);
-  void animate(element, { [property]: to }, RELEASE);
+  void release(element, property, animate(element, { [property]: to }, {
+    ...spring,
+    delay,
+  }));
 };
 
 // The rail and the fill move together because they are two halves of one bar.

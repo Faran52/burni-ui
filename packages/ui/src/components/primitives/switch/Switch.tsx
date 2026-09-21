@@ -43,7 +43,11 @@ export const Switch: FC<SwitchProps> = ({
 
   useEffect(() => {
     if (ref.current !== null && previousRef.current !== checked) {
-      travel(ref.current, vars['--lnt-switch-x']);
+      travel(ref.current, {
+        reference: vars['--lnt-switch-x'],
+        attribute: 'data-checked',
+        open: checked,
+      });
     }
 
     previousRef.current = checked;
@@ -53,8 +57,8 @@ export const Switch: FC<SwitchProps> = ({
     reset.bareButton,
     reset.focusRing,
     styles.track,
-    checked && styles.trackChecked,
-    checked && flat && styles.trackCheckedFlat,
+    styles.checkable,
+    flat && styles.trackCheckedFlat,
     (busy || reason !== undefined) && styles.trackDisabled,
   );
   const thumbProps = stylex.props(styles.thumb, checked && styles.thumbChecked);
@@ -67,6 +71,7 @@ export const Switch: FC<SwitchProps> = ({
       type="button"
       role="switch"
       aria-checked={checked}
+      data-checked={checked ? '' : undefined}
       aria-label={showLabel ? undefined : label}
       aria-disabled={busy || reason !== undefined || undefined}
       onPointerDown={() => {
