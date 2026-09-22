@@ -147,6 +147,11 @@ export {
 } from './link-overlay/LinkOverlay.tsx';
 
 export {
+  type ListboxProps,
+  Listbox,
+} from './listbox/Listbox.tsx';
+
+export {
   type MaterialProps,
   type MaterialTier,
   Material,

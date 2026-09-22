@@ -151,6 +151,10 @@ export {
 } from './components/primitives/link-overlay/LinkOverlay.stylex.ts';
 
 export {
+  styles as listboxStyles,
+} from './components/primitives/listbox/Listbox.stylex.ts';
+
+export {
   styles as materialStyles,
 } from './components/primitives/material/Material.stylex.ts';
 

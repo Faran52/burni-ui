@@ -1,0 +1,158 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Listbox } from './Listbox.tsx';
+
+const options = [
+  {
+    value: 'opus',
+    label: 'Opus',
+    group: 'Anthropic',
+  },
+  {
+    value: 'sonnet',
+    label: 'Sonnet',
+    group: 'Anthropic',
+  },
+  {
+    value: 'haiku',
+    label: 'Haiku',
+    group: 'Anthropic',
+    disabled: true,
+  },
+];
+
+describe('Listbox', () => {
+  it('is a listbox named by its label', () => {
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+      />,
+    );
+
+    expect(screen.getByRole('listbox', { name: 'Models' })).not.toBeNull();
+  });
+
+  it('reports the option a reader chose', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={onValueChange}
+        label="Models"
+      />,
+    );
+    await user.click(screen.getByRole('option', { name: 'Sonnet' }));
+
+    expect(onValueChange).toHaveBeenCalledWith(['sonnet']);
+  });
+
+  it('keeps the one already chosen when the mode allows many', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={['opus']}
+        onValueChange={onValueChange}
+        label="Models"
+        selectionMode="multiple"
+      />,
+    );
+    await user.click(screen.getByRole('option', { name: 'Sonnet' }));
+
+    expect(onValueChange).toHaveBeenCalledWith(['opus', 'sonnet']);
+  });
+
+  it('replaces the one already chosen when only one may be', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={['opus']}
+        onValueChange={onValueChange}
+        label="Models"
+      />,
+    );
+    await user.click(screen.getByRole('option', { name: 'Sonnet' }));
+
+    expect(onValueChange).toHaveBeenCalledWith(['sonnet']);
+  });
+
+  it('marks the chosen option as selected, which is what a reader is told', () => {
+    render(
+      <Listbox
+        options={options}
+        value={['opus']}
+        onValueChange={vi.fn()}
+        label="Models"
+      />,
+    );
+
+    expect(screen.getByRole('option', { name: 'Opus' }).getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('wraps a run of options in the group they carry', () => {
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+      />,
+    );
+
+    expect(screen.getByRole('group', { name: 'Anthropic' })).not.toBeNull();
+  });
+
+  it('will not choose an option that was disabled', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={onValueChange}
+        label="Models"
+      />,
+    );
+    await user.click(screen.getByRole('option', { name: 'Haiku' }));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('walks the options with an arrow, which the role promises', async () => {
+    const user = userEvent.setup();
+    const onHighlightChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+        onHighlightChange={onHighlightChange}
+      />,
+    );
+    await user.click(screen.getByRole('option', { name: 'Opus' }));
+    await user.keyboard('{ArrowDown}');
+
+    expect(onHighlightChange).toHaveBeenLastCalledWith('sonnet');
+  });
+});
