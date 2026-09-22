@@ -18,7 +18,7 @@ import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import { Icon } from '@internal';
 
-import type { RowWindow } from '@hooks/useRowWindow.ts';
+import type { Windowed } from '@hooks/useWindow.ts';
 import type { FlatRow } from '@linteljs/ui';
 import type { ReactNode, RefObject } from 'react';
 import type { Column } from '../Table.tsx';
@@ -36,7 +36,7 @@ export interface TableBodyProps<Row> {
   readonly empty: ReactNode | undefined;
   readonly busy: boolean;
   readonly layout: 'auto' | 'fixed';
-  readonly window: RowWindow;
+  readonly window: Windowed;
   // Rows the caller has, plus the ones it has said exist but has not fetched.
   readonly total: number;
   readonly held: number;

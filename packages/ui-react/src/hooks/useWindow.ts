@@ -1,0 +1,69 @@
+import { useVirtualizer } from '@tanstack/react-virtual';
+import { useState } from 'react';
+
+import type { VirtualItem } from '@tanstack/react-virtual';
+
+export interface Windowed {
+  readonly items: readonly VirtualItem[];
+  // False until the scroller exists and the window has settled on something to draw. A caller
+  // reading it as `enabled` draws a window over a box that has not been measured.
+  readonly active: boolean;
+  readonly total: number;
+  // The indexes the window is asking for, which is how a paged caller knows what to fetch.
+  readonly start: number;
+  readonly reach: number;
+  // Spacer measures, for a layout that cannot position its own children.
+  readonly before: number;
+  readonly after: number;
+  readonly measure: (node: Element | null) => void;
+  readonly setScrollNode: (node: HTMLElement | null) => void;
+  readonly scrollToIndex: (index: number) => void;
+}
+
+const OVERSCAN = 8;
+
+export const useWindow = (
+  keys: readonly string[],
+  estimate: number,
+  enabled: boolean,
+): Windowed => {
+  // State, not a ref: the virtualizer has to re-read the scroller on the render it attaches.
+  const [node, setNode] = useState<HTMLElement | null>(null);
+
+  const virtualizer = useVirtualizer({
+    count: keys.length,
+    getScrollElement: () => {
+      return node;
+    },
+    estimateSize: () => {
+      return estimate;
+    },
+    getItemKey: (index) => {
+      return keys[index] ?? index;
+    },
+    overscan: OVERSCAN,
+    enabled,
+  });
+
+  const items = virtualizer.getVirtualItems();
+  const last = items.at(-1);
+  const total = virtualizer.getTotalSize();
+
+  return {
+    items,
+    active: enabled && node !== null && items.length > 0,
+    total,
+    start: items[0]?.index ?? -1,
+    reach: last?.index ?? -1,
+    before: items[0]?.start ?? 0,
+    after: last === undefined ? 0 : total - last.end,
+    measure: virtualizer.measureElement,
+    setScrollNode: setNode,
+    scrollToIndex: (index) => {
+      virtualizer.scrollToIndex(index, {
+        align: 'center',
+        behavior: 'auto',
+      });
+    },
+  };
+};

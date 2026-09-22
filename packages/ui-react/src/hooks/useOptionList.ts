@@ -1,14 +1,11 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
-import {
-  useCallback,
-  useMemo,
-  useState,
-} from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { groupBoundaries } from '@utils/listUtils.tsx';
 
+import { useWindow } from '@hooks/useWindow.ts';
+
+import type { Windowed } from '@hooks/useWindow.ts';
 import type { ListOption } from '@internal';
-import type { Virtualizer } from '@tanstack/react-virtual';
 import type { ScrollToIndexDetails } from '@zag-js/select';
 
 interface GroupRow {
@@ -27,22 +24,14 @@ export type OptionRow = GroupRow | ItemRow;
 
 export interface OptionList {
   readonly rows: readonly OptionRow[];
-  // False for a list short enough to draw whole, which is nearly all of them.
-  readonly active: boolean;
-  readonly virtualizer: Virtualizer<HTMLElement, Element>;
-  readonly setScrollNode: (node: HTMLElement | null) => void;
+  readonly window: Windowed;
   readonly scrollToIndex: (details: ScrollToIndexDetails) => void;
 }
 
 // A row with an icon and a detail line is taller, and measureElement corrects it on first paint.
 const ROW_ESTIMATE = 32;
 
-const OVERSCAN = 8;
-
 export const useOptionList = (options: readonly ListOption[], enabled: boolean): OptionList => {
-  // State, not a ref: the virtualizer has to re-read the scroller on the render it attaches.
-  const [node, setNode] = useState<HTMLElement | null>(null);
-
   const rows = useMemo<readonly OptionRow[]>(() => {
     return groupBoundaries(options).flatMap(({
       item,
@@ -71,6 +60,12 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     });
   }, [options]);
 
+  const keys = useMemo(() => {
+    return rows.map((row) => {
+      return row.key;
+    });
+  }, [rows]);
+
   // The machine counts options; the list counts rows, because a group label is a row nobody picks.
   const rowOfOption = useMemo(() => {
     const out: number[] = [];
@@ -84,20 +79,8 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     return out;
   }, [rows]);
 
-  const virtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => {
-      return node;
-    },
-    estimateSize: () => {
-      return ROW_ESTIMATE;
-    },
-    getItemKey: (index) => {
-      return rows[index]?.key ?? index;
-    },
-    overscan: OVERSCAN,
-    enabled,
-  });
+  const window = useWindow(keys, ROW_ESTIMATE, enabled);
+  const { scrollToIndex: scrollToRow } = window;
 
   const scrollToIndex = useCallback((details: ScrollToIndexDetails) => {
     const row = rowOfOption[details.index];
@@ -109,17 +92,12 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
       return;
     }
 
-    virtualizer.scrollToIndex(row, {
-      align: 'center',
-      behavior: 'auto',
-    });
-  }, [rowOfOption, virtualizer]);
+    scrollToRow(row);
+  }, [rowOfOption, scrollToRow]);
 
   return {
     rows,
-    active: enabled,
-    virtualizer,
-    setScrollNode: setNode,
+    window,
     scrollToIndex,
   };
 };

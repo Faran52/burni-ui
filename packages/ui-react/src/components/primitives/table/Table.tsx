@@ -18,7 +18,7 @@ import {
 } from 'react';
 
 import { useColumnResize } from '@hooks/useColumnResize.ts';
-import { useRowWindow } from '@hooks/useRowWindow.ts';
+import { useWindow } from '@hooks/useWindow.ts';
 
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
@@ -108,6 +108,9 @@ export interface TableProps<Row> extends PassthroughProps {
 
 const NONE: ReadonlySet<string> = new Set();
 
+// A row of one line. measureElement corrects a nested row that has sprung open.
+const ROW_ESTIMATE = 37;
+
 const RESIZE_LABEL = (): string => {
   return 'Resize column';
 };
@@ -178,7 +181,7 @@ export const Table = <Row,>({
     return keys.join('\u0000');
   }, [keys]);
   // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
-  const rowWindow = useRowWindow(keys, async && maxHeight !== undefined);
+  const rowWindow = useWindow(keys, ROW_ESTIMATE, async && maxHeight !== undefined);
 
   useEffect(() => {
     rowWindow.setScrollNode(scrollRef.current);

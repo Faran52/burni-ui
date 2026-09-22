@@ -66,7 +66,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   const lowered = query?.toLowerCase();
   const nodeRef = useRef<HTMLElement | null>(null);
 
-  const { setScrollNode } = list;
+  const { setScrollNode } = list.window;
 
   /**
    * The virtualizer observes the scroller once and caches its rect. Behind `hidden` that rect is
@@ -120,20 +120,20 @@ export const OptionPanel: FC<OptionPanelProps> = ({
           'lnt-listbox',
           ...popSurface(flat, exiting),
           styles.listbox,
-          list.active && styles.listboxVirtual,
+          list.window.active && styles.listboxVirtual,
         )}
         hidden={!mounted}
       >
         {loading !== undefined && (
           <div {...part('lnt-listbox__loading', styles.listboxBusy)}>{loading}</div>
         )}
-        {loading === undefined && (list.active
+        {loading === undefined && (list.window.active
           ? (
               <div
                 {...part('lnt-listbox__sizer', styles.sizer)}
-                style={{ height: `${String(list.virtualizer.getTotalSize())}px` }}
+                style={{ height: `${String(list.window.total)}px` }}
               >
-                {list.virtualizer.getVirtualItems().map((virtual) => {
+                {list.window.items.map((virtual) => {
                   const row = list.rows[virtual.index];
 
                   return row === undefined
@@ -142,7 +142,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
                         <div
                           key={virtual.key}
                           data-index={virtual.index}
-                          ref={list.virtualizer.measureElement}
+                          ref={list.window.measure}
                           {...part('lnt-listbox__row', styles.virtualRow)}
                           style={{ transform: `translateY(${String(virtual.start)}px)` }}
                         >
