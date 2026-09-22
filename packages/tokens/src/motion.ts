@@ -111,6 +111,11 @@ export const motionCss = {
   'motion-ease': 'cubic-bezier(.2,0,0,1)',
   /* The pair, for the transition lists that name three properties and would not otherwise fit. */
   'motion-state': 'var(--motion-fast) var(--motion-ease)',
+  /* Hover is not a state flick. `--motion-fast` is the clock for something that changes and is
+     done with it, a box ticking or a ring appearing. A raised surface washing to a lighter ramp
+     is a fade across a deliberately small delta, and at 160ms it has landed before the eye has
+     followed it: the change is seen, the movement is not. */
+  'motion-hover': '260ms',
   /* A popup opening and closing is the one place the plan puts a spring in CSS rather than JS:
      nothing can interrupt it mid-flight, so there is no velocity to carry. Same two specs as
      `popover` and `dismiss` above, split because StyleX drops the `animation` shorthand. */

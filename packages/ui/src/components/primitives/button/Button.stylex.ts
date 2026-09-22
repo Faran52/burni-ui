@@ -23,11 +23,13 @@ export const styles = stylex.create({
      * name, and the vars object gives back a `var()` reference to its value.
      */
     transitionProperty: '--lnt-lit, --lnt-shade, background-color, box-shadow, color, translate',
-    // Positional, against the list above. The press is quicker than the rest of it on purpose.
+
+    // Positional, against the list above. Everything hover touches shares one clock so the wash,
+    // the rim and the label read as a single move; the press keeps its own, quicker one.
     transitionDuration: {
       'default': [
-        'var(--motion-fast)', 'var(--motion-fast)', 'var(--motion-fast)',
-        'var(--motion-fast)', 'var(--motion-fast)', '90ms',
+        'var(--motion-hover)', 'var(--motion-hover)', 'var(--motion-hover)',
+        'var(--motion-hover)', 'var(--motion-hover)', '90ms',
       ].join(', '),
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
