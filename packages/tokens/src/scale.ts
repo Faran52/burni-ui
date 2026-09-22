@@ -45,6 +45,21 @@ export const material = {
   'glass-blur': '40px',
   'glass-sat': '200%',
   'glass-opacity': '54%',
+  /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
+  'card-blur': '22px',
+  'card-frost': '52%',
+  /*
+   * The scrim behind a dialog, and the number that decides whether the dialog reads as glass.
+   *
+   * A panel's `backdrop-filter` samples everything painted below it, and this is painted below
+   * it, so the glass is filtering the scrim rather than the page. Saturation multiplies chroma,
+   * and past about a third of black there is no chroma left to multiply: the panel goes on
+   * saturating hard and produces grey, which is the "it looks like a flat slab" complaint.
+   *
+   * No blur on it either. The panel already blurs 40px, and a scrim that blurs first means the
+   * backdrop is smeared twice and the shapes behind the glass stop being shapes.
+   */
+  'scrim': 'rgb(0 0 0 / .24)',
 } as const;
 
 /*

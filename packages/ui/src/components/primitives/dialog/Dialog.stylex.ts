@@ -12,8 +12,7 @@ export const styles = stylex.create({
     paddingRight: '16px',
     paddingBottom: '16px',
     paddingLeft: '16px',
-    backgroundColor: 'rgb(0 0 0 / .42)',
-    backdropFilter: 'blur(3px)',
+    backgroundColor: 'var(--scrim)',
   },
   /*
    * Composed after the shared surface, which carries the keyframes and the popover clock. Only
