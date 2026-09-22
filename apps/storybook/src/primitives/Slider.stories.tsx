@@ -3,12 +3,27 @@ import {
   Slider,
   Stack,
 } from '@linteljs/ui-react';
-import { useArgs } from 'storybook/preview-api';
+import { useState } from 'react';
 import { fn } from 'storybook/test';
 
+import type { SliderProps } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
+
+// A drag lives in React state: through updateArgs every move re-rendered the Controls panel too.
+const HeldSlider: FC<SliderProps> = (props) => {
+  const [value, setValue] = useState(props.value);
+
+  return (
+    <Slider
+      {...props}
+      value={value}
+      onChange={setValue}
+    />
+  );
+};
 
 const meta = {
   title: 'Primitives/Slider',
@@ -51,17 +66,10 @@ const meta = {
     onChange: { table: { disable: true } },
   },
 
-  render: function Render(args) {
-    const [, updateArgs] = useArgs();
-
+  render: (args) => {
     return (
       <div className="bound">
-        <Slider
-          {...args}
-          onChange={(value) => {
-            updateArgs({ value });
-          }}
-        />
+        <HeldSlider key={args.value} {...args} />
       </div>
     );
   },
@@ -113,9 +121,7 @@ export const InAForm: Story = {
       return `${String(Math.round(value))} days`;
     },
   },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs();
-
+  render: (args) => {
     return (
       <form
         className="bound"
@@ -124,12 +130,7 @@ export const InAForm: Story = {
         }}
       >
         <Stack gap="sm">
-          <Slider
-            {...args}
-            onChange={(value) => {
-              updateArgs({ value });
-            }}
-          />
+          <HeldSlider key={args.value} {...args} />
           <Button type="submit">Submit</Button>
         </Stack>
       </form>

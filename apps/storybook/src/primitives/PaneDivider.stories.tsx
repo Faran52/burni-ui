@@ -1,7 +1,8 @@
 import { PaneDivider } from '@linteljs/ui-react';
-import { useArgs } from 'storybook/preview-api';
+import { useState } from 'react';
 import { fn } from 'storybook/test';
 
+import type { PaneDividerProps } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 
@@ -152,19 +153,25 @@ export const Collapsible: Story = {
   },
 };
 
+// A drag lives in React state: through updateArgs every move re-rendered the Controls panel too.
+const HeldPaneDivider: FC<PaneDividerProps> = (props) => {
+  const [size, setSize] = useState(props.size);
+
+  return (
+    <PaneDivider
+      {...props}
+      size={size}
+      onResize={setSize}
+    />
+  );
+};
+
 export const Controlled: Story = {
   args: { size: [40, 60] },
-  render: function Render(args) {
-    const [, updateArgs] = useArgs();
-
+  render: (args) => {
     return (
       <div style={{ height: '320px' }}>
-        <PaneDivider
-          {...args}
-          onResize={(size) => {
-            updateArgs({ size });
-          }}
-        />
+        <HeldPaneDivider key={args.size?.join()} {...args} />
       </div>
     );
   },
