@@ -209,5 +209,9 @@ export {
 } from './components/primitives/tabs/Tabs.stylex.ts';
 
 export {
+  styles as textareaStyles,
+} from './components/primitives/textarea/Textarea.stylex.ts';
+
+export {
   styles as toastStyles,
 } from './components/primitives/toast/Toast.stylex.ts';

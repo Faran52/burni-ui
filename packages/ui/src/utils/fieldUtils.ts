@@ -54,7 +54,8 @@ export interface FieldParts {
   // The aria alone, for a control whose id a machine already owns.
   readonly getDescribedProps: () => DescribedProps;
   readonly getLabelProps: () => LabelProps;
-  readonly getShellProps: () => ShellProps;
+  // Extra styles, because a shell holding a textarea is not the one-line box the scale draws.
+  readonly getShellProps: (...styles: readonly StyleArg[]) => ShellProps;
   readonly getControlProps: () => ControlProps;
   // Extra styles, because a description sits in whatever box its control draws for it.
   readonly getHintProps: (...styles: readonly StyleArg[]) => DescriptionProps;
@@ -94,7 +95,7 @@ export const fieldProps = (id: string, {
         htmlFor: id,
       };
     },
-    getShellProps: () => {
+    getShellProps: (...styles) => {
       return {
         ...part(
           'lnt-field__shell',
@@ -102,6 +103,7 @@ export const fieldProps = (id: string, {
           field[size],
           isInvalid && field.invalid,
           disabled && field.disabled,
+          ...styles,
         ),
         'data-size': size,
         'data-invalid': dataAttr(isInvalid),

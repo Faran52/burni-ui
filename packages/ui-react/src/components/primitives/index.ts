@@ -231,6 +231,11 @@ export {
 } from './table/Table.tsx';
 
 export {
+  type TextareaProps,
+  Textarea,
+} from './textarea/Textarea.tsx';
+
+export {
   type ToastApi,
   type ToastPosition,
   type ToastProviderProps,
