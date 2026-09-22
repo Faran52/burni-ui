@@ -10,7 +10,11 @@ import {
 } from '@linteljs/ui';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import { useId, useMemo } from 'react';
+import {
+  useId,
+  useMemo,
+  useState,
+} from 'react';
 
 import { usePresence } from '@utils/presenceUtils.ts';
 
@@ -75,14 +79,34 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const [typed, setTyped] = useState('');
 
   const selected = useMemo(() => {
     return value === null ? [] : [value];
   }, [value]);
 
+  /*
+   * The row offering what was typed is a member of the collection, not markup beside it. The
+   * machine highlights and selects out of the collection only, so a row outside it can be clicked
+   * and never reached by Arrow or Enter.
+   */
+  const custom = useMemo(() => {
+    const text = typed.trim();
+    const exists = options.some((entry) => {
+      return entry.label.toLowerCase() === text.toLowerCase();
+    });
+
+    const row: ListOption = {
+      value: text,
+      label: text,
+    };
+
+    return allowCustom && text !== '' && !exists ? row : undefined;
+  }, [allowCustom, options, typed]);
+
   const collection = useMemo(() => {
     return combobox.collection({
-      items: [...options],
+      items: custom === undefined ? [...options] : [...options, custom],
       itemToString: (item) => {
         return item.label;
       },
@@ -93,7 +117,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         return item.disabled === true;
       },
     });
-  }, [options]);
+  }, [custom, options]);
 
   const service = useMachine(combobox.machine, {
     id,
@@ -111,6 +135,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
       }
     },
     onInputValueChange: (details) => {
+      setTyped(details.inputValue);
       onInputChange?.(details.inputValue);
     },
   });
@@ -121,16 +146,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  // Only when the text names nothing that already exists, so the row never duplicates a match.
-  const typed = api.inputValue.trim();
-  const custom = allowCustom && typed !== '' && !options.some((entry) => {
-    return entry.label.toLowerCase() === typed.toLowerCase();
-  })
-    ? {
-        value: typed,
-        label: typed,
-      }
-    : undefined;
 
   return (
     <div

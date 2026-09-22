@@ -168,7 +168,6 @@ export const TableBody = <Row,>({
         return (
           <tr
             key={entry.key}
-            data-arriving
             data-key={entry.key}
             data-depth={nested ? entry.depth : undefined}
             data-open={dataAttr(child && entry.open)}

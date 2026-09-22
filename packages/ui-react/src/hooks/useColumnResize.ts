@@ -63,7 +63,9 @@ export const useColumnResize = (
   };
 
   const end = (): void => {
-    report.cancel();
+    // Flush, not cancel: cancel drops the pending trailing call, settling the column up to a
+    // frame behind where the pointer was released.
+    report.flush();
     setDrag(undefined);
   };
 

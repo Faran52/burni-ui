@@ -6,7 +6,9 @@ import {
   reset,
   selectStyles as styles,
 } from '@linteljs/ui';
-import { useId } from 'react';
+import { Fragment, useId } from 'react';
+
+import { groupRuns } from '@utils/listUtils.tsx';
 
 import { Icon } from '@internal';
 
@@ -76,17 +78,23 @@ export const NativeSelect: FC<NativeSelectProps> = ({
             {placeholder}
           </option>
         )}
-        {options.map((option) => {
-          return (
-            <option
-              key={option.value}
-              value={option.value}
-              disabled={option.disabled}
-              {...part('lnt-select__option', styles.nativeOption)}
-            >
-              {option.label}
-            </option>
-          );
+        {groupRuns(options).map(({ group, items }) => {
+          const run = items.map((option) => {
+            return (
+              <option
+                key={option.value}
+                value={option.value}
+                disabled={option.disabled}
+                {...part('lnt-select__option', styles.nativeOption)}
+              >
+                {option.label}
+              </option>
+            );
+          });
+
+          return group === undefined
+            ? <Fragment key="ungrouped">{run}</Fragment>
+            : <optgroup key={group} label={group}>{run}</optgroup>;
         })}
       </select>
       <span {...part('lnt-select__mark', styles.mark)} aria-hidden="true">

@@ -163,11 +163,13 @@ export const Table = <Row,>({
     }
   }, [order]);
 
+  // On the content, not the array: `rows` is a fresh identity whenever a caller sorts or filters
+  // inline, which reset a scrolled table on every unrelated render.
   useEffect(() => {
     if (scrollRef.current !== null) {
       scrollRef.current.scrollTop = 0;
     }
-  }, [rows]);
+  }, [order]);
 
   const scroll = part('lnt-table__scroll', scrollMarker, styles.scroll);
 
