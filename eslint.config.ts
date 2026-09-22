@@ -90,6 +90,21 @@ const config = [
   },
 
   {
+    /*
+     * Compat reproduces lodash's coercions, so it is larger and slower, and its own docs send a
+     * project that never had lodash to the core entry instead. Nothing here ever had lodash.
+     */
+    rules: {
+      'no-restricted-imports': ['error', {
+        patterns: [{
+          group: ['es-toolkit/compat', 'es-toolkit/compat/*'],
+          message: 'Use the core es-toolkit entry. Compat is the lodash migration path.',
+        }],
+      }],
+    },
+  },
+
+  {
     files: ['**/*.stylex.ts', '**/*.tsx'],
     plugins: { '@stylexjs': stylex },
     rules: {

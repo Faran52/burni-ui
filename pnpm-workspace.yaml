@@ -8,6 +8,7 @@ catalog:
   '@types/react-dom': ^19.3.0
   '@vitest/coverage-v8': ^5.0.1
   '@zag-js/react': ^1.44.0
+  es-toolkit: ^1.52.0
   eslint: ^10.11.0
   jiti: ^2.7.0
   motion: ^13.4.0

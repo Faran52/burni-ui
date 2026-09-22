@@ -29,9 +29,11 @@
     "@zag-js/dialog": "^1.44.0",
     "@zag-js/menu": "^1.44.0",
     "@zag-js/presence": "^1.44.0",
+    "@zag-js/radio-group": "^1.44.0",
     "@zag-js/react": "catalog:",
     "@zag-js/select": "^1.44.0",
-    "@zag-js/slider": "^1.44.0"
+    "@zag-js/slider": "^1.44.0",
+    "es-toolkit": "catalog:"
   },
   "peerDependencies": {
     "react": ">=19",

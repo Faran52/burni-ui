@@ -179,6 +179,9 @@ catalogs:
     '@zag-js/react':
       specifier: ^1.44.0
       version: 1.44.0
+    es-toolkit:
+      specifier: ^1.52.0
+      version: 1.52.0
     eslint:
       specifier: ^10.11.0
       version: 10.11.0
@@ -317,6 +320,9 @@ importers:
       '@stylexjs/stylex':
         specifier: ^0.19.1
         version: 0.19.1
+      es-toolkit:
+        specifier: 'catalog:'
+        version: 1.52.0
       motion:
         specifier: 'catalog:'
         version: 13.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -369,6 +375,9 @@ importers:
       '@zag-js/presence':
         specifier: ^1.44.0
         version: 1.44.0
+      '@zag-js/radio-group':
+        specifier: ^1.44.0
+        version: 1.44.0
       '@zag-js/react':
         specifier: 'catalog:'
         version: 1.44.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -378,6 +387,9 @@ importers:
       '@zag-js/slider':
         specifier: ^1.44.0
         version: 1.44.0
+      es-toolkit:
+        specifier: 'catalog:'
+        version: 1.52.0
     devDependencies:
       '@types/react':
         specifier: 'catalog:'
@@ -1744,6 +1756,9 @@ packages:
   '@zag-js/presence@1.44.0':
     resolution: {integrity: sha512-8Xc35GDX9o7emuarazpF8bn7suub+37PUoaV/5pVfBrsSAGAJYzoZfXqXHvOguKFJlhQYnFHepiEiPQbmdmZvw==}
 
+  '@zag-js/radio-group@1.44.0':
+    resolution: {integrity: sha512-aSKAir9CoVdivX0KZNfEF/ZXHD9HBPIhnEyg+gHrrzOQg0+Uqj9/ubpf16TRKFjU+p7i1ZzRHi5KK19B52EzHg==}
+
   '@zag-js/react@1.44.0':
     resolution: {integrity: sha512-qRO5LJLzKuul97it+qYj/IrriS+IX9KZ7OrhCxPbY1Xd2g7TJdOpuGRU5IsGwTJCUfW6vQBrBj/0Qhc1GMClog==}
     peerDependencies:
@@ -2114,6 +2129,9 @@ packages:
   es-to-primitive@1.3.4:
     resolution: {integrity: sha512-yPDz7wqpg1/mmHLmS3tcfTfbw5f1eryXvyghYBffGdERwe+mV7ZcWzTR8LR17Kvqt3qfPurjlonmnq3MKXIOXw==}
     engines: {node: '>= 0.4'}
+
+  es-toolkit@1.52.0:
+    resolution: {integrity: sha512-XTNEJQh1tY1ZJVcf6ayP/2n4ZPyaHlW2FWs7xvw5ddPuhUVjLD3olQVQS7kf58JbAB48iL0uL/jerTrjtV3lDA==}
 
   esbuild@0.28.2:
     resolution: {integrity: sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==}
@@ -4892,6 +4910,15 @@ snapshots:
       '@zag-js/dom-query': 1.44.0
       '@zag-js/types': 1.44.0
 
+  '@zag-js/radio-group@1.44.0':
+    dependencies:
+      '@zag-js/anatomy': 1.44.0
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
+      '@zag-js/focus-visible': 1.44.0
+      '@zag-js/types': 1.44.0
+      '@zag-js/utils': 1.44.0
+
   '@zag-js/react@1.44.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:
       '@zag-js/core': 1.44.0
@@ -5327,6 +5354,8 @@ snapshots:
       is-callable: 1.2.7
       is-date-object: 1.1.0
       is-symbol: 1.1.1
+
+  es-toolkit@1.52.0: {}
 
   esbuild@0.28.2:
     optionalDependencies:
