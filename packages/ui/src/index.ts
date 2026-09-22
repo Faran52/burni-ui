@@ -16,6 +16,7 @@ export {
   flipRows,
   morphThumb,
   prefersReducedMotion,
+  recordRows,
   toastIn,
   toastOut,
   travel,

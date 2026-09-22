@@ -5,6 +5,7 @@ import {
   flipRows,
   part,
   passthrough,
+  recordRows,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
 } from '@linteljs/ui';
@@ -158,8 +159,11 @@ export const Table = <Row,>({
         return seen.has(key);
       });
 
-    if (reordered && bodyRef.current !== null) {
+    if (reordered) {
       flipRows(bodyRef.current);
+    }
+    else {
+      recordRows(bodyRef.current);
     }
   }, [order]);
 

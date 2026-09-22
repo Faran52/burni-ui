@@ -161,7 +161,11 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
 };
 
 // `offsetTop`, not a rect: a rect includes transforms, so mid-flight it records the paint.
-const record = (container: HTMLElement): void => {
+export const recordRows = (container: HTMLElement | null): void => {
+  if (container === null) {
+    return;
+  }
+
   const before = new Map<Element, number>();
 
   for (const child of container.querySelectorAll<HTMLElement>(':scope > *')) {
@@ -184,7 +188,7 @@ export const flipRows = (container: HTMLElement | null): void => {
   const before = positions.get(container);
 
   if (before === undefined) {
-    record(container);
+    recordRows(container);
 
     return;
   }
@@ -199,7 +203,7 @@ export const flipRows = (container: HTMLElement | null): void => {
     }
   }
 
-  record(container);
+  recordRows(container);
 };
 
 // Past about a dozen the last bar waits on nothing the reader is still watching.
