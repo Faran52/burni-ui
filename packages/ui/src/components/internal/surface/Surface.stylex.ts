@@ -60,17 +60,19 @@ export const surface = stylex.create({
     'isolation': 'isolate',
     // Zag's popper copies this onto the positioner it owns, so the level is authored here.
     'zIndex': 60,
-    'backgroundColor': {
+    '--glass-fill': {
       'default': 'color-mix(in oklab, var(--popover) var(--glass-opacity), transparent)',
       '@media (prefers-reduced-transparency: reduce)': 'var(--popover)',
       '@media (prefers-contrast: more)': 'var(--popover)',
     },
-    'boxShadow': 'var(--shadow-panel)',
-    'backdropFilter': {
+    '--glass-filter': {
       'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift, 1.04))',
       '@media (prefers-reduced-transparency: reduce)': 'none',
       '@media (prefers-contrast: more)': 'none',
     },
+    'backgroundColor': 'var(--glass-fill)',
+    'boxShadow': 'var(--shadow-panel)',
+    'backdropFilter': 'var(--glass-filter)',
     // A directional catch, never a uniform ring: an even border reads as a sticker outline.
     '::after': {
       backgroundImage: 'var(--rim)',
@@ -87,6 +89,21 @@ export const surface = stylex.create({
       pointerEvents: 'none',
       position: 'absolute',
       zIndex: 1,
+    },
+  },
+  // An arrowed panel keeps no filter of its own, or it is a backdrop root and its arrow cannot be glass.
+  glassBehind: {
+    'backgroundColor': 'transparent',
+    'backdropFilter': 'none',
+    '::before': {
+      backdropFilter: 'var(--glass-filter)',
+      backgroundColor: 'var(--glass-fill)',
+      borderRadius: 'inherit',
+      content: '""',
+      inset: 0,
+      pointerEvents: 'none',
+      position: 'absolute',
+      zIndex: -1,
     },
   },
   // CSS rather than JS: presence completes on `animationend`, which a spring never fires.
@@ -134,6 +151,39 @@ export const surface = stylex.create({
       ':is([data-placement^="right"])': 'left center',
     },
   },
+  // Popper writes the origin in the same pass as the position; it is exact only where the arrow part is drawn.
+  arrowed: {
+    'transformOrigin': 'var(--transform-origin)',
+    '--arrow-size': '12px',
+    // Half the wedge from the origin (gutter plus half the arrow out) to the inner edge of the arrow's stroke.
+    '--rim-gap': 'atan2(7px, 16px)',
+    '--rim-dir': {
+      'default': '180deg',
+      ':is([data-placement^="top"])': '0deg',
+      ':is([data-placement^="left"])': '270deg',
+      ':is([data-placement^="right"])': '90deg',
+    },
+    '--arrow-rim': {
+      'default': 'rgb(255 255 255 / .2)',
+      ':is([data-placement^="top"])': 'rgb(255 255 255 / .13)',
+      ':is([data-placement^="left"])': 'rgb(255 255 255 / .05)',
+      ':is([data-placement^="right"])': 'rgb(255 255 255 / .05)',
+      '@media (prefers-reduced-transparency: reduce)': 'transparent',
+    },
+    '::after': {
+      mask: `linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(var(--rim-dir), transparent 1px, #000 0) add,
+        conic-gradient(from calc(var(--rim-dir) - var(--rim-gap) - 1deg) at var(--transform-origin, center),
+        #000 0, transparent 1deg calc(2 * var(--rim-gap) + 1deg), #000 calc(2 * var(--rim-gap) + 2deg))`,
+      maskComposite: null,
+      // Redrawn in the ring so the wedge cuts the bevel too; the panel's own copy is blurred under the glass.
+      boxShadow: 'var(--shadow-panel)',
+    },
+  },
+  arrowedSmall: {
+    '--arrow-size': '8px',
+    '--rim-gap': 'atan2(4.2px, 12px)',
+  },
   popGone: {
     animationName: {
       'default': popOut,
@@ -161,7 +211,8 @@ export const surface = stylex.create({
   // The fade above makes an ancestor a backdrop root, so say the filter is off rather than
   // letting it flash off on the first frame of every close.
   leaving: {
-    backdropFilter: 'none',
+    'backdropFilter': 'none',
+    '--glass-filter': 'none',
   },
   // Not a degraded glass: the ramp the kit already ships, so the fallback is a design someone
   // would choose. Named flat because it makes no claim about opacity.
@@ -169,9 +220,40 @@ export const surface = stylex.create({
     'backgroundColor': 'var(--popover)',
     'boxShadow': 'inset 0 0 0 1px var(--raised)',
     'backdropFilter': 'none',
+    '--glass-filter': 'none',
+    '::before': {
+      display: 'none',
+    },
     '::after': {
       display: 'none',
     },
+  },
+  arrow: {
+    '--arrow-background': 'var(--glass-fill)',
+  },
+  arrowFlat: {
+    '--arrow-background': 'var(--popover)',
+  },
+  // Only the outward half on glass; an opaque tip reaches 3px in to cover the ring under its base.
+  arrowTip: {
+    boxSizing: 'border-box',
+    clipPath: {
+      'default': 'polygon(0 0, 100% 0, 0 100%)',
+      '@media (prefers-reduced-transparency: reduce)': 'polygon(0 0, 100% 0, 100% 3px, 3px 100%, 0 100%)',
+      '@media (prefers-contrast: more)': 'polygon(0 0, 100% 0, 100% 3px, 3px 100%, 0 100%)',
+    },
+    borderTopWidth: '1px',
+    borderTopStyle: 'solid',
+    borderTopColor: 'var(--arrow-rim)',
+    borderLeftWidth: '1px',
+    borderLeftStyle: 'solid',
+    borderLeftColor: 'var(--arrow-rim)',
+    backdropFilter: 'var(--glass-filter, none)',
+  },
+  arrowTipFlat: {
+    clipPath: 'polygon(0 0, 100% 0, 100% 3px, 3px 100%, 0 100%)',
+    borderTopColor: 'var(--raised)',
+    borderLeftColor: 'var(--raised)',
   },
 });
 
@@ -183,5 +265,16 @@ export const popSurface = (flat: boolean, exiting: boolean): readonly StyleArg[]
     flat && surface.flat,
     exiting ? surface.popGone : surface.pop,
     exiting && surface.leaving,
+  ];
+};
+
+export const arrowedSurface = (flat: boolean, exiting: boolean): readonly StyleArg[] => {
+  return [
+    surface.glass,
+    surface.glassBehind,
+    flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
+    exiting && surface.leaving,
+    surface.arrowed,
   ];
 };

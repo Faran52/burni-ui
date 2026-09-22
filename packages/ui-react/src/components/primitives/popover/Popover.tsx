@@ -1,9 +1,9 @@
 import {
+  arrowedSurface,
   cx,
   part,
   passthrough,
   popoverStyles as styles,
-  popSurface,
   reset,
 } from '@linteljs/ui';
 import * as popover from '@zag-js/popover';
@@ -18,7 +18,7 @@ import { useReposition } from '@hooks/useReposition.ts';
 import { Button } from '@primitives/button/Button.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { Icon } from '@internal';
+import { Icon, PopupArrow } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
@@ -94,7 +94,7 @@ export const Popover: FC<PopoverProps> = ({
     translations: { closeTriggerLabel: closeLabel },
     positioning: {
       placement,
-      gutter: 6,
+      gutter: 10,
       strategy: 'fixed',
     },
     onOpenChange: (details) => {
@@ -134,12 +134,17 @@ export const Popover: FC<PopoverProps> = ({
             {...machinePart(
               api.getContentProps(),
               cx('lnt-popover', className),
-              ...popSurface(flat, exiting),
+              ...arrowedSurface(flat, exiting),
               styles.panel,
               hideTitle && styles.headless,
             )}
             hidden={!mounted}
           >
+            <PopupArrow
+              arrow={api.getArrowProps()}
+              tip={api.getArrowTipProps()}
+              flat={flat}
+            />
             <div {...part('lnt-popover__head', styles.head, hideTitle && styles.headHidden)}>
               <h2
                 {...machinePart(

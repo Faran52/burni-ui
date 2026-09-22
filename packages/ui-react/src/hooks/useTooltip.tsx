@@ -1,7 +1,8 @@
 import {
+  arrowedSurface,
   cx,
   passthrough,
-  popSurface,
+  surface as surfaceStyles,
   tooltipStyles as styles,
 } from '@linteljs/ui';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -14,6 +15,8 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { PopupArrow } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';
@@ -81,7 +84,7 @@ export const useTooltip = ({
     closeOnScroll,
     positioning: {
       placement,
-      gutter: 6,
+      gutter: 8,
       strategy: 'fixed',
     },
     onOpenChange: (details) => {
@@ -111,11 +114,17 @@ export const useTooltip = ({
         {...machinePart(
           api.getContentProps(),
           cx('lnt-tooltip', className),
-          ...popSurface(flat, exiting),
+          ...arrowedSurface(flat, exiting),
+          surfaceStyles.arrowedSmall,
           styles.content,
         )}
         hidden={!mounted}
       >
+        <PopupArrow
+          arrow={api.getArrowProps()}
+          tip={api.getArrowTipProps()}
+          flat={flat}
+        />
         {content}
       </div>
     </div>,

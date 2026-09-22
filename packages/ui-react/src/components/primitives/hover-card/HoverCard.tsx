@@ -1,8 +1,8 @@
 import {
+  arrowedSurface,
   cx,
   hoverCardStyles as styles,
   passthrough,
-  popSurface,
 } from '@linteljs/ui';
 import * as hoverCard from '@zag-js/hover-card';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -14,6 +14,8 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { PopupArrow } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { Placement, Props as MachineProps } from '@zag-js/hover-card';
@@ -62,7 +64,7 @@ export const HoverCard: FC<HoverCardProps> = ({
     disabled,
     positioning: {
       placement,
-      gutter: 8,
+      gutter: 10,
       strategy: 'fixed',
     },
     onOpenChange: (details) => {
@@ -99,11 +101,16 @@ export const HoverCard: FC<HoverCardProps> = ({
             {...machinePart(
               api.getContentProps(),
               cx('lnt-hover-card', className),
-              ...popSurface(flat, exiting),
+              ...arrowedSurface(flat, exiting),
               styles.card,
             )}
             hidden={!mounted}
           >
+            <PopupArrow
+              arrow={api.getArrowProps()}
+              tip={api.getArrowTipProps()}
+              flat={flat}
+            />
             {children}
           </div>
         </div>,

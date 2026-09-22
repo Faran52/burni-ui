@@ -73,6 +73,7 @@ export {
 } from './components/internal/reset/Reset.stylex.ts';
 
 export {
+  arrowedSurface,
   popSurface,
   surface,
 } from './components/internal/surface/Surface.stylex.ts';

@@ -11,6 +11,11 @@ export {
 } from './code-tokens/CodeTokens.tsx';
 
 export {
+  type PopupArrowProps,
+  PopupArrow,
+} from './popup-arrow/PopupArrow.tsx';
+
+export {
   type ListOption,
   type OptionProps,
   Option,
