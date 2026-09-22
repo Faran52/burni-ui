@@ -124,6 +124,11 @@ export {
 } from './input/Input.tsx';
 
 export {
+  type InputGroupProps,
+  InputGroup,
+} from './input-group/InputGroup.tsx';
+
+export {
   type MaterialProps,
   type MaterialTier,
   Material,

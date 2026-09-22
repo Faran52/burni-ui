@@ -130,6 +130,10 @@ export {
 } from './components/primitives/icon-button/IconButton.stylex.ts';
 
 export {
+  styles as inputGroupStyles,
+} from './components/primitives/input-group/InputGroup.stylex.ts';
+
+export {
   styles as inputStyles,
 } from './components/primitives/input/Input.stylex.ts';
 
