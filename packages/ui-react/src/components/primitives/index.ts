@@ -195,6 +195,11 @@ export {
 } from './progress-linear/ProgressLinear.tsx';
 
 export {
+  type ScrollAreaProps,
+  ScrollArea,
+} from './scroll-area/ScrollArea.tsx';
+
+export {
   type SectionCasing,
   type SectionHeaderProps,
   SectionHeader,

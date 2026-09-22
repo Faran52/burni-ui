@@ -188,6 +188,10 @@ export {
 } from './components/primitives/progress-linear/ProgressLinear.stylex.ts';
 
 export {
+  styles as scrollAreaStyles,
+} from './components/primitives/scroll-area/ScrollArea.stylex.ts';
+
+export {
   styles as sectionHeaderStyles,
 } from './components/primitives/section-header/SectionHeader.stylex.ts';
 
