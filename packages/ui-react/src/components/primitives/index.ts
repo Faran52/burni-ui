@@ -120,6 +120,12 @@ export {
 } from './segmented-control/SegmentedControl.tsx';
 
 export {
+  type SectionCasing,
+  type SectionHeaderProps,
+  SectionHeader,
+} from './section-header/SectionHeader.tsx';
+
+export {
   type SliderProps,
   Slider,
 } from './slider/Slider.tsx';

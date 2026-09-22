@@ -130,6 +130,10 @@ export {
 } from './components/primitives/panel/Panel.stylex.ts';
 
 export {
+  styles as sectionHeaderStyles,
+} from './components/primitives/section-header/SectionHeader.stylex.ts';
+
+export {
   styles as skeletonStyles,
 } from './components/primitives/skeleton/Skeleton.stylex.ts';
 
