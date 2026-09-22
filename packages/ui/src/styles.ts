@@ -10,6 +10,14 @@ export {
 } from './components/composites/clipboard/Clipboard.stylex.ts';
 
 export {
+  styles as codeBlockStyles,
+} from './components/composites/code-block/CodeBlock.stylex.ts';
+
+export {
+  styles as codeLineStyles,
+} from './components/composites/code-line/CodeLine.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 
@@ -19,12 +27,21 @@ export {
 } from './components/composites/menu/Menu.stylex.ts';
 
 export {
+  styles as outputBlockStyles,
+} from './components/composites/output-block/OutputBlock.stylex.ts';
+
+export {
   styles as paginationStyles,
 } from './components/composites/pagination/Pagination.stylex.ts';
 
 export {
   styles as selectStyles,
 } from './components/composites/select/Select.stylex.ts';
+
+export {
+  code,
+  syntax,
+} from './components/internal/code/Code.stylex.ts';
 
 export {
   field,
@@ -103,14 +120,6 @@ export {
 } from './components/primitives/checkbox/Checkbox.stylex.ts';
 
 export {
-  styles as codeBlockStyles,
-} from './components/primitives/code-block/CodeBlock.stylex.ts';
-
-export {
-  styles as codeLineStyles,
-} from './components/primitives/code-line/CodeLine.stylex.ts';
-
-export {
   styles as dialogStyles,
 } from './components/primitives/dialog/Dialog.stylex.ts';
 
@@ -173,10 +182,6 @@ export {
 export {
   styles as numberInputStyles,
 } from './components/primitives/number-input/NumberInput.stylex.ts';
-
-export {
-  styles as outputBlockStyles,
-} from './components/primitives/output-block/OutputBlock.stylex.ts';
 
 export {
   styles as paneDividerStyles,

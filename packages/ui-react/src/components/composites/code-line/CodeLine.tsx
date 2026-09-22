@@ -1,9 +1,15 @@
 import {
+  code as codeStyles,
+  codeLines,
   codeLineStyles as styles,
   cx,
   part,
   passthrough,
 } from '@linteljs/ui';
+import { Fragment, useMemo } from 'react';
+
+import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
+import { CodeTokens } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC } from 'react';
@@ -11,20 +17,46 @@ import type { FC } from 'react';
 export interface CodeLineProps extends PassthroughProps {
   // A string, never children: whitespace is the content here, and JSX eats it.
   readonly text: string;
+  // Absent draws the text as it is, because output is not code.
+  readonly language?: string | undefined;
+  readonly copyLabel?: string | undefined;
+  readonly copiedLabel?: string | undefined;
   readonly className?: string | undefined;
 }
 
 export const CodeLine: FC<CodeLineProps> = ({
   text,
+  language,
+  copyLabel,
+  copiedLabel,
   className,
   ...rest
 }) => {
+  const lines = useMemo(() => {
+    return codeLines(text, language);
+  }, [language, text]);
+
   return (
-    <pre
+    <div
+      data-language={language}
       {...passthrough(rest)}
-      {...part(cx('lnt-code-line', className), styles.root)}
+      {...part(cx('lnt-code-line', className), codeStyles.well, styles.root)}
     >
-      {text}
-    </pre>
+      <pre {...part('lnt-code-line__text', codeStyles.text, styles.text)}>
+        {lines.map((line, index) => {
+          return (
+            <Fragment key={`line:${String(index)}`}>
+              {index > 0 && '\n'}
+              <CodeTokens tokens={line.tokens} />
+            </Fragment>
+          );
+        })}
+      </pre>
+      <Clipboard
+        value={text}
+        copyLabel={copyLabel}
+        copiedLabel={copiedLabel}
+      />
+    </div>
   );
 };

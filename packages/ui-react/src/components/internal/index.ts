@@ -6,6 +6,11 @@ export {
 } from './icons/Icon.tsx';
 
 export {
+  type CodeTokensProps,
+  CodeTokens,
+} from './code-tokens/CodeTokens.tsx';
+
+export {
   type ListOption,
   type OptionProps,
   Option,

@@ -33,6 +33,15 @@ export {
 } from './utils/propsUtils.ts';
 
 export {
+  codeLines,
+  type CodeLineMark,
+  type CodeToken,
+  type CodeTokenKind,
+  type LineMarks,
+  type TokenLine,
+} from './utils/codeUtils.ts';
+
+export {
   fieldProps,
   type ControlProps,
   type DescribedProps,

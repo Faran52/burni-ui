@@ -11,6 +11,16 @@ export {
 } from './clipboard/Clipboard.tsx';
 
 export {
+  type CodeBlockProps,
+  CodeBlock,
+} from './code-block/CodeBlock.tsx';
+
+export {
+  type CodeLineProps,
+  CodeLine,
+} from './code-line/CodeLine.tsx';
+
+export {
   type LoaderProps,
   Loader,
 } from './loader/Loader.tsx';
@@ -22,6 +32,11 @@ export {
   type MenuService,
   Menu,
 } from './menu/Menu.tsx';
+
+export {
+  type OutputBlockProps,
+  OutputBlock,
+} from './output-block/OutputBlock.tsx';
 
 export {
   type PaginationProps,

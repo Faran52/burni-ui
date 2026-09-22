@@ -12,7 +12,7 @@ dist/styles.css   47.82 kB
 Build finished in 1.34s`;
 
 const meta = {
-  title: 'Primitives/OutputBlock',
+  title: 'Composites/OutputBlock',
   component: OutputBlock,
   tags: ['autodocs'],
 

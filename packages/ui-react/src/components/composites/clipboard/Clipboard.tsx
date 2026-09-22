@@ -10,7 +10,7 @@ import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { IconButton } from '@primitives';
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
 
 import { Icon } from '@internal';

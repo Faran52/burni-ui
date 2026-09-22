@@ -1,13 +1,18 @@
-import { CodeLine } from '@linteljs/ui-react';
+import { CodeLine, ToastProvider } from '@linteljs/ui-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
 const meta = {
-  title: 'Primitives/CodeLine',
+  title: 'Composites/CodeLine',
   component: CodeLine,
   tags: ['autodocs'],
+  decorators: [
+    (Story) => {
+      return <ToastProvider><Story /></ToastProvider>;
+    },
+  ],
 
   args: { text: 'localhost:4321 is up' },
 
@@ -16,6 +21,12 @@ const meta = {
       control: 'text',
       description: 'A string, never children: whitespace is the content, and JSX eats it.',
     },
+    language: {
+      control: 'text',
+      description: 'Absent draws the text as it is, because output is not code. Any alias a fence carries otherwise.',
+    },
+    copyLabel: { control: 'text' },
+    copiedLabel: { control: 'text' },
     className: { table: { disable: true } },
   },
 } satisfies Meta<typeof CodeLine>;
@@ -37,6 +48,16 @@ export const Multiline: Story = {
 
 export const Wide: Story = {
   args: { text: 'pnpm --filter @linteljs/ui build && node scripts/buildStyles.ts && echo done' },
+  render: (args) => {
+    return <div className="bound"><CodeLine {...args} /></div>;
+  },
+};
+
+export const Command: Story = {
+  args: {
+    text: 'pnpm add @linteljs/ui && echo "installed"',
+    language: 'sh',
+  },
   render: (args) => {
     return <div className="bound"><CodeLine {...args} /></div>;
   },

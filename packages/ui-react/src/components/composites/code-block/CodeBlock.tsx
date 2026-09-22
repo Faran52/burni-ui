@@ -1,46 +1,120 @@
 import {
+  code as codeStyles,
   codeBlockStyles as styles,
+  codeLines,
   cx,
   part,
   passthrough,
 } from '@linteljs/ui';
+import { useMemo } from 'react';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
+import { CodeTokens } from '@internal';
+
+import type { CodeLineMark, PassthroughProps } from '@linteljs/ui';
 import type { FC } from 'react';
 
 export interface CodeBlockProps extends PassthroughProps {
   readonly code: string;
-  // Nothing here reads it: it is on the DOM so a highlighter has something to attach to.
+  // Any alias a fence carries, `ts`, `sh` or `yml`. A language the kit does not know draws plain.
   readonly language?: string | undefined;
   // Unbounded by default: a program is read from the top, not scrolled through a window.
   readonly maxHeight?: string | undefined;
+  readonly lineNumbers?: boolean | undefined;
+  // One-based, like the numbers in the gutter.
+  readonly highlightLines?: readonly number[] | undefined;
+  readonly addedLines?: readonly number[] | undefined;
+  readonly removedLines?: readonly number[] | undefined;
+  readonly copyLabel?: string | undefined;
+  readonly copiedLabel?: string | undefined;
   readonly className?: string | undefined;
 }
+
+const DIFF_SIGN: Readonly<Record<CodeLineMark, string>> = {
+  added: '+',
+  removed: '−',
+  highlighted: '',
+};
 
 export const CodeBlock: FC<CodeBlockProps> = ({
   code,
   language,
   maxHeight,
+  lineNumbers = false,
+  highlightLines,
+  addedLines,
+  removedLines,
+  copyLabel,
+  copiedLabel,
   className,
   ...rest
 }) => {
+  const lines = useMemo(() => {
+    return codeLines(code, language, {
+      highlighted: highlightLines,
+      added: addedLines,
+      removed: removedLines,
+    });
+  }, [addedLines, code, highlightLines, language, removedLines]);
+  const signs = (addedLines?.length ?? 0) + (removedLines?.length ?? 0) > 0;
+
   return (
     <div
       data-language={language}
       {...passthrough(rest)}
-      {...part(cx('lnt-code-block', className), styles.root)}
+      {...part(cx('lnt-code-block', className), codeStyles.well, styles.root)}
     >
-      {language !== undefined && (
-        <div {...part('lnt-code-block__head', styles.head)}>{language}</div>
-      )}
+      <div {...part('lnt-code-block__head', styles.head)}>
+        {language !== undefined && (
+          <span {...part('lnt-code-block__language', styles.language)}>{language}</span>
+        )}
+        <Clipboard
+          value={code}
+          copyLabel={copyLabel}
+          copiedLabel={copiedLabel}
+        />
+      </div>
       <pre
         {...part(
           'lnt-code-block__body',
+          codeStyles.text,
           styles.body,
           maxHeight !== undefined && styles.bound(maxHeight),
         )}
       >
-        <code>{code}</code>
+        <code {...part('lnt-code-block__code', styles.code)}>
+          {lines.map((line, index) => {
+            return (
+              <span
+                key={`line:${String(index)}`}
+                data-mark={line.mark}
+                {...part('lnt-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
+              >
+                {lineNumbers && (
+                  <span aria-hidden="true" {...part('lnt-code-block__number', styles.number)}>
+                    {index + 1}
+                  </span>
+                )}
+                {signs && (
+                  <span
+                    aria-hidden="true"
+                    {...part(
+                      'lnt-code-block__diff-sign',
+                      styles.diffSign,
+                      line.mark === 'added' && styles.addedSign,
+                      line.mark === 'removed' && styles.removedSign,
+                    )}
+                  >
+                    {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}
+                  </span>
+                )}
+                <span {...part('lnt-code-block__text', styles.text)}>
+                  <CodeTokens tokens={line.tokens} />
+                </span>
+              </span>
+            );
+          })}
+        </code>
       </pre>
     </div>
   );

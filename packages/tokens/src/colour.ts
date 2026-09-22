@@ -13,7 +13,6 @@ export const surfaces = {
   accent: '#2f3338',
   raised: '#484c51',
   recess: '#0d1116',
-  code: '#0f1318',
 } as const;
 
 export const lines = {
@@ -46,6 +45,17 @@ export const status = {
   destructive: '#d9614c',
 } as const;
 
+// Each clears 4.5:1 on a code well. Comment is its own grey because `--faint` falls to 4.0 there.
+export const syntax = {
+  'syntax-keyword': '#c4a1ff',
+  'syntax-class': '#7cb4ff',
+  'syntax-property': '#8fd4ff',
+  'syntax-entity': '#4fd1bd',
+  'syntax-string': '#a3d977',
+  'syntax-sign': 'var(--muted-foreground)',
+  'syntax-comment': '#80858b',
+} as const;
+
 // The well.
 export const wells = {
   'sink': 'rgb(0 0 0 / .18)',
@@ -58,5 +68,6 @@ export const colour = {
   ...text,
   ...accents,
   ...status,
+  ...syntax,
   ...wells,
 } as const;

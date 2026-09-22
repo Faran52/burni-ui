@@ -74,16 +74,6 @@ export {
 } from './checkbox/Checkbox.tsx';
 
 export {
-  type CodeBlockProps,
-  CodeBlock,
-} from './code-block/CodeBlock.tsx';
-
-export {
-  type CodeLineProps,
-  CodeLine,
-} from './code-line/CodeLine.tsx';
-
-export {
   type DialogProps,
   type DialogRole,
   type DialogSize,
@@ -174,11 +164,6 @@ export {
   type NumberValue,
   NumberInput,
 } from './number-input/NumberInput.tsx';
-
-export {
-  type OutputBlockProps,
-  OutputBlock,
-} from './output-block/OutputBlock.tsx';
 
 export {
   type Pane,

@@ -10,6 +10,7 @@ export {
   lines,
   status,
   surfaces,
+  syntax,
   text,
   wells,
 } from './colour.ts';

@@ -5,8 +5,9 @@ import {
   passthrough,
 } from '@linteljs/ui';
 
-import { CodeLine } from '@primitives/code-line/CodeLine.tsx';
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
+
+import { CodeLine } from '@composites/code-line/CodeLine.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC } from 'react';
