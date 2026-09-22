@@ -57,6 +57,10 @@ export {
 } from './components/primitives/alert/Alert.stylex.ts';
 
 export {
+  styles as aspectRatioStyles,
+} from './components/primitives/aspect-ratio/AspectRatio.stylex.ts';
+
+export {
   styles as badgeStyles,
 } from './components/primitives/badge/Badge.stylex.ts';
 

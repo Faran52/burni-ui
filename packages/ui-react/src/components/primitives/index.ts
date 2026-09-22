@@ -14,6 +14,11 @@ export {
 } from './alert-dialog/AlertDialog.tsx';
 
 export {
+  type AspectRatioProps,
+  AspectRatio,
+} from './aspect-ratio/AspectRatio.tsx';
+
+export {
   type BarRowItem,
   type BarRowProps,
   BarRow,
