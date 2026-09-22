@@ -4,8 +4,7 @@ import { cx } from '@utils/propsUtils.ts';
 
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { Icon, reset } from '@internal';
 
 import { styles } from '../Table.stylex.ts';
 

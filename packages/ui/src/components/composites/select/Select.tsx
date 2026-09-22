@@ -7,10 +7,12 @@ import { createPortal } from 'react-dom';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives';
-import { styles as material } from '@primitives/material/Material.stylex.ts';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import {
+  Icon,
+  reset,
+  surface,
+} from '@internal';
 
 import { SelectOptionRow } from './partials/SelectOptionRow.tsx';
 import { styles } from './Select.stylex.ts';
@@ -99,8 +101,8 @@ export const Select: FC<SelectProps> = ({
   // The tier arrives through context, not through a marked ancestor: this list portals to
   // document.body, so no Material root is above it in the DOM.
   const listboxProps = stylex.props(
-    material.surface,
-    flat && material.surfaceFlat,
+    surface.glass,
+    flat && surface.flat,
     styles.listbox,
   );
 

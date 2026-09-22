@@ -9,8 +9,7 @@ import {
 import { collapse } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { Icon, reset } from '@internal';
 
 import { rootMarker, styles } from './Disclosure.stylex.ts';
 

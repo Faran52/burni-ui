@@ -7,9 +7,8 @@ import { createPortal } from 'react-dom';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives';
-import { styles as material } from '@primitives/material/Material.stylex.ts';
 
-import { Option } from '@internal';
+import { Option, surface } from '@internal';
 
 import { styles } from './Menu.stylex.ts';
 
@@ -66,8 +65,8 @@ export const Menu = ({
 
   const api = menu.connect(service, normalizeProps);
   const panelProps = stylex.props(
-    material.surface,
-    flat && material.surfaceFlat,
+    surface.glass,
+    flat && surface.flat,
     styles.panel,
   );
   const groupLabelProps = stylex.props(styles.groupLabel);

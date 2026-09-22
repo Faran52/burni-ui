@@ -5,8 +5,7 @@ import { useEffect, useRef } from 'react';
 import { travel } from '@utils/motionUtils.ts';
 import { cx } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { Icon, reset } from '@internal';
 
 import {
   rowMarker,

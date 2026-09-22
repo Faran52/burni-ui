@@ -3,8 +3,11 @@ import { useId } from 'react';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import {
+  field,
+  Icon,
+  reset,
+} from '@internal';
 
 import { styles } from './Input.stylex.ts';
 
@@ -59,22 +62,22 @@ export const Input: FC<InputProps> = ({
 }) => {
   const id = useId();
   const hintId = `${id}-hint`;
-  const fieldProps = stylex.props(styles.field);
-  const labelProps = stylex.props(styles.label, hideLabel && reset.srOnly);
+  const fieldProps = stylex.props(field.root);
+  const labelProps = stylex.props(field.label, hideLabel && reset.srOnly);
   const rootProps = stylex.props(
-    styles.root,
-    styles[size],
-    invalid && styles.invalid,
-    disabled && styles.disabled,
+    field.shell,
+    field[size],
+    invalid && field.invalid,
+    disabled && field.disabled,
   );
   const controlProps = stylex.props(
     reset.bareButton,
-    styles.control,
+    field.control,
     literal && styles.literal,
   );
   const markProps = stylex.props(styles.mark);
   const clearProps = stylex.props(reset.bareButton, reset.focusRing, styles.clear);
-  const hintProps = stylex.props(styles.hint, invalid && styles.hintError);
+  const hintProps = stylex.props(field.hint, invalid && field.hintError);
 
   return (
     <div {...fieldProps} className={cx('lnt-field', fieldProps.className, className)}>

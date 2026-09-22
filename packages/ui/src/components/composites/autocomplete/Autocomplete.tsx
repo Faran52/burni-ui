@@ -7,11 +7,14 @@ import { createPortal } from 'react-dom';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { Spinner, useMaterialTier } from '@primitives';
-import { styles as field } from '@primitives/input/Input.stylex.ts';
-import { styles as material } from '@primitives/material/Material.stylex.ts';
 
-import { Icon, Option } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import {
+  field,
+  Icon,
+  Option,
+  reset,
+  surface,
+} from '@internal';
 
 import { openMarker, styles } from './Autocomplete.stylex.ts';
 
@@ -107,8 +110,8 @@ export const Autocomplete = ({
   const toggleProps = stylex.props(reset.bareButton, reset.focusRing, styles.toggle);
   const labelProps = stylex.props(field.label, hideLabel && reset.srOnly);
   const listboxProps = stylex.props(
-    material.surface,
-    flat && material.surfaceFlat,
+    surface.glass,
+    flat && surface.flat,
     styles.listbox,
   );
   const emptyProps = stylex.props(styles.empty);

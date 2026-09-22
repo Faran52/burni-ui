@@ -8,8 +8,7 @@ import { cx } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { Icon, reset } from '@internal';
 
 import { styles } from '../Toast.stylex.ts';
 

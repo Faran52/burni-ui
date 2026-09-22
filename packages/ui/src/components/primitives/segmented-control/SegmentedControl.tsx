@@ -6,7 +6,7 @@ import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { reset } from '@internal';
 
 import { styles } from './SegmentedControl.stylex.ts';
 

@@ -3,8 +3,7 @@ import { useId } from 'react';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { Icon, reset } from '@internal';
 
 import { styles } from './Select.stylex.ts';
 

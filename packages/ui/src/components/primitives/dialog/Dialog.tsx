@@ -6,10 +6,9 @@ import { createPortal } from 'react-dom';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { styles as material } from '@primitives/material/Material.stylex.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { reset } from '@internal/reset/Reset.stylex.ts';
+import { reset, surface } from '@internal';
 
 import { styles } from './Dialog.stylex.ts';
 
@@ -77,8 +76,8 @@ export const Dialog: FC<DialogProps> = ({
   const api = dialog.connect(service, normalizeProps);
   const scrimProps = stylex.props(styles.scrim);
   const rootProps = stylex.props(
-    material.surface,
-    flat && material.surfaceFlat,
+    surface.glass,
+    flat && surface.flat,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,
