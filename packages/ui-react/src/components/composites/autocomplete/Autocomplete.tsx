@@ -25,7 +25,7 @@ import {
 
 import type { ListOption } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
-import type { ReactNode } from 'react';
+import type { FC } from 'react';
 
 export interface AutocompleteProps extends PassthroughProps {
   readonly options: readonly ListOption[];
@@ -52,7 +52,7 @@ export interface AutocompleteProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-export const Autocomplete = ({
+export const Autocomplete: FC<AutocompleteProps> = ({
   options,
   value,
   onValueChange,
@@ -72,7 +72,7 @@ export const Autocomplete = ({
   },
   className,
   ...rest
-}: AutocompleteProps): ReactNode => {
+}) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 

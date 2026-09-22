@@ -1,6 +1,10 @@
 import { optionStyles as styles, part } from '@linteljs/ui';
 
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
+
+export interface GroupLabelProps {
+  readonly label: string;
+}
 
 export interface Grouped<Item> {
   readonly item: Item;
@@ -30,7 +34,7 @@ export const groupBoundaries = <Item extends Groupable>(
   });
 };
 
-export const GroupLabel = ({ label }: { readonly label: string }): ReactNode => {
+export const GroupLabel: FC<GroupLabelProps> = ({ label }) => {
   return (
     <li {...part('lnt-optgroup__label', styles.groupLabel)} role="presentation">
       {label}

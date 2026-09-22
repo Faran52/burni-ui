@@ -21,7 +21,7 @@ import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 
 export type SortDirection = 'ascending' | 'descending';
 
@@ -248,7 +248,7 @@ export const Table = <Row,>({
               style={{
                 ...scroll.style,
                 '--lnt-table-max': maxHeight,
-              } as CSSProperties}
+              }}
               onScroll={(event) => {
                 // A sticky fill is earned by overlap; worn without one it reads as a patch.
                 // Toggled on the element, so a scroll frame re-renders nothing.

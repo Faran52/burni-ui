@@ -10,7 +10,7 @@ import { maxBy } from 'es-toolkit';
 import { useEffect, useRef } from 'react';
 
 import type { PassthroughProps } from '@linteljs/ui';
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export interface BarRowItem {
   readonly key: string;
@@ -33,14 +33,14 @@ export interface BarRowProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-export const BarRow = ({
+export const BarRow: FC<BarRowProps> = ({
   rows,
   max,
   formatValue,
   label,
   className,
   ...rest
-}: BarRowProps): ReactNode => {
+}) => {
   const ref = useRef<HTMLUListElement>(null);
   const trailing = rows.some((row) => {
     return row.trailing !== undefined;

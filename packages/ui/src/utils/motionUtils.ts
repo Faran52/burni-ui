@@ -241,16 +241,6 @@ export const fillBars = (list: HTMLElement): void => {
 };
 
 /**
- * Ask CSS for both ends, then travel between them.
- *
- * React has already applied the new state by the time an effect runs, so reading the element
- * gives the target twice and there is nothing left to animate. Both ends are measured instead:
- * the attribute is flipped back to read where the element was, forward to read where it is going,
- * and the start pinned inline for the spring to leave from. The numbers stay in the stylesheet,
- * which is the point. CSS owns every resting state and this only animates between them, so an
- * element is correct before any of this runs and after it is skipped.
- */
-/**
  * Handed back to the stylesheet once it lands, so a later render is not fighting an inline value
  * that outlived the animation which wrote it. A stopped animation rejects, and the winner clears
  * the property itself, so there is nothing to do on that path.
@@ -266,6 +256,16 @@ const release = async (element: HTMLElement, property: string, anim: Running): P
   element.style.removeProperty(property);
 };
 
+/**
+ * Ask CSS for both ends, then travel between them.
+ *
+ * React has already applied the new state by the time an effect runs, so reading the element
+ * gives the target twice and there is nothing left to animate. Both ends are measured instead:
+ * the attribute is flipped back to read where the element was, forward to read where it is going,
+ * and the start pinned inline for the spring to leave from. The numbers stay in the stylesheet,
+ * which is the point. CSS owns every resting state and this only animates between them, so an
+ * element is correct before any of this runs and after it is skipped.
+ */
 export const travel = (element: HTMLElement, {
   reference,
   attribute,
@@ -289,9 +289,9 @@ export const travel = (element: HTMLElement, {
   const to = read();
 
   const start = NUMBER.exec(from);
-  const finish = NUMBER.exec(to);
+  const landing = NUMBER.exec(to);
 
-  if (start === null || finish === null || from === to || prefersReducedMotion()) {
+  if (start === null || landing === null || from === to || prefersReducedMotion()) {
     return;
   }
 
@@ -302,7 +302,7 @@ export const travel = (element: HTMLElement, {
    * from instead of the one it was going to.
    */
   const unit = start[2] ?? '';
-  const anim = animate(Number(start[1]), Number(finish[1]), {
+  const anim = animate(Number(start[1]), Number(landing[1]), {
     ...spring,
     delay,
     onUpdate: (value: number) => {
@@ -331,18 +331,6 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
     void animate(bar, held ? BAR_HELD : BAR_REST, spec);
   });
 };
-
-/**
- * A panel arriving.
- *
- * It is already mounted, already positioned and already visible when this runs, so it only ever
- * animates the reveal: skip it and the panel is simply there, which is what it should be with no
- * script and under reduced motion.
- *
- * Opening is a spring because a hand caused it and it should settle. Closing is not animated
- * here at all: the machine writes `hidden` the moment it closes, and `display: none` takes the
- * element out before any exit could run. That needs presence tracking, not a longer duration.
- */
 
 /**
  * A toast arriving and leaving.

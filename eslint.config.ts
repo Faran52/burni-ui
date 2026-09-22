@@ -128,6 +128,19 @@ const config = [
   },
 
   {
+    /*
+     * An augmentation is interface declaration merging, and rewriting it to a type alias replaces
+     * the declaration it was meant to extend. The autofix did exactly that to the CSSProperties
+     * augmentation and typechecking went red two files away.
+     */
+    files: ['**/*.d.ts'],
+    rules: {
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      '@typescript-eslint/consistent-indexed-object-style': 'off',
+    },
+  },
+
+  {
     files: ['**/*.stylex.ts', '**/*.tsx'],
     plugins: { '@stylexjs': stylex },
     rules: {

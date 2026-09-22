@@ -13,7 +13,7 @@ import { MenuPanel } from './partials/MenuPanel.tsx';
 import type { OptionTone } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
 import type { ButtonSize, ButtonVariant } from '@primitives';
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export type MenuApi = menu.Api;
 
@@ -55,7 +55,7 @@ export interface MenuProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-export const Menu = ({
+export const Menu: FC<MenuProps> = ({
   items,
   onSelect,
   trigger,
@@ -65,7 +65,7 @@ export const Menu = ({
   align = 'start',
   className,
   ...rest
-}: MenuProps): ReactNode => {
+}) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 

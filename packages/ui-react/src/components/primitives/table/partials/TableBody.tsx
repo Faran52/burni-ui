@@ -17,11 +17,7 @@ import { useEffect, useRef } from 'react';
 import { Icon } from '@internal';
 
 import type { FlatRow } from '@linteljs/ui';
-import type {
-  CSSProperties,
-  ReactNode,
-  RefObject,
-} from 'react';
+import type { ReactNode, RefObject } from 'react';
 import type { Column } from '../Table.tsx';
 
 export interface TableBodyProps<Row> {
@@ -180,7 +176,7 @@ export const TableBody = <Row,>({
             style={{
               '--lnt-row-i': index,
               '--lnt-row-depth': entry.depth,
-            } as CSSProperties}
+            }}
           >
             {columns.map((column, cell) => {
               const subject = cell === 0;

@@ -15,7 +15,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 
 import { Icon, Option } from '@internal';
 
-import type { ReactNode, Ref } from 'react';
+import type { FC, Ref } from 'react';
 import type {
   MenuApi,
   MenuItem,
@@ -65,12 +65,12 @@ const SUBMENU_POSITIONING = {
  * The two machines are linked both ways. The parent needs the child to know where to send focus
  * and when to stay open; the child needs the parent to send Escape and left-arrow back up.
  */
-export const MenuBranch = ({
+export const MenuBranch: FC<MenuBranchProps> = ({
   parent,
   parentService,
   item,
   flat,
-}: MenuBranchProps): ReactNode => {
+}) => {
   const id = useId();
   const service = useMachine(menu.machine, {
     id,
@@ -157,7 +157,7 @@ const rowProps = (api: MenuApi, item: MenuItem): ReturnType<MenuApi['getItemProp
   });
 };
 
-export const MenuPanel = ({
+export const MenuPanel: FC<MenuPanelProps> = ({
   ref,
   api,
   service,
@@ -166,7 +166,7 @@ export const MenuPanel = ({
   mounted = true,
   exiting = false,
   className,
-}: MenuPanelProps): ReactNode => {
+}) => {
   return (
     <ul
       ref={ref}

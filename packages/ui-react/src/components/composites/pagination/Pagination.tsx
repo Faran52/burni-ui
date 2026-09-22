@@ -14,7 +14,7 @@ import { Select } from '@composites/select/Select.tsx';
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
-import type { ReactNode } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export interface PaginationProps extends PassthroughProps {
   // One-based. Controlled, always.
@@ -44,7 +44,7 @@ export interface PaginationProps extends PassthroughProps {
 
 const DEFAULT_SIZES = [10, 25, 50, 100] as const;
 
-export const Pagination = ({
+export const Pagination: FC<PaginationProps> = ({
   page,
   onPageChange,
   count,
@@ -61,7 +61,7 @@ export const Pagination = ({
   formatRange,
   className,
   ...rest
-}: PaginationProps): ReactNode => {
+}) => {
   const pages = Math.max(1, Math.ceil(count / pageSize));
   const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, count);
