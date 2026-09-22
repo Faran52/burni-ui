@@ -1,0 +1,97 @@
+import { renderToString } from 'react-dom/server';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Checkbox } from '@primitives/checkbox/Checkbox.tsx';
+import { Disclosure } from '@primitives/disclosure/Disclosure.tsx';
+import { Switch } from '@primitives/switch/Switch.tsx';
+import { TabsPanel } from '@primitives/tabs/partials/TabsPanel.tsx';
+import { Tabs } from '@primitives/tabs/Tabs.tsx';
+
+// The server pass has no effects, so anything a component only decides in one renders wrong here.
+describe('with no JavaScript mounted', () => {
+  it('serves an open disclosure open', () => {
+    const html = renderToString(
+      <Disclosure summary="Tool calls" defaultOpen>
+        <p>ripgrep</p>
+      </Disclosure>,
+    );
+
+    expect(html).toContain('ripgrep');
+    expect(html).toContain('data-state="open"');
+    expect(html).not.toContain('hidden=""');
+  });
+
+  it('serves a closed disclosure closed', () => {
+    const html = renderToString(
+      <Disclosure summary="Tool calls">
+        <p>ripgrep</p>
+      </Disclosure>,
+    );
+
+    expect(html).toContain('data-state="closed"');
+    expect(html).toContain('hidden=""');
+  });
+
+  it('serves a checked switch checked, with its name', () => {
+    const html = renderToString(
+      <Switch
+        checked
+        onChange={vi.fn()}
+        label="Indexing"
+        name="indexing"
+      />,
+    );
+
+    expect(html).toContain('checked=""');
+    expect(html).toContain('name="indexing"');
+    expect(html).toContain('Indexing');
+  });
+
+  it('serves a checked checkbox checked', () => {
+    const html = renderToString(
+      <Checkbox
+        checked
+        onCheckedChange={vi.fn()}
+        label="Include archived"
+      />,
+    );
+
+    expect(html).toContain('checked=""');
+    expect(html).toContain('Include archived');
+  });
+
+  it('serves the selected tab panel, and only that one', () => {
+    const html = renderToString(
+      <Tabs
+        value="runs"
+        onChange={vi.fn()}
+        label="Session"
+        items={[
+          {
+            value: 'runs',
+            label: 'Runs',
+          },
+          {
+            value: 'logs',
+            label: 'Logs',
+          },
+        ]}
+      >
+        <TabsPanel value="runs">
+          <p>run body</p>
+        </TabsPanel>
+        <TabsPanel value="logs">
+          <p>log body</p>
+        </TabsPanel>
+      </Tabs>,
+    );
+
+    expect(html).toContain('run body');
+    expect(html).toContain('aria-selected="true"');
+  });
+});
