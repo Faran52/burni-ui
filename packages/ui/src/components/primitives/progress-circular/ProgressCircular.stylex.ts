@@ -15,8 +15,7 @@ export const styles = stylex.create({
     flex: 'none',
     placeItems: 'center',
   },
-  // The two names the machine reads out of the DOM: every circle geometry it writes is in terms
-  // of them.
+  // The two names the machine reads back: every circle geometry it writes is in terms of them.
   gauge: (size: number, thickness: number) => ({
     '--size': `${String(size)}px`,
     '--thickness': `${String(thickness)}px`,

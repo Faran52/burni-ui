@@ -16,7 +16,6 @@ import type { FC, ReactNode } from 'react';
 
 export interface AccordionItem {
   readonly value: string;
-  // Has to be worth reading closed, because most of them never get opened.
   readonly summary: ReactNode;
   readonly content: ReactNode;
   readonly meta?: ReactNode | undefined;

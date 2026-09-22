@@ -104,7 +104,7 @@ export const Disabled: Story = {
   args: { disabled: true },
 };
 
-// The card has to leave the card: a backdrop-filter makes a stacking context nothing escapes.
+// The hover card has to leave the Card: a backdrop-filter traps everything inside it.
 export const OnACard: Story = {
   render: (args) => {
     return (

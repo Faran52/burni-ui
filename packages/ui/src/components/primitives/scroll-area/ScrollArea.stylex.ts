@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-// The bar is only there while something is happening to it: a pointer over the area, a scroll in
-// flight, or a thumb under the hand.
+// Shown only while something is happening: a pointer over the area, a scroll, a thumb held.
 const SHOWN = ':is([data-hover], [data-scrolling], [data-dragging])';
 
 export const styles = stylex.create({

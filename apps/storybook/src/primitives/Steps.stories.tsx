@@ -103,7 +103,6 @@ export const Complete: Story = {
   args: { step: 3 },
 };
 
-// The first step is not finished, so the machine refuses to leave it.
 export const WithAnInvalidStep: Story = {
   args: {
     linear: true,

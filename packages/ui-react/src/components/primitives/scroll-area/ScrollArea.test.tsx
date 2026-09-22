@@ -7,8 +7,7 @@ import {
 
 import { ScrollArea } from './ScrollArea.tsx';
 
-// happy-dom has no layout, so every rect is zero: thumb size, thumb travel and whether a bar
-// shows at all are browser facts, not testable ones.
+// happy-dom has no layout, so thumb size, travel and overflow are browser facts, not testable ones.
 describe('ScrollArea', () => {
   it('keeps the content it was handed', () => {
     render(

@@ -7,8 +7,7 @@ export const styles = stylex.create({
   rootHorizontal: {
     gridAutoFlow: 'column',
   },
-  // A set needs a rule between its members. A lone disclosure does not, which is why this is not
-  // Disclosure's stylesheet.
+  // A set needs a rule between its members, which is why this is not Disclosure's stylesheet.
   item: {
     borderBottomWidth: {
       'default': '1px',
@@ -79,8 +78,7 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
     rotate: '180deg',
   },
-  // `hidden` is toggled imperatively by the collapse effect, so the rule reads the attribute
-  // rather than a prop that would re-render to set it.
+  // `hidden` is toggled imperatively by the collapse effect, so the rule reads the attribute.
   panel: {
     overflow: 'hidden',
     display: {

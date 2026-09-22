@@ -1,8 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // A box, not `display: contents`: the popper measures this element, and a box-less one reports
-  // nothing to measure.
+  // A box, not `display: contents`: the popper measures this element, and a box-less one is zeros.
   trigger: {
     display: 'inline-flex',
     borderRadius: 'var(--radius-sm)',
