@@ -1,17 +1,14 @@
 /* Components that depend on nothing else in the kit. */
 
 export {
-  type AlertProps,
-  Alert,
-} from './alert/Alert.tsx';
-
-export {
-  type BadgeProps,
-  Badge,
-} from './badge/Badge.tsx';
   type AlertDialogProps,
   AlertDialog,
 } from './alert-dialog/AlertDialog.tsx';
+
+export {
+  type AlertProps,
+  Alert,
+} from './alert/Alert.tsx';
 
 export {
   type AspectRatioProps,
@@ -23,6 +20,11 @@ export {
   type AvatarSize,
   Avatar,
 } from './avatar/Avatar.tsx';
+
+export {
+  type BadgeProps,
+  Badge,
+} from './badge/Badge.tsx';
 
 export {
   type BarRowItem,
@@ -37,6 +39,12 @@ export {
 } from './breadcrumb/Breadcrumb.tsx';
 
 export {
+  type ButtonGroupGap,
+  type ButtonGroupProps,
+  ButtonGroup,
+} from './button-group/ButtonGroup.tsx';
+
+export {
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
@@ -44,26 +52,20 @@ export {
 } from './button/Button.tsx';
 
 export {
-  type ButtonGroupGap,
-  type ButtonGroupProps,
-  ButtonGroup,
-} from './button-group/ButtonGroup.tsx';
-
-export {
   type CardProps,
   Card,
 } from './card/Card.tsx';
+
+export {
+  type CheckboxGroupProps,
+  CheckboxGroup,
+} from './checkbox-group/CheckboxGroup.tsx';
 
 export {
   type CheckboxProps,
   type CheckedState,
   Checkbox,
 } from './checkbox/Checkbox.tsx';
-
-export {
-  type CheckboxGroupProps,
-  CheckboxGroup,
-} from './checkbox-group/CheckboxGroup.tsx';
 
 export {
   type CodeBlockProps,
@@ -84,16 +86,16 @@ export {
 } from './dialog/Dialog.tsx';
 
 export {
-  type DisclosureProps,
-  Disclosure,
-} from './disclosure/Disclosure.tsx';
-
-export {
   type CardOrientation,
   type CardTone,
   type DisclosureCardProps,
   DisclosureCard,
 } from './disclosure-card/DisclosureCard.tsx';
+
+export {
+  type DisclosureProps,
+  Disclosure,
+} from './disclosure/Disclosure.tsx';
 
 export {
   type DividerLabelProps,
@@ -118,15 +120,15 @@ export {
 } from './icon-button/IconButton.tsx';
 
 export {
+  type InputGroupProps,
+  InputGroup,
+} from './input-group/InputGroup.tsx';
+
+export {
   type InputProps,
   type InputSize,
   Input,
 } from './input/Input.tsx';
-
-export {
-  type InputGroupProps,
-  InputGroup,
-} from './input-group/InputGroup.tsx';
 
 export {
   type LinkOverlayProps,
@@ -151,13 +153,21 @@ export {
 } from './output-block/OutputBlock.tsx';
 
 export {
-  type PanelProps,
-  Panel,
-} from './panel/Panel.tsx';
   type Pane,
   type PaneDividerProps,
   PaneDivider,
 } from './pane-divider/PaneDivider.tsx';
+
+export {
+  type PanelProps,
+  Panel,
+} from './panel/Panel.tsx';
+
+export {
+  type SectionCasing,
+  type SectionHeaderProps,
+  SectionHeader,
+} from './section-header/SectionHeader.tsx';
 
 export {
   type SegmentedControlProps,
@@ -166,10 +176,11 @@ export {
 } from './segmented-control/SegmentedControl.tsx';
 
 export {
-  type SectionCasing,
-  type SectionHeaderProps,
-  SectionHeader,
-} from './section-header/SectionHeader.tsx';
+  type SkeletonProps,
+  Skeleton,
+} from './skeleton/Skeleton.tsx';
+
+export {
   type SkipNavProps,
   SkipNav,
 } from './skip-nav/SkipNav.tsx';
@@ -178,11 +189,6 @@ export {
   type SliderProps,
   Slider,
 } from './slider/Slider.tsx';
-
-export {
-  type SkeletonProps,
-  Skeleton,
-} from './skeleton/Skeleton.tsx';
 
 export {
   type SpinnerProps,
@@ -209,6 +215,16 @@ export {
 } from './switch/Switch.tsx';
 
 export {
+  type CellVariant,
+  type Column,
+  type RowRange,
+  type SortDirection,
+  type SortState,
+  type TableProps,
+  Table,
+} from './table/Table.tsx';
+
+export {
   type TabItem,
   type TabsApi,
   type TabsProps,
@@ -219,16 +235,6 @@ export {
   type TabsPanelProps,
   TabsPanel,
 } from './tabs/partials/TabsPanel.tsx';
-
-export {
-  type CellVariant,
-  type Column,
-  type RowRange,
-  type SortDirection,
-  type SortState,
-  type TableProps,
-  Table,
-} from './table/Table.tsx';
 
 export {
   type TextareaProps,
