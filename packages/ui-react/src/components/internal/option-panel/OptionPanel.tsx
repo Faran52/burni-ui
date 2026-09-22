@@ -1,16 +1,17 @@
-import { popSurface, selectStyles as styles } from '@linteljs/ui';
-import { Fragment, useMemo } from 'react';
-
 import {
-  groupBoundaries,
-  GroupLabel,
-  highlight,
-} from '@utils/listUtils.tsx';
+  part,
+  popSurface,
+  selectStyles as styles,
+} from '@linteljs/ui';
+import { useEffect, useRef } from 'react';
+
+import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { Option } from '@internal/option/Option.tsx';
 
+import type { OptionList } from '@hooks/useOptionList.ts';
 import type { ListOption } from '@internal/option/Option.tsx';
 import type { PropTypes } from '@zag-js/react';
 import type {
@@ -33,20 +34,20 @@ export interface OptionPanelApi {
 
 export interface OptionPanelProps {
   readonly api: OptionPanelApi;
-  readonly options: readonly ListOption[];
-  readonly ref: Ref<HTMLUListElement>;
+  readonly list: OptionList;
+  readonly ref: Ref<HTMLElement>;
   readonly mounted: boolean;
   readonly exiting: boolean;
   readonly flat: boolean;
-  // Marks the matched run in each label. Only a component that owns an input passes one.
+  // Marks the matched run in each label, already lowered. Only a component owning an input passes one.
   readonly query?: string | undefined;
-  // Rows the panel does not own: what was typed, or why the list is empty.
+  // Rows the panel does not own: what was typed, or why the list is empty. Never virtualised.
   readonly children?: ReactNode | undefined;
 }
 
 export const OptionPanel: FC<OptionPanelProps> = ({
   api,
-  options,
+  list,
   ref,
   mounted,
   exiting,
@@ -55,42 +56,73 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   children,
 }) => {
   const lowered = query?.toLowerCase();
-  const grouped = useMemo(() => {
-    return groupBoundaries(options);
-  }, [options]);
+  const nodeRef = useRef<HTMLElement | null>(null);
+
+  // The virtualizer observes the scroller once and caches its rect. Behind `hidden` that rect is
+  // 0x0 and every range comes out empty, so it is handed the node only while the panel is open.
+  useEffect(() => {
+    list.setScrollNode(mounted ? nodeRef.current : null);
+  }, [list, mounted]);
+  const attach = (node: HTMLElement | null): void => {
+    nodeRef.current = node;
+
+    if (typeof ref === 'function') {
+      ref(node);
+    }
+    else if (ref !== null) {
+      ref.current = node;
+    }
+  };
 
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
   return portal(
     <div {...api.getPositionerProps()}>
-      <ul
-        ref={ref}
+      <div
+        ref={attach}
         {...machinePart(api.getContentProps(), 'lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
         hidden={!mounted}
       >
-        {grouped.map(({
-          item,
-          group,
-          startsGroup,
-        }) => {
-          return (
-            <Fragment key={item.value}>
-              {startsGroup && group !== undefined && <GroupLabel label={group} />}
-              <Option
-                label={item.label}
-                labelNode={lowered === undefined ? undefined : highlight(item.label, lowered)}
-                detail={item.detail}
-                icon={item.icon}
-                disabled={item.disabled}
-                selectable
-                rowProps={api.getItemProps({ item })}
-                indicatorProps={api.getItemIndicatorProps({ item })}
-              />
-            </Fragment>
-          );
-        })}
+        <div
+          {...part('lnt-listbox__sizer', styles.sizer)}
+          style={{ height: `${String(list.virtualizer.getTotalSize())}px` }}
+        >
+          {list.virtualizer.getVirtualItems().map((virtual) => {
+            const row = list.rows[virtual.index];
+
+            if (row === undefined) {
+              return null;
+            }
+
+            return (
+              <div
+                key={virtual.key}
+                data-index={virtual.index}
+                ref={list.virtualizer.measureElement}
+                {...part('lnt-listbox__row', styles.virtualRow)}
+                style={{ transform: `translateY(${String(virtual.start)}px)` }}
+              >
+                {row.kind === 'group'
+                  ? <GroupLabel label={row.label} />
+                  : (
+                      <Option
+                        as="div"
+                        label={row.item.label}
+                        labelNode={lowered === undefined ? undefined : highlight(row.item.label, lowered)}
+                        detail={row.item.detail}
+                        icon={row.item.icon}
+                        disabled={row.item.disabled}
+                        selectable
+                        rowProps={api.getItemProps({ item: row.item })}
+                        indicatorProps={api.getItemIndicatorProps({ item: row.item })}
+                      />
+                    )}
+              </div>
+            );
+          })}
+        </div>
         {children}
-      </ul>
+      </div>
     </div>,
   );
 };

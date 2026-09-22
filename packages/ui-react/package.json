@@ -27,6 +27,7 @@
     "@linteljs/tokens": "workspace:*",
     "@linteljs/ui": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
+    "@tanstack/react-virtual": "^3.14.13",
     "@zag-js/checkbox": "^1.44.0",
     "@zag-js/collapsible": "^1.44.0",
     "@zag-js/combobox": "^1.44.0",

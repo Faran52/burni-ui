@@ -64,9 +64,9 @@ export const groupRuns = <Item extends Groupable>(
 
 export const GroupLabel: FC<GroupLabelProps> = ({ label }) => {
   return (
-    <li {...part('lnt-optgroup__label', styles.groupLabel)} role="presentation">
+    <div {...part('lnt-optgroup__label', styles.groupLabel)} role="presentation">
       {label}
-    </li>
+    </div>
   );
 };
 

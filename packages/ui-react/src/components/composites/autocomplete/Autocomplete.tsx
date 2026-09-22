@@ -21,6 +21,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useOptionList } from '@hooks/useOptionList.ts';
 import { Spinner, useMaterialTier } from '@primitives';
 
 import {
@@ -135,10 +136,12 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     });
   }, [custom, options]);
 
+  const list = useOptionList(options);
   const service = useMachine(combobox.machine, {
     id,
     collection,
     positioning: LIST_POSITIONING,
+    scrollToIndexFn: list.scrollToIndex,
     disabled,
     invalid: described.invalid,
     allowCustomValue: allowCustom,
@@ -214,7 +217,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 
       <OptionPanel
         api={api}
-        options={options}
+        list={list}
         ref={setNode}
         mounted={mounted}
         exiting={exiting}
@@ -225,6 +228,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
             row is something to choose. */}
         {custom !== undefined && (
           <Option
+            as="div"
             label={createLabel(custom.value)}
             style={styles.create}
             rowProps={api.getItemProps({ item: custom })}
@@ -232,7 +236,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         )}
 
         {options.length === 0 && custom === undefined && (
-          <li {...part('lnt-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</li>
+          <div {...part('lnt-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</div>
         )}
       </OptionPanel>
     </div>

@@ -83,6 +83,16 @@ const config = [
 
   {
     /*
+     * TanStack Virtual hands back functions whose identity has to change as scroll state does, so
+     * React Compiler skips the hook by design and the rule reporting that skip has nothing the
+     * file can act on. Same call as ai-manager's virtualized timeline.
+     */
+    files: ['**/hooks/useOptionList.ts'],
+    rules: { 'react-hooks/incompatible-library': 'off' },
+  },
+
+  {
+    /*
      * Barrels are written in file order and one export per component, so they are already sorted
      * by construction and the rule has nothing to do here. It is off because it also treats a
      * blank line as a group boundary, and these read better with one export per paragraph.

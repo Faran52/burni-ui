@@ -112,6 +112,9 @@ export const styles = stylex.create({
   // panel and the list are the same node. Both attributes are read off it directly.
   listbox: {
     width: '100%',
+    // Absolutely-positioned rows leave the scroller nothing to size to, so it takes the popper's
+    // measurement of the trigger, and a floor for when the popper has not published one yet.
+    minWidth: 'var(--reference-width, 12rem)',
     padding: '5px',
     margin: '0',
     borderRadius: 'var(--radius-xl)',
@@ -127,6 +130,17 @@ export const styles = stylex.create({
     maxHeight: 'var(--lnt-listbox-max, 15.5rem)',
     overflowY: 'auto',
     overscrollBehavior: 'contain',
+  },
+  // The scroller cannot also be the sized content, so the total height lives on a box inside it.
+  sizer: {
+    position: 'relative',
+    width: '100%',
+  },
+  virtualRow: {
+    position: 'absolute',
+    insetInlineStart: 0,
+    top: 0,
+    width: '100%',
   },
   listboxEmpty: {
     paddingBlock: '16px',

@@ -14,6 +14,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useOptionList } from '@hooks/useOptionList.ts';
 import { useMaterialTier } from '@primitives';
 
 import {
@@ -84,10 +85,12 @@ export const Select: FC<SelectProps> = ({
     });
   }, [options]);
 
+  const list = useOptionList(options);
   const service = useMachine(select.machine, {
     id,
     collection,
     positioning: LIST_POSITIONING,
+    scrollToIndexFn: list.scrollToIndex,
     value: selected,
     disabled,
     invalid: described.invalid,
@@ -156,7 +159,7 @@ export const Select: FC<SelectProps> = ({
 
       <OptionPanel
         api={api}
-        options={options}
+        list={list}
         ref={setNode}
         mounted={mounted}
         exiting={exiting}
