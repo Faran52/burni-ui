@@ -32,7 +32,7 @@ export const styles = stylex.create({
     textDecoration: 'none',
     cursor: 'pointer',
     backgroundColor: {
-      'default': null,
+      'default': 'transparent',
       ':hover': 'color-mix(in oklab, var(--popover) 72%, transparent)',
       ':active': 'color-mix(in oklab, var(--muted) 94%, transparent)',
     },
@@ -61,7 +61,7 @@ export const styles = stylex.create({
   },
   interactiveFlat: {
     backgroundColor: {
-      'default': null,
+      'default': 'transparent',
       ':hover': 'var(--accent)',
       ':active': 'var(--muted)',
     },

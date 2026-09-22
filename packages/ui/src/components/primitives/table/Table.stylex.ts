@@ -90,7 +90,7 @@ export const styles = stylex.create({
   // anything has scrolled under it reads as a patch stuck to a translucent card.
   headCellScrolled: {
     backgroundColor: {
-      default: null,
+      default: 'transparent',
       [stylex.when.ancestor('[data-scrolled-y]', scrollMarker)]: FROSTED,
     },
     backdropFilter: {
@@ -149,7 +149,7 @@ export const styles = stylex.create({
     'insetInlineStart': '0',
     'zIndex': 1,
     'backgroundColor': {
-      default: null,
+      default: 'transparent',
       [stylex.when.ancestor('[data-scrolled]', scrollMarker)]: FROSTED,
     },
     'backdropFilter': {
@@ -177,7 +177,7 @@ export const styles = stylex.create({
   },
   cell: {
     backgroundColor: {
-      default: null,
+      default: 'transparent',
       [stylex.when.ancestor(':hover', rowMarker)]: 'var(--accent)',
     },
     paddingBlock: '9px',

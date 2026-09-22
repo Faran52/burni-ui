@@ -12,9 +12,6 @@ export const styles = stylex.create({
     font: 'inherit',
     fontWeight: 500,
     whiteSpace: 'nowrap',
-    cursor: 'pointer',
-    borderWidth: 0,
-    borderStyle: 'none',
     borderRadius: 'var(--radius-md)',
     transition: {
       'default': 'background var(--motion-state), box-shadow var(--motion-state), translate 90ms var(--motion-ease)',
@@ -24,14 +21,7 @@ export const styles = stylex.create({
       'default': null,
       ':active': '0 1px',
     },
-    outline: {
-      'default': null,
-      ':focus-visible': '2px solid var(--ring)',
-    },
-    outlineOffset: {
-      'default': null,
-      ':focus-visible': '2px',
-    },
+    outlineOffset: '2px',
   },
   disabled: {
     pointerEvents: 'none',
@@ -103,7 +93,7 @@ export const styles = stylex.create({
     '--lnt-lit': 'var(--accent)',
     '--lnt-shade': 'var(--muted)',
     'backgroundColor': {
-      'default': null,
+      'default': 'transparent',
       ':active': 'var(--muted)',
     },
     'backgroundImage': {
@@ -123,7 +113,7 @@ export const styles = stylex.create({
       ':hover': 'color-mix(in oklab, var(--destructive) 80%, #fff)',
     },
     backgroundColor: {
-      'default': null,
+      'default': 'transparent',
       ':hover': 'color-mix(in oklab, var(--destructive) 16%, transparent)',
     },
     backgroundImage: 'none',
@@ -166,7 +156,7 @@ export const styles = stylex.create({
   },
   flatGhost: {
     backgroundColor: {
-      'default': null,
+      'default': 'transparent',
       ':hover': 'var(--accent)',
       ':active': 'var(--muted)',
     },

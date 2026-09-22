@@ -1,5 +1,6 @@
 import {
   cx,
+  flipRows,
   prefersReducedMotion,
   reset,
   toastIn,
@@ -79,11 +80,22 @@ export const ToastStack: FC<ToastStackProps> = ({
     return toast.tone !== 'error';
   });
 
+  const stackRef = useRef<HTMLDivElement>(null);
+
+  /*
+   * The gap a dismissed toast leaves is closed by FLIP, not by a jump, and an arriving one pushes
+   * the rest along the same way. A stack that reflows instantly claims the toast went somewhere.
+   */
+  useEffect(() => {
+    flipRows(stackRef.current);
+  }, [toasts]);
+
   const stackProps = stylex.props(styles.stack, POSITION_EDGE[position], POSITION_SIDE[position]);
 
   return (
     <>
       <div
+        ref={stackRef}
         {...stackProps}
         className={cx('lnt-toast-stack', stackProps.className)}
         data-position={position}

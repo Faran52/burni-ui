@@ -21,7 +21,7 @@ export const styles = stylex.create({
       ':hover': 'var(--foreground)',
     },
     backgroundColor: {
-      'default': null,
+      'default': 'transparent',
       ':hover': 'var(--accent)',
     },
     borderRadius: 'var(--radius-xs)',

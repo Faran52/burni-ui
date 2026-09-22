@@ -13,6 +13,8 @@ export const reset = stylex.create({
     font: 'inherit',
     color: 'inherit',
     cursor: 'pointer',
+    // `transparent`, not nothing: a UA still paints ButtonFace on a <button> even with
+    // `appearance: none`, and a variant that nulls this property would let it back through.
     backgroundColor: 'transparent',
     backgroundImage: 'none',
     borderWidth: 0,

@@ -86,6 +86,15 @@ const BARS = [
   { key: 'cu', label: 'cursor', value: 96, trailing: '5%' },
 ];
 
+const SearchMark = (): ReactNode => {
+  return (
+    <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2">
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.2-3.2" />
+    </svg>
+  );
+};
+
 const TONE = { ok: 'success', warn: 'warn', error: 'error' } as const;
 
 const Section = ({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactNode => {
@@ -160,6 +169,11 @@ export const Page = (): ReactNode => {
     },
   ];
 
+  const ordered = [...ROWS].sort((a, b) => {
+    const dir = sort.direction === 'ascending' ? 1 : -1;
+    return sort.key === 'agent' ? a.agent.localeCompare(b.agent) * dir : (a.turns - b.turns) * dir;
+  });
+
   const matches = AGENTS.filter((option) => {
     return option.label.toLowerCase().includes(query.toLowerCase());
   });
@@ -167,12 +181,15 @@ export const Page = (): ReactNode => {
   return (
     <Material tier={tier}>
       <ToastProvider>
-        <div className="page">
-          <h1>
-            LintelJS UI
-            {' '}
-            <span>{tier}</span>
-          </h1>
+        <div className="wash"><i /><i /><i /><i /></div>
+        <div className="sheet">
+          <div className="spec">
+            <h1>LintelJS UI</h1>
+            <p>
+              Every surface here comes from the package. The frame is the same shell the mocks
+              use, so the two pages can be put side by side.
+            </p>
+          </div>
 
           <div className="row">
             <SegmentedControl
@@ -212,7 +229,7 @@ export const Page = (): ReactNode => {
             </Section>
 
             <Section title="Fields">
-              <Input value={text} onInput={setText} label="Workspace" literal mark={<Spinner size="sm" />} onClear={() => { setText(''); }} />
+              <Input value={text} onInput={setText} label="Workspace" literal mark={<SearchMark />} onClear={() => { setText(''); }} />
               <Input value="" onInput={() => {}} label="Name" placeholder="Untitled" invalid hint="A name is required." />
             </Section>
 
@@ -258,7 +275,7 @@ export const Page = (): ReactNode => {
           <Card title="Sessions" action={<Button size="sm" variant="ghost" onClick={() => { setOpen(true); }}>Open dialog</Button>}>
             <Table
               columns={columns}
-              rows={ROWS}
+              rows={ordered}
               rowKey={(row) => row.id}
               sort={sort}
               onSort={(key) => {
@@ -309,6 +326,7 @@ export const Page = (): ReactNode => {
           <div className="row">
             <SegmentedControl
               label="Scope"
+              animated
               value={scope}
               options={[{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }, { value: 'shared', label: 'Shared' }]}
               onChange={setScope}

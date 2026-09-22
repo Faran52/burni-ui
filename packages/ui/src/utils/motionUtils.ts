@@ -175,7 +175,11 @@ const record = (container: HTMLElement): void => {
 
 // FLIP, and the hand-written replacement for Motion's React-only layout prop: every adapter uses
 // this unchanged. Transform only, so reordering a hundred rows stays a compositor job.
-export const flipRows = (container: HTMLElement): void => {
+export const flipRows = (container: HTMLElement | null): void => {
+  if (container === null) {
+    return;
+  }
+
   if (prefersReducedMotion()) {
     return;
   }

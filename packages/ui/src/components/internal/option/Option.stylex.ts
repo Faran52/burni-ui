@@ -26,7 +26,7 @@ export const styles = stylex.create({
     textAlign: 'start',
     cursor: 'default',
     backgroundColor: {
-      default: null,
+      default: 'transparent',
       [LIT]: 'var(--accent)',
     },
     borderRadius: 'var(--radius-sm)',
@@ -37,7 +37,7 @@ export const styles = stylex.create({
       [LIT]: 'color-mix(in oklab, var(--destructive) 82%, #fff)',
     },
     backgroundColor: {
-      default: null,
+      default: 'transparent',
       [LIT]: 'color-mix(in oklab, var(--destructive) 18%, transparent)',
     },
   },

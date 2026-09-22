@@ -2,6 +2,7 @@ import {
   cardStyles as styles,
   cx,
   passthrough,
+  reset,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
 
@@ -36,6 +37,8 @@ export const Card: FC<CardProps> = ({
   const flat = useMaterialTier() === 'flat';
   const interactive = href !== undefined || onClick !== undefined;
   const rootProps = stylex.props(
+    reset.bareButton,
+    reset.focusRing,
     styles.root,
     flat && styles.flat,
     interactive && styles.interactive,

@@ -174,6 +174,21 @@ export const TableBody = <Row,>({
   return (
     <tbody ref={ref} {...bodyProps}>
       {rows.map((entry, index) => {
+        const twisty = (row: FlatRow<Row>): ReactNode => {
+          return (
+            <Twisty
+              leaf={!row.hasChildren}
+              open={expanded.has(row.key)}
+              label={expandLabel(row.row)}
+              onToggle={onToggle === undefined
+                ? undefined
+                : () => {
+                    onToggle(row.key, !expanded.has(row.key));
+                  }}
+            />
+          );
+        };
+
         const isLast = index === rows.length - 1;
         const child = entry.parent !== undefined;
         const rowProps = stylex.props(styles.row, rowMarker, child && styles.openable);
@@ -216,27 +231,22 @@ export const TableBody = <Row,>({
                   data-align={column.align}
                   data-frozen={column.frozen === true ? '' : undefined}
                 >
-                  {subject && nested && (
-                    <Twisty
-                      leaf={!entry.hasChildren}
-                      open={expanded.has(entry.key)}
-                      label={expandLabel(entry.row)}
-                      onToggle={onToggle === undefined
-                        ? undefined
-                        : () => {
-                            onToggle(entry.key, !expanded.has(entry.key));
-                          }}
-                    />
-                  )}
-                  {/* The box is what has a height to animate. A `<td>` does not, and a `<tr>`
-                      does not either, which is the whole reason for the extra element. */}
+                  {/* The box is what has a height to animate: a `<td>` does not, and a `<tr>`
+                      does not either. The twisty goes inside it rather than beside it, because
+                      a 16px control left outside holds the row open at 17px when it collapses. */}
                   {child
                     ? (
                         <span {...boxProps} className={cx('lnt-table__cell', boxProps.className)}>
+                          {subject && nested && twisty(entry)}
                           {column.render(entry.row)}
                         </span>
                       )
-                    : column.render(entry.row)}
+                    : (
+                        <>
+                          {subject && nested && twisty(entry)}
+                          {column.render(entry.row)}
+                        </>
+                      )}
                 </td>
               );
             })}

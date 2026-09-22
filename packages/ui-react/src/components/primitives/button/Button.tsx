@@ -2,6 +2,7 @@ import {
   buttonStyles as styles,
   cx,
   passthrough,
+  reset,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
 
@@ -54,6 +55,8 @@ export const Button: FC<ButtonProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
   const stylexProps = stylex.props(
+    reset.bareButton,
+    reset.focusRing,
     styles.base,
     RAISED.has(variant) && styles.raised,
     styles[variant],
