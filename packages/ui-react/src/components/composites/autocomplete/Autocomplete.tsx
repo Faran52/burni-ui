@@ -4,6 +4,7 @@ import {
   cx,
   field,
   passthrough,
+  popperMarker,
   reset,
   surface,
 } from '@linteljs/ui';
@@ -158,6 +159,7 @@ export const Autocomplete = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting && surface.leaving,
     styles.listbox,
   );
   const emptyProps = stylex.props(styles.empty);
@@ -181,7 +183,10 @@ export const Autocomplete = ({
    * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
    * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
    */
-  const panelMotion = stylex.props(exiting ? surface.popGone : surface.pop);
+  const panelMotion = stylex.props(
+    popperMarker,
+    exiting ? surface.popGone : surface.pop,
+  );
 
   const positioner = api.getPositionerProps();
 

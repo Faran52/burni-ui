@@ -115,6 +115,7 @@ export const Dialog: FC<DialogProps> = ({
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting && surface.leaving,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,

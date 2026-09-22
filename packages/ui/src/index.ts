@@ -51,6 +51,7 @@ export {
 } from './components/internal/reset/Reset.stylex.ts';
 
 export {
+  popperMarker,
   surface,
 } from './components/internal/surface/Surface.stylex.ts';
 

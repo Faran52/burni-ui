@@ -1,4 +1,8 @@
-import { passthrough, surface } from '@linteljs/ui';
+import {
+  passthrough,
+  popperMarker,
+  surface,
+} from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -96,7 +100,10 @@ export const Menu = ({
    * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
    * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
    */
-  const panelMotion = stylex.props(exiting ? surface.popGone : surface.pop);
+  const panelMotion = stylex.props(
+    popperMarker,
+    exiting ? surface.popGone : surface.pop,
+  );
 
   const positioner = api.getPositionerProps();
 
@@ -122,6 +129,7 @@ export const Menu = ({
             items={items}
             flat={flat}
             mounted={mounted}
+            exiting={exiting}
             className={className}
           />
         </div>,

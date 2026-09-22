@@ -1,5 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 
+/*
+ * On the positioner, so the surface can read the placement off the panel inside it. Zag puts
+ * `data-placement` on the content and nothing on the positioner, and `when.descendant` is the
+ * way round that: it compiles to `:has()`.
+ */
+export const popperMarker = stylex.defineMarker();
+
 const fadeIn = stylex.keyframes({
   from: { opacity: 0 },
   to: { opacity: 1 },
@@ -24,39 +31,52 @@ const fadeOut = stylex.keyframes({
  * long fade reads as the glass being weak and then thickening. It arrives at full strength and
  * the rest of the time is the scale settling.
  */
+/*
+ * NO OPACITY IN AN ENTRANCE. This is a spec rule, not a preference.
+ *
+ * `backdrop-filter` filters the pixels behind an element up to the nearest backdrop root, and an
+ * element with `opacity` below 1 is a backdrop root. So for every frame an entrance holds the
+ * panel, or anything above it, under full opacity, the glass has nothing behind it to filter: the
+ * surface is a bare tint over the raw page, and the moment the animation lands on exactly 1 the
+ * filter engages and it darkens. That is the whole of "it is see-through and then it is not", and
+ * no duration or curve fixes it because the cause is the opacity itself.
+ *
+ * So the material is at full strength on the first frame and only the scale moves. The scale is
+ * bigger and slower than it was, because it is now carrying the entrance on its own.
+ *
+ * `scale` rather than `transform: scale()`: these run on a popper positioner, which is placed by
+ * `transform: translate3d(...)`, and writing that property would replace the position.
+ */
 const popIn = stylex.keyframes({
   from: {
-    opacity: 0,
-    scale: '.96',
+    scale: '.92',
   },
   to: {
-    opacity: 1,
     scale: '1',
   },
 });
 
-/*
- * A slab is not a popover and does not arrive like one.
- *
- * The opacity is done in the first third, because a glass surface at partial opacity is not a
- * surface arriving, it is a thinner material: opacity and the tint are the same channel to the
- * eye, so a long fade on something this size reads as the glass being weak and then thickening.
- * A popover is small enough and tinted lightly enough that its fade reads as a fade.
- *
- * The scale is smaller too. Four percent of a 190px menu is six pixels; of a 440px dialog it is
- * eighteen, which is a lurch rather than a settle.
- */
+/* A slab moves less. Six percent of a 190px menu is eleven pixels and of a 440px dialog is
+   twenty-six, which is a lurch rather than a settle. */
 const slabIn = stylex.keyframes({
-  '0%': {
-    opacity: 0,
-    scale: '.985',
+  from: {
+    scale: '.97',
   },
-  '30%': {
-    opacity: 1,
+  to: {
+    scale: '1',
   },
-  '100%': {
+});
+
+/* Leaving may fade, because the panel drops its filter for the duration: there is no glass left
+   to break, and a surface on its way out is not one anybody is reading through. */
+const popOut = stylex.keyframes({
+  from: {
     opacity: 1,
     scale: '1',
+  },
+  to: {
+    opacity: 0,
+    scale: '.92',
   },
 });
 
@@ -67,28 +87,7 @@ const slabOut = stylex.keyframes({
   },
   to: {
     opacity: 0,
-    scale: '.985',
-  },
-});
-
-/**
- * The chrome layer, shared by everything that floats: menus, listboxes, dialogs, toasts.
- *
- * It lives here rather than on Material because four components draw it and only one of them is
- * Material. A surface is a material fact, not a component one.
- *
- * Glass is for chrome only. The content layer stays flat, and a Card takes a whisper of the same
- * idea at a third the blur, because it is a sheet and not a slab: put a form on full vibrancy and
- * it is mud.
- */
-const popOut = stylex.keyframes({
-  from: {
-    opacity: 1,
-    scale: '1',
-  },
-  to: {
-    opacity: 0,
-    scale: '.96',
+    scale: '.97',
   },
 });
 
@@ -146,7 +145,18 @@ export const surface = stylex.create({
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
     // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
-    transformOrigin: 'var(--transform-origin, 50% 50%)',
+    /*
+     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
+     * point under the trigger, and scaling about a point that is not the panel's own midline
+     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
+     * come in by the same amount and nothing travels.
+     */
+    transformOrigin: {
+      default: 'center top',
+      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
+      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
+      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+    },
   },
   /*
    * Leaving. A tween rather than a spring, and a CSS animation rather than a JS one, because
@@ -160,7 +170,18 @@ export const surface = stylex.create({
     },
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
-    transformOrigin: 'var(--transform-origin, 50% 50%)',
+    /*
+     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
+     * point under the trigger, and scaling about a point that is not the panel's own midline
+     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
+     * come in by the same amount and nothing travels.
+     */
+    transformOrigin: {
+      default: 'center top',
+      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
+      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
+      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+    },
   },
   slabGone: {
     animationName: {
@@ -170,7 +191,18 @@ export const surface = stylex.create({
     animationDuration: 'var(--motion-dismiss)',
     animationTimingFunction: 'var(--motion-dismiss-ease)',
     animationFillMode: 'forwards',
-    transformOrigin: 'var(--transform-origin, 50% 50%)',
+    /*
+     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
+     * point under the trigger, and scaling about a point that is not the panel's own midline
+     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
+     * come in by the same amount and nothing travels.
+     */
+    transformOrigin: {
+      default: 'center top',
+      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
+      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
+      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+    },
   },
   popGone: {
     animationName: {
@@ -180,7 +212,18 @@ export const surface = stylex.create({
     animationDuration: 'var(--motion-dismiss)',
     animationTimingFunction: 'var(--motion-dismiss-ease)',
     animationFillMode: 'forwards',
-    transformOrigin: 'var(--transform-origin, 50% 50%)',
+    /*
+     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
+     * point under the trigger, and scaling about a point that is not the panel's own midline
+     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
+     * come in by the same amount and nothing travels.
+     */
+    transformOrigin: {
+      default: 'center top',
+      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
+      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
+      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+    },
   },
   fadeGone: {
     animationName: {
@@ -199,6 +242,14 @@ export const surface = stylex.create({
     },
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
+  },
+  /*
+   * Worn by the panel while its positioner fades it out. The fade makes an ancestor a backdrop
+   * root, so the filter would stop working anyway; turning it off is saying so rather than
+   * letting it flash off on the first frame of every close.
+   */
+  leaving: {
+    backdropFilter: 'none',
   },
   // Not a degraded glass: the ramp the kit already ships, so the fallback is a design someone
   // would choose. Named flat because it makes no claim about opacity.

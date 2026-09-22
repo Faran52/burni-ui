@@ -50,7 +50,7 @@ export const collapse: Spring = {
 /* Near its trigger and caused by a click, so it is the fastest surface in the kit. */
 export const popover: Spring = {
   type: 'spring',
-  visualDuration: 0.24,
+  visualDuration: 0.38,
   bounce: 0.06,
 };
 
