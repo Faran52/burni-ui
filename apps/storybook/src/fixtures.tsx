@@ -6,7 +6,7 @@ import type {
   MenuItem,
   Tone,
 } from '@linteljs/ui-react';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export interface Session {
   readonly id: string;
@@ -16,6 +16,10 @@ export interface Session {
   readonly seen: string;
   readonly state: 'ok' | 'warn' | 'error';
   readonly children?: readonly Session[] | undefined;
+}
+
+interface MarkProps {
+  readonly children: ReactNode;
 }
 
 export const AGENTS: readonly ListOption[] = [
@@ -310,6 +314,68 @@ export const FolderMark: FC = () => {
     >
       <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
     </svg>
+  );
+};
+
+const Mark: FC<MarkProps> = ({ children }) => {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  );
+};
+
+export const FileMark: FC = () => {
+  return (
+    <Mark>
+      <path d="M4 5h11l5 5v9H4z" />
+      <path d="M15 5v5h5" />
+    </Mark>
+  );
+};
+
+export const TerminalMark: FC = () => {
+  return (
+    <Mark>
+      <rect
+        x="3"
+        y="4"
+        width="18"
+        height="16"
+        rx="2"
+      />
+      <path d="M7 9l3 3-3 3M13 15h4" />
+    </Mark>
+  );
+};
+
+export const ErrorMark: FC = () => {
+  return (
+    <Mark>
+      <circle
+        cx="12"
+        cy="12"
+        r="9"
+      />
+      <path d="M15 9l-6 6M9 9l6 6" />
+    </Mark>
+  );
+};
+
+export const WarnMark: FC = () => {
+  return (
+    <Mark>
+      <path d="M12 9v4M12 17h.01" />
+      <path d="M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" />
+    </Mark>
   );
 };
 

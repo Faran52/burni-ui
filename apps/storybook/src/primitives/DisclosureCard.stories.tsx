@@ -1,7 +1,13 @@
 import { DisclosureCard, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 
-import { FolderMark } from '../fixtures.tsx';
+import {
+  ErrorMark,
+  FileMark,
+  FolderMark,
+  TerminalMark,
+  WarnMark,
+} from '../fixtures.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -58,20 +64,53 @@ export default meta;
 
 export const Playground: Story = {};
 
+// The mocks' run: a glyph on every record, so the one gone wrong is found by its colour.
 export const Tones: Story = {
-  render: (args) => {
+  render: () => {
     return (
       <Stack gap="sm" className="bound">
-        {TONES.map((tone) => {
-          return (
-            <DisclosureCard
-              key={tone}
-              {...args}
-              tone={tone}
-              summary={`A ${tone} record`}
-            />
-          );
-        })}
+        <DisclosureCard
+          icon={<FileMark />}
+          summary={(
+            <>
+              Read
+              {' '}
+              <code>src/components/ui/table/Table.tsx</code>
+            </>
+          )}
+          meta="299 lines"
+        >
+          Returned the whole file. Nothing was truncated, so the line count is the file.
+        </DisclosureCard>
+        <DisclosureCard
+          icon={<TerminalMark />}
+          summary={<code>pnpm check</code>}
+          meta="41.2s"
+        >
+          lint, lint:css, typecheck, test:coverage and build. All passed.
+        </DisclosureCard>
+        <DisclosureCard
+          tone="error"
+          icon={<ErrorMark />}
+          summary={(
+            <>
+              Write
+              {' '}
+              <code>dist/tokens.css</code>
+            </>
+          )}
+          meta="EACCES"
+        >
+          The folder is read only. Nothing was written, so the previous build is still valid.
+        </DisclosureCard>
+        <DisclosureCard
+          tone="warn"
+          icon={<WarnMark />}
+          summary="Index 1,284 sessions"
+          meta="44 skipped"
+        >
+          44 files could not be parsed and were counted rather than dropped silently.
+        </DisclosureCard>
       </Stack>
     );
   },
