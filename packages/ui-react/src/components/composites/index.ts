@@ -6,6 +6,11 @@ export {
 } from './autocomplete/Autocomplete.tsx';
 
 export {
+  type AlertDialogProps,
+  AlertDialog,
+} from './alert-dialog/AlertDialog.tsx';
+
+export {
   type ClipboardProps,
   Clipboard,
 } from './clipboard/Clipboard.tsx';
@@ -19,6 +24,14 @@ export {
   type CodeLineProps,
   CodeLine,
 } from './code-line/CodeLine.tsx';
+
+export {
+  type DialogProps,
+  type DialogRole,
+  type DialogSize,
+  type DialogVariant,
+  Dialog,
+} from './dialog/Dialog.tsx';
 
 export {
   type LoaderProps,

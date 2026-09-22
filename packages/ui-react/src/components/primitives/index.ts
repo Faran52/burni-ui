@@ -7,11 +7,6 @@ export {
 } from './accordion/Accordion.tsx';
 
 export {
-  type AlertDialogProps,
-  AlertDialog,
-} from './alert-dialog/AlertDialog.tsx';
-
-export {
   type AlertProps,
   Alert,
 } from './alert/Alert.tsx';
@@ -72,14 +67,6 @@ export {
   type CheckedState,
   Checkbox,
 } from './checkbox/Checkbox.tsx';
-
-export {
-  type DialogProps,
-  type DialogRole,
-  type DialogSize,
-  type DialogVariant,
-  Dialog,
-} from './dialog/Dialog.tsx';
 
 export {
   type CardOrientation,

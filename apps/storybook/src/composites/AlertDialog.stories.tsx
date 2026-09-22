@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 type Story = StoryObj<typeof meta>;
 
 const meta = {
-  title: 'Primitives/AlertDialog',
+  title: 'Composites/AlertDialog',
   component: AlertDialog,
   tags: ['autodocs'],
 

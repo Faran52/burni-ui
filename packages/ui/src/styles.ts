@@ -18,6 +18,10 @@ export {
 } from './components/composites/code-line/CodeLine.stylex.ts';
 
 export {
+  styles as dialogStyles,
+} from './components/composites/dialog/Dialog.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 
@@ -118,10 +122,6 @@ export {
   inputMarker as checkboxInputMarker,
   styles as checkboxStyles,
 } from './components/primitives/checkbox/Checkbox.stylex.ts';
-
-export {
-  styles as dialogStyles,
-} from './components/primitives/dialog/Dialog.stylex.ts';
 
 export {
   styles as disclosureCardStyles,
