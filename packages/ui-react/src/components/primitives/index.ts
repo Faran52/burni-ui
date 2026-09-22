@@ -9,6 +9,9 @@ export {
   type BadgeProps,
   Badge,
 } from './badge/Badge.tsx';
+  type AlertDialogProps,
+  AlertDialog,
+} from './alert-dialog/AlertDialog.tsx';
 
 export {
   type BarRowItem,
@@ -51,6 +54,7 @@ export {
 
 export {
   type DialogProps,
+  type DialogRole,
   type DialogSize,
   type DialogVariant,
   Dialog,

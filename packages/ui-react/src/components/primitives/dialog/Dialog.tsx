@@ -23,6 +23,8 @@ export type DialogVariant = 'dialog' | 'sheet';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
+export type DialogRole = 'dialog' | 'alertdialog';
+
 export interface DialogProps extends PassthroughProps {
   // Controlled. Nothing inside owns it.
   readonly open: boolean;
@@ -38,6 +40,8 @@ export interface DialogProps extends PassthroughProps {
   readonly size?: DialogSize | undefined;
   // False for a dialog that must be answered: Escape and the scrim stop closing it.
   readonly dismissable?: boolean | undefined;
+  // An alertdialog interrupts: assistive tech announces it whole rather than on arrival of focus.
+  readonly role?: DialogRole | undefined;
   readonly className?: string | undefined;
 }
 
@@ -58,6 +62,7 @@ export const Dialog: FC<DialogProps> = ({
   variant = 'dialog',
   size = 'md',
   dismissable = true,
+  role = 'dialog',
   className,
   ...rest
 }) => {
@@ -68,6 +73,7 @@ export const Dialog: FC<DialogProps> = ({
   const service = useMachine(dialog.machine, {
     id,
     open,
+    role,
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
     onOpenChange: (details) => {
