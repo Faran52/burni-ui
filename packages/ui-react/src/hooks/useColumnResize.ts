@@ -1,5 +1,5 @@
 import { throttle } from 'es-toolkit';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { PointerEvent } from 'react';
 
@@ -34,6 +34,13 @@ export const useColumnResize = (
       fn();
     }, REPORT_MS);
   });
+
+  // Cancel, not flush: the consumer that would take the report is the thing going away.
+  useEffect(() => {
+    return () => {
+      report.cancel();
+    };
+  }, [report]);
 
   const start = (key: string, event: PointerEvent<HTMLElement>): void => {
     const cell = event.currentTarget.closest('th');

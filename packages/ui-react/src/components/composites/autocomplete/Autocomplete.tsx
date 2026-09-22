@@ -107,8 +107,9 @@ export const Autocomplete: FC<AutocompleteProps> = ({
    */
   const custom = useMemo(() => {
     const text = typed.trim();
+    const lowered = text.toLowerCase();
     const exists = options.some((entry) => {
-      return entry.label.toLowerCase() === text.toLowerCase();
+      return entry.label.toLowerCase() === lowered;
     });
 
     const row: ListOption = {

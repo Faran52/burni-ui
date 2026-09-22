@@ -1,5 +1,5 @@
 import { popSurface, selectStyles as styles } from '@linteljs/ui';
-import { Fragment } from 'react';
+import { Fragment, useMemo } from 'react';
 
 import {
   groupBoundaries,
@@ -54,6 +54,11 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   query,
   children,
 }) => {
+  const lowered = query?.toLowerCase();
+  const grouped = useMemo(() => {
+    return groupBoundaries(options);
+  }, [options]);
+
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
   return portal(
@@ -63,7 +68,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         {...machinePart(api.getContentProps(), 'lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
         hidden={!mounted}
       >
-        {groupBoundaries(options).map(({
+        {grouped.map(({
           item,
           group,
           startsGroup,
@@ -73,7 +78,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
               {startsGroup && group !== undefined && <GroupLabel label={group} />}
               <Option
                 label={item.label}
-                labelNode={query === undefined ? undefined : highlight(item.label, query)}
+                labelNode={lowered === undefined ? undefined : highlight(item.label, lowered)}
                 detail={item.detail}
                 icon={item.icon}
                 disabled={item.disabled}

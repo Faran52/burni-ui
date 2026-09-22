@@ -47,7 +47,9 @@ export const ariaAttr = (on: boolean | undefined): 'true' | undefined => {
 export const passthrough = (rest: PassthroughProps): PassthroughProps => {
   const out: Partial<Record<PassthroughKey, PassthroughValue>> & { id?: string } = {};
 
-  for (const [key, value] of Object.entries(rest)) {
+  for (const key of Object.keys(rest)) {
+    const value = rest[key as PassthroughKey];
+
     if (key === 'id' && typeof value === 'string') {
       out.id = value;
     }

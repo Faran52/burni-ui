@@ -133,9 +133,11 @@ export const Table = <Row,>({
   }, [expanded, getChildren, rowKey, rows]);
 
   // Joined: a fresh array as a dep fires the effect every render.
-  const order = flat.map((entry) => {
-    return entry.key;
-  }).join('\u0000');
+  const order = useMemo(() => {
+    return flat.map((entry) => {
+      return entry.key;
+    }).join('\u0000');
+  }, [flat]);
   const {
     resizing,
     start,

@@ -7,7 +7,11 @@ import {
 } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import { useEffect, useId } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+} from 'react';
 
 import { groupBoundaries } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
@@ -143,13 +147,17 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   exiting = false,
   className,
 }) => {
+  const grouped = useMemo(() => {
+    return groupBoundaries(items);
+  }, [items]);
+
   return (
     <ul
       ref={ref}
       {...machinePart(api.getContentProps(), cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
       hidden={!mounted}
     >
-      {groupBoundaries(items).map(({
+      {grouped.map(({
         item,
         group,
         startsGroup,
