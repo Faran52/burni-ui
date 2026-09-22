@@ -12,11 +12,11 @@ import { Tooltip } from './Tooltip.tsx';
 describe('Tooltip', () => {
   it('describes the trigger it was hung on', () => {
     render(
-      <Tooltip content="Removes the index too" open>
-        {(control) => {
-          return <button {...control}>Delete</button>;
-        }}
-      </Tooltip>,
+      <Tooltip
+        content="Removes the index too"
+        trigger="Delete"
+        open
+      />,
     );
 
     const trigger = screen.getByRole('button', { name: 'Delete' });
@@ -28,11 +28,11 @@ describe('Tooltip', () => {
     const user = userEvent.setup();
 
     render(
-      <Tooltip content="Removes the index too" openDelay={0}>
-        {(control) => {
-          return <button {...control}>Delete</button>;
-        }}
-      </Tooltip>,
+      <Tooltip
+        content="Removes the index too"
+        trigger="Delete"
+        openDelay={0}
+      />,
     );
     await user.hover(screen.getByRole('button', { name: 'Delete' }));
 
@@ -46,17 +46,27 @@ describe('Tooltip', () => {
     render(
       <Tooltip
         content="Removes the index too"
+        trigger="Delete"
         openDelay={0}
         disabled
         onOpenChange={onOpenChange}
-      >
-        {(control) => {
-          return <button {...control}>Delete</button>;
-        }}
-      </Tooltip>,
+      />,
     );
     await user.hover(screen.getByRole('button', { name: 'Delete' }));
 
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('names a trigger that is only a mark', () => {
+    render(
+      <Tooltip
+        content="Delete the run"
+        trigger={<span aria-hidden="true">x</span>}
+        label="Delete"
+        open
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Delete' })).not.toBeNull();
   });
 });

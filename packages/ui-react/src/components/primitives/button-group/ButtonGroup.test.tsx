@@ -5,6 +5,8 @@ import {
   it,
 } from 'vitest';
 
+import { Button } from '../button/Button.tsx';
+
 import { ButtonGroup } from './ButtonGroup.tsx';
 
 describe('ButtonGroup', () => {
@@ -19,5 +21,40 @@ describe('ButtonGroup', () => {
     const group = screen.getByRole('group', { name: 'Row actions' });
 
     expect(group.querySelectorAll('button')).toHaveLength(2);
+  });
+
+  it('marks the run as joined only when nothing separates the buttons', () => {
+    const { rerender } = render(
+      <ButtonGroup label="View">
+        <Button>Grid</Button>
+        <Button>List</Button>
+      </ButtonGroup>,
+    );
+
+    expect(screen.getByRole('group').getAttribute('data-joined')).toBeNull();
+
+    rerender(
+      <ButtonGroup label="View" gap="none">
+        <Button>Grid</Button>
+        <Button>List</Button>
+      </ButtonGroup>,
+    );
+
+    expect(screen.getByRole('group').getAttribute('data-joined')).toBe('horizontal');
+  });
+
+  it('tells the run which way it runs, because the corners differ', () => {
+    render(
+      <ButtonGroup
+        label="View"
+        gap="none"
+        orientation="vertical"
+      >
+        <Button>Grid</Button>
+        <Button>List</Button>
+      </ButtonGroup>,
+    );
+
+    expect(screen.getByRole('group').getAttribute('data-joined')).toBe('vertical');
   });
 });

@@ -1,4 +1,4 @@
-import { Button, Tooltip } from '@linteljs/ui-react';
+import { Tooltip } from '@linteljs/ui-react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -18,16 +18,9 @@ const meta = {
     interactive: false,
     disabled: false,
     onOpenChange: fn(),
-    children: (control) => {
-      return (
-        <Button
-          control={control}
-          variant="subtle"
-        >
-          Delete run
-        </Button>
-      );
-    },
+    trigger: 'Delete run',
+    variant: 'subtle',
+    size: 'md',
   },
 
   argTypes: {
@@ -60,9 +53,21 @@ const meta = {
     closeOnPointerDown: { control: 'boolean' },
     closeOnScroll: { control: 'boolean' },
     onOpenChange: { table: { disable: true } },
-    children: {
-      description: 'A render prop: the trigger draws itself and takes the machine props.',
-      table: { disable: true },
+    trigger: {
+      control: 'text',
+      description: 'The trigger\'s content, not the button. Tooltip draws the control, the way Menu does.',
+    },
+    variant: {
+      control: 'select',
+      options: ['primary', 'subtle', 'ghost', 'destructive'],
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+    },
+    label: {
+      control: 'text',
+      description: 'Required when the trigger has no text of its own.',
     },
   },
 
@@ -123,16 +128,8 @@ export const Disabled: Story = {
 export const OnAnIcon: Story = {
   args: {
     content: 'Close the panel',
-    children: (control) => {
-      return (
-        <Button
-          control={control}
-          variant="ghost"
-          aria-label="Close"
-        >
-          ✕
-        </Button>
-      );
-    },
+    trigger: '\u2715',
+    variant: 'ghost',
+    label: 'Close',
   },
 };

@@ -1,5 +1,6 @@
 import {
   buttonGroupStyles as styles,
+  buttonJoinedMarker as joinedMarker,
   cx,
   part,
   passthrough,
@@ -32,9 +33,11 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
       role="group"
       aria-label={label}
       data-orientation={orientation}
+      data-joined={gap === 'none' ? orientation : undefined}
       {...passthrough(rest)}
       {...part(
         cx('lnt-button-group', className),
+        joinedMarker,
         styles.root,
         orientation === 'vertical' && styles.vertical,
         styles[gap],

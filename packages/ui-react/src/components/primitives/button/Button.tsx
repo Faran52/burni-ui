@@ -83,6 +83,7 @@ export const Button: FC<ButtonProps> = ({
         reset.bareButton,
         reset.focusRing,
         styles.base,
+        styles.joined,
         RAISED.has(variant) && styles.raised,
         styles[variant],
         variant === 'ghost' && intent === 'destructive' && styles.ghostDestructive,

@@ -2,7 +2,58 @@ import * as stylex from '@stylexjs/stylex';
 
 import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
 
+// Defined here because this is the file that reads it: a marker used as a style key has to resolve
+// in the same module, which is what `@stylexjs/valid-styles` checks.
+export const joinedMarker = stylex.defineMarker();
+
 export const styles = stylex.create({
+  /**
+   * A run of buttons reads as one control, so only the two ends of the run keep a corner. The
+   * pseudo-class is the outer key: `@stylexjs/valid-styles` rejects a nested object under a
+   * `when.*` key, though the compiler writes it correctly either way.
+   */
+  joined: {
+    borderStartStartRadius: {
+      'default': null,
+      [stylex.when.ancestor('[data-joined]', joinedMarker)]: 0,
+      ':first-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined]', joinedMarker)]: 'var(--radius-md)',
+      },
+    },
+    borderEndEndRadius: {
+      'default': null,
+      [stylex.when.ancestor('[data-joined]', joinedMarker)]: 0,
+      ':last-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined]', joinedMarker)]: 'var(--radius-md)',
+      },
+    },
+    borderEndStartRadius: {
+      'default': null,
+      [stylex.when.ancestor('[data-joined]', joinedMarker)]: 0,
+      ':first-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined="horizontal"]', joinedMarker)]: 'var(--radius-md)',
+      },
+      ':last-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined="vertical"]', joinedMarker)]: 'var(--radius-md)',
+      },
+    },
+    borderStartEndRadius: {
+      'default': null,
+      [stylex.when.ancestor('[data-joined]', joinedMarker)]: 0,
+      ':first-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined="vertical"]', joinedMarker)]: 'var(--radius-md)',
+      },
+      ':last-child': {
+        default: null,
+        [stylex.when.ancestor('[data-joined="horizontal"]', joinedMarker)]: 'var(--radius-md)',
+      },
+    },
+  },
   base: {
     position: 'relative',
     display: 'inline-flex',

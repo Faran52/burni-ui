@@ -28,4 +28,31 @@ describe('IconButton', () => {
 
     expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
   });
+
+  it('describes itself with a tooltip, because the name has to reach a pointer too', async () => {
+    const user = userEvent.setup();
+
+    render(<IconButton label="Hide projects"><span>x</span></IconButton>);
+    await user.hover(screen.getByRole('button', { name: 'Hide projects' }));
+
+    const tip = await screen.findByRole('tooltip');
+
+    expect(tip.textContent).toBe('Hide projects');
+    expect(screen.getByRole('button').getAttribute('aria-describedby')).toBe(tip.id);
+  });
+
+  it('carries no title attribute, which is what the tooltip replaced', () => {
+    render(<IconButton label="Hide projects"><span>x</span></IconButton>);
+
+    expect(screen.getByRole('button').getAttribute('title')).toBeNull();
+  });
+
+  it('can be told the name is already beside it', async () => {
+    const user = userEvent.setup();
+
+    render(<IconButton label="Hide projects" hideTooltip><span>x</span></IconButton>);
+    await user.hover(screen.getByRole('button', { name: 'Hide projects' }));
+
+    expect(screen.queryByRole('tooltip')).toBeNull();
+  });
 });

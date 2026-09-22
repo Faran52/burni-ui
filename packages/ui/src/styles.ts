@@ -81,6 +81,7 @@ export {
 } from './components/primitives/button-group/ButtonGroup.stylex.ts';
 
 export {
+  joinedMarker as buttonJoinedMarker,
   styles as buttonStyles,
 } from './components/primitives/button/Button.stylex.ts';
 

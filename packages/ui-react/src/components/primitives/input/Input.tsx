@@ -36,6 +36,12 @@ export interface InputProps extends PassthroughProps {
     | undefined;
   readonly onEnter?: (() => void)
     | undefined;
+  // A control with no name posts nothing, which is why these are not optional extras.
+  readonly name?: string | undefined;
+  readonly form?: string | undefined;
+  readonly required?: boolean | undefined;
+  readonly readOnly?: boolean | undefined;
+  readonly maxLength?: number | undefined;
   readonly invalid?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly hint?: string | undefined;
@@ -55,6 +61,11 @@ export const Input: FC<InputProps> = ({
   mark,
   onClear,
   onEnter,
+  name,
+  form,
+  required,
+  readOnly,
+  maxLength,
   invalid,
   disabled = false,
   hint,
@@ -89,6 +100,11 @@ export const Input: FC<InputProps> = ({
           {...api.getControlProps()}
           value={value}
           placeholder={placeholder}
+          name={name}
+          form={form}
+          required={required}
+          readOnly={readOnly}
+          maxLength={maxLength}
           disabled={disabled}
           data-literal={dataAttr(literal)}
           onChange={(event) => {

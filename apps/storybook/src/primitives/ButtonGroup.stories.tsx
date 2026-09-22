@@ -34,6 +34,7 @@ const meta = {
     gap: {
       control: 'inline-radio',
       options: ['none', 'xs', 'sm'],
+      description: 'At `none` the run joins: only the two ends of it keep a corner.',
     },
     children: { table: { disable: true } },
   },
@@ -58,8 +59,15 @@ export const Vertical: Story = {
   },
 };
 
-export const Touching: Story = {
+export const Joined: Story = {
   args: { gap: 'none' },
+};
+
+export const JoinedVertical: Story = {
+  args: {
+    gap: 'none',
+    orientation: 'vertical',
+  },
 };
 
 export const OnePrimary: Story = {
