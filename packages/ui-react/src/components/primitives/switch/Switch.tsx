@@ -1,3 +1,4 @@
+import { toggle as TOGGLE } from '@linteljs/tokens';
 import {
   cx,
   part,
@@ -80,6 +81,7 @@ export const Switch: FC<SwitchProps> = ({
         on: 'checked',
         off: 'unchecked',
         open: checked,
+        spring: TOGGLE,
       });
     }
 

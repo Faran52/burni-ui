@@ -85,6 +85,13 @@ export const state: Eased = {
   ease: [0.2, 0, 0, 1],
 };
 
+/* A switch is toggled often and read at a glance, so its travel is slower than a state flick and
+   softer at both ends. It never overshoots: nothing was grabbed. */
+export const toggle: Eased = {
+  duration: 0.28,
+  ease: [0.4, 0, 0.2, 1],
+};
+
 /* Long lists stop feeling like a queue. Capped by the caller at about a dozen. */
 export const stagger = 0.028;
 
@@ -107,6 +114,8 @@ export const motionCss = {
   'motion-ease': `cubic-bezier(${state.ease.join(',')})`,
   /* The pair, for the transition lists that name three properties and would not otherwise fit. */
   'motion-state': 'var(--motion-fast) var(--motion-ease)',
+  'motion-toggle': `${String(toggle.duration * 1000)}ms`,
+  'motion-toggle-ease': `cubic-bezier(${toggle.ease.join(',')})`,
   /* Hover is not a state flick. `--motion-fast` is the clock for something that changes and is
      done with it, a box ticking or a ring appearing. A raised surface washing to a lighter ramp
      is a fade across a deliberately small delta, and at 160ms it has landed before the eye has

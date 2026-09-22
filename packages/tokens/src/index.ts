@@ -34,6 +34,7 @@ export {
   springs,
   stagger,
   state,
+  toggle,
 } from './motion.ts';
 export type { ScaleToken } from './scale.ts';
 export {

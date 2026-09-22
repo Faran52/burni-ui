@@ -14,7 +14,7 @@ export const styles = stylex.create({
     height: '20px',
     borderRadius: '999px',
     transition: {
-      'default': 'background-color var(--motion-state)',
+      'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     outlineOffset: '2px',
@@ -62,7 +62,7 @@ export const styles = stylex.create({
     transformOrigin: 'left center',
     translate: `${vars['--lnt-switch-x']} 0`,
     transition: {
-      'default': 'background-color var(--motion-state)',
+      'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
