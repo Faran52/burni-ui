@@ -81,6 +81,16 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     color: 'var(--dim)',
   },
+  // The part of a label that matched what was typed. No fill: a highlight that paints a block
+  // behind the text is a selection, and nothing here is selected.
+  match: {
+    fontWeight: 500,
+    color: {
+      default: 'var(--primary)',
+      [stylex.when.ancestor('[data-highlighted]', rowMarker)]: 'color-mix(in oklab, var(--primary) 55%, #fff)',
+    },
+    backgroundColor: 'transparent',
+  },
   groupLabel: {
     paddingTop: '7px',
     paddingRight: '9px',

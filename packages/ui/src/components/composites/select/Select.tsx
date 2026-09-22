@@ -1,9 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as select from '@zag-js/select';
-import { useId } from 'react';
-import { createPortal } from 'react-dom';
+import { Fragment, useId } from 'react';
 
+import { groupBoundaries, GroupLabel } from '@utils/listUtils.tsx';
+import { portal } from '@utils/portalUtils.tsx';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives';
@@ -26,6 +27,8 @@ export interface SelectOption {
   readonly detail?: string | undefined;
   readonly icon?: ReactNode | undefined;
   readonly disabled?: boolean | undefined;
+  // Starts a new group. The label prints above the first option that carries it.
+  readonly group?: string | undefined;
 }
 
 export interface SelectProps extends PassthroughProps {
@@ -134,7 +137,7 @@ export const Select: FC<SelectProps> = ({
 
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
-      {createPortal(
+      {portal(
         <div {...api.getPositionerProps()}>
           {/* One element, not a wrapper plus a list. Zag puts `hidden` and `data-side` on whatever
               takes getContentProps, so a decorative wrapper around it is a panel that never hides:
@@ -144,12 +147,24 @@ export const Select: FC<SelectProps> = ({
             {...listboxProps}
             className={cx('lnt-listbox', listboxProps.className)}
           >
-            {options.map((option) => {
-              return <SelectOptionRow key={option.value} api={api} option={option} />;
+            {groupBoundaries(options.map((option) => {
+              return option.group;
+            })).map(({ group, startsGroup }, index) => {
+              const option = options[index];
+
+              if (option === undefined) {
+                return null;
+              }
+
+              return (
+                <Fragment key={option.value}>
+                  {startsGroup && group !== undefined && <GroupLabel label={group} />}
+                  <SelectOptionRow api={api} option={option} />
+                </Fragment>
+              );
             })}
           </ul>
         </div>,
-        document.body,
       )}
     </span>
   );

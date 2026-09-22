@@ -6,6 +6,7 @@ import { Icon } from '@internal/icons/Icon.tsx';
 
 import { rowMarker, styles } from './Option.stylex.ts';
 
+import type { StyleProp } from '@types';
 import type { PropTypes } from '@zag-js/react';
 import type { FC, ReactNode } from 'react';
 
@@ -20,10 +21,15 @@ export interface OptionProps {
   readonly tone?: OptionTone | undefined;
   readonly disabled?: boolean | undefined;
   readonly selectable?: boolean | undefined;
+  // A mark after everything else: the chevron on a row that owns a submenu.
+  readonly trailing?: ReactNode | undefined;
+  // A match highlight, for a row Autocomplete drew from typed text.
+  readonly labelNode?: ReactNode | undefined;
   // Everything the owning machine puts on the row: role, id, aria-selected, data-highlighted.
   readonly rowProps?: PropTypes['element'] | undefined;
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly as?: 'li' | 'div' | undefined;
+  readonly style?: StyleProp | undefined;
   readonly className?: string | undefined;
 }
 
@@ -35,9 +41,12 @@ export const Option: FC<OptionProps> = ({
   tone = 'default',
   disabled = false,
   selectable = false,
+  trailing,
+  labelNode,
   rowProps,
   indicatorProps,
   as: Element = 'li',
+  style,
   className,
 }) => {
   const row = stylex.props(
@@ -45,6 +54,7 @@ export const Option: FC<OptionProps> = ({
     styles.row,
     tone === 'destructive' && styles.rowDestructive,
     disabled && styles.rowDisabled,
+    style,
   );
   const iconProps = stylex.props(styles.icon);
   const textProps = stylex.props(styles.text);
@@ -64,7 +74,7 @@ export const Option: FC<OptionProps> = ({
         <span {...iconProps} className={cx('lnt-option__icon', iconProps.className)}>{icon}</span>
       )}
       <span {...textProps} className={cx('lnt-option__text', textProps.className)}>
-        {label}
+        {labelNode ?? label}
         {detail !== undefined && (
           <span {...detailProps} className={cx('lnt-option__detail', detailProps.className)}>
             {detail}
@@ -79,6 +89,7 @@ export const Option: FC<OptionProps> = ({
           <Icon name="check" size={14} />
         </span>
       )}
+      {trailing}
     </Element>
   );
 };

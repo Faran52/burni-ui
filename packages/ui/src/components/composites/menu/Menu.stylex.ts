@@ -36,4 +36,15 @@ export const styles = stylex.create({
   separatorFlat: {
     backgroundColor: 'var(--hair)',
   },
+  // A row that owns a submenu stays lit while its child is showing, so the trail back to the
+  // trigger is visible rather than something the eye has to remember.
+  open: {
+    color: 'var(--foreground)',
+    backgroundColor: 'var(--accent)',
+  },
+  // Points the way in. It is the same chevron the trigger uses, turned a quarter.
+  into: {
+    color: 'var(--faint)',
+    rotate: '0deg',
+  },
 });

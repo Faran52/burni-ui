@@ -1,9 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import { useId } from 'react';
-import { createPortal } from 'react-dom';
+import { Fragment, useId } from 'react';
 
+import {
+  groupBoundaries,
+  GroupLabel,
+  highlight,
+} from '@utils/listUtils.tsx';
+import { portal } from '@utils/portalUtils.tsx';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { Spinner, useMaterialTier } from '@primitives';
@@ -41,6 +46,9 @@ export interface AutocompleteProps extends PassthroughProps {
   readonly loading?: boolean | undefined;
   readonly emptyLabel?: string | undefined;
   readonly toggleLabel?: string | undefined;
+  // Names the row that offers what was typed. The caller translates it.
+  readonly createLabel?: ((value: string) => string)
+    | undefined;
   readonly className?: string | undefined;
 }
 
@@ -59,6 +67,9 @@ export const Autocomplete = ({
   loading = false,
   emptyLabel = 'No matches',
   toggleLabel = 'Show options',
+  createLabel = (value) => {
+    return `Add ${value}`;
+  },
   className,
   ...rest
 }: AutocompleteProps): ReactNode => {
@@ -115,6 +126,19 @@ export const Autocomplete = ({
     styles.listbox,
   );
   const emptyProps = stylex.props(styles.empty);
+  const groups = groupBoundaries(options.map((entry) => {
+    return entry.group;
+  }));
+  // Only when the text names nothing that already exists, so the row never duplicates a match.
+  const typed = api.inputValue.trim();
+  const custom = allowCustom && typed !== '' && !options.some((entry) => {
+    return entry.label.toLowerCase() === typed.toLowerCase();
+  })
+    ? {
+        value: typed,
+        label: typed,
+      }
+    : undefined;
 
   return (
     <div
@@ -151,36 +175,55 @@ export const Autocomplete = ({
             )}
       </div>
 
-      {createPortal(
+      {portal(
         <div {...api.getPositionerProps()}>
           <ul
             {...api.getContentProps()}
             {...listboxProps}
             className={cx('lnt-listbox', listboxProps.className)}
           >
-            {options.length === 0
-              ? (
-                  <li {...emptyProps} className={cx('lnt-listbox__empty', emptyProps.className)}>
-                    {emptyLabel}
-                  </li>
-                )
-              : options.map((option) => {
-                  return (
-                    <Option
-                      key={option.value}
-                      label={option.label}
-                      detail={option.detail}
-                      icon={option.icon}
-                      disabled={option.disabled}
-                      selectable
-                      rowProps={api.getItemProps({ item: option })}
-                      indicatorProps={api.getItemIndicatorProps({ item: option })}
-                    />
-                  );
-                })}
+            {groups.map(({ group, startsGroup }, index) => {
+              const option = options[index];
+
+              if (option === undefined) {
+                return null;
+              }
+
+              return (
+                <Fragment key={option.value}>
+                  {startsGroup && group !== undefined && <GroupLabel label={group} />}
+                  <Option
+                    label={option.label}
+                    labelNode={highlight(option.label, api.inputValue)}
+                    detail={option.detail}
+                    icon={option.icon}
+                    disabled={option.disabled}
+                    selectable
+                    rowProps={api.getItemProps({ item: option })}
+                    indicatorProps={api.getItemIndicatorProps({ item: option })}
+                  />
+                </Fragment>
+              );
+            })}
+
+            {/* Offered as a row rather than as a hint, because a hint is something to read and a
+                row is something to choose. */}
+            {custom !== undefined && (
+              <Option
+                label={createLabel(custom.value)}
+                style={styles.create}
+                className="lnt-autocomplete__create"
+                rowProps={api.getItemProps({ item: custom })}
+              />
+            )}
+
+            {options.length === 0 && custom === undefined && (
+              <li {...emptyProps} className={cx('lnt-listbox__empty', emptyProps.className)}>
+                {emptyLabel}
+              </li>
+            )}
           </ul>
         </div>,
-        document.body,
       )}
     </div>
   );

@@ -60,6 +60,7 @@ const SortLabel = <Row,>({
         <button
           type="button"
           {...buttonProps}
+          className={cx('lnt-table__sort', buttonProps.className)}
           onClick={() => {
             sort(column.key);
           }}

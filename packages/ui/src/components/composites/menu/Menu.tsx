@@ -1,20 +1,21 @@
-import * as stylex from '@stylexjs/stylex';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
-import { createPortal } from 'react-dom';
 
-import { cx, passthrough } from '@utils/propsUtils.ts';
+import { portal } from '@utils/portalUtils.tsx';
+import { passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives';
 
-import { Option, surface } from '@internal';
-
-import { styles } from './Menu.stylex.ts';
+import { MenuPanel } from './partials/MenuPanel.tsx';
 
 import type { OptionTone } from '@internal';
 import type { PassthroughProps } from '@types';
 import type { ReactNode } from 'react';
+
+export type MenuApi = menu.Api;
+
+export type MenuService = menu.Service;
 
 export interface MenuItem {
   readonly value: string;
@@ -26,6 +27,15 @@ export interface MenuItem {
   readonly disabled?: boolean | undefined;
   // Starts a new group. The label prints above the first item that carries it.
   readonly group?: string | undefined;
+  /**
+   * Pass it and the row is a state rather than a command. Exclusive makes it a radio, which closes
+   * the menu on choosing; a plain checkbox leaves it open, because a filter list is read as a set
+   * and ticking one entry does not mean you are finished.
+   */
+  readonly checked?: boolean | undefined;
+  readonly exclusive?: boolean | undefined;
+  // A submenu. The row becomes its trigger and stays lit while the child is showing.
+  readonly items?: readonly MenuItem[] | undefined;
 }
 
 export interface MenuProps extends PassthroughProps {
@@ -64,25 +74,6 @@ export const Menu = ({
   });
 
   const api = menu.connect(service, normalizeProps);
-  const panelProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    styles.panel,
-  );
-  const groupLabelProps = stylex.props(styles.groupLabel);
-  const separatorProps = stylex.props(styles.separator, flat && styles.separatorFlat);
-
-  // Worked out before the render rather than during it: a group boundary is a property of the
-  // list, and tracking it in a variable the map mutates is a reassignment after render.
-  const rows = items.map((item, index) => {
-    const previous = items[index - 1]?.group;
-
-    return {
-      item,
-      startsGroup: item.group !== undefined && item.group !== previous,
-      needsRule: index > 0,
-    };
-  });
 
   return (
     <>
@@ -92,55 +83,16 @@ export const Menu = ({
 
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
-      {createPortal(
+      {portal(
         <div {...api.getPositionerProps()}>
-          <ul
-            {...api.getContentProps()}
-            {...panelProps}
-            className={cx('lnt-menu', panelProps.className, className)}
-          >
-            {rows.map(({
-              item,
-              startsGroup,
-              needsRule,
-            }) => {
-              return (
-                <li key={item.value} role="presentation">
-                  {startsGroup && (
-                    <>
-                      {needsRule && (
-                        <div
-                          {...separatorProps}
-                          className={cx('lnt-menu__separator', separatorProps.className)}
-                          role="separator"
-                        />
-                      )}
-                      <div
-                        {...groupLabelProps}
-                        className={cx('lnt-menu__label', groupLabelProps.className)}
-                      >
-                        {item.group}
-                      </div>
-                    </>
-                  )}
-                  <Option
-                    as="div"
-                    label={item.label}
-                    icon={item.icon}
-                    hint={item.hint}
-                    tone={item.tone}
-                    disabled={item.disabled}
-                    rowProps={api.getItemProps({
-                      value: item.value,
-                      disabled: item.disabled,
-                    })}
-                  />
-                </li>
-              );
-            })}
-          </ul>
+          <MenuPanel
+            api={api}
+            service={service}
+            items={items}
+            flat={flat}
+            className={className}
+          />
         </div>,
-        document.body,
       )}
     </>
   );

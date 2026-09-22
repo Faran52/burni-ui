@@ -51,6 +51,11 @@ export const styles = stylex.create({
       ':is([hidden])': 'none',
     },
   },
+  // Offering what was typed rather than something that already existed, so it reads quieter than
+  // a real match until the eye reaches the text it names.
+  create: {
+    color: 'var(--muted-foreground)',
+  },
   empty: {
     paddingBlock: '14px',
     paddingInline: '9px',

@@ -2,8 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
-import { createPortal } from 'react-dom';
 
+import { portal } from '@utils/portalUtils.tsx';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -89,7 +89,7 @@ export const Dialog: FC<DialogProps> = ({
   const footProps = stylex.props(styles.foot, sheet && styles.footSheet);
 
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
-  return createPortal(
+  return portal(
     <div {...api.getBackdropProps()} {...scrimProps} className={cx('lnt-dialog__scrim', scrimProps.className)}>
       <div {...api.getPositionerProps()}>
         <div
@@ -116,6 +116,5 @@ export const Dialog: FC<DialogProps> = ({
         </div>
       </div>
     </div>,
-    document.body,
   );
 };
