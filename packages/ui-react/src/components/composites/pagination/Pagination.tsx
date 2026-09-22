@@ -11,13 +11,13 @@ import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { Button } from '@primitives';
+import { Button } from '@primitives/button/Button.tsx';
 
 import { Select } from '@composites/select/Select.tsx';
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
-import type { ButtonProps } from '@primitives';
+import type { ButtonProps } from '@primitives/button/Button.tsx';
 import type { FC, ReactNode } from 'react';
 
 export interface PaginationProps extends PassthroughProps {

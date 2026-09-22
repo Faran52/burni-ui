@@ -41,6 +41,7 @@ export interface TableRowProps<Row> {
   readonly expandLabel: (row: Row) => string;
   readonly layout: 'auto' | 'fixed';
   readonly measure: Ref<HTMLTableRowElement> | undefined;
+  readonly offset: number;
 }
 
 const VARIANT = {
@@ -91,6 +92,7 @@ export const TableRow = <Row,>({
   expandLabel,
   layout,
   measure,
+  offset,
 }: TableRowProps<Row>): ReactNode => {
   const child = entry.parent !== undefined;
 
@@ -101,7 +103,7 @@ export const TableRow = <Row,>({
       data-key={entry.key}
       data-depth={nested ? entry.depth : undefined}
       data-open={dataAttr(child && entry.open)}
-      aria-rowindex={index + 2}
+      aria-rowindex={offset + index + 2}
       {...part(
         'lnt-table__row',
         styles.row,

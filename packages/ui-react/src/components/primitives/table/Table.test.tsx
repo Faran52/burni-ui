@@ -205,4 +205,31 @@ describe('Table', () => {
 
     expect(onExpandedChange).toHaveBeenCalledWith('cc', true);
   });
+  it('pages with its own paginator, and numbers each row by its place in the whole set', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        paging="pages"
+        page={3}
+        pageSize={2}
+        count={10}
+        onPageChange={onPageChange}
+        pagingLabel="Sessions"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Next page' }));
+
+    const table = screen.getByRole('table');
+    const first = screen.getByRole('row', { name: /Claude Code/ });
+
+    expect(screen.getByRole('navigation', { name: 'Sessions' })).not.toBeNull();
+    expect(onPageChange).toHaveBeenCalledWith(4);
+    expect(table.getAttribute('aria-rowcount')).toBe('11');
+    expect(first.getAttribute('aria-rowindex')).toBe('6');
+  });
 });

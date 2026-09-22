@@ -21,6 +21,7 @@ import { useColumnResize } from '@hooks/useColumnResize.ts';
 import { useWindow } from '@hooks/useWindow.ts';
 
 import { Loader } from '@composites/loader/Loader.tsx';
+import { Pagination } from '@composites/pagination/Pagination.tsx';
 
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
@@ -103,6 +104,16 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly empty?: ReactNode | undefined;
   readonly layout?: 'auto' | 'fixed' | undefined;
   readonly maxHeight?: string | undefined;
+  // Infinite windows the rows and loads more at the end; pages draws a Pagination in the footer.
+  readonly paging?: 'infinite' | 'pages' | undefined;
+  // Pages mode, the same shape Pagination takes: one-based, and `count` is the total rows.
+  readonly page?: number | undefined;
+  readonly pageSize?: number | undefined;
+  readonly onPageChange?: ((page: number) => void)
+    | undefined;
+  readonly onPageSizeChange?: ((size: number) => void)
+    | undefined;
+  readonly pagingLabel?: string | undefined;
   readonly footer?: ReactNode | undefined;
   readonly className?: string | undefined;
 }
@@ -143,6 +154,12 @@ export const Table = <Row,>({
   empty,
   layout = 'auto',
   maxHeight,
+  paging,
+  page = 1,
+  pageSize = 25,
+  onPageChange,
+  onPageSizeChange,
+  pagingLabel = 'Pages',
   footer,
   className,
   ...rest
@@ -161,7 +178,9 @@ export const Table = <Row,>({
     });
   }, [expanded, getChildren, rowKey, rows]);
 
-  const held = Math.max(count ?? 0, flat.length);
+  const pages = paging === 'pages';
+  // In pages mode `count` is the paginator's total, not rows to hold places for.
+  const held = Math.max(pages ? 0 : count ?? 0, flat.length);
   // The loader is a row, so the window measures and scrolls it like any other.
   const total = held + (hasMore ? 1 : 0);
   const keys = useMemo(() => {
@@ -181,7 +200,7 @@ export const Table = <Row,>({
     return keys.join('\u0000');
   }, [keys]);
   // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
-  const rowWindow = useWindow(keys, ROW_ESTIMATE, async && maxHeight !== undefined);
+  const rowWindow = useWindow(keys, ROW_ESTIMATE, (async || paging === 'infinite') && maxHeight !== undefined);
 
   useEffect(() => {
     rowWindow.setScrollNode(scrollRef.current);
@@ -246,7 +265,7 @@ export const Table = <Row,>({
       data-busy={dataAttr(busy)}
       data-resizing={dataAttr(resizing !== undefined)}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
-      aria-rowcount={total + 1}
+      aria-rowcount={(pages ? count ?? total : total) + 1}
       {...passthrough(rest)}
     >
       <TableHead
@@ -280,6 +299,7 @@ export const Table = <Row,>({
         empty={empty}
         busy={busy}
         layout={layout}
+        offset={pages ? (page - 1) * pageSize : 0}
       />
     </table>
   );
@@ -315,8 +335,21 @@ export const Table = <Row,>({
           </div>
         )}
       </div>
-      {footer !== undefined && (
-        <div {...part('lnt-table__foot', styles.foot)}>{footer}</div>
+      {(pages || footer !== undefined) && (
+        <div {...part('lnt-table__foot', styles.foot)}>
+          {pages && onPageChange !== undefined
+            ? (
+                <Pagination
+                  page={page}
+                  onPageChange={onPageChange}
+                  count={count ?? flat.length}
+                  pageSize={pageSize}
+                  onPageSizeChange={onPageSizeChange}
+                  label={pagingLabel}
+                />
+              )
+            : footer}
+        </div>
       )}
     </>
   );

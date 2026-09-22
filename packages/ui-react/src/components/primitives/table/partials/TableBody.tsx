@@ -38,6 +38,8 @@ export interface TableBodyProps<Row> {
   readonly total: number;
   readonly held: number;
   readonly moreLabel: string | undefined;
+  // Rows before this page, so a row's index is its place in the whole set.
+  readonly offset: number;
 }
 
 export const TableBody = <Row,>({
@@ -56,6 +58,7 @@ export const TableBody = <Row,>({
   total,
   held,
   moreLabel,
+  offset,
 }: TableBodyProps<Row>): ReactNode => {
   const bodyProps = part('lnt-table__body', busy && styles.busyBody);
   const openRef = useRef(new Map<string, boolean>());
@@ -186,6 +189,7 @@ export const TableBody = <Row,>({
             expandLabel={expandLabel}
             layout={layout}
             measure={measure}
+            offset={offset}
           />
         );
       })}

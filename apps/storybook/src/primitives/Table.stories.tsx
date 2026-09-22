@@ -333,6 +333,50 @@ const Windowed: FC<TableShellProps> = ({ table }) => {
 };
 
 // The other paging shape: nobody knows the total, so reaching the loader row is the request.
+// One data source behind both modes, so flipping `paging` is the only difference.
+const Switchable: FC<TableShellProps> = ({ table }) => {
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(25);
+  const [held, setHeld] = useState(30);
+  const pendingRef = useRef(false);
+
+  const onRangeChange = useCallback(({ end }: RowRange) => {
+    if (pendingRef.current || end < held) {
+      return;
+    }
+
+    pendingRef.current = true;
+    setTimeout(() => {
+      setHeld((was) => {
+        return was + 30;
+      });
+      pendingRef.current = false;
+    }, 800);
+  }, [held]);
+
+  const pages = table.paging === 'pages';
+
+  return (
+    <Table
+      {...table}
+      columns={COLUMNS}
+      rows={pages ? MANY_SESSIONS.slice((page - 1) * size, page * size) : MANY_SESSIONS.slice(0, held)}
+      rowKey={rowKey}
+      count={pages ? MANY_SESSIONS.length : undefined}
+      hasMore={!pages && held < 300}
+      moreLabel="Loading more sessions"
+      onRangeChange={onRangeChange}
+      page={page}
+      pageSize={size}
+      onPageChange={setPage}
+      onPageSizeChange={setSize}
+      pagingLabel="Sessions"
+      layout="fixed"
+      maxHeight="18rem"
+    />
+  );
+};
+
 const Appending: FC<TableShellProps> = ({ table }) => {
   const [held, setHeld] = useState(30);
   const pendingRef = useRef(false);
@@ -532,5 +576,19 @@ export const Virtualised: Story = {
 export const AppendPaging: Story = {
   render: (args) => {
     return <Appending table={args} />;
+  },
+};
+
+export const Paging: Story = {
+  args: { paging: 'infinite' },
+  argTypes: {
+    paging: {
+      control: 'inline-radio',
+      options: ['infinite', 'pages'],
+      description: 'Infinite windows the rows and loads more at the end; pages draws a Pagination in the footer.',
+    },
+  },
+  render: (args) => {
+    return <Switchable table={args} />;
   },
 };

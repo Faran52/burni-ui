@@ -15,7 +15,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
-import { useMaterialTier } from '@primitives';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import {
   Icon,
