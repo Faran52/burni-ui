@@ -73,6 +73,10 @@ export {
 } from './components/primitives/bar-row/BarRow.stylex.ts';
 
 export {
+  styles as breadcrumbStyles,
+} from './components/primitives/breadcrumb/Breadcrumb.stylex.ts';
+
+export {
   styles as buttonStyles,
 } from './components/primitives/button/Button.stylex.ts';
 

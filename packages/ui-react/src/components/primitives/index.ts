@@ -31,6 +31,12 @@ export {
 } from './bar-row/BarRow.tsx';
 
 export {
+  type BreadcrumbProps,
+  type Crumb,
+  Breadcrumb,
+} from './breadcrumb/Breadcrumb.tsx';
+
+export {
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
