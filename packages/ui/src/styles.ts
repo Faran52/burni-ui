@@ -123,6 +123,10 @@ export {
 } from './components/primitives/divider-label/DividerLabel.stylex.ts';
 
 export {
+  styles as editableStyles,
+} from './components/primitives/editable/Editable.stylex.ts';
+
+export {
   styles as emptyStateStyles,
 } from './components/primitives/empty-state/EmptyState.stylex.ts';
 

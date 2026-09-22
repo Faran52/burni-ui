@@ -109,6 +109,12 @@ export {
 } from './divider-label/DividerLabel.tsx';
 
 export {
+  type EditablePlaceholders,
+  type EditableProps,
+  Editable,
+} from './editable/Editable.tsx';
+
+export {
   type EmptyStateProps,
   EmptyState,
 } from './empty-state/EmptyState.tsx';
