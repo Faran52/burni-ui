@@ -1,0 +1,78 @@
+import { OutputBlock } from '@linteljs/ui-react';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+type Story = StoryObj<typeof meta>;
+
+const LOG = `Building @linteljs/ui
+  31 stylesheets -> src/styles.ts
+  11 icons -> src/components/internal/icons/iconRegistry.ts
+dist/index.js     54.01 kB
+dist/styles.css   47.82 kB
+Build finished in 1.34s`;
+
+const meta = {
+  title: 'Primitives/OutputBlock',
+  component: OutputBlock,
+  tags: ['autodocs'],
+
+  args: {
+    label: 'output',
+    text: LOG,
+    maxHeight: '20rem',
+  },
+
+  argTypes: {
+    label: {
+      control: 'text',
+      description: 'Already in the reader language: "output", "stderr", "result".',
+    },
+    text: { control: 'text' },
+    maxHeight: {
+      control: 'text',
+      description: 'The block scrolls, never the page.',
+    },
+    formatLength: { table: { disable: true } },
+    className: { table: { disable: true } },
+  },
+} satisfies Meta<typeof OutputBlock>;
+
+export default meta;
+
+export const Playground: Story = {
+  render: (args) => {
+    return <div className="bound"><OutputBlock {...args} /></div>;
+  },
+};
+
+export const Bounded: Story = {
+  args: {
+    text: `${LOG}\n${LOG}\n${LOG}`,
+    maxHeight: '8rem',
+  },
+  render: (args) => {
+    return <div className="bound"><OutputBlock {...args} /></div>;
+  },
+};
+
+export const Clipped: Story = {
+  args: {
+    label: 'stdout',
+    text: 'x'.repeat(20_050),
+  },
+  render: (args) => {
+    return <div className="bound"><OutputBlock {...args} /></div>;
+  },
+};
+
+export const Translated: Story = {
+  args: {
+    label: 'Ausgabe',
+    formatLength: (chars) => {
+      return `${chars.toLocaleString('de-DE')} Zeichen`;
+    },
+  },
+  render: (args) => {
+    return <div className="bound"><OutputBlock {...args} /></div>;
+  },
+};

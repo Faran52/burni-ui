@@ -109,6 +109,11 @@ export {
 } from './metric-card/MetricCard.tsx';
 
 export {
+  type OutputBlockProps,
+  OutputBlock,
+} from './output-block/OutputBlock.tsx';
+
+export {
   type PanelProps,
   Panel,
 } from './panel/Panel.tsx';
