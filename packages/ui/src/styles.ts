@@ -78,6 +78,10 @@ export {
 } from './components/primitives/checkbox/Checkbox.stylex.ts';
 
 export {
+  styles as codeBlockStyles,
+} from './components/primitives/code-block/CodeBlock.stylex.ts';
+
+export {
   styles as codeLineStyles,
 } from './components/primitives/code-line/CodeLine.stylex.ts';
 

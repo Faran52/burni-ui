@@ -40,6 +40,11 @@ export {
 } from './checkbox-group/CheckboxGroup.tsx';
 
 export {
+  type CodeBlockProps,
+  CodeBlock,
+} from './code-block/CodeBlock.tsx';
+
+export {
   type CodeLineProps,
   CodeLine,
 } from './code-line/CodeLine.tsx';
