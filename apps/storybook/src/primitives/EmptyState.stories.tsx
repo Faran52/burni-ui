@@ -14,7 +14,7 @@ const meta = {
   args: {
     title: 'No sessions yet',
     hint: 'Index a workspace and every turn in it shows up here.',
-    tone: 'info',
+    tone: 'neutral',
   },
 
   argTypes: {
@@ -24,19 +24,13 @@ const meta = {
       description: 'Why it is empty, or what would fill it. Absent prints nothing.',
     },
     tone: {
-      control: 'select',
-      options: [
-        'neutral',
-        'info',
-        'success',
-        'warn',
-        'error',
-      ],
-      description: 'Colours the medallion. An empty list is info, a failed one is error.',
+      control: 'inline-radio',
+      options: ['neutral', 'warn', 'error'],
+      description: 'Colours the glyph. An empty list is neutral, a failed one is error.',
     },
     icon: {
       table: { disable: true },
-      description: 'Absent draws no medallion, because an empty medallion is worse than none.',
+      description: 'What would be here. Absent draws no glyph at all.',
     },
     className: { table: { disable: true } },
   },

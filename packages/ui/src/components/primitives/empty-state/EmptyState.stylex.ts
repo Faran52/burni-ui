@@ -11,29 +11,16 @@ export const styles = stylex.create({
     paddingInline: '24px',
     textAlign: 'center',
   },
+  // The tile is the content surface, glass or flat by tier, so it is never a tinted sticker.
   mark: {
-    'display': 'grid',
-    'flex': 'none',
-    'placeItems': 'center',
-    'width': '72px',
-    'height': '72px',
-    'marginBottom': '6px',
-    'color': 'var(--lnt-empty-ink)',
-    'backgroundColor': 'color-mix(in oklab, var(--lnt-empty-ink) 15%, transparent)',
-    'borderRadius': 'var(--radius-xl)',
-    '--lnt-empty-ink': 'var(--primary)',
-  },
-  markSuccess: {
-    '--lnt-empty-ink': 'var(--ok)',
-  },
-  markWarn: {
-    '--lnt-empty-ink': 'var(--warn)',
-  },
-  markError: {
-    '--lnt-empty-ink': 'var(--destructive)',
-  },
-  markNeutral: {
-    '--lnt-empty-ink': 'var(--muted-foreground)',
+    display: 'grid',
+    flex: 'none',
+    placeItems: 'center',
+    width: '72px',
+    height: '72px',
+    marginBottom: '6px',
+    color: 'var(--faint)',
+    borderRadius: 'var(--radius-xl)',
   },
   title: {
     margin: 0,

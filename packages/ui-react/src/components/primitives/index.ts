@@ -93,6 +93,7 @@ export {
 
 export {
   type EmptyStateProps,
+  type EmptyTone,
   EmptyState,
 } from './empty-state/EmptyState.tsx';
 

@@ -1,9 +1,12 @@
 import {
+  contentSurface,
   cx,
   emptyStateStyles as styles,
   part,
   passthrough,
 } from '@linteljs/ui';
+
+import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type {
   PassthroughProps,
@@ -12,42 +15,58 @@ import type {
 } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
+// Neutral takes no colour. There is no success tone, and info would be the accent carrying meaning.
+export type EmptyTone = Extract<Tone, 'neutral' | 'warn' | 'error'>;
+
 export interface EmptyStateProps extends PassthroughProps {
   readonly title: string;
   // Why it is empty, or what would fill it.
   readonly hint?: string | undefined;
-  // The medallion is 72px and does not resize what it holds, so a mark drawn around 40 fills it.
+  // The tile is 72px and does not resize what it holds, so a mark drawn around 40 fills it.
   readonly icon?: ReactNode | undefined;
-  readonly tone?: Tone | undefined;
+  readonly tone?: EmptyTone | undefined;
   readonly className?: string | undefined;
 }
 
-const TONE: Readonly<Record<Tone, StyleArg>> = {
-  neutral: styles.markNeutral,
-  info: undefined,
-  success: styles.markSuccess,
-  warn: styles.markWarn,
-  error: styles.markError,
+const SURFACE: Readonly<Record<EmptyTone, StyleArg>> = {
+  neutral: undefined,
+  warn: contentSurface.warn,
+  error: contentSurface.error,
+};
+
+const INK: Readonly<Record<EmptyTone, StyleArg>> = {
+  neutral: undefined,
+  warn: contentSurface.inkWarn,
+  error: contentSurface.inkError,
 };
 
 export const EmptyState: FC<EmptyStateProps> = ({
   title,
   hint,
   icon,
-  tone = 'info',
+  tone = 'neutral',
   className,
   ...rest
 }) => {
+  const flat = useMaterialTier() === 'flat';
+
   return (
     <div
-      data-tone={tone}
+      data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...part(cx('lnt-empty-state', className), styles.root)}
     >
       {icon !== undefined && (
         <span
           aria-hidden="true"
-          {...part('lnt-empty-state__mark', styles.mark, TONE[tone])}
+          {...part(
+            'lnt-empty-state__mark',
+            contentSurface.base,
+            flat && contentSurface.flat,
+            SURFACE[tone],
+            styles.mark,
+            INK[tone],
+          )}
         >
           {icon}
         </span>
