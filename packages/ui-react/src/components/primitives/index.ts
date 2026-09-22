@@ -109,6 +109,11 @@ export {
 } from './metric-card/MetricCard.tsx';
 
 export {
+  type PanelProps,
+  Panel,
+} from './panel/Panel.tsx';
+
+export {
   type SegmentedControlProps,
   type SegmentedOption,
   SegmentedControl,
