@@ -301,6 +301,11 @@ export {
 } from './tabs/partials/TabsPanel.tsx';
 
 export {
+  type TagsInputProps,
+  TagsInput,
+} from './tags-input/TagsInput.tsx';
+
+export {
   type TextareaProps,
   Textarea,
 } from './textarea/Textarea.tsx';

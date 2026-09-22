@@ -259,6 +259,10 @@ export {
 } from './components/primitives/tabs/Tabs.stylex.ts';
 
 export {
+  styles as tagsInputStyles,
+} from './components/primitives/tags-input/TagsInput.stylex.ts';
+
+export {
   styles as textareaStyles,
 } from './components/primitives/textarea/Textarea.stylex.ts';
 
