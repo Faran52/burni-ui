@@ -1,4 +1,8 @@
-import { Stack, TagsInput } from '@linteljs/ui-react';
+import {
+  Button,
+  Stack,
+  TagsInput,
+} from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -168,7 +172,7 @@ export const InAForm: Story = {
               updateArgs({ value });
             }}
           />
-          <button type="submit">Save</button>
+          <Button type="submit">Save</Button>
         </Stack>
       </form>
     );

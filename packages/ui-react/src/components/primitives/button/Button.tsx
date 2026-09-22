@@ -9,6 +9,7 @@ import {
 import { mergeProps } from '@zag-js/react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import type {
   Intent,
@@ -66,6 +67,7 @@ export const Button: FC<ButtonProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
+  const swap = busy && size === 'sm';
 
   return (
     <button
@@ -73,6 +75,7 @@ export const Button: FC<ButtonProps> = ({
       data-size={size}
       data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(busy)}
+      aria-busy={ariaAttr(busy)}
       {...mergeProps({
         type,
         onClick: busy ? undefined : onClick,
@@ -94,7 +97,15 @@ export const Button: FC<ButtonProps> = ({
         style,
       )}
     >
-      {children}
+      {/* Decorative: the label it sits beside already says what is happening. */}
+      {busy && (
+        <span {...part('lnt-button__busy', swap && styles.busyCentred)}>
+          <Spinner />
+        </span>
+      )}
+      {swap
+        ? <span {...part('lnt-button__label', styles.busyHidden)}>{children}</span>
+        : children}
     </button>
   );
 };

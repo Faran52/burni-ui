@@ -1,4 +1,8 @@
-import { Stack, Switch } from '@linteljs/ui-react';
+import {
+  Button,
+  Stack,
+  Switch,
+} from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -104,7 +108,7 @@ export const InAForm: Story = {
               updateArgs({ checked });
             }}
           />
-          <button type="submit">Submit</button>
+          <Button type="submit">Submit</Button>
         </Stack>
       </form>
     );

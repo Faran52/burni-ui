@@ -1,4 +1,4 @@
-import { Button, Spinner } from '@linteljs/ui-react';
+import { Button } from '@linteljs/ui-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -111,14 +111,8 @@ export const Busy: Story = {
   render: (args) => {
     return (
       <div className="row">
-        <Button {...args} variant="primary">
-          <Spinner />
-          Saving
-        </Button>
-        <Button {...args} size="sm">
-          <Spinner />
-          Saving
-        </Button>
+        <Button {...args} variant="primary">Saving</Button>
+        <Button {...args} size="sm">Saving</Button>
       </div>
     );
   },

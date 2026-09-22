@@ -1,4 +1,8 @@
-import { PinInput, Stack } from '@linteljs/ui-react';
+import {
+  Button,
+  PinInput,
+  Stack,
+} from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -153,7 +157,7 @@ export const InAForm: Story = {
               updateArgs({ value });
             }}
           />
-          <button type="submit">Verify</button>
+          <Button type="submit">Verify</Button>
         </Stack>
       </form>
     );

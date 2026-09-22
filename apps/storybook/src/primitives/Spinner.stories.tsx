@@ -61,22 +61,15 @@ export const WithGlyph: Story = {
   },
 };
 
+// Nothing here takes the Spinner's own args: a control that can be busy draws its own, sized from
+// the control. That is the whole point of the case.
 export const Decorative: Story = {
-  args: {
-    label: undefined,
-    size: undefined,
-  },
-  render: (args) => {
+  parameters: { controls: { disable: true } },
+  render: () => {
     return (
       <div className="row">
-        <Button variant="primary" busy>
-          <Spinner {...args} />
-          Saving
-        </Button>
-        <Button size="sm" busy>
-          <Spinner {...args} />
-          Saving
-        </Button>
+        <Button variant="primary" busy>Saving</Button>
+        <Button size="sm" busy>Saving</Button>
       </div>
     );
   },

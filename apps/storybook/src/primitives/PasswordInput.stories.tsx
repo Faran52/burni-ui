@@ -1,4 +1,8 @@
-import { PasswordInput, Stack } from '@linteljs/ui-react';
+import {
+  Button,
+  PasswordInput,
+  Stack,
+} from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -138,7 +142,7 @@ export const InAForm: Story = {
               updateArgs({ value });
             }}
           />
-          <button type="submit">Sign in</button>
+          <Button type="submit">Sign in</Button>
         </Stack>
       </form>
     );

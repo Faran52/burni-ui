@@ -87,8 +87,21 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     opacity: 0.55,
   },
-  // A Spinner given no size of its own follows the control it is in, which is what these two
-  // variables are for. One passed an explicit size overrides them, and should.
+  /**
+   * A Spinner given no size of its own follows the control it is in, which is what these two
+   * variables are for. One passed an explicit size overrides them, and should.
+   * A small button has no room for both, so the spinner stands over the label rather than beside
+   * it: the label keeps its space and the button never changes width mid-press.
+   */
+  busyCentred: {
+    position: 'absolute',
+    insetInlineStart: '50%',
+    top: '50%',
+    translate: '-50% -50%',
+  },
+  busyHidden: {
+    visibility: 'hidden',
+  },
   sm: {
     'height': '28px',
     'paddingInline': '10px',
