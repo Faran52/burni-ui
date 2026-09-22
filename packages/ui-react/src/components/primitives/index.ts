@@ -195,6 +195,12 @@ export {
 } from './progress-linear/ProgressLinear.tsx';
 
 export {
+  type RadioGroupProps,
+  type RadioOption,
+  RadioGroup,
+} from './radio-group/RadioGroup.tsx';
+
+export {
   type ScrollAreaProps,
   ScrollArea,
 } from './scroll-area/ScrollArea.tsx';
