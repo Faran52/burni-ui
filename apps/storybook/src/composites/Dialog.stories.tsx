@@ -1,14 +1,53 @@
 import {
   Button,
   Dialog,
+  Input,
   Stack,
+  Switch,
 } from '@linteljs/ui-react';
+import { useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
+
+// Its own component, so React state never re-renders the story function that calls useArgs.
+const Settings: FC = () => {
+  const [folder, setFolder] = useState('~/Projects/ai-manager');
+  const [calm, setCalm] = useState(false);
+  const [system, setSystem] = useState(true);
+
+  return (
+    <Stack gap="md">
+      <Input
+        label="History folder"
+        value={folder}
+        onInput={setFolder}
+        literal
+      />
+      <Switch
+        label="Reduce motion"
+        checked={calm}
+        onChange={setCalm}
+        showLabel
+      />
+      <Switch
+        label="Follow the system theme"
+        checked={system}
+        onChange={setSystem}
+        showLabel
+      />
+      <p>
+        The body scrolls and the head and foot stay pinned, which is the whole reason the sheet
+        variant exists. Tab through: focus cycles inside this surface and never reaches the page
+        behind it.
+      </p>
+    </Stack>
+  );
+};
 
 const meta = {
   title: 'Composites/Dialog',
@@ -53,6 +92,10 @@ const meta = {
     dismissable: {
       control: 'boolean',
       description: 'False stops Escape and the scrim closing it, for a dialog that must be answered.',
+    },
+    closeLabel: {
+      control: 'text',
+      description: 'The accessible name of a sheet\'s close button.',
     },
     footer: { table: { disable: true } },
     children: { table: { disable: true } },
@@ -115,14 +158,40 @@ export const Sheet: Story = {
   args: {
     open: true,
     variant: 'sheet',
-    title: 'Session detail',
-    note: undefined,
-    children: (
-      <Stack gap="sm">
-        <p>Claude Code, 1,284 turns, $412.90.</p>
-        <p>Last indexed an hour ago from ~/Projects/ai-manager.</p>
-      </Stack>
-    ),
+    title: 'Settings',
+    note: 'Applies to every workspace on this machine.',
+    children: null,
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+    const close = (): void => {
+      updateArgs({ open: false });
+    };
+
+    return (
+      <>
+        <Button
+          variant="primary"
+          onClick={() => {
+            updateArgs({ open: true });
+          }}
+        >
+          Open settings
+        </Button>
+        <Dialog
+          {...args}
+          onClose={close}
+          footer={(
+            <>
+              <Button variant="ghost" onClick={close}>Cancel</Button>
+              <Button variant="primary" onClick={close}>Save changes</Button>
+            </>
+          )}
+        >
+          <Settings />
+        </Dialog>
+      </>
+    );
   },
 };
 

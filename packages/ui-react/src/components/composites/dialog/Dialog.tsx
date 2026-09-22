@@ -14,7 +14,10 @@ import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -42,6 +45,8 @@ export interface DialogProps extends PassthroughProps {
   readonly dismissable?: boolean | undefined;
   // An alertdialog interrupts: assistive tech announces it whole rather than on arrival of focus.
   readonly role?: DialogRole | undefined;
+  // A sheet's close button, drawn only when it can be dismissed.
+  readonly closeLabel?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -63,6 +68,7 @@ export const Dialog: FC<DialogProps> = ({
   size = 'md',
   dismissable = true,
   role = 'dialog',
+  closeLabel = 'Close',
   className,
   ...rest
 }) => {
@@ -125,15 +131,27 @@ export const Dialog: FC<DialogProps> = ({
           data-variant={variant}
         >
           <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
-            <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
-              {title}
-            </h2>
+            <div {...part('lnt-dialog__heading', styles.heading)}>
+              <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
+                {title}
+              </h2>
+              {note !== undefined && (
+                <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
+                  {note}
+                </p>
+              )}
+            </div>
+            {sheet && dismissable && (
+              <IconButton
+                label={closeLabel}
+                size="sm"
+                control={api.getCloseTriggerProps()}
+                hideTooltip
+              >
+                <Icon name="close" />
+              </IconButton>
+            )}
           </div>
-          {note !== undefined && (
-            <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
-              {note}
-            </p>
-          )}
           <div {...part('lnt-dialog__body', sheet && styles.bodySheet)}>{children}</div>
           {footer !== undefined && (
             <div {...part('lnt-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>

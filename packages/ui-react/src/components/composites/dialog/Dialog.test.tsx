@@ -61,4 +61,38 @@ describe('Dialog', () => {
 
     expect(onClose).not.toHaveBeenCalled();
   });
+  it('gives a sheet a close button that closes it', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    render(
+      <Dialog
+        open
+        onClose={onClose}
+        title="Settings"
+        variant="sheet"
+      >
+        Body
+      </Dialog>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Close' }));
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
+  it('offers no way out of a sheet that must be answered', () => {
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Settings"
+        variant="sheet"
+        dismissable={false}
+      >
+        Body
+      </Dialog>,
+    );
+
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
 });

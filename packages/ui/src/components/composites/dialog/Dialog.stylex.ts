@@ -65,8 +65,11 @@ export const styles = stylex.create({
     paddingBottom: '14px',
     paddingLeft: '20px',
   },
-  title: {
+  heading: {
     flexGrow: 1,
+    minWidth: 0,
+  },
+  title: {
     fontSize: 'var(--text-value)',
     fontWeight: 500,
     color: 'var(--foreground)',
