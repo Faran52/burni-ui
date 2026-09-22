@@ -140,8 +140,11 @@ export const NumberInput: FC<NumberInputProps> = ({
     spinOnPress,
     inputMode,
     pattern,
-    // Derived by the machine from step and allowOverflow, so a value here would break the
-    // derivation rather than restate it. A default applies only while its key is absent.
+    /**
+     * Omitted rather than defaulted: the machine derives these from step and allowOverflow, and
+     * there is no way to restate a derivation. useMachine compacts undefined away, so this is a
+     * type requirement of exactOptionalPropertyTypes rather than a runtime guard.
+     */
     ...(step !== undefined && { step }),
     ...(largeStep !== undefined && { largeStep }),
     ...(smallStep !== undefined && { smallStep }),

@@ -141,8 +141,7 @@ export const TagsInput: FC<TagsInputProps> = ({
     addOnPaste,
     allowDuplicates,
     editable,
-    // Behaviour, not a constant: the machine's own trim and duplicate check are better
-    // left to it than restated here.
+    // Behaviour rather than a constant, so the machine's own trim and validate stay its own.
     ...(validate !== undefined && { validate }),
     ...(sanitizeValue !== undefined && { sanitizeValue }),
   });

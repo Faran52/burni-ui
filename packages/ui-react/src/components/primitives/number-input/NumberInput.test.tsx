@@ -113,4 +113,58 @@ describe('NumberInput', () => {
     expect(control.getAttribute('aria-invalid')).toBe('true');
     expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
   });
+
+  // These four machine props are derived, not constant, so the kit omits them rather than passing
+  // undefined. Nothing else proves the derivation survives, which is what these two check.
+  it('steps by a whole number when nobody set one, rather than by undefined', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <NumberInput
+        value="4"
+        onValueChange={onValueChange}
+        label="Concurrency"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Increase' }));
+
+    expect(onValueChange).toHaveBeenCalledWith({
+      value: '5',
+      valueAsNumber: 5,
+    });
+  });
+
+  it('derives clamping from allowOverflow, which is the pair a single value would break', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    const { rerender } = render(
+      <NumberInput
+        value="99"
+        onValueChange={onValueChange}
+        label="Concurrency"
+        max={10}
+      />,
+    );
+    await user.click(screen.getByRole('spinbutton'));
+    await user.tab();
+
+    expect(onValueChange).toHaveBeenCalledWith(expect.objectContaining({ value: '10' }));
+
+    onValueChange.mockClear();
+    rerender(
+      <NumberInput
+        value="99"
+        onValueChange={onValueChange}
+        label="Concurrency"
+        max={10}
+        allowOverflow
+      />,
+    );
+    await user.click(screen.getByRole('spinbutton'));
+    await user.tab();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
 });
