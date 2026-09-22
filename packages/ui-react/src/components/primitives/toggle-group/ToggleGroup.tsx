@@ -38,6 +38,10 @@ export interface ToggleGroupProps extends PassthroughProps {
   readonly loopFocus?: boolean | undefined;
   readonly rovingFocus?: boolean | undefined;
   readonly disabled?: boolean | undefined;
+  // The machine has no form surface at all, so the kit posts the set itself, one input per value.
+  readonly name?: string | undefined;
+  readonly form?: string | undefined;
+  readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
   readonly className?: string | undefined;
@@ -54,6 +58,9 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   loopFocus = true,
   rovingFocus = true,
   disabled = false,
+  name,
+  form,
+  invalid,
   hint,
   error,
   className,
@@ -65,6 +72,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
     disabled,
     hint,
     error,
+    invalid,
   });
 
   const service = useMachine(toggleGroup.machine, {
@@ -118,6 +126,20 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
           );
         })}
       </div>
+      {name !== undefined && value.map((selected) => {
+        return (
+          <input
+            key={selected}
+            type="checkbox"
+            hidden
+            name={name}
+            value={selected}
+            checked
+            form={form}
+            readOnly
+          />
+        );
+      })}
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </span>

@@ -63,10 +63,10 @@ export const PinInput: FC<PinInputProps> = ({
   count,
   label,
   hideLabel = false,
-  type,
-  otp,
+  type = 'numeric',
+  otp = false,
   mask,
-  placeholder,
+  placeholder = '○',
   pattern,
   sanitizeValue,
   autoFocus,
@@ -121,10 +121,9 @@ export const PinInput: FC<PinInputProps> = ({
     onValueInvalid: (details) => {
       onValueInvalid?.(details.value);
     },
-    // A machine default applies only while its key is absent, so these cannot be spelt undefined.
-    ...(type !== undefined && { type }),
-    ...(otp !== undefined && { otp }),
-    ...(placeholder !== undefined && { placeholder }),
+    type,
+    otp,
+    placeholder,
   });
   const api = pinInput.connect(service, normalizeProps);
   const labelProps = api.getLabelProps();

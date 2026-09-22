@@ -121,4 +121,26 @@ describe('ToggleGroup', () => {
 
     expect(hint?.textContent).toBe('Applies to the selection.');
   });
+
+  it('posts every value in the set under one name', () => {
+    render(
+      <form data-testid="form">
+        <ToggleGroup
+          items={ITEMS}
+          value={['bold', 'italic']}
+          onValueChange={vi.fn()}
+          label="Style"
+          name="style"
+          multiple
+        />
+      </form>,
+    );
+
+    const form = screen.getByTestId('form');
+
+    expect([...new FormData(form as HTMLFormElement).entries()]).toEqual([
+      ['style', 'bold'],
+      ['style', 'italic'],
+    ]);
+  });
 });

@@ -24,6 +24,11 @@ export interface ToggleProps extends PassthroughProps {
   readonly label: string;
   readonly children?: ReactNode | undefined;
   readonly disabled?: boolean | undefined;
+  // The machine has no form surface at all, so the kit posts this itself.
+  readonly name?: string | undefined;
+  readonly value?: string | undefined;
+  readonly form?: string | undefined;
+  readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
   readonly className?: string | undefined;
@@ -35,6 +40,10 @@ export const Toggle: FC<ToggleProps> = ({
   label,
   children,
   disabled = false,
+  name,
+  value = 'on',
+  form,
+  invalid,
   hint,
   error,
   className,
@@ -45,6 +54,7 @@ export const Toggle: FC<ToggleProps> = ({
     disabled,
     hint,
     error,
+    invalid,
   });
 
   const service = useMachine(toggle.machine, {
@@ -72,6 +82,17 @@ export const Toggle: FC<ToggleProps> = ({
       >
         {children ?? label}
       </button>
+      {name !== undefined && (
+        <input
+          type="checkbox"
+          hidden
+          name={name}
+          value={value}
+          checked={pressed}
+          form={form}
+          readOnly
+        />
+      )}
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </span>

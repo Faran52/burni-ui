@@ -75,13 +75,13 @@ export const TagsInput: FC<TagsInputProps> = ({
   hideLabel = false,
   placeholder,
   size = 'md',
-  max,
+  max = Infinity,
   allowOverflow,
   maxLength,
-  delimiter,
-  addOnPaste,
-  allowDuplicates,
-  editable,
+  delimiter = ',',
+  addOnPaste = false,
+  allowDuplicates = false,
+  editable = true,
   blurBehavior,
   validate,
   sanitizeValue,
@@ -136,12 +136,13 @@ export const TagsInput: FC<TagsInputProps> = ({
     onValueInvalid: () => {
       onValueInvalid?.();
     },
-    // A machine default applies only while its key is absent, so these cannot be spelt undefined.
-    ...(max !== undefined && { max }),
-    ...(delimiter !== undefined && { delimiter }),
-    ...(addOnPaste !== undefined && { addOnPaste }),
-    ...(allowDuplicates !== undefined && { allowDuplicates }),
-    ...(editable !== undefined && { editable }),
+    max,
+    delimiter,
+    addOnPaste,
+    allowDuplicates,
+    editable,
+    // Behaviour, not a constant: the machine's own trim and duplicate check are better
+    // left to it than restated here.
     ...(validate !== undefined && { validate }),
     ...(sanitizeValue !== undefined && { sanitizeValue }),
   });

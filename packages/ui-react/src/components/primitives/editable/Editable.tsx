@@ -70,9 +70,9 @@ export const Editable: FC<EditableProps> = ({
   label,
   hideLabel = false,
   placeholder,
-  activationMode,
-  submitMode,
-  selectOnFocus,
+  activationMode = 'focus',
+  submitMode = 'both',
+  selectOnFocus = true,
   autoResize,
   edit,
   defaultEdit,
@@ -134,10 +134,9 @@ export const Editable: FC<EditableProps> = ({
     onEditChange: (details) => {
       onEditChange?.(details.edit);
     },
-    // A machine default applies only while its key is absent, so these cannot be spelt undefined.
-    ...(activationMode !== undefined && { activationMode }),
-    ...(submitMode !== undefined && { submitMode }),
-    ...(selectOnFocus !== undefined && { selectOnFocus }),
+    activationMode,
+    submitMode,
+    selectOnFocus,
   });
   const api = editable.connect(service, normalizeProps);
 

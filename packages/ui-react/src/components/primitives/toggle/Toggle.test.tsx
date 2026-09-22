@@ -72,4 +72,56 @@ describe('Toggle', () => {
     expect(control.getAttribute('aria-invalid')).toBe('true');
     expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
   });
+
+  it('posts under the name it was given, and only while it is pressed', () => {
+    const { rerender } = render(
+      <form data-testid="form">
+        <Toggle
+          pressed
+          onPressedChange={vi.fn()}
+          label="Bold"
+          name="bold"
+          value="on"
+        />
+      </form>,
+    );
+
+    const read = () => {
+      const form = screen.getByTestId('form');
+
+      return [...new FormData(form as HTMLFormElement).entries()];
+    };
+
+    expect(read()).toEqual([['bold', 'on']]);
+
+    rerender(
+      <form data-testid="form">
+        <Toggle
+          pressed={false}
+          onPressedChange={vi.fn()}
+          label="Bold"
+          name="bold"
+          value="on"
+        />
+      </form>,
+    );
+
+    expect(read()).toEqual([]);
+  });
+
+  it('posts nothing when nobody named it', () => {
+    render(
+      <form data-testid="form">
+        <Toggle
+          pressed
+          onPressedChange={vi.fn()}
+          label="Bold"
+        />
+      </form>,
+    );
+
+    const form = screen.getByTestId('form');
+
+    expect([...new FormData(form as HTMLFormElement).entries()]).toEqual([]);
+  });
 });
