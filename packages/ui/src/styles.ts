@@ -57,6 +57,10 @@ export {
 } from './components/primitives/alert/Alert.stylex.ts';
 
 export {
+  styles as badgeStyles,
+} from './components/primitives/badge/Badge.stylex.ts';
+
+export {
   styles as barRowStyles,
 } from './components/primitives/bar-row/BarRow.stylex.ts';
 

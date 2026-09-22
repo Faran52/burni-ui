@@ -6,6 +6,11 @@ export {
 } from './alert/Alert.tsx';
 
 export {
+  type BadgeProps,
+  Badge,
+} from './badge/Badge.tsx';
+
+export {
   type BarRowItem,
   type BarRowProps,
   BarRow,
