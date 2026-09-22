@@ -87,6 +87,15 @@ export const Checkbox: FC<CheckboxProps> = ({
       data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
     >
+      <input
+        {...described.getDescribedProps()}
+        {...machinePart(
+          api.getHiddenInputProps(),
+          'lnt-checkbox__input',
+          styles.input,
+          inputMarker,
+        )}
+      />
       <span
         {...machinePart(
           api.getControlProps(),
@@ -98,15 +107,6 @@ export const Checkbox: FC<CheckboxProps> = ({
           described.invalid && styles.boxInvalid,
         )}
       >
-        <input
-          {...described.getDescribedProps()}
-          {...machinePart(
-            api.getHiddenInputProps(),
-            'lnt-checkbox__input',
-            styles.input,
-            inputMarker,
-          )}
-        />
         <Icon
           name="checkboxMark"
           size={16}

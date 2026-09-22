@@ -1,0 +1,5 @@
+import { cleanup } from '@testing-library/react';
+import { afterEach } from 'vitest';
+
+// Testing Library only registers this itself when vitest runs with globals, which this does not.
+afterEach(cleanup);

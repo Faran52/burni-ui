@@ -1,12 +1,13 @@
 import { field, reset } from '../styles.ts';
+
 import {
   ariaAttr,
   dataAttr,
   part,
 } from './propsUtils.ts';
 
-import type { PartProps } from './propsUtils.ts';
 import type { StyleArg } from '@types';
+import type { PartProps } from './propsUtils.ts';
 
 export interface FieldState {
   readonly hideLabel?: boolean | undefined;
@@ -29,6 +30,10 @@ export interface ControlProps extends DescribedProps {
   readonly id: string;
 }
 
+export interface LabelProps extends PartProps {
+  readonly htmlFor: string;
+}
+
 export interface ShellProps extends PartProps {
   readonly 'data-size': string;
   readonly 'data-invalid': '' | undefined;
@@ -48,7 +53,7 @@ export interface FieldParts {
   readonly showError: boolean;
   // The aria alone, for a control whose id a machine already owns.
   readonly getDescribedProps: () => DescribedProps;
-  readonly getLabelProps: () => PartProps;
+  readonly getLabelProps: () => LabelProps;
   readonly getShellProps: () => ShellProps;
   readonly getControlProps: () => ControlProps;
   // Extra styles, because a description sits in whatever box its control draws for it.
@@ -84,7 +89,10 @@ export const fieldProps = (id: string, {
     showHint: hasHint,
     showError: hasError,
     getLabelProps: () => {
-      return part('lnt-field__label', field.label, hideLabel && reset.srOnly);
+      return {
+        ...part('lnt-field__label', field.label, hideLabel && reset.srOnly),
+        htmlFor: id,
+      };
     },
     getShellProps: () => {
       return {

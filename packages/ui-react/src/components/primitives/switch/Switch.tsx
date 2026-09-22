@@ -108,7 +108,14 @@ export const Switch: FC<SwitchProps> = ({
       )}
       {...passthrough(rest)}
     >
-      <input {...described.getDescribedProps()} {...api.getHiddenInputProps()} />
+      {/* The machine renders a checkbox so the control can post with a form. A switch takes
+          effect the moment it moves, and that is a different promise to a reader. */}
+      <input
+        {...described.getDescribedProps()}
+        {...api.getHiddenInputProps()}
+        role="switch"
+        aria-checked={checked}
+      />
       <span
         ref={trackRef}
         {...machinePart(

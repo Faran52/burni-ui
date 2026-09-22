@@ -11,7 +11,11 @@ export interface FieldOptions extends Omit<FieldState, 'hasHint' | 'hasError'> {
 }
 
 // React supplies the id; every rule about which aria relationship is which lives in the kit.
-export const useField = ({ error, hint, ...state }: FieldOptions): FieldParts => {
+export const useField = ({
+  error,
+  hint,
+  ...state
+}: FieldOptions): FieldParts => {
   return fieldProps(useId(), {
     ...state,
     hasHint: hint !== undefined,

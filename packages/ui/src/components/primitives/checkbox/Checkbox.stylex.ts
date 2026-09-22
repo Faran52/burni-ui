@@ -2,8 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 
 import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
 
-// On the input. `when.descendant` compiles to `:has(.marker:focus-visible)`, so without this the
-// box has a focus ring that can never match anything.
+// On the input, which is a sibling of the box rather than a child: the machine marks the box
+// aria-hidden, and an input inside it leaves the whole control out of the accessibility tree.
 export const inputMarker = stylex.defineMarker();
 
 export const styles = stylex.create({
@@ -18,6 +18,9 @@ export const styles = stylex.create({
     marginInlineStart: '25px',
   },
   root: {
+    // The input is absolute and a sibling of the box now, so the root is what bounds it. Without
+    // this it resolves against the nearest positioned ancestor, which is the card around it.
+    'position': 'relative',
     'display': 'inline-flex',
     'gap': '9px',
     'alignItems': 'flex-start',
@@ -67,7 +70,7 @@ export const styles = stylex.create({
     '--lnt-check-rect-scale': 0,
     'outline': {
       default: 'none',
-      [stylex.when.descendant(':focus-visible', inputMarker)]: '2px solid var(--ring)',
+      [stylex.when.siblingBefore(':focus-visible', inputMarker)]: '2px solid var(--ring)',
     },
     'outlineOffset': '2px',
   },

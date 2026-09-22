@@ -40,6 +40,7 @@ export {
   type ErrorProps,
   type FieldParts,
   type FieldState,
+  type LabelProps,
   type ShellProps,
 } from './utils/fieldUtils.ts';
 
