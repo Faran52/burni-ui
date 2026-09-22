@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   buttonStyles as styles,
   cx,
   part,
@@ -67,7 +68,7 @@ export const Button: FC<ButtonProps> = ({
       type={type}
       data-variant={variant}
       data-size={size}
-      aria-disabled={busy || undefined}
+      aria-disabled={ariaAttr(busy)}
       onClick={busy ? undefined : onClick}
       {...control}
       {...passthrough(rest)}

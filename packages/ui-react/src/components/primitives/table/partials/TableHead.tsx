@@ -1,4 +1,5 @@
 import {
+  dataAttr,
   part,
   reset,
   tableStyles as styles,
@@ -111,7 +112,7 @@ const HeadCell = <Row,>({
     <th
       {...cellProps}
       data-align={column.align}
-      data-frozen={column.frozen === true ? '' : undefined}
+      data-frozen={dataAttr(column.frozen)}
       aria-sort={sorted}
       style={column.width === undefined ? undefined : { width: column.width }}
     >
@@ -125,7 +126,7 @@ const HeadCell = <Row,>({
         <button
           type="button"
           aria-label={resizeLabel(column)}
-          data-active={resizing === column.key ? '' : undefined}
+          data-active={dataAttr(resizing === column.key)}
           onPointerDown={(event) => {
             onResizeStart(column.key, event);
           }}

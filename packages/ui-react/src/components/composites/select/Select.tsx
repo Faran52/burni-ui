@@ -1,5 +1,6 @@
 import {
   cx,
+  dataAttr,
   part,
   passthrough,
   reset,
@@ -140,7 +141,7 @@ export const Select: FC<SelectProps> = ({
       {...api.getRootProps()}
       {...part(cx('lnt-select', className), styles.select)}
       data-size={size}
-      data-open={api.open || undefined}
+      data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <span {...api.getLabelProps()} {...stylex.props(reset.srOnly)}>{label}</span>
@@ -155,7 +156,7 @@ export const Select: FC<SelectProps> = ({
           api.open && styles.controlExpanded,
           disabled && styles.controlDisabled,
         )}
-        data-placeholder={chosen === undefined ? '' : undefined}
+        data-placeholder={dataAttr(chosen === undefined)}
       >
         <span {...part('lnt-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
           {chosen?.label ?? placeholder}

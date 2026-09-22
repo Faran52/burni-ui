@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   GAP,
   pageWindow,
@@ -73,7 +74,7 @@ export const Pagination = ({
         variant="ghost"
         size="sm"
         aria-label={ariaLabel}
-        aria-disabled={spent || undefined}
+        aria-disabled={ariaAttr(spent)}
         style={spent ? styles.stepSpent : undefined}
         onClick={spent
           ? undefined

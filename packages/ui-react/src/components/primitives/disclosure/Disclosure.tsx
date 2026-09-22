@@ -1,6 +1,7 @@
 import {
   collapse,
   cx,
+  dataAttr,
   disclosureRootMarker as rootMarker,
   disclosureStyles as styles,
   part,
@@ -79,7 +80,7 @@ export const Disclosure: FC<DisclosureProps> = ({
 
   return (
     <div
-      data-open={isOpen || undefined}
+      data-open={dataAttr(isOpen)}
       {...passthrough(rest)}
       {...part(cx('lnt-disclosure', className), styles.root, rootMarker)}
     >
@@ -97,7 +98,7 @@ export const Disclosure: FC<DisclosureProps> = ({
           </span>
         )}
         <span
-          data-static={markStatic || undefined}
+          data-static={dataAttr(markStatic)}
           aria-hidden="true"
           {...part(
             'lnt-disclosure__mark',

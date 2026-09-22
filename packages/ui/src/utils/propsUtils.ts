@@ -32,6 +32,18 @@ export const part = (name: string, ...styles: readonly StyleArg[]): PartProps =>
   };
 };
 
+/*
+ * Zag's own spelling, so the kit and the machines write the same DOM: a data attribute is present
+ * and empty, an aria attribute is the string "true".
+ */
+export const dataAttr = (on: boolean | undefined): '' | undefined => {
+  return on === true ? '' : undefined;
+};
+
+export const ariaAttr = (on: boolean | undefined): 'true' | undefined => {
+  return on === true ? 'true' : undefined;
+};
+
 // A runtime filter as well as a type: a JavaScript consumer has no compiler, and a silently
 // honoured onKeyDown would break a keyboard contract the component promises.
 export const passthrough = (rest: PassthroughProps): PassthroughProps => {

@@ -105,7 +105,6 @@ export const Slider: FC<SliderProps> = ({
       <span {...api.getLabelProps()} {...part('lnt-slider__label', reset.srOnly)}>{label}</span>
       <div
         ref={controlRef}
-        data-dragging={api.dragging ? '' : undefined}
         {...passthrough(rest)}
         {...api.getControlProps()}
         {...part('lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}

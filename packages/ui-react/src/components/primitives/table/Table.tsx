@@ -1,5 +1,6 @@
 import {
   cx,
+  dataAttr,
   flattenRows,
   flipRows,
   part,
@@ -184,8 +185,8 @@ export const Table = <Row,>({
         layout === 'fixed' && styles.fixedLayout,
         resizing !== undefined && styles.resizing,
       )}
-      data-busy={busy || undefined}
-      data-resizing={resizing === undefined ? undefined : ''}
+      data-busy={dataAttr(busy)}
+      data-resizing={dataAttr(resizing !== undefined)}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       {...passthrough(rest)}
     >

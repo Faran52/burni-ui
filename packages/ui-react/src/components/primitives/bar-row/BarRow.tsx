@@ -1,6 +1,7 @@
 import {
   barRowStyles as styles,
   cx,
+  dataAttr,
   fillBars,
   part,
   passthrough,
@@ -57,7 +58,7 @@ export const BarRow = ({
     <ul
       ref={ref}
       aria-label={label}
-      data-trailing={trailing ? '' : undefined}
+      data-trailing={dataAttr(trailing)}
       {...passthrough(rest)}
       {...part(cx('lnt-bars', className), styles.list, trailing && styles.listTrailing)}
     >

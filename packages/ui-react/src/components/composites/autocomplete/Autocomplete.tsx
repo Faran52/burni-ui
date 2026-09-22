@@ -2,6 +2,7 @@ import {
   autocompleteOpenMarker as openMarker,
   autocompleteStyles as styles,
   cx,
+  dataAttr,
   field,
   part,
   passthrough,
@@ -164,7 +165,7 @@ export const Autocomplete = ({
   return (
     <div
       {...api.getRootProps()}
-      data-open={api.open ? '' : undefined}
+      data-open={dataAttr(api.open)}
       {...passthrough(rest)}
       {...part(cx('lnt-autocomplete', className), openMarker, field.root, styles.root)}
     >

@@ -1,5 +1,7 @@
 import {
+  ariaAttr,
   cx,
+  dataAttr,
   field,
   inputStyles as styles,
   part,
@@ -72,8 +74,8 @@ export const Input: FC<InputProps> = ({
       </label>
       <div
         data-size={size}
-        data-invalid={invalid || undefined}
-        aria-disabled={disabled || undefined}
+        data-invalid={dataAttr(invalid)}
+        aria-disabled={ariaAttr(disabled)}
         {...passthrough(rest)}
         {...part(
           'lnt-input',
@@ -93,9 +95,9 @@ export const Input: FC<InputProps> = ({
           value={value}
           placeholder={placeholder}
           disabled={disabled}
-          aria-invalid={invalid || undefined}
+          aria-invalid={ariaAttr(invalid)}
           aria-describedby={hint === undefined ? undefined : hintId}
-          data-literal={literal || undefined}
+          data-literal={dataAttr(literal)}
           onChange={(event) => {
             onInput(event.target.value);
           }}

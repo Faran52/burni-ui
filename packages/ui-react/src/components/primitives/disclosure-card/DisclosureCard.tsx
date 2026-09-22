@@ -1,6 +1,7 @@
 import {
   collapse,
   cx,
+  dataAttr,
   disclosureCardStyles as styles,
   part,
   passthrough,
@@ -141,7 +142,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       )}
       data-tone={tone === 'neutral' ? undefined : tone}
       data-orientation={horizontal ? 'horizontal' : undefined}
-      data-open={isOpen || undefined}
+      data-open={dataAttr(isOpen)}
       {...passthrough(rest)}
     >
       <button

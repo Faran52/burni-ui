@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   part,
   passthrough,
@@ -51,7 +52,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
         id={id}
         value={value ?? ''}
         disabled={disabled}
-        aria-invalid={invalid || undefined}
+        aria-invalid={ariaAttr(invalid)}
         onChange={(event) => {
           onValueChange(event.target.value);
         }}

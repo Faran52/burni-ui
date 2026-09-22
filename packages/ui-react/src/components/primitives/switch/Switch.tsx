@@ -1,5 +1,7 @@
 import {
+  ariaAttr,
   cx,
+  dataAttr,
   part,
   passthrough,
   reset,
@@ -60,9 +62,9 @@ export const Switch: FC<SwitchProps> = ({
       type="button"
       role="switch"
       aria-checked={checked}
-      data-checked={checked ? '' : undefined}
+      data-checked={dataAttr(checked)}
       aria-label={showLabel ? undefined : label}
-      aria-disabled={busy || reason !== undefined || undefined}
+      aria-disabled={ariaAttr(busy || reason !== undefined)}
       onClick={() => {
         onChange(!checked);
       }}

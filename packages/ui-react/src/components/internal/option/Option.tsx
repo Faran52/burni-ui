@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   optionRowMarker as rowMarker,
   optionStyles as styles,
@@ -53,7 +54,7 @@ export const Option: FC<OptionProps> = ({
   return (
     <Element
       data-tone={tone === 'default' ? undefined : tone}
-      aria-disabled={disabled || undefined}
+      aria-disabled={ariaAttr(disabled)}
       {...rowProps}
       {...part(
         cx('lnt-option', className),

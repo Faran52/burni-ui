@@ -153,7 +153,9 @@ export {
 } from './utils/paginationUtils.ts';
 
 export {
+  ariaAttr,
   cx,
+  dataAttr,
   part,
   passthrough,
   type PartProps,

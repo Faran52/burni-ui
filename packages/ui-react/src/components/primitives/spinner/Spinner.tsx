@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   part,
   passthrough,
@@ -32,7 +33,7 @@ export const Spinner: FC<SpinnerProps> = ({
       data-size={size}
       role={label === undefined ? undefined : 'status'}
       aria-label={label}
-      aria-hidden={label === undefined || undefined}
+      aria-hidden={ariaAttr(label === undefined)}
       {...passthrough(rest)}
       {...part(
         cx('lnt-spinner', className),

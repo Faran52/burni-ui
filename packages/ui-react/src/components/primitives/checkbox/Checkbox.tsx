@@ -1,7 +1,9 @@
 import {
+  ariaAttr,
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
   cx,
+  dataAttr,
   part,
   passthrough,
 } from '@linteljs/ui';
@@ -53,8 +55,8 @@ export const Checkbox: FC<CheckboxProps> = ({
   return (
     <label
       data-size={size}
-      data-invalid={invalid || undefined}
-      aria-disabled={disabled || undefined}
+      data-invalid={dataAttr(invalid)}
+      aria-disabled={ariaAttr(disabled)}
       {...passthrough(rest)}
       {...part(
         cx('lnt-checkbox', className),

@@ -1,6 +1,8 @@
 import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/tokens';
 import {
+  ariaAttr,
   cx,
+  dataAttr,
   part,
   reset,
   tableRowMarker as rowMarker,
@@ -60,9 +62,9 @@ const Twisty = ({
       type="button"
       aria-expanded={leaf ? undefined : open}
       aria-label={leaf ? undefined : label}
-      aria-hidden={leaf || undefined}
+      aria-hidden={ariaAttr(leaf)}
       tabIndex={leaf ? -1 : undefined}
-      data-leaf={leaf ? '' : undefined}
+      data-leaf={dataAttr(leaf)}
       onClick={leaf ? undefined : onToggle}
       {...part(
         'lnt-table__twisty',
@@ -195,7 +197,7 @@ export const TableBody = <Row,>({
             data-arriving
             data-key={entry.key}
             data-depth={nested ? entry.depth : undefined}
-            data-open={child && entry.open ? '' : undefined}
+            data-open={dataAttr(child && entry.open)}
             {...rowProps}
             style={{
               '--lnt-row-i': index,
@@ -224,7 +226,7 @@ export const TableBody = <Row,>({
                   {...cellProps}
                   className={cx(subject && 'lnt-table__subject', cellProps.className)}
                   data-align={column.align}
-                  data-frozen={column.frozen === true ? '' : undefined}
+                  data-frozen={dataAttr(column.frozen)}
                 >
                   {/* The box is what has a height to animate: a `<td>` does not, and a `<tr>`
                       does not either. The twisty goes inside it rather than beside it, because
