@@ -2,6 +2,7 @@ import {
   part,
   reset,
   toastStyles as styles,
+  toastTone,
 } from '@linteljs/ui';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
@@ -14,9 +15,12 @@ import { Icon } from '@internal';
 
 import { ToastIcon } from './ToastIcon.tsx';
 
-import type { StyleArg } from '@linteljs/ui';
+import type {
+  StyleArg,
+  ToastPosition,
+  ToastTone,
+} from '@linteljs/ui';
 import type { FC } from 'react';
-import type { ToastPosition, ToastTone } from '../ToastProvider.tsx';
 
 export interface ToastStackProps {
   readonly service: toast.GroupService;
@@ -42,17 +46,6 @@ const TONE_ICON: Readonly<Record<ToastTone, StyleArg>> = {
   success: styles.iconToneSuccess,
   warn: styles.iconToneWarn,
   error: styles.iconToneError,
-};
-
-// Zag's vocabulary is not this kit's: it says `warning` where the kit says `warn`.
-const TONE: Readonly<Record<string, ToastTone>> = {
-  success: 'success',
-  warning: 'warn',
-  error: 'error',
-};
-
-const tone = (type: string): ToastTone => {
-  return TONE[type] ?? 'info';
 };
 
 export const ToastStack: FC<ToastStackProps> = ({ service, position }) => {
@@ -95,7 +88,7 @@ const ToastRow: FC<ToastRowProps> = ({
   });
   const api = toast.connect(service, normalizeProps);
   const flat = useMaterialTier() === 'flat';
-  const type = tone(api.type);
+  const type = toastTone(api.type);
 
   return (
     <div

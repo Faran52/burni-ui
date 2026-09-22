@@ -1,14 +1,13 @@
 import {
   cx,
   dataAttr,
+  groupRuns,
   part,
   passthrough,
   reset,
   selectStyles as styles,
 } from '@linteljs/ui';
 import { Fragment, useId } from 'react';
-
-import { groupRuns } from '@utils/listUtils.tsx';
 
 import { useField } from '@hooks/useField.ts';
 

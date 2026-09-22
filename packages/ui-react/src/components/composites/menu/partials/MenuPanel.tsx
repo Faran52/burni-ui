@@ -1,5 +1,6 @@
 import {
   cx,
+  groupBoundaries,
   menuPanelPad as panelPad,
   menuStyles as styles,
   part,
@@ -13,7 +14,6 @@ import {
   useMemo,
 } from 'react';
 
-import { groupBoundaries } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
