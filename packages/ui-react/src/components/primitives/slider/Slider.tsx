@@ -9,7 +9,11 @@ import {
 import * as stylex from '@stylexjs/stylex';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
-import { useId, useRef } from 'react';
+import {
+  useId,
+  useMemo,
+  useRef,
+} from 'react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -52,13 +56,17 @@ export const Slider: FC<SliderProps> = ({
   const ref = useRef<HTMLDivElement>(null);
   const flat = useMaterialTier() === 'flat';
 
+  const sliderValue = useMemo(() => {
+    return [value];
+  }, [value]);
+
   const service = useMachine(slider.machine, {
     id,
     min,
     max,
     step,
     disabled,
-    value: [value],
+    value: sliderValue,
     onValueChange: (details) => {
       const next = details.value[0];
 

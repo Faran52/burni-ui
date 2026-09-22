@@ -1,5 +1,6 @@
 import {
   cx,
+  menuPanelPad as panelPad,
   menuStyles as styles,
   surface,
 } from '@linteljs/ui';
@@ -18,11 +19,6 @@ import type {
   MenuItem,
   MenuService,
 } from '../Menu.tsx';
-
-/*
- * A panel renders submenus and a submenu renders a panel, so both halves live here: split across
- * two modules they import each other, and a cycle is a worse answer than one file.
- */
 
 export interface MenuBranchProps {
   readonly parent: MenuApi;
@@ -48,6 +44,24 @@ interface Row {
 
 type PropsOf<T extends MenuApi> = ReturnType<T['getItemProps']>;
 
+/*
+ * A panel renders submenus and a submenu renders a panel, so both halves live here: split across
+ * two modules they import each other, and a cycle is a worse answer than one file.
+ */
+
+/*
+ * Hoisted: a fresh object is a changed machine prop, and Zag rebuilds its open-state effects when
+ * one changes, cancelling the frame the placement is deferred to.
+ *
+ * No placement and no gutter, because the machine replaces both for a submenu with its own
+ * `{ placement: 'right-start' | 'left-start', gutter: 0 }`. It does not replace `offset`, and
+ * `offset.mainAxis` wins over `gutter` in the popper, so that is where the clearance belongs.
+ */
+const SUBMENU_POSITIONING = {
+  strategy: 'fixed',
+  offset: { mainAxis: panelPad },
+} as const;
+
 /**
  * A submenu owns its own machine, which is why it is a component rather than another branch of the
  * panel: one `useMachine` per submenu instance keeps the hook order stable however the item list
@@ -63,22 +77,31 @@ export const MenuBranch = ({
   flat,
 }: MenuBranchProps): ReactNode => {
   const id = useId();
+  /*
+   * No placement and no gutter. `setSubmenuPlacement` in the machine spreads its own
+   * `{ placement: 'right-start' | 'left-start', gutter: 0 }` after whatever is passed here, so
+   * stating them reads as configuration and is not.
+   */
   const service = useMachine(menu.machine, {
     id,
-    positioning: {
-      placement: 'right-start',
-      gutter: 10,
-    },
+    positioning: SUBMENU_POSITIONING,
   });
   const api = menu.connect(service, normalizeProps);
 
+  /*
+   * Linked off the services rather than the connected apis, because only the services are stable:
+   * depending on an api relinks the pair on every render, and the child re-derives a placement it
+   * is already using. `connect` is a pure mapping of a service, so deriving it here costs nothing.
+   */
   useEffect(() => {
-    parent.setChild(service);
-    api.setParent(parentService);
-  }, [api, parent, parentService, service]);
+    menu.connect(parentService, normalizeProps).setChild(service);
+    menu.connect(service, normalizeProps).setParent(parentService);
+  }, [parentService, service]);
 
   const intoClassName = stylex.props(styles.into).className;
   const openClassName = stylex.props(styles.open).className;
+
+  const positioner = api.getPositionerProps();
 
   return (
     <>
@@ -94,7 +117,7 @@ export const MenuBranch = ({
       />
 
       {portal(
-        <div {...api.getPositionerProps()}>
+        <div {...positioner}>
           <MenuPanel
             api={api}
             service={service}
@@ -154,7 +177,7 @@ export const MenuPanel = ({
   flat,
   className,
 }: MenuPanelProps): ReactNode => {
-  const panelProps = stylex.props(surface.glass, flat && surface.flat, styles.panel);
+  const panelProps = stylex.props(surface.glass, flat && surface.flat, surface.pop, styles.panel);
   const groupLabelProps = stylex.props(styles.groupLabel);
   const separatorProps = stylex.props(styles.separator, flat && styles.separatorFlat);
 

@@ -7,10 +7,6 @@ export const styles = stylex.create({
     position: 'fixed',
     inset: 0,
     zIndex: 60,
-    display: {
-      'default': 'grid',
-      ':is([hidden])': 'none',
-    },
     placeItems: 'start center',
     paddingTop: '12vh',
     paddingRight: '16px',
@@ -18,6 +14,11 @@ export const styles = stylex.create({
     paddingLeft: '16px',
     backgroundColor: 'rgb(0 0 0 / .42)',
     backdropFilter: 'blur(3px)',
+  },
+  // `display` only while open, so the UA rule behind `hidden` still hides it. A class that sets
+  // display outranks that rule, which is why the closed state used to need an attribute selector.
+  scrimOpen: {
+    display: 'grid',
   },
   root: {
     width: 'min(440px, 100%)',

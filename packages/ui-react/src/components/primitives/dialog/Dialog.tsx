@@ -2,18 +2,13 @@ import {
   cx,
   dialogStyles as styles,
   passthrough,
-  popOpen,
   reset,
   surface,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import {
-  useEffect,
-  useId,
-  useRef,
-} from 'react';
+import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
 
@@ -81,18 +76,11 @@ export const Dialog: FC<DialogProps> = ({
   });
 
   const api = dialog.connect(service, normalizeProps);
-  const panelRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (api.open) {
-      popOpen(panelRef.current);
-    }
-  }, [api.open]);
-
-  const scrimProps = stylex.props(styles.scrim);
+  const scrimProps = stylex.props(styles.scrim, api.open && styles.scrimOpen, surface.fade);
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    surface.pop,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,
@@ -108,7 +96,6 @@ export const Dialog: FC<DialogProps> = ({
     <div {...api.getBackdropProps()} {...scrimProps} className={cx('lnt-dialog__scrim', scrimProps.className)}>
       <div {...api.getPositionerProps()}>
         <div
-          ref={panelRef}
           {...passthrough(rest)}
           {...api.getContentProps()}
           {...rootProps}

@@ -91,6 +91,7 @@ export const ToastStack: FC<ToastStackProps> = ({
   }, [toasts]);
 
   const stackProps = stylex.props(styles.stack, POSITION_EDGE[position], POSITION_SIDE[position]);
+  const srProps = stylex.props(reset.srOnly);
 
   return (
     <>
@@ -113,10 +114,10 @@ export const ToastStack: FC<ToastStackProps> = ({
       </div>
 
       {/* Mounted whether or not they hold anything. See the note in ToastProvider. */}
-      <div role="status" aria-live="polite" className="lnt-sr">
+      <div role="status" aria-live="polite" {...srProps} className={cx('lnt-sr', srProps.className)}>
         {announce(polite.at(-1))}
       </div>
-      <div role="alert" aria-live="assertive" className="lnt-sr">
+      <div role="alert" aria-live="assertive" {...srProps} className={cx('lnt-sr', srProps.className)}>
         {announce(errors.at(-1))}
       </div>
     </>

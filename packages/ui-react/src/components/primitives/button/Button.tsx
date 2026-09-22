@@ -29,6 +29,12 @@ export interface ButtonProps extends PassthroughProps {
   readonly type?: ButtonHTMLAttributes<HTMLButtonElement>['type'] | undefined;
   readonly onClick?: (() => void)
     | undefined;
+  /**
+   * The one escape from the no-spreading rule, and it is narrow on purpose: a Zag machine hands
+   * its trigger props to the control itself, and a wrapper around a button is two focusables and
+   * a click that toggles twice.
+   */
+  readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
   readonly className?: string | undefined;
   readonly style?: StyleProp | undefined;
 }
@@ -49,6 +55,7 @@ export const Button: FC<ButtonProps> = ({
   busy = false,
   type = 'button',
   onClick,
+  control,
   className,
   style,
   ...rest
@@ -75,6 +82,7 @@ export const Button: FC<ButtonProps> = ({
       data-size={size}
       aria-disabled={busy || undefined}
       onClick={busy ? undefined : onClick}
+      {...control}
       {...passthrough(rest)}
       {...stylexProps}
       className={cx('lnt-button', stylexProps.className, className)}

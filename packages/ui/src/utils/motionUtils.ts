@@ -199,7 +199,7 @@ export const flipRows = (container: HTMLElement | null): void => {
     if (dy !== 0) {
       animate(
         child as HTMLElement,
-        { transform: [`translateY(${String(dy)}px)`, 'none'] },
+        { transform: [`translateY(${String(dy)}px)`, 'translateY(0px)'] },
         REORDER,
       );
     }
@@ -374,16 +374,6 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
  * here at all: the machine writes `hidden` the moment it closes, and `display: none` takes the
  * element out before any exit could run. That needs presence tracking, not a longer duration.
  */
-export const popOpen = (panel: HTMLElement | null): void => {
-  if (panel === null || prefersReducedMotion()) {
-    return;
-  }
-
-  void animate(panel, {
-    opacity: [0, 1],
-    transform: ['scale(.96)', 'none'],
-  }, POPOVER);
-};
 
 /**
  * A toast arriving and leaving.

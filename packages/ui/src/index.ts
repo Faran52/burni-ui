@@ -17,6 +17,7 @@ export {
 } from './components/composites/loader/Loader.stylex.ts';
 
 export {
+  panelPad as menuPanelPad,
   styles as menuStyles,
 } from './components/composites/menu/Menu.stylex.ts';
 
@@ -136,7 +137,6 @@ export {
   fillBars,
   flipRows,
   morphThumb,
-  popOpen,
   prefersReducedMotion,
   slideThumb,
   squashThumb,

@@ -1,5 +1,21 @@
 import * as stylex from '@stylexjs/stylex';
 
+const fadeIn = stylex.keyframes({
+  from: { opacity: 0 },
+  to: { opacity: 1 },
+});
+
+const popIn = stylex.keyframes({
+  from: {
+    opacity: 0,
+    transform: 'scale(.96)',
+  },
+  to: {
+    opacity: 1,
+    transform: 'scale(1)',
+  },
+});
+
 /**
  * The chrome layer, shared by everything that floats: menus, listboxes, dialogs, toasts.
  *
@@ -14,6 +30,8 @@ export const surface = stylex.create({
   glass: {
     'position': 'relative',
     'isolation': 'isolate',
+    // Zag's popper copies this onto the positioner it owns, so the level is authored here.
+    'zIndex': 60,
     'backgroundColor': {
       'default': 'color-mix(in oklab, var(--popover) var(--glass-opacity), transparent)',
       '@media (prefers-reduced-transparency: reduce)': 'var(--popover)',
@@ -47,6 +65,31 @@ export const surface = stylex.create({
       position: 'absolute',
       zIndex: 1,
     },
+  },
+  /**
+   * The entrance, in CSS rather than JS because Zag asks for it there: its machines write
+   * `data-state` and its presence package completes on `animationend`, which a JS spring never
+   * fires. Popper writes `--transform-origin` onto the positioner, so the panel grows from the
+   * trigger edge rather than from its own centre.
+   */
+  pop: {
+    animationName: {
+      'default': popIn,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-pop)',
+    animationTimingFunction: 'var(--motion-pop-ease)',
+    // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
+    transformOrigin: 'var(--transform-origin, 50% 50%)',
+  },
+  // The scrim behind a dialog, on the same clock as the panel it darkens.
+  fade: {
+    animationName: {
+      'default': fadeIn,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-pop)',
+    animationTimingFunction: 'var(--motion-pop-ease)',
   },
   // Not a degraded glass: the ramp the kit already ships, so the fallback is a design someone
   // would choose. Named flat because it makes no claim about opacity.

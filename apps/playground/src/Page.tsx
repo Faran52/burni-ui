@@ -199,7 +199,7 @@ export const Page = (): ReactNode => {
               options={[{ value: 'chrome', label: 'Chrome' }, { value: 'flat', label: 'Flat' }]}
               onChange={setTier}
             />
-            <Menu items={MENU} onSelect={() => {}} trigger={<Button size="sm">Order and filter</Button>} />
+            <Menu items={MENU} onSelect={() => {}} trigger="Order and filter" size="sm" />
             <Toasts />
           </div>
 

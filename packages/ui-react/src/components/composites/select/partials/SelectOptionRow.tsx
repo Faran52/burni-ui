@@ -1,4 +1,4 @@
-import { Icon } from '@internal';
+import { Option } from '@internal';
 
 import type * as select from '@zag-js/select';
 import type { FC } from 'react';
@@ -11,18 +11,14 @@ export interface SelectOptionRowProps {
 
 export const SelectOptionRow: FC<SelectOptionRowProps> = ({ api, option }) => {
   return (
-    <li {...api.getItemProps({ item: option })} className="lnt-option">
-      {option.icon !== undefined && <span className="lnt-option__icon">{option.icon}</span>}
-      <span className="lnt-option__text">
-        {option.label}
-        {option.detail !== undefined && (
-          <span className="lnt-option__detail">{option.detail}</span>
-        )}
-      </span>
-      {/* Always present and always reserving its width, so selecting does not shift the label. */}
-      <span {...api.getItemIndicatorProps({ item: option })} className="lnt-option__state">
-        <Icon name="check" size={14} />
-      </span>
-    </li>
+    <Option
+      label={option.label}
+      detail={option.detail}
+      icon={option.icon}
+      disabled={option.disabled}
+      selectable
+      rowProps={api.getItemProps({ item: option })}
+      indicatorProps={api.getItemIndicatorProps({ item: option })}
+    />
   );
 };

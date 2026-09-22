@@ -106,4 +106,11 @@ export const motionCss = {
   'motion-ease': 'cubic-bezier(.2,0,0,1)',
   /* The pair, for the transition lists that name three properties and would not otherwise fit. */
   'motion-state': 'var(--motion-fast) var(--motion-ease)',
+  /* A popup opening and closing is the one place the plan puts a spring in CSS rather than JS:
+     nothing can interrupt it mid-flight, so there is no velocity to carry. Same two specs as
+     `popover` and `dismiss` above, split because StyleX drops the `animation` shorthand. */
+  'motion-pop': `${String(popover.visualDuration * 1000)}ms`,
+  'motion-pop-ease': 'cubic-bezier(.2,.9,.3,1)',
+  'motion-dismiss': `${String(dismiss.duration * 1000)}ms`,
+  'motion-dismiss-ease': 'cubic-bezier(.4,0,1,1)',
 } as const;

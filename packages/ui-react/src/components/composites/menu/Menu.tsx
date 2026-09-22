@@ -1,20 +1,17 @@
-import { passthrough, popOpen } from '@linteljs/ui';
+import { passthrough } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import {
-  useEffect,
-  useId,
-  useRef,
-} from 'react';
+import { useId, useRef } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
 
-import { useMaterialTier } from '@primitives';
+import { Button, useMaterialTier } from '@primitives';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';
 
 import type { OptionTone } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
+import type { ButtonSize, ButtonVariant } from '@primitives';
 import type { ReactNode } from 'react';
 
 export type MenuApi = menu.Api;
@@ -45,8 +42,11 @@ export interface MenuItem {
 export interface MenuProps extends PassthroughProps {
   readonly items: readonly MenuItem[];
   readonly onSelect: (value: string) => void;
-  // What opens it, named as the accessible name of the menu.
+  // The content of the button that opens it, not the button: the machine props have to land on
+  // the control, so the menu renders it.
   readonly trigger: ReactNode;
+  readonly size?: ButtonSize | undefined;
+  readonly variant?: ButtonVariant | undefined;
   // Required when the trigger has no text of its own.
   readonly label?: string | undefined;
   // Logical, so it flips in Arabic.
@@ -58,6 +58,8 @@ export const Menu = ({
   items,
   onSelect,
   trigger,
+  size = 'md',
+  variant = 'subtle',
   label,
   align = 'start',
   className,
@@ -71,6 +73,7 @@ export const Menu = ({
     positioning: {
       placement: align === 'end' ? 'bottom-end' : 'bottom-start',
       gutter: 6,
+      strategy: 'fixed',
     },
     onSelect: (details) => {
       onSelect(details.value);
@@ -80,22 +83,24 @@ export const Menu = ({
   const api = menu.connect(service, normalizeProps);
   const panelRef = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    if (api.open) {
-      popOpen(panelRef.current);
-    }
-  }, [api.open]);
+  const positioner = api.getPositionerProps();
 
   return (
     <>
-      <span {...api.getTriggerProps()} aria-label={label} {...passthrough(rest)}>
+      <Button
+        control={api.getTriggerProps()}
+        size={size}
+        variant={variant}
+        aria-label={label}
+        {...passthrough(rest)}
+      >
         {trigger}
-      </span>
+      </Button>
 
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
       {portal(
-        <div {...api.getPositionerProps()}>
+        <div {...positioner}>
           <MenuPanel
             ref={panelRef}
             api={api}

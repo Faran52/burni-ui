@@ -4,7 +4,6 @@ import {
   cx,
   field,
   passthrough,
-  popOpen,
   reset,
   surface,
 } from '@linteljs/ui';
@@ -13,8 +12,8 @@ import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
   Fragment,
-  useEffect,
   useId,
+  useMemo,
   useRef,
 } from 'react';
 
@@ -58,6 +57,17 @@ export interface AutocompleteProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+/*
+ * Hoisted, because a new object here is a changed machine prop on every render. Zag tears the
+ * open-state effects down and sets them up again when a prop changes, and placement is deferred
+ * to a frame whose cleanup cancels it, so the panel never gets positioned at all.
+ */
+const FIELD_POSITIONING = {
+  sameWidth: true,
+  gutter: 6,
+  strategy: 'fixed',
+} as const;
+
 export const Autocomplete = ({
   options,
   value,
@@ -82,30 +92,39 @@ export const Autocomplete = ({
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 
-  const collection = combobox.collection({
-    items: [...options],
-    itemToString: (item) => {
-      return item.label;
-    },
-    itemToValue: (item) => {
-      return item.value;
-    },
-    isItemDisabled: (item) => {
-      return item.disabled === true;
-    },
-  });
+  /*
+   * Memoised, and it has to be. A new collection every render is a changed machine prop, which
+   * tears the open-state effects down and sets them up again; placement is deferred to a frame
+   * and its cleanup cancels that frame, so the panel never gets positioned at all.
+   */
+  // Same reason as the collection: a fresh array every render restarts the machine effects.
+  const selected = useMemo(() => {
+    return value === null ? [] : [value];
+  }, [value]);
+
+  const collection = useMemo(() => {
+    return combobox.collection({
+      items: [...options],
+      itemToString: (item) => {
+        return item.label;
+      },
+      itemToValue: (item) => {
+        return item.value;
+      },
+      isItemDisabled: (item) => {
+        return item.disabled === true;
+      },
+    });
+  }, [options]);
 
   const service = useMachine(combobox.machine, {
     id,
     collection,
-    positioning: {
-      sameWidth: true,
-      gutter: 6,
-    },
+    positioning: FIELD_POSITIONING,
     disabled,
     invalid,
     allowCustomValue: allowCustom,
-    value: value === null ? [] : [value],
+    value: selected,
     onValueChange: (details) => {
       const next = details.value[0];
 
@@ -121,12 +140,6 @@ export const Autocomplete = ({
   const api = combobox.connect(service, normalizeProps);
   const panelRef = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    if (api.open) {
-      popOpen(panelRef.current);
-    }
-  }, [api.open]);
-
   const rootProps = stylex.props(openMarker, field.root, styles.root);
   const fieldProps = stylex.props(
     field.shell,
@@ -140,6 +153,7 @@ export const Autocomplete = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    surface.pop,
     styles.listbox,
   );
   const emptyProps = stylex.props(styles.empty);
@@ -156,6 +170,8 @@ export const Autocomplete = ({
         label: typed,
       }
     : undefined;
+
+  const positioner = api.getPositionerProps();
 
   return (
     <div
@@ -193,7 +209,7 @@ export const Autocomplete = ({
       </div>
 
       {portal(
-        <div {...api.getPositionerProps()}>
+        <div {...positioner}>
           <ul
             ref={panelRef}
             {...api.getContentProps()}

@@ -1,7 +1,6 @@
 import {
   cx,
   passthrough,
-  popOpen,
   reset,
   selectStyles as styles,
   surface,
@@ -11,8 +10,8 @@ import { normalizeProps, useMachine } from '@zag-js/react';
 import * as select from '@zag-js/select';
 import {
   Fragment,
-  useEffect,
   useId,
+  useMemo,
   useRef,
 } from 'react';
 
@@ -50,6 +49,19 @@ export interface SelectProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+/*
+ * Hoisted, because a new object here is a changed machine prop on every render. Zag tears the
+ * open-state effects down and sets them up again when a prop changes, and placement is deferred
+ * to a frame whose cleanup cancels it, so the panel never gets positioned at all.
+ */
+const SELECT_POSITIONING = {
+  sameWidth: true,
+  gutter: 6,
+  // Fixed, because the panel is portalled to the body while the page scrolls under it. Absolute
+  // positions it once against the document and it drifts the moment anything moves.
+  strategy: 'fixed',
+} as const;
+
 export const Select: FC<SelectProps> = ({
   options,
   value,
@@ -64,27 +76,36 @@ export const Select: FC<SelectProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
-  const collection = select.collection({
-    items: [...options],
-    itemToString: (item) => {
-      return item.label;
-    },
-    itemToValue: (item) => {
-      return item.value;
-    },
-    isItemDisabled: (item) => {
-      return item.disabled === true;
-    },
-  });
+  /*
+   * Memoised, and it has to be. A new collection every render is a changed machine prop, which
+   * tears the open-state effects down and sets them up again; placement is deferred to a frame
+   * and its cleanup cancels that frame, so the panel never gets positioned at all.
+   */
+  // Same reason as the collection: a fresh array every render restarts the machine effects.
+  const selected = useMemo(() => {
+    return value === null ? [] : [value];
+  }, [value]);
+
+  const collection = useMemo(() => {
+    return select.collection({
+      items: [...options],
+      itemToString: (item) => {
+        return item.label;
+      },
+      itemToValue: (item) => {
+        return item.value;
+      },
+      isItemDisabled: (item) => {
+        return item.disabled === true;
+      },
+    });
+  }, [options]);
 
   const service = useMachine(select.machine, {
     id,
     collection,
-    positioning: {
-      sameWidth: true,
-      gutter: 6,
-    },
-    value: value === null ? [] : [value],
+    positioning: SELECT_POSITIONING,
+    value: selected,
     disabled,
     invalid,
     onValueChange: (details) => {
@@ -103,12 +124,6 @@ export const Select: FC<SelectProps> = ({
 
   const panelRef = useRef<HTMLUListElement>(null);
 
-  useEffect(() => {
-    if (api.open) {
-      popOpen(panelRef.current);
-    }
-  }, [api.open]);
-
   const rootProps = stylex.props(styles.select);
   const controlProps = stylex.props(
     reset.bareButton,
@@ -125,8 +140,11 @@ export const Select: FC<SelectProps> = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    surface.pop,
     styles.listbox,
   );
+
+  const positioner = api.getPositionerProps();
 
   return (
     <span
@@ -156,7 +174,7 @@ export const Select: FC<SelectProps> = ({
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
       {portal(
-        <div {...api.getPositionerProps()}>
+        <div {...positioner}>
           {/* One element, not a wrapper plus a list. Zag puts `hidden` and `data-side` on whatever
               takes getContentProps, so a decorative wrapper around it is a panel that never hides:
               the list goes away and the glass stays, floating over the page. */}
