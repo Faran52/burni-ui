@@ -1,0 +1,57 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Pagination } from './Pagination.tsx';
+
+describe('Pagination', () => {
+  it('names the nav, so two on one page are told apart', () => {
+    render(
+      <Pagination
+        page={1}
+        onPageChange={vi.fn()}
+        count={100}
+        label="Sessions"
+      />,
+    );
+
+    expect(screen.getByRole('navigation', { name: 'Sessions' })).not.toBeNull();
+  });
+
+  it('counts rows rather than pages, and says which it is showing', () => {
+    render(
+      <Pagination
+        page={1}
+        onPageChange={vi.fn()}
+        count={384}
+        pageSize={25}
+        label="Rows"
+      />,
+    );
+
+    expect(screen.getByRole('navigation').textContent).toContain('of 384');
+  });
+
+  it('moves to the page a reader pressed', async () => {
+    const user = userEvent.setup();
+    const onPageChange = vi.fn();
+
+    render(
+      <Pagination
+        page={1}
+        onPageChange={onPageChange}
+        count={100}
+        label="Rows"
+      />,
+    );
+    // The machine names a page button rather than leaving it as a bare digit.
+    await user.click(screen.getByRole('button', { name: 'page 2' }));
+
+    expect(onPageChange).toHaveBeenCalledWith(2);
+  });
+});

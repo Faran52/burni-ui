@@ -1,0 +1,74 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Slider } from './Slider.tsx';
+
+// The thumb is `visibility: hidden` until the machine's ResizeObserver reports a size, so every
+// query for it has to await.
+describe('Slider', () => {
+  it('is a slider named by its label, carrying the range it moves in', async () => {
+    render(
+      <Slider
+        value={40}
+        onChange={vi.fn()}
+        label="Density"
+        min={0}
+        max={100}
+      />,
+    );
+
+    const slider = await screen.findByRole('slider', { name: 'Density' });
+
+    expect(slider.getAttribute('aria-valuenow')).toBe('40');
+    expect(slider.getAttribute('aria-valuemax')).toBe('100');
+  });
+
+  it('moves by a step on an arrow', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <Slider
+        value={40}
+        onChange={onChange}
+        label="Density"
+        step={5}
+      />,
+    );
+    await user.click(await screen.findByRole('slider', { name: 'Density' }));
+    await user.keyboard('{ArrowRight}');
+
+    expect(onChange).toHaveBeenCalledWith(45);
+  });
+
+  it('prints a figure only when a caller says how to read it', () => {
+    const { rerender } = render(
+      <Slider
+        value={62}
+        onChange={vi.fn()}
+        label="Density"
+      />,
+    );
+
+    expect(screen.queryByText('62%')).toBeNull();
+
+    rerender(
+      <Slider
+        value={62}
+        onChange={vi.fn()}
+        label="Density"
+        formatValue={(v) => {
+          return `${String(v)}%`;
+        }}
+      />,
+    );
+
+    expect(screen.getByText('62%')).not.toBeNull();
+  });
+});
