@@ -120,6 +120,35 @@ describe('Listbox', () => {
     expect(screen.getByRole('group', { name: 'Anthropic' })).not.toBeNull();
   });
 
+  it('gives a group that reappears an id of its own, not the name shared with the first run', () => {
+    render(
+      <Listbox
+        options={[
+          ...options,
+          {
+            value: 'local',
+            label: 'Local runner',
+            group: 'On this machine',
+          },
+          {
+            value: 'opus-legacy',
+            label: 'Opus 4',
+            group: 'Anthropic',
+          },
+        ]}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+      />,
+    );
+
+    const ids = screen.getAllByRole('group', { name: 'Anthropic' }).map((group) => {
+      return group.id;
+    });
+
+    expect(new Set(ids).size).toBe(2);
+  });
+
   it('will not choose an option that was disabled', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

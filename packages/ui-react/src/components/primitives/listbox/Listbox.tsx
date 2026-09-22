@@ -160,7 +160,7 @@ export const Listbox: FC<ListboxProps> = ({
           disabled && styles.disabled,
         )}
       >
-        {groupRuns(options).map((run) => {
+        {groupRuns(options).map((run, index) => {
           if (run.group === undefined) {
             return (
               <Fragment key={run.items[0]?.value}>
@@ -169,18 +169,22 @@ export const Listbox: FC<ListboxProps> = ({
             );
           }
 
+          // The run, not the name: a group that is not contiguous starts a run every time it
+          // reappears, and the name alone would be one id for all of them.
+          const groupId = String(index);
+
           return (
             <div
-              key={`group:${run.items[0]?.value ?? run.group}`}
+              key={`group:${groupId}`}
               {...machinePart(
-                api.getItemGroupProps({ id: run.group }),
+                api.getItemGroupProps({ id: groupId }),
                 'lnt-listbox__group',
                 styles.group,
               )}
             >
               <div
                 {...machinePart(
-                  api.getItemGroupLabelProps({ htmlFor: run.group }),
+                  api.getItemGroupLabelProps({ htmlFor: groupId }),
                   'lnt-optgroup__label',
                   optionStyles.groupLabel,
                 )}
