@@ -103,6 +103,7 @@ export const Switch: FC<SwitchProps> = ({
       {...machinePart(
         api.getRootProps(),
         cx(showLabel ? 'lnt-switch__label' : 'lnt-switch-root', className),
+        styles.root,
         showLabel && styles.label,
       )}
       {...passthrough(rest)}

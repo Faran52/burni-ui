@@ -6,6 +6,9 @@ export const styles = stylex.create({
   root: {
     position: 'relative',
     minWidth: 0,
+    // Undoes the button reset: a Card borrows it to be clickable, but it is a surface holding
+    // arbitrary content, and user-select inherits into every figure and field inside it.
+    userSelect: 'auto',
     padding: '16px',
     backgroundColor: {
       'default': 'color-mix(in oklab, var(--card) var(--card-frost, 62%), transparent)',

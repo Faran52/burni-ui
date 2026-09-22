@@ -8,6 +8,10 @@ export const reset = stylex.create({
     font: 'inherit',
     color: 'inherit',
     cursor: 'pointer',
+    // Chrome paints rgba(51,181,229,.4) over a whole control on tap, which on these surfaces reads
+    // as a white flash, and a label a finger lands on is not text anybody meant to select.
+    userSelect: 'none',
+    WebkitTapHighlightColor: 'transparent',
     // `transparent`, not nothing: a UA still paints ButtonFace on a <button> even with
     // `appearance: none`, and a variant that nulls this property would let it back through.
     backgroundColor: 'transparent',
@@ -21,6 +25,8 @@ export const reset = stylex.create({
     margin: 0,
     font: 'inherit',
     color: 'inherit',
+    // No userSelect here: the text inside a field is the one thing a reader does select.
+    WebkitTapHighlightColor: 'transparent',
     backgroundColor: 'transparent',
     backgroundImage: 'none',
     borderWidth: 0,

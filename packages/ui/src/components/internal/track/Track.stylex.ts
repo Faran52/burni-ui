@@ -39,6 +39,8 @@ export const track = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     cursor: 'default',
+    userSelect: 'none',
+    WebkitTapHighlightColor: 'transparent',
     outlineOffset: '1px',
   },
   itemSelected: {

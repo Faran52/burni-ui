@@ -21,6 +21,8 @@ export const styles = stylex.create({
     },
     textAlign: 'start',
     cursor: 'default',
+    userSelect: 'none',
+    WebkitTapHighlightColor: 'transparent',
     backgroundColor: {
       default: 'transparent',
       [LIT]: 'var(--accent)',

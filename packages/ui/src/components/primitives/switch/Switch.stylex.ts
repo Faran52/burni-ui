@@ -66,6 +66,10 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
+  root: {
+    userSelect: 'none',
+    WebkitTapHighlightColor: 'transparent',
+  },
   label: {
     display: 'flex',
     gap: '10px',
