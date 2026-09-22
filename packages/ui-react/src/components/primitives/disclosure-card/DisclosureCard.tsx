@@ -17,9 +17,15 @@ import {
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
 import { Icon } from '@internal';
 
-import type { PassthroughProps, Tone } from '@linteljs/ui';
+import type {
+  PassthroughProps,
+  StyleArg,
+  Tone,
+} from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
 export type CardTone = Extract<Tone, 'neutral' | 'warn' | 'error'>;
@@ -45,36 +51,21 @@ export interface DisclosureCardProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-const cardToneVariant = (tone: CardTone): typeof styles.cardWarn | typeof styles.cardError | null => {
-  if (tone === 'warn') {
-    return styles.cardWarn;
-  }
-
-  if (tone === 'error') {
-    return styles.cardError;
-  }
-
-  return null;
+const CARD_TONE: Readonly<Record<CardTone, StyleArg>> = {
+  neutral: undefined,
+  warn: styles.cardWarn,
+  error: styles.cardError,
 };
 
-const iconToneVariant = (tone: CardTone): typeof styles.iconWarn | typeof styles.iconError | null => {
-  if (tone === 'warn') {
-    return styles.iconWarn;
-  }
-
-  if (tone === 'error') {
-    return styles.iconError;
-  }
-
-  return null;
+const ICON_TONE: Readonly<Record<CardTone, StyleArg>> = {
+  neutral: undefined,
+  warn: styles.iconWarn,
+  error: styles.iconError,
 };
 
 // Rotation is 2x2 (orientation x open), not two independent toggles, so it resolves to one
 // variant here rather than layering styles.markOpen and styles.markHorizontal in array order.
-const markRotation = (
-  horizontal: boolean,
-  open: boolean,
-): typeof styles.markOpen | typeof styles.markHorizontal | typeof styles.markOpenHorizontal | null => {
+const markRotation = (horizontal: boolean, open: boolean): StyleArg => {
   if (horizontal && open) {
     return styles.markOpenHorizontal;
   }
@@ -104,6 +95,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const flat = useMaterialTier() === 'flat';
   const panelRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
   const horizontal = orientation === 'horizontal';
@@ -141,10 +133,10 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
         api.getRootProps(),
         cx('lnt-dcard', className),
         styles.card,
-        cardToneVariant(tone),
+        flat && styles.cardFlat,
+        CARD_TONE[tone],
         horizontal && styles.cardHorizontal,
       )}
-
       data-tone={tone === 'neutral' ? undefined : tone}
       data-orientation={horizontal ? 'horizontal' : undefined}
       data-open={dataAttr(api.open)}
@@ -161,7 +153,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
         )}
       >
         {icon !== undefined && (
-          <span {...part('lnt-dcard__icon', styles.icon, iconToneVariant(tone))}>
+          <span {...part('lnt-dcard__icon', styles.icon, ICON_TONE[tone])}>
             {icon}
           </span>
         )}
@@ -185,7 +177,9 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
         // nothing mounted.
         hidden={!api.open}
       >
-        <div {...part('lnt-dcard__body', styles.body)}>{children}</div>
+        <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
+          {children}
+        </div>
       </div>
     </div>
   );

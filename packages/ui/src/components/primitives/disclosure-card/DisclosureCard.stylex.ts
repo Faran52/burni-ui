@@ -1,20 +1,33 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
+  // Tone rides two custom properties, so one value composites over the glass and over the flat fill.
   card: {
     display: 'grid',
     overflow: 'hidden',
-    backgroundColor: 'var(--muted)',
     borderRadius: 'var(--radius-md)',
-    boxShadow: 'inset 0 0 0 1px var(--border)',
+    backgroundColor: {
+      'default': 'color-mix(in oklab, var(--lnt-dcard-tint, var(--card)) var(--card-frost, 62%), transparent)',
+      '@media (prefers-reduced-transparency: reduce)': 'var(--lnt-dcard-tint, var(--card))',
+    },
+    boxShadow: 'var(--shadow-card), inset 0 0 0 1px var(--lnt-dcard-ring, transparent)',
+    backdropFilter: {
+      'default': 'blur(var(--card-blur, 22px)) saturate(190%)',
+      '@media (prefers-reduced-transparency: reduce)': 'none',
+    },
+  },
+  cardFlat: {
+    backgroundColor: 'var(--lnt-dcard-tint, var(--muted))',
+    boxShadow: 'inset 0 0 0 1px var(--lnt-dcard-ring, var(--border))',
+    backdropFilter: 'none',
   },
   cardWarn: {
-    backgroundColor: 'color-mix(in oklab, var(--warn) 7%, var(--muted))',
-    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--warn) 40%, transparent)',
+    '--lnt-dcard-tint': 'color-mix(in oklab, var(--warn) 7%, var(--muted))',
+    '--lnt-dcard-ring': 'color-mix(in oklab, var(--warn) 40%, transparent)',
   },
   cardError: {
-    backgroundColor: 'color-mix(in oklab, var(--destructive) 7%, var(--muted))',
-    boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--destructive) 40%, transparent)',
+    '--lnt-dcard-tint': 'color-mix(in oklab, var(--destructive) 7%, var(--muted))',
+    '--lnt-dcard-ring': 'color-mix(in oklab, var(--destructive) 40%, transparent)',
   },
   cardHorizontal: {
     gridAutoFlow: 'column',
