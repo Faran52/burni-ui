@@ -1,6 +1,11 @@
 /* Components that depend on nothing else in the kit. */
 
 export {
+  type AlertProps,
+  Alert,
+} from './alert/Alert.tsx';
+
+export {
   type BarRowItem,
   type BarRowProps,
   BarRow,

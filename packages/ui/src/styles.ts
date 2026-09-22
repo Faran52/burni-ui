@@ -53,6 +53,10 @@ export {
 } from './components/internal/track/Track.stylex.ts';
 
 export {
+  styles as alertStyles,
+} from './components/primitives/alert/Alert.stylex.ts';
+
+export {
   styles as barRowStyles,
 } from './components/primitives/bar-row/BarRow.stylex.ts';
 
