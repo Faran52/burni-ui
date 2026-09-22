@@ -215,3 +215,7 @@ export {
 export {
   styles as toastStyles,
 } from './components/primitives/toast/Toast.stylex.ts';
+
+export {
+  styles as tooltipStyles,
+} from './components/primitives/tooltip/Tooltip.stylex.ts';

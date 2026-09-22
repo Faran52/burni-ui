@@ -244,3 +244,8 @@ export {
   ToastProvider,
   useToast,
 } from './toast/ToastProvider.tsx';
+
+export {
+  type TooltipProps,
+  Tooltip,
+} from './tooltip/Tooltip.tsx';
