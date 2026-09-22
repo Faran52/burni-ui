@@ -191,6 +191,11 @@ export {
 } from './password-input/PasswordInput.tsx';
 
 export {
+  type PinInputProps,
+  PinInput,
+} from './pin-input/PinInput.tsx';
+
+export {
   type PopoverProps,
   Popover,
 } from './popover/Popover.tsx';
