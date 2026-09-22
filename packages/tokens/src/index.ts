@@ -13,9 +13,13 @@ export {
   text,
   wells,
 } from './colour.ts';
-export type { Spring,
+export type {
+  Eased,
+  MotionSpec,
+  Spring,
   SpringName,
-  Tween } from './motion.ts';
+  Tween,
+} from './motion.ts';
 export {
   collapse,
   dismiss,
@@ -29,6 +33,7 @@ export {
   rise,
   springs,
   stagger,
+  state,
 } from './motion.ts';
 export type { ScaleToken } from './scale.ts';
 export {

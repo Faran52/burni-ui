@@ -7,10 +7,11 @@ import {
   reorder as REORDER,
   rise as RISE,
   stagger as STAGGER,
+  state as STATE,
 } from '@linteljs/tokens';
 import { animate, frame } from 'motion';
 
-import type { Spring } from '@linteljs/tokens';
+import type { MotionSpec } from '@linteljs/tokens';
 import type { Axis } from '@types';
 
 type Dimension = 'width' | 'height';
@@ -24,7 +25,7 @@ export interface Travel {
   // presence; a machine-drawn one keys off a value, as Zag's `data-state` does.
   readonly on?: string | undefined;
   readonly off?: string | undefined;
-  readonly spring?: Spring | undefined;
+  readonly spring?: MotionSpec | undefined;
   readonly delay?: number | undefined;
 }
 
@@ -240,7 +241,7 @@ export const travel = (element: HTMLElement, {
   open,
   on = '',
   off,
-  spring = RELEASE,
+  spring = STATE,
   delay = 0,
 }: Travel): void => {
   // StyleX hands back `var(--name)`, and both getComputedStyle and animate want the bare name.

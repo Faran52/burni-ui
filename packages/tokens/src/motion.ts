@@ -10,6 +10,15 @@ export interface Tween {
   readonly duration: number;
 }
 
+// A tween that names its curve, which a bare `Tween` cannot.
+export interface Eased {
+  readonly duration: number;
+  readonly ease: readonly [number, number, number, number];
+}
+
+// Anything the motion vocabulary hands to `animate`.
+export type MotionSpec = Eased | Spring | Tween;
+
 export type SpringName = keyof typeof springs;
 
 // Asymmetric on purpose: the hand causes the grab so it is immediate, and the system settles the
@@ -63,10 +72,18 @@ export const leave: Tween = { duration: 0.3 };
 /* A chart may never overshoot, so a fill is a tween. Dialled in by feel at 1000ms: the complaint
    at 950 was not the duration but the tail of a hard ease-out, which is why the curve is
    ease-in-out rather than faster. */
-export const fill = {
+export const fill: Eased = {
   duration: 1,
   ease: [0.42, 0.04, 0.24, 1],
-} as const;
+};
+
+/* The JS half of `--motion-state`, so a state change driven from script and one driven from the
+   stylesheet are the same motion. A toggle is not a gesture settling: nothing was grabbed, so
+   nothing should overshoot. */
+export const state: Eased = {
+  duration: 0.16,
+  ease: [0.2, 0, 0, 1],
+};
 
 /* Long lists stop feeling like a queue. Capped by the caller at about a dozen. */
 export const stagger = 0.028;
@@ -74,6 +91,7 @@ export const stagger = 0.028;
 export const springs = {
   grab,
   release,
+  state,
   collapse,
   popover,
   dismiss,
@@ -85,8 +103,8 @@ export const springs = {
 
 /* The CSS half. No stylesheet writes its own milliseconds. */
 export const motionCss = {
-  'motion-fast': '160ms',
-  'motion-ease': 'cubic-bezier(.2,0,0,1)',
+  'motion-fast': `${String(state.duration * 1000)}ms`,
+  'motion-ease': `cubic-bezier(${state.ease.join(',')})`,
   /* The pair, for the transition lists that name three properties and would not otherwise fit. */
   'motion-state': 'var(--motion-fast) var(--motion-ease)',
   /* Hover is not a state flick. `--motion-fast` is the clock for something that changes and is
