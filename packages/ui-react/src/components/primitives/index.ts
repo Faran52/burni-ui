@@ -164,6 +164,16 @@ export {
 } from './panel/Panel.tsx';
 
 export {
+  type ProgressCircularProps,
+  ProgressCircular,
+} from './progress-circular/ProgressCircular.tsx';
+
+export {
+  type ProgressLinearProps,
+  ProgressLinear,
+} from './progress-linear/ProgressLinear.tsx';
+
+export {
   type SectionCasing,
   type SectionHeaderProps,
   SectionHeader,

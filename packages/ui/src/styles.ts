@@ -164,6 +164,14 @@ export {
 } from './components/primitives/panel/Panel.stylex.ts';
 
 export {
+  styles as progressCircularStyles,
+} from './components/primitives/progress-circular/ProgressCircular.stylex.ts';
+
+export {
+  styles as progressLinearStyles,
+} from './components/primitives/progress-linear/ProgressLinear.stylex.ts';
+
+export {
   styles as sectionHeaderStyles,
 } from './components/primitives/section-header/SectionHeader.stylex.ts';
 
