@@ -1,6 +1,4 @@
-import { leave } from '@linteljs/tokens';
-import { toastPlacement, toastType } from '@linteljs/ui';
-import * as toast from '@zag-js/toast';
+import { pushToast, toastStore } from '@linteljs/ui';
 import { invariant } from 'es-toolkit';
 import {
   createContext,
@@ -10,20 +8,12 @@ import {
 
 import { ToastStack } from './partials/ToastStack.tsx';
 
-import type { ToastPosition, ToastTone } from '@linteljs/ui';
+import type {
+  ToastPosition,
+  ToastRequest,
+  ToastTone,
+} from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
-
-export interface ToastRequest {
-  readonly text: string;
-  // Which agent, which folder, since when.
-  readonly detail?: string | undefined;
-  readonly tone?: ToastTone | undefined;
-  // One button, and it undoes. A link elsewhere is a race the reader loses.
-  readonly action?: string | undefined;
-  readonly onAction?: (() => void)
-    | undefined;
-  readonly duration?: number | undefined;
-}
 
 export interface ToastApi {
   readonly push: (request: ToastRequest) => void;
@@ -39,10 +29,9 @@ export interface ToastProviderProps {
 
 export type {
   ToastPosition,
+  ToastRequest,
   ToastTone,
 };
-
-const DISMISS_MS = 4000;
 
 const ToastContext = createContext<ToastApi | null>(null);
 
@@ -53,35 +42,13 @@ export const ToastProvider: FC<ToastProviderProps> = ({
 }) => {
   // Rebuilt when the placement changes: the store reads it once, at creation.
   const store = useMemo(() => {
-    return toast.createStore({
-      placement: toastPlacement(position),
-      max,
-      duration: DISMISS_MS,
-      // Held in the DOM for exactly the leave, or the exit is cut off before it lands.
-      removeDelay: leave.duration * 1000,
-      // The gesture the hand-rolled version could not express: a toast carrying an Undo used to
-      // expire at four seconds whether or not the pointer was on it.
-      pauseOnPageIdle: true,
-    });
+    return toastStore(position, max);
   }, [max, position]);
 
   const api = useMemo<ToastApi>(() => {
     return {
       push: (request) => {
-        store.create({
-          title: request.text,
-          description: request.detail,
-          type: toastType(request.tone ?? 'info'),
-          duration: request.duration,
-          action: request.action === undefined
-            ? undefined
-            : {
-                label: request.action,
-                onClick: request.onAction ?? (() => {
-                  return undefined;
-                }),
-              },
-        });
+        pushToast(store, request);
       },
       dismiss: (toastId) => {
         store.dismiss(toastId);

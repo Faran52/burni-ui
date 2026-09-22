@@ -338,6 +338,9 @@ importers:
       '@stylexjs/stylex':
         specifier: ^0.19.1
         version: 0.19.1
+      '@zag-js/toast':
+        specifier: ^1.44.0
+        version: 1.44.0
       es-toolkit:
         specifier: 'catalog:'
         version: 1.52.0

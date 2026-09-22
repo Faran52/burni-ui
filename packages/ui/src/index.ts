@@ -60,9 +60,12 @@ export {
 } from './utils/listUtils.ts';
 
 export {
+  pushToast,
   toastPlacement,
+  toastStore,
   toastTone,
   toastType,
+  type ToastRequest,
   type ToastPlacement,
   type ToastPosition,
   type ToastTone,

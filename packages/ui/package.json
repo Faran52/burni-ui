@@ -29,6 +29,7 @@
   "dependencies": {
     "@linteljs/tokens": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
+    "@zag-js/toast": "^1.44.0",
     "es-toolkit": "catalog:",
     "motion": "catalog:"
   },
