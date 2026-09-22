@@ -1,8 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // The dots are a font decision, not a type decision: the same box has to hold a revealed
-  // password too, and that is prose.
+  // Spacing the dots, not a monospace font: the same box has to hold a revealed password.
   control: {
     letterSpacing: {
       'default': 'normal',

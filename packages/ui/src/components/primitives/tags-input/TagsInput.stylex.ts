@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-// The field shell draws a one-line box off the size scale. A row of tags wraps, so it gets the
-// height back and lays its own rows out.
+// The field shell is a one-line box off the size scale. A wrapping row of tags takes it back.
 export const styles = stylex.create({
   shell: {
     flexWrap: 'wrap',

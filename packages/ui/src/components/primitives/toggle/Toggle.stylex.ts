@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-// `data-state` is the machine's own attribute, so the pressed look is a selector rather than a
-// second prop the caller has to keep in step.
+// `data-state` is the machine's own attribute, so the pressed look needs no second prop.
 export const styles = stylex.create({
   field: {
     display: 'grid',

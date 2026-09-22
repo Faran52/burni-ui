@@ -115,8 +115,7 @@ export const Editable: FC<EditableProps> = ({
     maxLength,
     disabled,
     invalid: described.invalid,
-    // The machine labels the input "editable input" unless told otherwise, which would replace
-    // the field name a reader needs.
+    // Unset, the machine labels the input "editable input", replacing the field name.
     translations: {
       input: label,
       edit: editLabel,
