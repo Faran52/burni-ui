@@ -28,7 +28,7 @@ import {
   ToastProvider,
   useToast,
 } from '@linteljs/ui-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import type { Column, MaterialTier, MenuItem } from '@linteljs/ui-react';
 import type { ReactNode } from 'react';
@@ -59,6 +59,31 @@ const ROWS: readonly Session[] = [
   { id: 'cx', agent: 'Codex', turns: 337, cost: '$88.14', seen: '2026-09-21', state: 'warn' },
   { id: 'cu', agent: 'Cursor', turns: 96, cost: '$12.80', seen: '2026-09-19', state: 'error' },
 ];
+
+const NAMES = ['Claude Code', 'Codex', 'Cursor', 'Zed', 'Aider', 'Continue'];
+const STATES = ['ok', 'warn', 'error'] as const;
+
+const BIG_SESSIONS: readonly Session[] = Array.from({ length: 5000 }, (_, i) => {
+  return {
+    id: `s${String(i)}`,
+    agent: `${NAMES[i % NAMES.length] ?? 'Agent'} #${String(i)}`,
+    turns: (i * 37) % 2400,
+    cost: `$${String(((i * 13) % 900) + 1)}.${String((i * 7) % 90).padStart(2, '0')}`,
+    seen: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`,
+    state: STATES[i % 3] ?? 'ok',
+  };
+});
+
+const BIG_OPTIONS = Array.from({ length: 5000 }, (_, i) => {
+  const name = NAMES[Math.floor(i / 834) % NAMES.length] ?? 'Agent';
+
+  return {
+    value: `o${String(i)}`,
+    label: `${name} session ${String(i)}`,
+    detail: `${String((i * 37) % 2400)} turns`,
+    group: name,
+  };
+});
 
 const AGENTS = [
   { value: 'cc', label: 'Claude Code', detail: 'Anthropic', group: 'Agents' },
@@ -105,6 +130,41 @@ interface SectionProps {
   readonly title: string;
   readonly children: ReactNode;
 }
+
+const BigSelect = (): ReactNode => {
+  const [value, setValue] = useState<string | null>(null);
+
+  return <Select label="Pick a session" options={BIG_OPTIONS} value={value} onValueChange={setValue} />;
+};
+
+const BigAutocomplete = (): ReactNode => {
+  const [value, setValue] = useState<string | null>(null);
+  const [matches, setMatches] = useState(BIG_OPTIONS);
+  const [loading, setLoading] = useState(false);
+  const inFlight = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Stands in for a backend: the list is whatever the last response said it was.
+  const search = (text: string): void => {
+    if (inFlight.current !== null) clearTimeout(inFlight.current);
+    setLoading(true);
+    inFlight.current = setTimeout(() => {
+      setMatches(BIG_OPTIONS.filter((o) => o.label.toLowerCase().includes(text.toLowerCase())));
+      setLoading(false);
+    }, 600);
+  };
+
+  return (
+    <Autocomplete
+      label="Find a session"
+      options={matches}
+      value={value}
+      onValueChange={setValue}
+      onInputChange={search}
+      loading={loading}
+      placeholder="Type to search 5,000"
+    />
+  );
+};
 
 const Section = ({ title, children }: SectionProps): ReactNode => {
   return (
@@ -288,6 +348,25 @@ export const Page = (): ReactNode => {
           <DisclosureCard summary="Tool execution" meta="git status" tone="neutral">
             On branch main. Your branch is up to date with origin/main.
           </DisclosureCard>
+
+          <Card title="Five thousand options, windowed">
+            <div className="row">
+              <BigSelect />
+              <BigAutocomplete />
+            </div>
+          </Card>
+
+          <Card title="Every session, virtualized">
+            <Table
+              columns={columns}
+              rows={BIG_SESSIONS.slice(0, 60)}
+              count={5000}
+              rowKey={(row) => row.id}
+              maxHeight="26rem"
+              layout="fixed"
+              busyLabel="Indexing"
+            />
+          </Card>
 
           <Card title="Sessions" action={<Button size="sm" variant="ghost" onClick={() => { setOpen(true); }}>Open dialog</Button>}>
             <Table

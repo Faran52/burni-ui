@@ -229,10 +229,23 @@ export const TableBody = <Row,>({
               aria-rowindex={index + 2}
               {...part('lnt-table__row', styles.row)}
             >
-              {columns.map((column) => {
+              {columns.map((column, cell) => {
                 return (
-                  <td key={column.key} {...part('lnt-table__cell', styles.cell)}>
-                    <Skeleton width="9rem" className="lnt-table__pending" />
+                  <td
+                    key={column.key}
+                    {...part(
+                      'lnt-table__cell',
+                      styles.cell,
+                      cell === 0 && styles.cellFirst,
+                      cell === columns.length - 1 && styles.cellLast,
+                      // Without this a bar wider than its column widens the table itself.
+                      layout === 'fixed' && styles.fixedCell,
+                      column.frozen === true && styles.frozenCell,
+                    )}
+                  >
+                    {/* A percentage, not a measure: an intrinsic width inside a cell is part of
+                        what sizes that cell, so a bar wider than its column widens the table. */}
+                    <Skeleton width="62%" className="lnt-table__pending" />
                   </td>
                 );
               })}
@@ -242,7 +255,13 @@ export const TableBody = <Row,>({
 
         const isLast = index === total - 1;
         const child = entry.parent !== undefined;
-        const rowProps = part('lnt-table__row', styles.row, rowMarker, child && styles.openable);
+        const rowProps = part(
+          'lnt-table__row',
+          styles.row,
+          !window.active && styles.rowEnter,
+          rowMarker,
+          child && styles.openable,
+        );
 
         return (
           <tr

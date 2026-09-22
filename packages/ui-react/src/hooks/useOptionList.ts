@@ -59,7 +59,9 @@ export const useOptionList = (options: readonly ListOption[]): OptionList => {
 
       const label: GroupRow = {
         kind: 'group',
-        key: `group:${group}`,
+        // Keyed by the option it sits above, not by the group: a group that is not contiguous
+        // starts a run every time it reappears, and the name alone is one key for all of them.
+        key: `group:${item.value}`,
         label: group,
       };
 

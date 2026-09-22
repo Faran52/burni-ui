@@ -319,7 +319,13 @@ export const styles = stylex.create({
   spacer: {
     padding: 0,
   },
-  row: {
+  row: {},
+  /**
+   * Only for a table that draws all its rows. `backwards` holds a row at opacity 0 until its
+   * delay elapses, and a windowed row carries its absolute index, so row 4,999 waits 140 seconds.
+   * A row arriving because it was scrolled to is not data arriving, and does not announce itself.
+   */
+  rowEnter: {
     animationName: {
       'default': rowIn,
       '@media (prefers-reduced-motion: reduce)': 'none',

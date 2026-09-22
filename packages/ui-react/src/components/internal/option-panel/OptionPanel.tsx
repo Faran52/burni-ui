@@ -3,7 +3,11 @@ import {
   popSurface,
   selectStyles as styles,
 } from '@linteljs/ui';
-import { useEffect, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
@@ -61,12 +65,20 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   const lowered = query?.toLowerCase();
   const nodeRef = useRef<HTMLElement | null>(null);
 
-  // The virtualizer observes the scroller once and caches its rect. Behind `hidden` that rect is
-  // 0x0 and every range comes out empty, so it is handed the node only while the panel is open.
+  const { setScrollNode } = list;
+
+  /**
+   * The virtualizer observes the scroller once and caches its rect. Behind `hidden` that rect is
+   * 0x0 and every range comes out empty, so it is handed the node only while the panel is open.
+   * The setter, not the list: the list is a fresh object every render, and an effect that sets
+   * state on every render of a component it re-renders does not terminate.
+   */
   useEffect(() => {
-    list.setScrollNode(mounted ? nodeRef.current : null);
-  }, [list, mounted]);
-  const attach = (node: HTMLElement | null): void => {
+    setScrollNode(mounted ? nodeRef.current : null);
+  }, [mounted, setScrollNode]);
+
+  // Stable, or React detaches and reattaches the node on every commit.
+  const attach = useCallback((node: HTMLElement | null): void => {
     nodeRef.current = node;
 
     if (typeof ref === 'function') {
@@ -75,7 +87,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
     else if (ref !== null) {
       ref.current = node;
     }
-  };
+  }, [ref]);
 
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
