@@ -213,7 +213,7 @@ export const Page = (): ReactNode => {
               </div>
               <div className="row">
                 <Button size="sm" busy><Spinner />Saving</Button>
-                <Button size="sm" variant="ghost" data-tone="destructive">Discard</Button>
+                <Button size="sm" variant="ghost" tone="destructive">Discard</Button>
               </div>
             </Section>
 

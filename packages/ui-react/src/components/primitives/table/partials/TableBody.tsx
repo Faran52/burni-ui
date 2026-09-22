@@ -127,7 +127,7 @@ export const TableBody = <Row,>({
     closing.reverse();
 
     for (const [index, entry] of [...opening, ...closing].entries()) {
-      const element = body.querySelector<HTMLTableRowElement>(`[data-key="${entry.key}"]`);
+      const element = body.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
       if (element !== null) {
         travel(element, {

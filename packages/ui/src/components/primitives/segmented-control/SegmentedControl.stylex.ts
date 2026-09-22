@@ -17,6 +17,9 @@ export const styles = stylex.create({
   option: {
     position: 'relative',
     zIndex: 1,
+    display: 'flex',
+    alignItems: 'center',
+    cursor: 'default',
     paddingBlock: '4px',
     paddingInline: '10px',
     fontSize: 'var(--text-body)',
@@ -43,14 +46,20 @@ export const styles = stylex.create({
   optionStillFlat: {
     boxShadow: 'none',
   },
+  /*
+   * Placed by the machine, which measures the checked item and writes `--left` and `--width` onto
+   * this element along with the transition it drives them with. The two custom properties below
+   * are the knobs it reads; everything else here is the thumb's own paint.
+   */
   thumb: {
-    position: 'absolute',
-    insetBlock: '2px',
-    insetInlineStart: '2px',
-    zIndex: 0,
-    backgroundColor: 'var(--accent)',
-    borderRadius: 'var(--radius-sm)',
-    boxShadow: SELECTED,
+    '--transition-duration': 'var(--motion-fast)',
+    '--transition-timing-function': 'var(--motion-ease)',
+    'insetBlock': '2px',
+    'zIndex': 0,
+    'width': 'var(--width)',
+    'backgroundColor': 'var(--accent)',
+    'borderRadius': 'var(--radius-sm)',
+    'boxShadow': SELECTED,
   },
   thumbFlat: {
     boxShadow: 'none',

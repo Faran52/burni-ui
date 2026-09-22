@@ -6,6 +6,7 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
+import { mergeProps } from '@zag-js/react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -20,10 +21,14 @@ export type ButtonVariant = 'primary' | 'subtle' | 'ghost' | 'destructive';
 
 export type ButtonSize = 'sm' | 'md';
 
+export type ButtonTone = 'default' | 'destructive';
+
 export interface ButtonProps extends PassthroughProps {
   readonly children: ReactNode;
   readonly variant?: ButtonVariant | undefined;
   readonly size?: ButtonSize | undefined;
+  // Colours a ghost without promoting it to the destructive variant, which is a filled button.
+  readonly tone?: ButtonTone | undefined;
   // Momentary and awaiting a response. An impossible action is absent, never greyed, so there is
   // no general disabled prop.
   readonly busy?: boolean | undefined;
@@ -53,6 +58,7 @@ export const Button: FC<ButtonProps> = ({
   children,
   variant = 'subtle',
   size = 'md',
+  tone = 'default',
   busy = false,
   type = 'button',
   onClick,
@@ -65,12 +71,14 @@ export const Button: FC<ButtonProps> = ({
 
   return (
     <button
-      type={type}
       data-variant={variant}
       data-size={size}
+      data-tone={tone === 'default' ? undefined : tone}
       aria-disabled={ariaAttr(busy)}
-      onClick={busy ? undefined : onClick}
-      {...control}
+      {...mergeProps({
+        type,
+        onClick: busy ? undefined : onClick,
+      }, control ?? {})}
       {...passthrough(rest)}
       {...part(
         cx('lnt-button', className),
@@ -79,7 +87,7 @@ export const Button: FC<ButtonProps> = ({
         styles.base,
         RAISED.has(variant) && styles.raised,
         styles[variant],
-        variant === 'ghost' && rest['data-tone'] === 'destructive' && styles.ghostDestructive,
+        variant === 'ghost' && tone === 'destructive' && styles.ghostDestructive,
         styles[size],
         flat && styles.flatBase,
         flat && FLAT[variant],

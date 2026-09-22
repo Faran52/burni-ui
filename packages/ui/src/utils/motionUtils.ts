@@ -3,7 +3,6 @@ import {
   fill as FILL,
   grab as GRAB,
   leave as LEAVE,
-  popover as POPOVER,
   release as RELEASE,
   reorder as REORDER,
   rise as RISE,
@@ -35,9 +34,6 @@ const REST_THRESHOLD_PX = 0.5;
 
 // A computed custom property is a number and maybe a unit: `1`, `0`, `20px`.
 const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
-
-// The inset the track gives the thumb, so the first option lands at zero rather than at 2.
-const PADDING_PX = 2;
 
 /*
  * macOS grows the thing under the finger and stretches it along the drag axis. It does not grow
@@ -125,10 +121,19 @@ const settleWhenDone = async (
 // Height cannot animate to auto, so the panel is measured, pinned, sprung, then handed back to
 // auto: left at a fixed height it clips the moment its content changes.
 export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'): void => {
-  running.get(panel)?.stop();
+  const interrupted = running.get(panel);
+
+  interrupted?.stop();
 
   const dim: Dimension = axis === 'inline' ? 'width' : 'height';
-  const from = panel.getBoundingClientRect()[dim];
+  /*
+   * An opening panel starts at nothing unless it is catching one that was already leaving, and
+   * measuring for that start is what does not work: the markup carries the resting state, so by
+   * the time an effect runs the panel is already at the height it is supposed to arrive at.
+   */
+  const from = open && interrupted === undefined
+    ? 0
+    : panel.getBoundingClientRect()[dim];
 
   panel.hidden = false;
   panel.style.overflow = 'hidden';
@@ -233,34 +238,6 @@ export const fillBars = (list: HTMLElement): void => {
       delay: Math.min(index, MAX_STAGGERED) * STAGGER,
     });
   });
-};
-
-// One element that moves, not three that cross-fade. The width is measured rather than declared
-// because the options are sized by their own labels.
-export const slideThumb = (group: HTMLElement, value: string): void => {
-  const thumb = group.querySelector<HTMLElement>('.lnt-segmented__thumb');
-  const option = group.querySelector<HTMLElement>(`[data-value="${value}"]`);
-
-  if (thumb === null || option === null) {
-    return;
-  }
-
-  const x = option.offsetLeft - PADDING_PX;
-  const was = thumb.style.transform;
-
-  /**
-   * Put it where it belongs first, then spring it in from where it was. Left to the animation
-   * alone the thumb sits under the first option until something runs, which is wrong on a
-   * server, wrong with reduced motion, and wrong for the frame before the spring starts.
-   */
-  thumb.style.width = `${String(option.offsetWidth)}px`;
-  thumb.style.transform = `translateX(${String(x)}px)`;
-
-  if (was === '' || prefersReducedMotion()) {
-    return;
-  }
-
-  void animate(thumb, { transform: [was, `translateX(${String(x)}px)`] }, POPOVER);
 };
 
 /**

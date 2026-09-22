@@ -7,11 +7,12 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
+import * as collapsible from '@zag-js/collapsible';
+import { normalizeProps, useMachine } from '@zag-js/react';
 import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from 'react';
 
 import { Icon } from '@internal';
@@ -100,15 +101,24 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
   className,
   ...rest
 }) => {
-  const panelId = useId();
+  const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
-  const [selfOpen, setSelfOpen] = useState(defaultOpen);
-  const controlled = open !== undefined;
-  const isOpen = controlled ? open : selfOpen;
   const horizontal = orientation === 'horizontal';
   const axis = horizontal ? 'inline' : 'block';
 
+  const service = useMachine(collapsible.machine, {
+    id,
+    open,
+    defaultOpen,
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
+  });
+  const api = collapsible.connect(service, normalizeProps);
+
+  // The spring stays ours: the machine's exit tracker ends on the frame it starts when the content
+  // carries no CSS animation, so `api.open` is what a JS collapse follows.
   useEffect(() => {
     if (panelRef.current === null) {
       return;
@@ -116,24 +126,16 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
 
     if (!mountedRef.current) {
       mountedRef.current = true;
-      panelRef.current.hidden = !isOpen;
 
       return;
     }
 
-    collapse(panelRef.current, isOpen, axis);
-  }, [axis, isOpen]);
-
-  const toggle = (): void => {
-    if (!controlled) {
-      setSelfOpen(!isOpen);
-    }
-
-    onOpenChange?.(!isOpen);
-  };
+    collapse(panelRef.current, api.open, axis);
+  }, [axis, api.open]);
 
   return (
     <div
+      {...api.getRootProps()}
       {...part(
         cx('lnt-dcard', className),
         styles.card,
@@ -142,11 +144,11 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       )}
       data-tone={tone === 'neutral' ? undefined : tone}
       data-orientation={horizontal ? 'horizontal' : undefined}
-      data-open={dataAttr(isOpen)}
+      data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <button
-        type="button"
+        {...api.getTriggerProps()}
         {...part(
           'lnt-dcard__trigger',
           reset.bareButton,
@@ -154,9 +156,6 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           styles.trigger,
           horizontal && styles.triggerHorizontal,
         )}
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={toggle}
       >
         {icon !== undefined && (
           <span {...part('lnt-dcard__icon', styles.icon, iconToneVariant(tone))}>
@@ -170,17 +169,19 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           <span {...part('lnt-dcard__meta', styles.meta, horizontal && styles.metaHorizontal)}>{meta}</span>
         )}
         <span
-          {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, isOpen))}
+          {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
           aria-hidden="true"
         >
           <Icon name="chevronDown" size={11} />
         </span>
       </button>
       <div
+        {...api.getContentProps()}
         ref={panelRef}
+        // The resting state lives in the markup, not in an effect, so the card is correct with
+        // nothing mounted.
+        hidden={!api.open}
         {...part('lnt-dcard__panel', styles.panel)}
-        id={panelId}
-        hidden
       >
         <div {...part('lnt-dcard__body', styles.body)}>{children}</div>
       </div>

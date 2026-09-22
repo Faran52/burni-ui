@@ -8,11 +8,12 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
+import * as collapsible from '@zag-js/collapsible';
+import { normalizeProps, useMachine } from '@zag-js/react';
 import {
   useEffect,
   useId,
   useRef,
-  useState,
 } from 'react';
 
 import { Icon } from '@internal';
@@ -47,13 +48,25 @@ export const Disclosure: FC<DisclosureProps> = ({
   className,
   ...rest
 }) => {
-  const panelId = useId();
+  const id = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const mountedRef = useRef(false);
-  const [selfOpen, setSelfOpen] = useState(defaultOpen);
-  const controlled = open !== undefined;
-  const isOpen = controlled ? open : selfOpen;
 
+  const service = useMachine(collapsible.machine, {
+    id,
+    open,
+    defaultOpen,
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
+  });
+  const api = collapsible.connect(service, normalizeProps);
+
+  /*
+   * The machine owns the state and the semantics; the spring is still ours. Its exit tracker asks
+   * the content for an `animationName` and, finding none, ends the exit on the same frame, so
+   * `visible` is never the thing to hang a JS collapse on. `api.open` is.
+   */
   useEffect(() => {
     if (panelRef.current === null) {
       return;
@@ -62,33 +75,22 @@ export const Disclosure: FC<DisclosureProps> = ({
     // An animation on mount says something happened when nothing did.
     if (!mountedRef.current) {
       mountedRef.current = true;
-      panelRef.current.hidden = !isOpen;
 
       return;
     }
 
-    collapse(panelRef.current, isOpen);
-  }, [isOpen]);
-
-  const toggle = (): void => {
-    if (!controlled) {
-      setSelfOpen(!isOpen);
-    }
-
-    onOpenChange?.(!isOpen);
-  };
+    collapse(panelRef.current, api.open);
+  }, [api.open]);
 
   return (
     <div
-      data-open={dataAttr(isOpen)}
+      {...api.getRootProps()}
+      data-open={dataAttr(api.open)}
       {...passthrough(rest)}
       {...part(cx('lnt-disclosure', className), styles.root, rootMarker)}
     >
       <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-controls={panelId}
-        onClick={toggle}
+        {...api.getTriggerProps()}
         {...part('lnt-disclosure__trigger', reset.bareButton, reset.focusRing, styles.trigger)}
       >
         {summary}
@@ -98,13 +100,14 @@ export const Disclosure: FC<DisclosureProps> = ({
           </span>
         )}
         <span
+          {...api.getIndicatorProps()}
           data-static={dataAttr(markStatic)}
           aria-hidden="true"
           {...part(
             'lnt-disclosure__mark',
             styles.mark,
             meta === undefined && styles.markPushed,
-            isOpen && styles.markOpen,
+            api.open && styles.markOpen,
             markStatic && styles.markStaticOverride,
           )}
         >
@@ -112,9 +115,14 @@ export const Disclosure: FC<DisclosureProps> = ({
         </span>
       </button>
       <div
+        {...api.getContentProps()}
         ref={panelRef}
-        id={panelId}
-        hidden
+        /**
+         * The resting state, in the markup rather than written by an effect: an open disclosure
+         * used to render closed until something ran, which is wrong on a server and wrong on any
+         * page that never mounted.
+         */
+        hidden={!api.open}
         {...part('lnt-disclosure__panel', styles.panel)}
       >
         <div {...part('lnt-disclosure__body', styles.body)}>

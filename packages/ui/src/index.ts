@@ -140,7 +140,6 @@ export {
   flipRows,
   morphThumb,
   prefersReducedMotion,
-  slideThumb,
   toastIn,
   toastOut,
   travel,
