@@ -415,6 +415,9 @@ importers:
       '@tanstack/react-virtual':
         specifier: ^3.14.13
         version: 3.14.13(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      '@zag-js/avatar':
+        specifier: ^1.44.0
+        version: 1.44.0
       '@zag-js/checkbox':
         specifier: ^1.44.0
         version: 1.44.0
@@ -448,6 +451,9 @@ importers:
       '@zag-js/slider':
         specifier: ^1.44.0
         version: 1.44.0
+      '@zag-js/splitter':
+        specifier: ^1.44.0
+        version: 1.44.0
       '@zag-js/switch':
         specifier: ^1.44.0
         version: 1.44.0
@@ -455,6 +461,9 @@ importers:
         specifier: ^1.44.0
         version: 1.44.0
       '@zag-js/toast':
+        specifier: ^1.44.0
+        version: 1.44.0
+      '@zag-js/tooltip':
         specifier: ^1.44.0
         version: 1.44.0
       es-toolkit:
@@ -2216,6 +2225,9 @@ packages:
   '@zag-js/aria-hidden@1.44.0':
     resolution: {integrity: sha512-sk9Zh93piT6NdXL0EW45fvhjrwSHjjPxeKOG+y68731Dqk0sdmP6/E1XQDwXiLhVLDySJ8PhGX8B7Zp+ZiZOIQ==}
 
+  '@zag-js/avatar@1.44.0':
+    resolution: {integrity: sha512-yMEV/997zBKJXyMo7BKuLJWzGgSS6zuLeo+NRXGEiNFeuBd3rBmBkEOnoc8AAmKfcZXJQSVHAqf7kpOcy1ECyg==}
+
   '@zag-js/checkbox@1.44.0':
     resolution: {integrity: sha512-2Tz2CroVmb8hT7nGknVbf4eW3UmDNZUrA2JoGYlAIQ8jJG3+lmxyFbO83o5RTh4oVeQiTsyn/V+jgLMS6V9z/g==}
 
@@ -2285,6 +2297,9 @@ packages:
   '@zag-js/slider@1.44.0':
     resolution: {integrity: sha512-Pb1T0GQV/GXPUgBHSCFs9zpDmIjYNNEuVnNbypa3r7FvitfpDpZRgDN+aztW5M69cb6Z1r2ZgsMBhm55vRydTg==}
 
+  '@zag-js/splitter@1.44.0':
+    resolution: {integrity: sha512-YIsy6rhLbcyINXtsrFWhCAwbjgbRaj9JTUqVAgz/tah64jAHxcSjQpQSlctqme02wyhR4eMJx338rvr0lUuyGw==}
+
   '@zag-js/store@1.44.0':
     resolution: {integrity: sha512-syjbybsc1e2zro50Eu+SaloeJbiXTY78wa+m8iUzswdmVzpts+7KSk3Oogso7jxZ7L91vNAQDhSqZR73Il3KOA==}
 
@@ -2296,6 +2311,9 @@ packages:
 
   '@zag-js/toast@1.44.0':
     resolution: {integrity: sha512-rcfVWoghcoGyNs0pvGJB0qwuBdpyvtUnac5pmkIKYFW046rCAeVaSnw5hjkr9GMvt3iikvEjhFDTEP1z7j/Q7g==}
+
+  '@zag-js/tooltip@1.44.0':
+    resolution: {integrity: sha512-OnOQ3NSXDe9YAoekKWMnbEVvoAa5R3ZdXyHx3UEFxIRjPB+J5xk8+8MVNR6715ifndLmBjexVm/UR//Bf47tpA==}
 
   '@zag-js/types@1.44.0':
     resolution: {integrity: sha512-hVi+EekA3V2EDyJxhkSg1Znmk8Qhk3JRWH8atkwTvnGckpCXjQQ9YpKGsP6KSzD88ci7PgH/mYj7fU62E+GYqw==}
@@ -5960,6 +5978,14 @@ snapshots:
     dependencies:
       '@zag-js/dom-query': 1.44.0
 
+  '@zag-js/avatar@1.44.0':
+    dependencies:
+      '@zag-js/anatomy': 1.44.0
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
+      '@zag-js/types': 1.44.0
+      '@zag-js/utils': 1.44.0
+
   '@zag-js/checkbox@1.44.0':
     dependencies:
       '@zag-js/anatomy': 1.44.0
@@ -6112,6 +6138,14 @@ snapshots:
       '@zag-js/types': 1.44.0
       '@zag-js/utils': 1.44.0
 
+  '@zag-js/splitter@1.44.0':
+    dependencies:
+      '@zag-js/anatomy': 1.44.0
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
+      '@zag-js/types': 1.44.0
+      '@zag-js/utils': 1.44.0
+
   '@zag-js/store@1.44.0':
     dependencies:
       proxy-compare: 3.0.1
@@ -6139,6 +6173,16 @@ snapshots:
       '@zag-js/core': 1.44.0
       '@zag-js/dismissable': 1.44.0
       '@zag-js/dom-query': 1.44.0
+      '@zag-js/types': 1.44.0
+      '@zag-js/utils': 1.44.0
+
+  '@zag-js/tooltip@1.44.0':
+    dependencies:
+      '@zag-js/anatomy': 1.44.0
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
+      '@zag-js/focus-visible': 1.44.0
+      '@zag-js/popper': 1.44.0
       '@zag-js/types': 1.44.0
       '@zag-js/utils': 1.44.0
 

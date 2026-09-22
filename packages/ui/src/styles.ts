@@ -61,6 +61,10 @@ export {
 } from './components/primitives/aspect-ratio/AspectRatio.stylex.ts';
 
 export {
+  styles as avatarStyles,
+} from './components/primitives/avatar/Avatar.stylex.ts';
+
+export {
   styles as badgeStyles,
 } from './components/primitives/badge/Badge.stylex.ts';
 

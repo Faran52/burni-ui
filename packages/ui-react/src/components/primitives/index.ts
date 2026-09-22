@@ -19,6 +19,12 @@ export {
 } from './aspect-ratio/AspectRatio.tsx';
 
 export {
+  type AvatarProps,
+  type AvatarSize,
+  Avatar,
+} from './avatar/Avatar.tsx';
+
+export {
   type BarRowItem,
   type BarRowProps,
   BarRow,

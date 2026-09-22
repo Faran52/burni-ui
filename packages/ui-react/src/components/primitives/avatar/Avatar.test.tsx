@@ -1,0 +1,28 @@
+import { render, screen } from '@testing-library/react';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { Avatar } from './Avatar.tsx';
+
+describe('Avatar', () => {
+  it('falls back to initials, and keeps the whole name for a reader', () => {
+    render(<Avatar name="Faran Ali" />);
+
+    expect(screen.getByRole('img', { name: 'Faran Ali' }).textContent).toBe('FA');
+  });
+
+  it('takes a fallback over the initials it would have derived', () => {
+    render(<Avatar name="Claude Code" fallback="CC" />);
+
+    expect(screen.getByRole('img', { name: 'Claude Code' }).textContent).toBe('CC');
+  });
+
+  it('hides the image until it has loaded, so the fallback is what a reader gets', () => {
+    render(<Avatar name="Faran Ali" src="/avatar.png" />);
+
+    expect(screen.getAllByRole('img')).toHaveLength(1);
+  });
+});

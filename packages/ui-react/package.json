@@ -28,6 +28,7 @@
     "@linteljs/ui": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
     "@tanstack/react-virtual": "^3.14.13",
+    "@zag-js/avatar": "^1.44.0",
     "@zag-js/checkbox": "^1.44.0",
     "@zag-js/collapsible": "^1.44.0",
     "@zag-js/combobox": "^1.44.0",
@@ -39,9 +40,11 @@
     "@zag-js/react": "catalog:",
     "@zag-js/select": "^1.44.0",
     "@zag-js/slider": "^1.44.0",
+    "@zag-js/splitter": "^1.44.0",
     "@zag-js/switch": "^1.44.0",
     "@zag-js/tabs": "^1.44.0",
     "@zag-js/toast": "^1.44.0",
+    "@zag-js/tooltip": "^1.44.0",
     "es-toolkit": "catalog:"
   },
   "peerDependencies": {
