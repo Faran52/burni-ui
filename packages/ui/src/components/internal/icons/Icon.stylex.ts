@@ -1,13 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * Size is a prop rather than a rule a host writes about its children.
- *
- * Every `<host> svg { width }` rule the kit used to carry was reaching into markup the host did
- * not render, which is the one thing StyleX cannot express and the one thing a published kit
- * should not be doing anyway. An icon it renders takes a size; a node a consumer passes in sizes
- * itself, the same as any other slot.
- */
+// Size is a prop rather than a rule a host writes about its children.
 export const styles = stylex.create({
   base: {
     flex: 'none',

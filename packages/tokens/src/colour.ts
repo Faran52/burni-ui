@@ -1,10 +1,6 @@
 export type ColourToken = keyof typeof colour;
 
-/*
- * Every value is a role, never a shade. A component asks for --card because it is a card, not
- * because it wants #1c2025, which is what lets a consumer retheme by redeclaring thirty
- * properties rather than by overriding three hundred rules.
- */
+// Every value is a role, never a shade.
 
 export const surfaces = {
   /* In stacking order. The chrome layer takes glass, the content layer stays flat. */
@@ -36,16 +32,8 @@ export const text = {
   'dim': '#585d63',
 } as const;
 
-/*
- * The accent is the reader's to change, so nothing may depend on its hue to carry meaning, and
- * it is bounded from both sides. Every candidate has to clear both:
- *
- *   white label on the accent   >= 4.5   (WCAG AA for body text)
- *   focus ring on --card        >= 3.0   (WCAG AA for a non-text indicator)
- *
- * #4c8dd9 was the first pick and failed the first test at 3.43. #1a6fe0 clears both at 4.78 and
- * 3.43 respectively, and a bar on --recess at 3.96.
- */
+// The accent is the reader's to change, so nothing may depend on its hue to carry meaning, and it
+// is bounded from both sides.
 export const accents = {
   'primary': '#1a6fe0',
   'primary-foreground': '#ffffff',
@@ -58,13 +46,7 @@ export const status = {
   destructive: '#d9614c',
 } as const;
 
-/*
- * The well. A recess is a relative darkening, one step down from whatever contains it, never an
- * absolute colour: --recess at full strength is a near-black hole punched through a translucent
- * surface. This is the one deliberate use of alpha, and it is correct because a field is supposed
- * to track its container. What must never be alpha is a component's own identity, which is why a
- * segmented pill and a button fill are opaque role tokens.
- */
+// The well.
 export const wells = {
   'sink': 'rgb(0 0 0 / .18)',
   'sink-deep': 'rgb(0 0 0 / .32)',

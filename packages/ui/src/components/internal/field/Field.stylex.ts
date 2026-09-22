@@ -1,12 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * The recessed field shell, shared by Input and Autocomplete, which draw the same control and
- * differ only in what sits inside it.
- *
- * The recess comes from the control, not from the surface behind it: a field that borrows its
- * depth from its container is a different depth on a card than it is in a dialog.
- */
+// The recessed field shell, shared by Input and Autocomplete, which draw the same control and
+// differ only in what sits inside it.
 export const field = stylex.create({
   root: {
     display: 'grid',
@@ -54,11 +49,8 @@ export const field = stylex.create({
   control: {
     'flexGrow': 1,
     'minWidth': 0,
-    /*
-     * Stated, because the reset this is composed over is a button reset and a button's cursor is
-     * a pointer. Everything else it brings is right for an input; that one line is not, and it
-     * was landing a hand cursor on every text field.
-     */
+    // Stated, because the reset this is composed over is a button reset and a button's cursor is a
+    // pointer.
     'cursor': 'text',
     'fontSize': 'var(--text-body)',
     'color': 'var(--foreground)',

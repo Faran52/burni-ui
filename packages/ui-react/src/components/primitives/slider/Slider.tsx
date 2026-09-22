@@ -86,16 +86,7 @@ export const Slider: FC<SliderProps> = ({
 
   const api = slider.connect(service, normalizeProps);
 
-  /*
-   * The morph follows the machine, not the pointer.
-   *
-   * It followed the pointer, and the pointer is the wrong thing to follow: the machine tracks a
-   * drag with `trackPointerMove` on the document, so a release anywhere off the control never
-   * reached a handler on it and a long drag left the thumb magnified for good. Which half of the
-   * control was pressed decided whether it grew at all, for the same reason. `api.dragging` is
-   * one fact, is what `data-dragging` already carries for the fill alpha, and is true wherever
-   * the hand ends up.
-   */
+  // The morph follows the machine, not the pointer.
   useEffect(() => {
     morphThumb(controlRef.current, api.dragging);
   }, [api.dragging]);

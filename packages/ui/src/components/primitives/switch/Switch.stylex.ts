@@ -1,25 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * Registered, not merely declared. An unregistered custom property is an untyped token with
- * nothing to interpolate between, so the travel jumps to its end value in one frame. The
- * generated rule inherits, which is what lets the thumb read a value the track sets.
- */
+// Registered, not merely declared.
 export const vars = stylex.defineVars({
   '--lnt-switch-x': stylex.types.length('0px'),
 });
 
 export const styles = stylex.create({
-  /*
-   * A true capsule, so it opts out of the global corner. CSS owns both rest positions and the
-   * script only animates between them: a switch rendered checked sits right before anything runs.
-   *
-   * 40 by 20, down from the 52 by 24 the mocks drew. A 2px inset all round and a thumb clearly
-   * wider than it is tall are the proportions that mattered and they hold; the travel is
-   * whatever is left. The thumb also takes more of the track than the mock gave it, 60% of the
-   * width rather than 54%, because a knob that nearly fills its track is what reads as a switch
-   * rather than as a dot on a rail.
-   */
+  // A true capsule, so it opts out of the global corner.
   track: {
     position: 'relative',
     flex: 'none',

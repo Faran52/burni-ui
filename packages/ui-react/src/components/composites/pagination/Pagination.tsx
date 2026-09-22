@@ -148,14 +148,7 @@ export const Pagination: FC<PaginationProps> = ({
 
               const current = slot === page;
 
-              /*
-               * Keyed by where the slot is, not by what is in it. Keyed by the page number, a
-               * slot that goes from 3 to 4 is a different element to React, so it is torn down
-               * and built again and the fill has nothing to move from: the highlight appeared
-               * and disappeared rather than travelling. The bar is a fixed run of positions now,
-               * which is what makes a position a usable identity, and Button already transitions
-               * its background.
-               */
+              // Keyed by where the slot is, not by what is in it.
               return (
                 <Button
                   key={`slot-${String(index)}`}

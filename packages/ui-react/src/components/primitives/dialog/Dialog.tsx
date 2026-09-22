@@ -84,15 +84,7 @@ export const Dialog: FC<DialogProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  /*
-   * The scrim does not fade in, and that is deliberate.
-   *
-   * The panel filters through it, so a scrim animating from clear to a quarter black is a scrim
-   * animating the panel: the glass samples the undimmed page on the first frame and reads light,
-   * then darkens as the veil arrives under it. The veil is context and the panel is the subject,
-   * so the veil is simply there and the panel is what moves. Leaving it still fades, because by
-   * then the panel is going too and the two read as one thing.
-   */
+  // The scrim does not fade in, and that is deliberate.
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   return portal(
     <div

@@ -1,10 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * The panel padding, and the distance a submenu has to clear to sit beside its parent rather than
- * on it: Zag anchors a submenu to the trigger row, and the row is inset by exactly this much.
- * One number, because two drift the moment either is retuned.
- */
+// The panel padding, and the distance a submenu has to clear to sit beside its parent rather than
+// on it: Zag anchors a submenu to the trigger row, and the row is inset by exactly this much.
 export const panelPad = 5;
 
 export const styles = stylex.create({

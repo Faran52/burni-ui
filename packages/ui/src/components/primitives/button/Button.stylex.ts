@@ -13,15 +13,7 @@ export const styles = stylex.create({
     fontWeight: 500,
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
-    /*
-     * The two ramp stops by name, not `background`. `background-image` has an animation type of
-     * discrete, so a gradient named through the shorthand swaps at the halfway point instead of
-     * fading, which is what made hover snap. The stops are registered `<color>`s, which is the
-     * whole reason they are registered, and the gradient re-resolves every frame as they move.
-     *
-     * Written out rather than read off the vars object: `transition-property` takes a property
-     * name, and the vars object gives back a `var()` reference to its value.
-     */
+    // The two ramp stops by name, not `background`.
     transitionProperty: '--lnt-lit, --lnt-shade, background-color, box-shadow, color, translate',
 
     // Positional, against the list above. Everything hover touches shares one clock so the wash,

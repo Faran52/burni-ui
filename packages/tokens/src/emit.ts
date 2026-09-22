@@ -1,12 +1,4 @@
-/*
- * Emits `dist/tokens.css` from the typed source.
- *
- * The one thing this file decides that the sources do not: the kit emits NO `corner-shape`. The
- * corner is a circular arc, `superellipse(1)` is exactly what `border-radius` already draws, and
- * the property is Chromium-only, so leaving it out is what makes a corner in Safari and Firefox
- * identical to one in Chrome rather than an approximation. A consumer who wants the squircle adds
- * one declaration of their own.
- */
+// Emits `dist/tokens.css` from the typed source.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
@@ -28,11 +20,8 @@ const block = (entries: Readonly<Record<string, string>>): string => {
     .join('\n');
 };
 
-/*
- * The flat tier redefines the role rather than every component redefining itself, so nothing
- * downstream needs to know which surface it is on. This is the single biggest reason the kit
- * cannot be authored in an atomic engine: it is a descendant selector by construction.
- */
+// The flat tier redefines the role rather than every component redefining itself, so nothing
+// downstream needs to know which surface it is on.
 const FLAT = `
 [data-material="flat"] {
   --sink: var(--recess);

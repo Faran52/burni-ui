@@ -17,17 +17,7 @@ export const fonts = {
   'font-mono': '"Geist Mono Variable", ui-monospace, "SF Mono", menlo, consolas, monospace',
 } as const;
 
-/*
- * Radius, read against a CIRCULAR corner, which is what the kit draws.
- *
- * These were briefly multiplied by 1.3 to compensate for a `corner-shape: superellipse(2.6)`
- * that was too square. Both are gone together. A compensating multiplier is a smell: it means the
- * thing being compensated for is wrong, and it makes the small end of the scale wrong everywhere
- * it is used honestly.
- *
- * Named for what a thing is rather than for a size, and nested corners are concentric:
- * inner = outer - padding.
- */
+// Radius, read against a CIRCULAR corner, which is what the kit draws.
 export const radius = {
   'radius-xs': '4px', /* small marks: checkboxes, tags */
   'radius-sm': '5px', /* a control inside another control: a menu row in its panel */
@@ -36,11 +26,7 @@ export const radius = {
   'radius-xl': '11px', /* the window frame, and a panel holding rows at radius-sm */
 } as const;
 
-/*
- * The material. Frost scales with the thickness of the glass, so a component overrides these
- * locally rather than sharing one value: a dialog is a slab at 40, a card is a sheet at 22, a
- * slider thumb is a lens at 1.
- */
+// The material.
 export const material = {
   'glass-blur': '40px',
   'glass-sat': '200%',
@@ -48,36 +34,15 @@ export const material = {
   /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
   'card-blur': '22px',
   'card-frost': '52%',
-  /*
-   * The scrim behind a dialog, and the number that decides whether the dialog reads as glass.
-   *
-   * A panel's `backdrop-filter` samples everything painted below it, and this is painted below
-   * it, so the glass is filtering the scrim rather than the page. Saturation multiplies chroma,
-   * and past about a third of black there is no chroma left to multiply: the panel goes on
-   * saturating hard and produces grey, which is the "it looks like a flat slab" complaint.
-   *
-   * No blur on it either. The panel already blurs 40px, and a scrim that blurs first means the
-   * backdrop is smeared twice and the shapes behind the glass stop being shapes.
-   */
+  // The scrim behind a dialog, and the number that decides whether the dialog reads as glass.
   'scrim': 'rgb(0 0 0 / .24)',
-  /*
-   * A button is the thickest small thing in the kit and the one you look straight at, so its
-   * glass is denser and darker than a sheet: more tint, less blur, less saturation. Frost scales
-   * with thickness and a control is not a slab, so 10 rather than the card's 22.
-   */
+  // A button is the thickest small thing in the kit and the one you look straight at, so its glass
+  // is denser and darker than a sheet: more tint, less blur, less saturation.
   'button-blur': '10px',
   'button-frost': '78%',
 } as const;
 
-/*
- * A lit top edge and a shaded bottom are the two ends of one bevel, not a ring. An evenly bright
- * border reads as a sticker outline the moment the fill goes translucent, so the rim runs 180deg
- * with its stops in pixels at the top: a 44px titlebar and a 400px dialog get the same bevel
- * rather than one getting a highlight ten times the depth of the other.
- *
- * Tokens rather than constants inside the components, because a raised control and a glass panel
- * should retune together, and because a role is the unit a consumer can override.
- */
+// A lit top edge and a shaded bottom are the two ends of one bevel, not a ring.
 export const elevation = {
   'shadow-raised':
     'inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -1px 0 rgb(0 0 0 / .24), '

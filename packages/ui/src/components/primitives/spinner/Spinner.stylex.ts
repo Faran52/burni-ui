@@ -5,11 +5,8 @@ const turn = stylex.keyframes({
 });
 
 export const styles = stylex.create({
-  /*
-   * The size reads a variable with its own fallback, so a Spinner given no size follows whatever
-   * control it is inside. Button sets the variable; an explicit `size` sets it here and wins,
-   * which is the way round the old descendant rule had backwards.
-   */
+  // The size reads a variable with its own fallback, so a Spinner given no size follows whatever
+  // control it is inside.
   root: {
     'position': 'relative',
     'display': 'inline-block',

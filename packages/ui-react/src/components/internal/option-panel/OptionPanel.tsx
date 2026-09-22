@@ -22,12 +22,7 @@ import type {
   Ref,
 } from 'react';
 
-/**
- * The slice of a select or combobox api this needs, so one panel serves both machines.
- *
- * Structural rather than a union of the two: the getters agree on shape, and naming either
- * machine here would make the internal depend on which composite rendered it.
- */
+// The slice of a select or combobox api this needs, so one panel serves both machines.
 export interface OptionPanelApi {
   readonly getPositionerProps: () => PropTypes['element'];
   readonly getContentProps: () => PropTypes['element'];
@@ -48,13 +43,6 @@ export interface OptionPanelProps {
   readonly children?: ReactNode | undefined;
 }
 
-/**
- * The listbox both Select and Autocomplete drop onto the page.
- *
- * One element, not a wrapper plus a list: Zag puts `hidden` and `data-side` on whatever takes
- * `getContentProps`, so a decorative wrapper around it is a panel that never hides, and the glass
- * stays floating over the page after the list has gone.
- */
 export const OptionPanel: FC<OptionPanelProps> = ({
   api,
   options,

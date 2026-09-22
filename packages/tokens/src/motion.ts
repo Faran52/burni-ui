@@ -1,13 +1,4 @@
-/*
- * The motion vocabulary, stated once.
- *
- * This file exists because `ai-manager` states these numbers twice, in `ui/constants.ts` and again
- * in `styles/tokens.css`, which DESIGNv2 flags as "one fact written twice". The springs are
- * consumed by JavaScript and the two durations by CSS, and both come from here.
- *
- * `visualDuration` is the perceptual duration, the same parameter SwiftUI's named springs use, not
- * the settling time. That distinction is what lets a spring be specified by feel.
- */
+// The motion vocabulary, stated once.
 
 export interface Spring {
   readonly type: 'spring';
@@ -21,10 +12,8 @@ export interface Tween {
 
 export type SpringName = keyof typeof springs;
 
-/*
- * Asymmetric on purpose: the hand causes the grab so it is immediate, and the system settles the
- * release so it lingers. One gesture, two halves.
- */
+// Asymmetric on purpose: the hand causes the grab so it is immediate, and the system settles the
+// release so it lingers.
 export const grab: Spring = {
   type: 'spring',
   visualDuration: 0.18,
@@ -36,11 +25,7 @@ export const release: Spring = {
   bounce: 0.12,
 };
 
-/*
- * bounce 0. A panel that overshoots its own height shows a strip of what is behind it and then
- * takes it back, which is the component admitting it did not know its own size. Everything else
- * a hand touches bounces; this does not, because nothing here is being thrown.
- */
+// bounce 0.
 export const collapse: Spring = {
   type: 'spring',
   visualDuration: 0.3,
@@ -54,11 +39,7 @@ export const popover: Spring = {
   bounce: 0.06,
 };
 
-/*
- * Opening is a spring and closing is a tween, throughout. Opening is caused by a hand and should
- * settle; closing is the system tidying up, and a surface that springs shut overshoots into
- * nothing and reads as a flinch.
- */
+// Opening is a spring and closing is a tween, throughout.
 export const dismiss: Tween = { duration: 0.12 };
 
 /* No bounce: an element overshooting its slot crosses whatever it is trading places with, and the
@@ -75,11 +56,8 @@ export const rise: Spring = {
   visualDuration: 0.42,
   bounce: 0.12,
 };
-/*
- * Closing is a tween, because a surface that springs shut overshoots into nothing and reads as a
- * flinch. It is not as short as it was: 0.18 against a 0.42 entrance is under half the weight,
- * and a toast that arrives unhurried and then vanishes reads as a glitch rather than as leaving.
- */
+// Closing is a tween, because a surface that springs shut overshoots into nothing and reads as a
+// flinch.
 export const leave: Tween = { duration: 0.3 };
 
 /* A chart may never overshoot, so a fill is a tween. Dialled in by feel at 1000ms: the complaint

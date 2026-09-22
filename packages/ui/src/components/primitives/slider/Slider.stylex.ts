@@ -3,12 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 // On the root, so the thumb can see that the hand is holding it.
 export const draggingMarker = stylex.defineMarker();
 
-/**
- * Registered, not merely declared. An unregistered custom property is an untyped token with
- * nothing to interpolate between, so the fill jumped straight back to opaque and the glass in
- * the thumb never appeared at all: the filter was mounted the whole time with nothing to show
- * through it.
- */
+// Registered, not merely declared.
 export const vars = stylex.defineVars({
   '--lnt-thumb-alpha': stylex.types.number(1),
 });
@@ -53,17 +48,13 @@ export const styles = stylex.create({
     backgroundColor: 'var(--primary)',
     borderRadius: '999px',
   },
-  /**
-   * A lens at 1px: 7px of frost erased a 6px track completely. The alpha rides a custom property
-   * rather than the colour, because an inline colour beats every rule and the flat tier has to be
-   * able to say the thumb is opaque.
-   */
+  // A lens at 1px: 7px of frost erased a 6px track completely.
   thumb: {
     position: 'absolute',
     width: '28px',
     height: '18px',
     overflow: 'hidden',
-    /*
+    /**
      * The alpha is the whole effect, and CSS owns it: the filter stays mounted for the entire
      * gesture and only the fill thins, because `backdrop-filter` forces a full re-composite per
      * frame and a drag needs those frames for the pointer.

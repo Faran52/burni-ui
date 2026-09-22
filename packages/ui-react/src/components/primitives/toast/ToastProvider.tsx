@@ -63,12 +63,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'to
     });
   }, []);
 
-  /*
-   * No timer here. The provider owns the list and the row owns how a toast leaves, and a toast
-   * that expired used to be dropped from state directly: React unmounted the row, so the exit
-   * never ran and only the close button was ever animated. One exit path, and the duration
-   * travels with the toast to the row that has to honour it.
-   */
+  // No timer here.
   const push = useCallback((request: ToastRequest) => {
     const id = nextIdRef.current;
 

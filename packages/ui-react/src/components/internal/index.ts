@@ -1,10 +1,4 @@
-/*
- * Not public. The shared pieces several components draw the same way.
- *
- * The style objects these used to carry live in `@linteljs/ui` now, so this is only the internal
- * components: the icon, the row that Menu, Select and Autocomplete all draw, and the panel that
- * holds those rows for the two machine-backed lists.
- */
+// Not public.
 
 export {
   type IconProps,

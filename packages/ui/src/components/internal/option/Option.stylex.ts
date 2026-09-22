@@ -1,10 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * The row Menu, Select and Autocomplete all draw. One highlight, whichever device moved last:
- * pointer and keyboard write the same `data-highlighted`, so there is never a row the keyboard
- * thinks is current and a different one under the mouse.
- */
+// The row Menu, Select and Autocomplete all draw.
 const LIT = ':is(:hover, [data-highlighted])';
 
 // On the row, so the detail and the state mark can see which row they are in.
@@ -65,12 +61,7 @@ export const styles = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
-  /*
-   * Always present and always reserving its width, so choosing does not shift the label.
-   *
-   * Two attributes because two machines disagree: a listbox row reports `aria-selected` and a menu
-   * row reports `aria-checked`, and this component draws the tick for both.
-   */
+  // Always present and always reserving its width, so choosing does not shift the label.
   state: {
     display: 'flex',
     flex: 'none',

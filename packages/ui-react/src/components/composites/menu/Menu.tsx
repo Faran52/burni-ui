@@ -29,11 +29,7 @@ export interface MenuItem {
   readonly disabled?: boolean | undefined;
   // Starts a new group. The label prints above the first item that carries it.
   readonly group?: string | undefined;
-  /**
-   * Pass it and the row is a state rather than a command. Exclusive makes it a radio, which closes
-   * the menu on choosing; a plain checkbox leaves it open, because a filter list is read as a set
-   * and ticking one entry does not mean you are finished.
-   */
+  // Pass it and the row is a state rather than a command.
   readonly checked?: boolean | undefined;
   readonly exclusive?: boolean | undefined;
   // A submenu. The row becomes its trigger and stays lit while the child is showing.

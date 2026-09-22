@@ -14,13 +14,7 @@ export type PassthroughProps = Partial<Record<PassthroughKey, PassthroughValue>>
   readonly id?: string | undefined;
 };
 
-/**
- * The composition escape hatch, and the only one that works.
- *
- * A className handed to a child cannot override that child own atomic classes: which rule wins is
- * decided by stylesheet order, not by the order of names in the attribute. Passing the style
- * object lets the child merge it inside its own `stylex.props()` call, where last wins.
- */
+// The composition escape hatch, and the only one that works.
 export type StyleProp = StyleXStyles;
 
 // Copied from the `stylex.props` declaration. Wider than StyleProp, which as the public escape

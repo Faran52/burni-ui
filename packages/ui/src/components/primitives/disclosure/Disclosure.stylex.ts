@@ -6,12 +6,8 @@ export const rootMarker = stylex.defineMarker();
 export const styles = stylex.create({
   root: {
     display: 'grid',
-    /**
-     * The separator belongs to the lower of two stacked instances, and only that instance can see
-     * the pair. `[class]` is there because the API wants a selector; the marker is what narrows it
-     * to a Disclosure. Note this is the general sibling combinator, so an instance separated from
-     * the one above it by other content still takes the rule.
-     */
+    // The separator belongs to the lower of two stacked instances, and only that instance can see
+    // the pair.
     boxShadow: {
       default: null,
       [stylex.when.siblingBefore('[class]', rootMarker)]: 'inset 0 1px 0 var(--hair)',

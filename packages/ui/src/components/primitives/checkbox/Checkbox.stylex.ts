@@ -51,13 +51,8 @@ export const styles = stylex.create({
     'height': 'var(--lnt-check-size, 16px)',
     'marginBlockStart': '1px',
     'backgroundColor': 'var(--sink)',
-    /*
-     * Declared here rather than only when ticked, and transparent until then: the registered
-     * stops start at `#0000`. `background-image` animates discretely, so a box that gains its
-     * gradient on being ticked swaps to it at the halfway point, while a box that always has one
-     * and moves its two stops fades. Same reason the stops are named in the transition below and
-     * `background` is not.
-     */
+    // Declared here rather than only when ticked, and transparent until then: the registered stops
+    // start at `#0000`.
     'backgroundImage': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     'borderRadius': 'var(--radius-xs)',
     'boxShadow': 'var(--lnt-checkbox-box-shadow, var(--sink-edge))',
@@ -114,27 +109,16 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     color: 'var(--faint)',
   },
-  /*
-   * The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed
-   * to it rather than a rule written about its insides. They are two shapes because they are two
-   * states: the tick is stroked and draws itself on, the dash is filled and widens from nothing.
-   */
+  // The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed to
+  // it rather than a rule written about its insides.
   markTick: {
     fill: 'none',
     stroke: 'currentColor',
     strokeWidth: 2.4,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
-    /*
-     * The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
-     * drawn and these numbers cannot be a guess at its real length, which is what they were.
-     *
-     * A dash of 1 and a gap of 2, not a bare 1. A bare 1 is dash 1 gap 1, and hiding it puts the
-     * end of the path exactly on a dash boundary: the spec renders a zero-length dash under a
-     * round linecap as a full circle, so unchecking left a dot behind. A gap wider than the path
-     * has no boundary to land on, and a dash of exactly 1 keeps the draw spanning the whole
-     * transition rather than finishing early.
-     */
+    // The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
+    // drawn and these numbers cannot be a guess at its real length, which is what they were.
     strokeDasharray: '1 2',
     strokeDashoffset: 'var(--lnt-check-dash-offset, 1)',
     transition: {

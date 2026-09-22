@@ -14,11 +14,7 @@ export const styles = stylex.create({
     paddingLeft: '16px',
     backgroundColor: 'var(--scrim)',
   },
-  /*
-   * Composed after the shared surface, which carries the keyframes and the popover clock. Only
-   * the clock changes: a dialog arrives on `rise` and leaves on `leave`, which is what the motion
-   * table gives it, and at popover speed it snapped in and out like something much smaller.
-   */
+  // Composed after the shared surface, which carries the keyframes and the popover clock.
   arriving: {
     animationDuration: 'var(--motion-rise)',
     animationTimingFunction: 'var(--motion-rise-ease)',

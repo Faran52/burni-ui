@@ -9,14 +9,8 @@ export interface Presence {
   readonly setNode: (node: HTMLElement | null) => void;
 }
 
-/**
- * Holds a surface in the DOM long enough for it to leave.
- *
- * None of the machines the kit uses depends on `@zag-js/presence`: menu, select, combobox and
- * dialog all write `hidden` the instant they close, and `display: none` takes the element out
- * before an exit could run. The presence machine is the documented answer, and it completes on
- * `animationend`, which is why every exit here is a CSS animation and not a spring.
- */
+// None of menu, select, combobox or dialog depends on presence: they write `hidden` the instant
+// they close, which takes the element out before an exit could run.
 export const usePresence = (present: boolean): Presence => {
   const service = useMachine(presence.machine, { present });
   const api = presence.connect(service, normalizeProps);

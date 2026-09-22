@@ -1,11 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * A component resets its own element. Relying on a page-level reset is how a component ends up
- * correct only where it was first drawn, which was the most repeated failure while the mocks were
- * being built. The focus ring is here for the same reason: a role is a promise, and every control
- * in the kit owes the keyboard the same one.
- */
+// A component resets its own element.
 export const reset = stylex.create({
   bareButton: {
     padding: 0,

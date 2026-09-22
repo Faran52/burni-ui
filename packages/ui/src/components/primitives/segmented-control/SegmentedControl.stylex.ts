@@ -46,11 +46,8 @@ export const styles = stylex.create({
   optionStillFlat: {
     boxShadow: 'none',
   },
-  /*
-   * Placed by the machine, which measures the checked item and writes `--left` and `--width` onto
-   * this element along with the transition it drives them with. The two custom properties below
-   * are the knobs it reads; everything else here is the thumb's own paint.
-   */
+  // Placed by the machine, which measures the checked item and writes `--left` and `--width` onto
+  // this element along with the transition it drives them with.
   thumb: {
     '--transition-duration': 'var(--motion-fast)',
     '--transition-timing-function': 'var(--motion-ease)',

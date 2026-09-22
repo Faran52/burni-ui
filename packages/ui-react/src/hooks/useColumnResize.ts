@@ -17,18 +17,7 @@ const MIN_WIDTH_PX = 48;
 // them was a setState in the consumer.
 const REPORT_MS = 16;
 
-/**
- * Pointer-driven column resize.
- *
- * The width is written to the caller through `onResize` and comes back as `Column.width`, the same
- * shape sorting already has: the table reports the gesture, the caller owns the state. The handle
- * measures the header cell it sits in rather than tracking a delta from the pointer, because a
- * delta drifts the moment the table reflows mid-drag.
- *
- * Pointer capture rather than window listeners: capture retargets every later event to the handle,
- * so the drag survives the pointer outrunning a 9px target without anything to unsubscribe. The
- * listener form leaked all three handlers whenever the table unmounted mid-drag.
- */
+// Pointer-driven column resize.
 export const useColumnResize = (
   onResize: ((key: string, width: number) => void)
     | undefined,

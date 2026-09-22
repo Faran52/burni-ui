@@ -1,24 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 
-/**
- * Carried by a data row only. TableBody returns the loading and empty placeholders from their own
- * branches, so they never get this and the `:not(:has(...))` guard the CSS needed disappears with
- * the selector: a row that must not highlight is a row that was never marked.
- */
 export const rowMarker = stylex.defineMarker();
 
-/**
- * Carried by the scroll container, which is where the scroll handler writes `data-scrolled`.
- * Reading it from the cells keeps scroll position out of React state: a scroll frame toggles one
- * attribute, and nothing re-renders.
- */
+// Carried by the scroll container, which is where the scroll handler writes `data-scrolled`.
 export const scrollMarker = stylex.defineMarker();
 
-/**
- * A `<tr>` has no animatable height, so one registered number is sprung on the row and the cell
- * box, its padding and its rule are all derived from it. Registered rather than merely declared,
- * because an unregistered property has no type to interpolate through and the row would snap.
- */
+// A `<tr>` has no animatable height, so one registered number is sprung on the row and the cell
+// box, its padding and its rule are all derived from it.
 export const vars = stylex.defineVars({
   '--lnt-row-open': stylex.types.number(1),
 });
@@ -183,12 +171,7 @@ export const styles = stylex.create({
     paddingBlock: '9px',
     paddingInline: '10px',
     verticalAlign: 'middle',
-    /*
-     * Stated, never `normal`. A normal line box is sized by whatever font happens to land in the
-     * cell, so a mono figure, a sans label and a status mark each give the row a different
-     * height and a table of identical rows measures 33, 34 and 35. It is also what makes the
-     * child row exact: its box is `1lh`, which is only a known number once this one is.
-     */
+    // Stated, never `normal`.
     lineHeight: '16px',
     color: 'var(--foreground-2)',
     borderBlockEndWidth: '1px',
@@ -219,11 +202,6 @@ export const styles = stylex.create({
       [stylex.when.ancestor(':hover', rowMarker)]: 'var(--radius-md)',
     },
   },
-  /**
-   * Nested rows. Children are siblings, so opening a row is showing the rows that name it, and
-   * each derives its whole box from one number: at 0 the padding, the rule and the cell height are
-   * all zero, which is a row that is correct with no script mounted and collapsed either way.
-   */
   childCell: {
     paddingBlock: `calc(9px * ${vars['--lnt-row-open']})`,
     borderBlockEndWidth: `calc(1px * ${vars['--lnt-row-open']})`,
@@ -275,8 +253,6 @@ export const styles = stylex.create({
   twistyLeaf: {
     visibility: 'hidden',
   },
-  // Column resize. The bar is the affordance, so it appears on hover, on focus and while the
-  // column is being dragged, and never otherwise.
   resize: {
     'position': 'absolute',
     'insetBlock': 0,

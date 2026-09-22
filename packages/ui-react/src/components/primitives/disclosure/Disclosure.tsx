@@ -62,11 +62,6 @@ export const Disclosure: FC<DisclosureProps> = ({
   });
   const api = collapsible.connect(service, normalizeProps);
 
-  /*
-   * The machine owns the state and the semantics; the spring is still ours. Its exit tracker asks
-   * the content for an `animationName` and, finding none, ends the exit on the same frame, so
-   * `visible` is never the thing to hang a JS collapse on. `api.open` is.
-   */
   useEffect(() => {
     if (panelRef.current === null) {
       return;

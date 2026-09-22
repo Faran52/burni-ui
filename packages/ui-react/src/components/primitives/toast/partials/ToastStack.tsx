@@ -50,11 +50,7 @@ const TONE_ICON = {
   error: styles.iconToneError,
 };
 
-/**
- * Six positions, two axes: which edge, which inline side. Left for TypeScript to infer rather
- * than annotated as Record<ToastPosition, ...>: StyleX gives styles.top and styles.bottom
- * distinct structural types, so a shared annotation would reject half the table.
- */
+// Six positions, two axes: which edge, which inline side.
 const POSITION_EDGE = {
   'top-start': styles.top,
   'top-center': styles.top,
@@ -84,25 +80,16 @@ export const ToastStack: FC<ToastStackProps> = ({
 
   const stackRef = useRef<HTMLDivElement>(null);
 
-  /*
+  /**
    * The gap a dismissed toast leaves is closed by FLIP, not by a jump, and an arriving one pushes
-   * the rest along the same way. A stack that reflows instantly claims the toast went somewhere.
-   */
-  /*
-   * A layout effect, not an effect. `useEffect` runs after the browser has painted, so the row is
-   * drawn once at its new position before the inverse transform lands and then jumps back to
-   * animate from it. That one frame is the stutter. FLIP has to measure and invert between the
-   * commit and the paint, which is the whole reason this hook exists.
+   * the rest along the same way.
+   * A layout effect, not an effect.
    */
   useLayoutEffect(() => {
     flipRows(stackRef.current);
   }, [toasts]);
 
-  /*
-   * Newest nearest the edge, so the older ones are pushed away from it. Anchored at the bottom
-   * the list already reads that way; anchored at the top it has to be turned around, or a new
-   * toast appears below everything that is already there and nothing moves.
-   */
+  // Newest nearest the edge, so the older ones are pushed away from it.
   const ordered = position.startsWith('top') ? [...toasts].reverse() : toasts;
 
   return (

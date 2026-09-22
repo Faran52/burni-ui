@@ -1,12 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  /*
-   * One direction for both edges. The newest toast is the one nearest the edge the stack is
-   * anchored to, and which end of the list that is comes from the list, not from reversing the
-   * column: a reversed column paints in the opposite order to the DOM, so a screen reader reads
-   * the stack backwards.
-   */
+  // One direction for both edges.
   stack: {
     position: 'fixed',
     zIndex: 70,

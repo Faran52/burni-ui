@@ -43,12 +43,8 @@ export const SegmentedControl = <T extends string>({
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 
-  /*
-   * The machine owns the whole radio-group contract: roving focus, arrow wrapping, Home and End,
-   * logical direction in RTL, and the indicator rect. It measures the checked item and publishes
-   * `--left` and `--width`, so the thumb travels on a CSS transition and sits in the right place
-   * with no script mounted, which a measured-and-sprung thumb never could.
-   */
+  // The machine owns the whole radio-group contract: roving focus, arrow wrapping, Home and End,
+  // logical direction in RTL, and the indicator rect.
   const service = useMachine(radio.machine, {
     id,
     value,

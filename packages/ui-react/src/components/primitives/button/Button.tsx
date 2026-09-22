@@ -36,9 +36,9 @@ export interface ButtonProps extends PassthroughProps {
   readonly onClick?: (() => void)
     | undefined;
   /**
-   * The one escape from the no-spreading rule, and it is narrow on purpose: a Zag machine hands
-   * its trigger props to the control itself, and a wrapper around a button is two focusables and
-   * a click that toggles twice.
+   * The one escape from the no-spreading rule, and it is narrow on purpose: a Zag machine hands its
+   * trigger props to the control itself, and a wrapper around a button is two focusables and a
+   * click that toggles twice.
    */
   readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
   readonly className?: string | undefined;

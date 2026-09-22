@@ -59,11 +59,7 @@ export interface TableProps<Row> extends PassthroughProps {
   // Omit it and no head is a button.
   readonly onSort?: ((key: string) => void)
     | undefined;
-  /**
-   * Pass it and rows nest. Children are drawn as siblings one level deeper, which is what keeps
-   * every level on the same column grid: a nested table has its own widths and lines up with
-   * nothing.
-   */
+  // Pass it and rows nest.
   readonly getChildren?: ((row: Row) => readonly Row[] | undefined)
     | undefined;
   // Controlled, like everything else here. Absent means every row is collapsed.
@@ -73,11 +69,8 @@ export interface TableProps<Row> extends PassthroughProps {
   // Names the twisty, so a screen reader hears which row it opens rather than "expand".
   readonly expandLabel?: ((row: Row) => string)
     | undefined;
-  /**
-   * Reports the dragged width; the caller feeds it back as `Column.width`, the same shape sorting
-   * has. Needs `layout: 'fixed'`, because `table-layout: auto` rescales every declared width and
-   * silently undoes the drag.
-   */
+  // Reports the dragged width; the caller feeds it back as `Column.width`, the same shape sorting
+  // has.
   readonly onColumnResize?: ((key: string, width: number) => void)
     | undefined;
   readonly resizeLabel?: ((column: Column<Row>) => string)
@@ -91,11 +84,6 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly empty?: ReactNode | undefined;
   readonly layout?: 'auto' | 'fixed' | undefined;
   readonly maxHeight?: string | undefined;
-  /**
-   * A slot. The rule and the spacing are the table's; what goes in it is Pagination, which owns
-   * the page, the page size and the range those two produce. A table holding any of them would
-   * hold half a calculation whose other half lives in the control.
-   */
   readonly footer?: ReactNode | undefined;
   readonly className?: string | undefined;
 }
@@ -158,12 +146,8 @@ export const Table = <Row,>({
     end,
   } = useColumnResize(onColumnResize);
 
-  /*
-   * A layout effect, not an effect. `useEffect` runs after the browser has painted, so the row is
-   * drawn once at its new position before the inverse transform lands and then jumps back to
-   * animate from it. That one frame is the stutter. FLIP has to measure and invert between the
-   * commit and the paint, which is the whole reason this hook exists.
-   */
+  // A layout effect: `useEffect` runs after paint, so the row is drawn once at its destination
+  // before the inverse transform lands and then jumps back. That one frame is the stutter.
   useLayoutEffect(() => {
     const before = previousRef.current;
 

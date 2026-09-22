@@ -1,11 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  /**
-   * A sheet of frost, not the slab a dialog gets: 22px at 62%, because a form on full vibrancy is
-   * mud. min-width is explicit because a grid item defaults to min-width:auto and refuses to be
-   * narrower than its content, so a card holding a wide table grows out of its own column.
-   */
+  // A sheet of frost, not the slab a dialog gets: 22px at 62%, because a form on full vibrancy is
+  // mud.
   root: {
     position: 'relative',
     minWidth: 0,

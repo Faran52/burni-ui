@@ -35,14 +35,11 @@ const REST_THRESHOLD_PX = 0.5;
 // A computed custom property is a number and maybe a unit: `1`, `0`, `20px`.
 const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 
-/*
- * macOS grows the thing under the finger and stretches it along the drag axis. It does not grow
- * upright and it does not gain a halo: a halo reads as a glow, which is a web effect rather than
- * a material. The alpha rides a custom property rather than the colour, because an inline colour
- * beats every rule and the flat tier has to be able to say the thumb is opaque.
+/**
+ * macOS grows the thing under the finger and stretches it along the drag axis.
+ * Size only. The fill alpha rides `data-dragging` in the stylesheet, so the thumb is correct
+ * with no script mounted and the glass does not depend on this having run.
  */
-// Size only. The fill alpha rides `data-dragging` in the stylesheet, so the thumb is correct
-// with no script mounted and the glass does not depend on this having run.
 const LENS_REST = {
   width: '28px',
   height: '18px',
@@ -126,10 +123,10 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
   interrupted?.stop();
 
   const dim: Dimension = axis === 'inline' ? 'width' : 'height';
-  /*
+  /**
    * An opening panel starts at nothing unless it is catching one that was already leaving, and
-   * measuring for that start is what does not work: the markup carries the resting state, so by
-   * the time an effect runs the panel is already at the height it is supposed to arrive at.
+   * measuring for that start is what does not work: the markup carries the resting state, so by the
+   * time an effect runs the panel is already at the height it is supposed to arrive at.
    */
   const from = open && interrupted === undefined
     ? 0
@@ -163,12 +160,8 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
   void settleWhenDone(panel, anim, open, dim);
 };
 
-/*
- * `offsetTop`, not the bounding rect. A rect includes transforms, so recording one mid-flight
- * stores where a row is being painted rather than where it belongs, and the next pass measures
- * its delta against that. In a toast stack something is almost always mid-flight, which is what
- * made the push read as a stutter instead of a slide.
- */
+// `offsetTop`, not a bounding rect: a rect includes transforms, so mid-flight it records where
+// a row is being painted rather than where it belongs.
 const record = (container: HTMLElement): void => {
   const before = new Map<Element, number>();
 
@@ -203,13 +196,8 @@ export const flipRows = (container: HTMLElement | null): void => {
     const dy = was === undefined ? 0 : was - (child as HTMLElement).offsetTop;
 
     if (dy !== 0) {
-      /*
-       * `y`, not `transform`. Motion composes a transform string every frame out of its own
-       * `x`/`y`/`scale` state, so an animation of the raw property and an animation of an axis
-       * are two writers on one style: a toast that arrived on `y` keeps being rewritten to
-       * `translateY(0px)` and the offset this puts there never survives a frame. Same channel,
-       * and they compose.
-       */
+      // `y`, not `transform`: Motion composes its own transform string every frame out of x/y,
+      // so writing the raw property is a second writer on one style and it loses.
       animate(child as HTMLElement, { y: [dy, 0] }, REORDER);
     }
   }
@@ -240,11 +228,6 @@ export const fillBars = (list: HTMLElement): void => {
   });
 };
 
-/**
- * Handed back to the stylesheet once it lands, so a later render is not fighting an inline value
- * that outlived the animation which wrote it. A stopped animation rejects, and the winner clears
- * the property itself, so there is nothing to do on that path.
- */
 const release = async (element: HTMLElement, property: string, anim: Running): Promise<void> => {
   try {
     await anim.finished;
@@ -256,16 +239,8 @@ const release = async (element: HTMLElement, property: string, anim: Running): P
   element.style.removeProperty(property);
 };
 
-/**
- * Ask CSS for both ends, then travel between them.
- *
- * React has already applied the new state by the time an effect runs, so reading the element
- * gives the target twice and there is nothing left to animate. Both ends are measured instead:
- * the attribute is flipped back to read where the element was, forward to read where it is going,
- * and the start pinned inline for the spring to leave from. The numbers stay in the stylesheet,
- * which is the point. CSS owns every resting state and this only animates between them, so an
- * element is correct before any of this runs and after it is skipped.
- */
+// Both ends are read off the stylesheet by flipping the attribute, because React has already
+// applied the new state by the time an effect runs and the element reports the target twice.
 export const travel = (element: HTMLElement, {
   reference,
   attribute,
@@ -295,12 +270,8 @@ export const travel = (element: HTMLElement, {
     return;
   }
 
-  /*
-   * The number is sprung and the property written on each frame, rather than handing the property
-   * to `animate` directly. That looks like it works and does nothing at all: no animation is
-   * created, and the pinned start value is left behind, so the element sits at the end it came
-   * from instead of the one it was going to.
-   */
+  // The number is sprung and written per frame: handing the custom property to `animate` creates
+  // no animation at all and leaves the pinned start value behind.
   const unit = start[2] ?? '';
   const anim = animate(Number(start[1]), Number(landing[1]), {
     ...spring,
@@ -313,7 +284,6 @@ export const travel = (element: HTMLElement, {
   void release(element, property, anim);
 };
 
-// The rail and the fill move together because they are two halves of one bar.
 export const morphThumb = (control: HTMLElement | null, held: boolean): void => {
   if (control === null || prefersReducedMotion()) {
     return;
@@ -332,16 +302,6 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
   });
 };
 
-/**
- * A toast arriving and leaving.
- *
- * The most-watched motion in the kit, so it gets the longest spring, and it leaves on a tween:
- * a surface that springs shut overshoots into nothing and reads as a flinch. `fromEdge` is the
- * distance and the sign, so the same call serves a stack at the top and one at the bottom.
- *
- * Returns how long the exit takes, because the caller has to keep the toast mounted for it and
- * awaiting the animation is not an option: `.finished` never resolves for a transform.
- */
 export const toastIn = (row: HTMLElement | null, fromEdge: number): void => {
   if (row === null || prefersReducedMotion()) {
     return;

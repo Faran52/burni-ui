@@ -22,7 +22,7 @@ const MaterialContext = createContext<MaterialTier>('chrome');
 /**
  * Context rather than `stylex.when.ancestor`, which compiles to a DOM descendant selector: every
  * popup in this kit portals to `document.body` to escape a filtered ancestor, so no tier root is
- * its DOM ancestor. Context follows the React tree and reaches them.
+ * its DOM ancestor.
  */
 export const useMaterialTier = (): MaterialTier => {
   return use(MaterialContext);

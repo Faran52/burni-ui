@@ -17,12 +17,7 @@ interface Walk<Row> {
   readonly expanded: ReadonlySet<string>;
 }
 
-/**
- * Depth-first, into one flat list.
- *
- * Children are siblings in the DOM rather than nested tables, which is what lets one `<tbody>`
- * keep a single column grid: a nested table has its own widths and nothing lines up down the page.
- */
+// Depth-first, into one flat list.
 export const flattenRows = <Row>({
   rows,
   rowKey,

@@ -43,15 +43,12 @@ export interface MenuPanelProps {
   readonly className?: string | undefined;
 }
 
-// A panel renders submenus and a submenu renders a panel, so both halves live here: split across
-// two modules they import each other, and a cycle is a worse answer than one file.
-
-/*
- * No placement and no gutter: `setSubmenuPlacement` spreads its own
- * `{ placement: 'right-start' | 'left-start', gutter: 0 }` after whatever is passed here, so
- * stating either reads as configuration and is not. It does not replace `offset`, and
- * `offset.mainAxis` wins over `gutter` in the popper, so that is where the clearance belongs.
+/**
+ * No placement and no gutter: `setSubmenuPlacement` spreads its own `{ placement: 'right-start' |
+ * 'left-start', gutter: 0 }` after whatever is passed here, so stating either reads as
+ * configuration and is not.
  */
+// Both halves live here: in two modules they would import each other.
 const SUBMENU_POSITIONING = {
   strategy: 'fixed',
   offset: { mainAxis: panelPad },
@@ -61,9 +58,6 @@ const SUBMENU_POSITIONING = {
  * A submenu owns its own machine, which is why it is a component rather than another branch of the
  * panel: one `useMachine` per submenu instance keeps the hook order stable however the item list
  * changes, and React gives each instance its own.
- *
- * The two machines are linked both ways. The parent needs the child to know where to send focus
- * and when to stay open; the child needs the parent to send Escape and left-arrow back up.
  */
 export const MenuBranch: FC<MenuBranchProps> = ({
   parent,
@@ -83,10 +77,10 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     setNode,
   } = usePresence(api.open);
 
-  /*
+  /**
    * Linked off the services rather than the connected apis, because only the services are stable:
    * depending on an api relinks the pair on every render, and the child re-derives a placement it
-   * is already using. `connect` is a pure mapping of a service, so deriving it here costs nothing.
+   * is already using.
    */
   useEffect(() => {
     menu.connect(parentService, normalizeProps).setChild(service);
@@ -131,13 +125,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   );
 };
 
-/**
- * A checkbox row keeps the menu open and a radio row closes it.
- *
- * That asymmetry is why both roles exist in one menu: a filter list is read as a set, so ticking
- * one entry does not mean you are finished, while choosing an order is the end of the interaction
- * and leaving the menu up afterwards is one more thing to dismiss.
- */
+// A checkbox row keeps the menu open and a radio row closes it.
 const rowProps = (api: MenuApi, item: MenuItem): ReturnType<MenuApi['getItemProps']> => {
   if (item.checked === undefined) {
     return api.getItemProps({

@@ -1,11 +1,5 @@
-/**
- * The framework-free half of the kit: every style object, the tokens they read, the helpers that
- * touch the DOM but not a component tree, and the types both halves share.
- *
- * Nothing here imports React, or any other framework, and nothing here should. A binding package
- * like `@linteljs/ui-react` adds markup and a machine adapter on top, and the styles are compiled
- * here once, so no binding needs the StyleX plugin in its own build.
- */
+// The framework-free half of the kit: every style object, the tokens they read, the helpers that
+// touch the DOM but not a component tree, and the types both halves share.
 
 export {
   openMarker as autocompleteOpenMarker,

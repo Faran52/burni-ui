@@ -32,10 +32,8 @@ export const part = (name: string, ...styles: readonly StyleArg[]): PartProps =>
   };
 };
 
-/*
- * Zag's own spelling, so the kit and the machines write the same DOM: a data attribute is present
- * and empty, an aria attribute is the string "true".
- */
+// Zag's own spelling, so the kit and the machines write the same DOM: a data attribute is present
+// and empty, an aria attribute is the string "true".
 export const dataAttr = (on: boolean | undefined): '' | undefined => {
   return on === true ? '' : undefined;
 };
