@@ -163,6 +163,10 @@ export {
 } from './components/primitives/metric-card/MetricCard.stylex.ts';
 
 export {
+  styles as numberInputStyles,
+} from './components/primitives/number-input/NumberInput.stylex.ts';
+
+export {
   styles as outputBlockStyles,
 } from './components/primitives/output-block/OutputBlock.stylex.ts';
 

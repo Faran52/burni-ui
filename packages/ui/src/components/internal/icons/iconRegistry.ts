@@ -141,6 +141,62 @@ export const iconRegistry = {
       }
     ]
   },
+  eyeOff: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M10.6 5.1A10.8 10.8 0 0 1 12 5c6.3 0 10 7 10 7a18.5 18.5 0 0 1-2.9 3.9M6.6 6.6A18.4 18.4 0 0 0 2 12s3.7 7 10 7a10.7 10.7 0 0 0 4.5-1"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M9.9 9.9a3 3 0 0 0 4.2 4.2"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M3 3l18 18"
+        }
+      }
+    ]
+  },
+  eye: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "cx": "12",
+          "cy": "12",
+          "r": "3"
+        }
+      }
+    ]
+  },
   info: {
     "viewBox": "0 0 24 24",
     "attrs": {
@@ -162,6 +218,40 @@ export const iconRegistry = {
         "tag": "path",
         "attrs": {
           "d": "M12 11v5M12 8h.01"
+        }
+      }
+    ]
+  },
+  minus: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2.5",
+      "strokeLinecap": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M5 12h14"
+        }
+      }
+    ]
+  },
+  plus: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2.5",
+      "strokeLinecap": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M12 5v14M5 12h14"
         }
       }
     ]

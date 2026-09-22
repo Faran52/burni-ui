@@ -164,6 +164,12 @@ export {
 } from './metric-card/MetricCard.tsx';
 
 export {
+  type NumberInputProps,
+  type NumberValue,
+  NumberInput,
+} from './number-input/NumberInput.tsx';
+
+export {
   type OutputBlockProps,
   OutputBlock,
 } from './output-block/OutputBlock.tsx';
