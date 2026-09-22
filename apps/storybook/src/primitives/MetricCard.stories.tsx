@@ -1,6 +1,6 @@
 import { MetricCard } from '@linteljs/ui-react';
 
-import { FolderMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -41,7 +41,7 @@ export const Marked: Story = {
   render: (args) => {
     return (
       <div className="bound">
-        <MetricCard {...args} icon={<FolderMark />} />
+        <MetricCard {...args} icon={<Mark name="folder" />} />
       </div>
     );
   },

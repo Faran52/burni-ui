@@ -2,15 +2,70 @@ import { Menu } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import {
-  FolderMark,
-  MENU_ITEMS,
-  SearchMark,
-} from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
+import type { MenuItem } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
+
+const MENU_ITEMS: readonly MenuItem[] = [
+  {
+    value: 'newest',
+    label: 'Newest first',
+    checked: true,
+    exclusive: true,
+    group: 'Order',
+  },
+  {
+    value: 'oldest',
+    label: 'Oldest first',
+    checked: false,
+    exclusive: true,
+    group: 'Order',
+  },
+  {
+    value: 'errors',
+    label: 'Errors only',
+    checked: true,
+    group: 'Filter',
+  },
+  {
+    value: 'mine',
+    label: 'Mine only',
+    checked: false,
+    group: 'Filter',
+  },
+  {
+    value: 'stale',
+    label: 'Stale only',
+    disabled: true,
+    group: 'Filter',
+  },
+  {
+    value: 'export',
+    label: 'Export',
+    group: 'Actions',
+    items: [
+      {
+        value: 'json',
+        label: 'JSON',
+        hint: '⌘J',
+      },
+      {
+        value: 'csv',
+        label: 'CSV',
+        hint: '⌘E',
+      },
+    ],
+  },
+  {
+    value: 'delete',
+    label: 'Delete all',
+    intent: 'destructive',
+    group: 'Actions',
+  },
+];
 
 const meta = {
   title: 'Composites/Menu',
@@ -89,13 +144,13 @@ export const WithIcons: Story = {
       {
         value: 'find',
         label: 'Find in transcript',
-        icon: <SearchMark />,
+        icon: <Mark name="search" />,
         hint: '⌘F',
       },
       {
         value: 'reveal',
         label: 'Reveal in Finder',
-        icon: <FolderMark />,
+        icon: <Mark name="folder" />,
         hint: '⌘R',
       },
     ],
@@ -229,7 +284,7 @@ export const AlignedToEnd: Story = {
 
 export const IconTrigger: Story = {
   args: {
-    trigger: <SearchMark />,
+    trigger: <Mark name="search" />,
     label: 'Session actions',
     variant: 'ghost',
     size: 'sm',

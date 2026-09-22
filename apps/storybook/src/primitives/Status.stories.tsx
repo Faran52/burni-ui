@@ -1,6 +1,6 @@
 import { Status } from '@linteljs/ui-react';
 
-import { FolderMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -54,7 +54,7 @@ export const Tones: Story = {
 };
 
 export const WithIcon: Story = {
-  args: { icon: <FolderMark /> },
+  args: { icon: <Mark name="folder" /> },
   render: (args) => {
     return (
       <div className="row">

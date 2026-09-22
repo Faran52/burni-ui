@@ -2,7 +2,7 @@ import { Tabs, TabsPanel } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { FolderMark, SearchMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -101,12 +101,12 @@ export const WithIcons: Story = {
       {
         value: 'turns',
         label: 'Turns',
-        icon: <SearchMark />,
+        icon: <Mark name="search" />,
       },
       {
         value: 'files',
         label: 'Files',
-        icon: <FolderMark />,
+        icon: <Mark name="folder" />,
       },
       {
         value: 'cost',
@@ -124,12 +124,12 @@ export const IconOnly: Story = {
       {
         value: 'turns',
         label: 'Turns',
-        icon: <SearchMark />,
+        icon: <Mark name="search" />,
       },
       {
         value: 'files',
         label: 'Files',
-        icon: <FolderMark />,
+        icon: <Mark name="folder" />,
       },
     ],
   },

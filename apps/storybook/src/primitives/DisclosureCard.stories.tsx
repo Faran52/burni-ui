@@ -1,13 +1,7 @@
 import { DisclosureCard, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 
-import {
-  ErrorMark,
-  FileMark,
-  FolderMark,
-  TerminalMark,
-  WarnMark,
-} from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -70,7 +64,7 @@ export const Tones: Story = {
     return (
       <Stack gap="sm" className="bound">
         <DisclosureCard
-          icon={<FileMark />}
+          icon={<Mark name="file" />}
           summary={(
             <>
               Read
@@ -83,7 +77,7 @@ export const Tones: Story = {
           Returned the whole file. Nothing was truncated, so the line count is the file.
         </DisclosureCard>
         <DisclosureCard
-          icon={<TerminalMark />}
+          icon={<Mark name="terminal" />}
           summary={<code>pnpm check</code>}
           meta="41.2s"
         >
@@ -91,7 +85,7 @@ export const Tones: Story = {
         </DisclosureCard>
         <DisclosureCard
           tone="error"
-          icon={<ErrorMark />}
+          icon={<Mark name="error" />}
           summary={(
             <>
               Write
@@ -105,7 +99,7 @@ export const Tones: Story = {
         </DisclosureCard>
         <DisclosureCard
           tone="warn"
-          icon={<WarnMark />}
+          icon={<Mark name="warn" />}
           summary="Index 1,284 sessions"
           meta="44 skipped"
         >
@@ -122,7 +116,7 @@ export const Horizontal: Story = {
 
 export const WithIcon: Story = {
   args: {
-    icon: <FolderMark />,
+    icon: <Mark name="folder" />,
     tone: 'warn',
   },
 };

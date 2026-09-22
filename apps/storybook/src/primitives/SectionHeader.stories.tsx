@@ -1,6 +1,6 @@
 import { Button, SectionHeader } from '@linteljs/ui-react';
 
-import { FolderMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -57,7 +57,7 @@ export const Marked: Story = {
   render: (args) => {
     return (
       <div className="bound">
-        <SectionHeader {...args} icon={<FolderMark />} />
+        <SectionHeader {...args} icon={<Mark name="folder" />} />
       </div>
     );
   },
@@ -70,7 +70,7 @@ export const WithAction: Story = {
       <div className="bound">
         <SectionHeader
           {...args}
-          icon={<FolderMark />}
+          icon={<Mark name="folder" />}
           action={<Button size="sm" variant="ghost">Export</Button>}
         />
       </div>

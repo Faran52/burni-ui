@@ -2,7 +2,7 @@ import { Input, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { SearchMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -110,7 +110,7 @@ export const Sizes: Story = {
 export const Literal: Story = {
   args: {
     literal: true,
-    mark: <SearchMark />,
+    mark: <Mark name="search" />,
   },
 };
 
@@ -164,6 +164,6 @@ export const HiddenLabel: Story = {
     value: '',
     label: 'Search sessions',
     placeholder: 'Search sessions',
-    mark: <SearchMark />,
+    mark: <Mark name="search" />,
   },
 };

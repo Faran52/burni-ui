@@ -1,6 +1,6 @@
 import { Card, Loader } from '@linteljs/ui-react';
 
-import { FolderMark, SearchMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -27,13 +27,13 @@ export default meta;
 export const Playground: Story = {};
 
 export const WithIcon: Story = {
-  args: { icon: <SearchMark /> },
+  args: { icon: <Mark name="search" /> },
 };
 
 export const InACard: Story = {
   args: {
     label: 'Indexing ~/Projects/ai-manager',
-    icon: <FolderMark />,
+    icon: <Mark name="folder" />,
   },
   render: (args) => {
     return (

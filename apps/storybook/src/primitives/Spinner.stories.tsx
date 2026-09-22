@@ -1,6 +1,6 @@
 import { Button, Spinner } from '@linteljs/ui-react';
 
-import { FolderMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -57,7 +57,7 @@ export const Sizes: Story = {
 export const WithGlyph: Story = {
   args: { size: 'xl' },
   render: (args) => {
-    return <Spinner {...args}><FolderMark /></Spinner>;
+    return <Spinner {...args}><Mark name="folder" /></Spinner>;
   },
 };
 

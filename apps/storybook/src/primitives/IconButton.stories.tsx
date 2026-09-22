@@ -2,7 +2,7 @@ import { IconButton } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { SearchMark } from '../fixtures.tsx';
+import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -19,7 +19,7 @@ const meta = {
     size: 'md',
     intent: 'default',
     busy: false,
-    children: <SearchMark />,
+    children: <Mark name="search" />,
     onClick: fn(),
   },
 

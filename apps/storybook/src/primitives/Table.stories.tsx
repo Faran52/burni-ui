@@ -1,6 +1,7 @@
 import {
   Pagination,
   Spinner,
+  Status,
   Table,
 } from '@linteljs/ui-react';
 import {
@@ -10,27 +11,154 @@ import {
   useState,
 } from 'react';
 
-import {
-  COLUMNS,
-  MANY_SESSIONS,
-  SESSIONS,
-} from '../fixtures.tsx';
+import { AGENT_NAMES } from '../constants.ts';
 
 import type {
   Column,
   RowRange,
   SortState,
   TableProps,
+  Tone,
 } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
-import type { Session } from '../fixtures.tsx';
+
+interface Session {
+  readonly id: string;
+  readonly agent: string;
+  readonly turns: number;
+  readonly cost: string;
+  readonly seen: string;
+  readonly state: 'ok' | 'warn' | 'error';
+  readonly children?: readonly Session[] | undefined;
+}
 
 interface TableShellProps {
   readonly table: Omit<TableProps<Session>, 'columns' | 'rows' | 'rowKey'>;
 }
 
 type Story = StoryObj<typeof meta>;
+
+const STATES = ['ok', 'warn', 'error'] as const;
+
+const SESSIONS: readonly Session[] = [
+  {
+    id: 'cc',
+    agent: 'Claude Code',
+    turns: 1284,
+    cost: '$412.90',
+    seen: '2026-09-22',
+    state: 'ok',
+    children: [
+      {
+        id: 'cc-1',
+        agent: 'Refactor the settings panel',
+        turns: 48,
+        cost: '$3.40',
+        seen: '09:14',
+        state: 'ok',
+      },
+      {
+        id: 'cc-2',
+        agent: 'Port the design system',
+        turns: 211,
+        cost: '$18.02',
+        seen: '11:37',
+        state: 'warn',
+      },
+    ],
+  },
+  {
+    id: 'cx',
+    agent: 'Codex',
+    turns: 337,
+    cost: '$88.14',
+    seen: '2026-09-21',
+    state: 'warn',
+  },
+  {
+    id: 'cu',
+    agent: 'Cursor',
+    turns: 96,
+    cost: '$12.80',
+    seen: '2026-09-19',
+    state: 'error',
+  },
+];
+
+const MANY_SESSIONS: readonly Session[] = Array.from({ length: 5000 }, (_, i) => {
+  return {
+    id: `s${String(i)}`,
+    agent: `${AGENT_NAMES[i % AGENT_NAMES.length] ?? 'Agent'} #${String(i)}`,
+    turns: (i * 37) % 2400,
+    cost: `$${String(((i * 13) % 900) + 1)}.${String((i * 7) % 90).padStart(2, '0')}`,
+    seen: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`,
+    state: STATES[i % 3] ?? 'ok',
+  };
+});
+
+const STATE_TONE: Readonly<Record<Session['state'], Tone>> = {
+  ok: 'success',
+  warn: 'warn',
+  error: 'error',
+};
+
+const STATE_WORD: Readonly<Record<Session['state'], string>> = {
+  ok: 'Indexed',
+  warn: 'Partial',
+  error: 'Failed',
+};
+
+const COLUMNS: readonly Column<Session>[] = [
+  {
+    key: 'agent',
+    header: 'Agent',
+    sortable: true,
+    resizable: true,
+    width: '16rem',
+    render: (row) => {
+      return row.agent;
+    },
+  },
+  {
+    key: 'turns',
+    header: 'Turns',
+    align: 'end',
+    sortable: true,
+    variant: 'figure',
+    width: '7rem',
+    render: (row) => {
+      return row.turns.toLocaleString();
+    },
+  },
+  {
+    key: 'cost',
+    header: 'Cost',
+    align: 'end',
+    variant: 'figure',
+    width: '7rem',
+    render: (row) => {
+      return row.cost;
+    },
+  },
+  {
+    key: 'seen',
+    header: 'Last seen',
+    variant: 'literal',
+    width: '9rem',
+    render: (row) => {
+      return row.seen;
+    },
+  },
+  {
+    key: 'state',
+    header: 'State',
+    width: '8rem',
+    render: (row) => {
+      return <Status tone={STATE_TONE[row.state]}>{STATE_WORD[row.state]}</Status>;
+    },
+  },
+];
 
 // A concrete instantiation, because Storybook reads the prop types off the component it is given.
 const SessionTable: FC<TableProps<Session>> = Table;

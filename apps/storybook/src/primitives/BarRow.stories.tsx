@@ -1,10 +1,35 @@
 import { BarRow, Status } from '@linteljs/ui-react';
 
-import { BARS, formatCount } from '../fixtures.tsx';
-
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
+
+const BARS = [
+  {
+    key: 'cc',
+    label: 'claude-code',
+    value: 1284,
+    trailing: '62%',
+  },
+  {
+    key: 'cx',
+    label: 'codex',
+    value: 337,
+    trailing: '17%',
+  },
+  {
+    key: 'cu',
+    label: 'cursor',
+    value: 96,
+    trailing: '5%',
+  },
+  {
+    key: 'zd',
+    label: 'zed',
+    value: 42,
+    trailing: '2%',
+  },
+];
 
 const meta = {
   title: 'Primitives/BarRow',
@@ -14,7 +39,9 @@ const meta = {
   args: {
     rows: BARS,
     label: 'Turns by agent',
-    formatValue: formatCount,
+    formatValue: (value) => {
+      return value.toLocaleString();
+    },
   },
 
   argTypes: {

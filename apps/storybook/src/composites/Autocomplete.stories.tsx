@@ -3,7 +3,7 @@ import { useRef, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { AGENTS, MANY_OPTIONS } from '../fixtures.tsx';
+import { AGENTS, MANY_OPTIONS } from '../constants.ts';
 
 import type { AutocompleteProps, ListOption } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';

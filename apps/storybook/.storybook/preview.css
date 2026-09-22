@@ -65,3 +65,20 @@ body::before {
 .bound {
   max-width: 380px;
 }
+
+.mark {
+  display: inline-block;
+  flex: none;
+  width: 13px;
+  height: 13px;
+  background-color: currentColor;
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
+.mark-search { mask-image: url('../assets/svgs/search.svg'); }
+.mark-folder { mask-image: url('../assets/svgs/folder.svg'); }
+.mark-file { mask-image: url('../assets/svgs/file.svg'); }
+.mark-terminal { mask-image: url('../assets/svgs/terminal.svg'); }
+.mark-error { mask-image: url('../assets/svgs/error.svg'); }
+.mark-warn { mask-image: url('../assets/svgs/warn.svg'); }
