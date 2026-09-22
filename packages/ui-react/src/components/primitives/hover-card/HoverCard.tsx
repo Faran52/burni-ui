@@ -12,6 +12,7 @@ import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -67,6 +68,8 @@ export const HoverCard: FC<HoverCardProps> = ({
   });
 
   const api = hoverCard.connect(service, normalizeProps);
+
+  useReposition(api, placement);
   const {
     mounted,
     exiting,
