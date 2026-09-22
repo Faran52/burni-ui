@@ -1,6 +1,12 @@
 /* Components that depend on nothing else in the kit. */
 
 export {
+  type AccordionItem,
+  type AccordionProps,
+  Accordion,
+} from './accordion/Accordion.tsx';
+
+export {
   type AlertDialogProps,
   AlertDialog,
 } from './alert-dialog/AlertDialog.tsx';
