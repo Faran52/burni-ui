@@ -246,6 +246,12 @@ export {
 } from './status/Status.tsx';
 
 export {
+  type Step,
+  type StepsProps,
+  Steps,
+} from './steps/Steps.tsx';
+
+export {
   type SwitchProps,
   Switch,
 } from './switch/Switch.tsx';

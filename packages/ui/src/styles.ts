@@ -222,6 +222,10 @@ export {
 } from './components/primitives/status/Status.stylex.ts';
 
 export {
+  styles as stepsStyles,
+} from './components/primitives/steps/Steps.stylex.ts';
+
+export {
   styles as switchStyles,
   vars as switchVars,
 } from './components/primitives/switch/Switch.stylex.ts';
