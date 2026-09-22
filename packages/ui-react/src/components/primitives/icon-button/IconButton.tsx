@@ -1,4 +1,5 @@
 import { cx, iconButtonStyles as styles } from '@linteljs/ui';
+import { mergeProps } from '@zag-js/react';
 
 import { useTooltip } from '@hooks/useTooltip.tsx';
 import { Button } from '@primitives/button/Button.tsx';
@@ -6,7 +7,11 @@ import { Button } from '@primitives/button/Button.tsx';
 import type { Intent, PassthroughProps } from '@linteljs/ui';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { Placement } from '@zag-js/tooltip';
-import type { FC, ReactNode } from 'react';
+import type {
+  ButtonHTMLAttributes,
+  FC,
+  ReactNode,
+} from 'react';
 
 export interface IconButtonProps extends PassthroughProps {
   // The accessible name, and the tooltip, since the control has no visible text.
@@ -20,6 +25,7 @@ export interface IconButtonProps extends PassthroughProps {
   readonly busy?: boolean | undefined;
   readonly onClick?: (() => void)
     | undefined;
+  readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
   // For a control whose name is already beside it, in a toolbar that labels itself.
   readonly hideTooltip?: boolean | undefined;
   readonly placement?: Placement | undefined;
@@ -35,12 +41,13 @@ export const IconButton: FC<IconButtonProps> = ({
   pressed,
   busy = false,
   onClick,
+  control,
   hideTooltip = false,
   placement = 'top',
   className,
   ...rest
 }) => {
-  const { control, surface } = useTooltip({
+  const tooltip = useTooltip({
     content: label,
     placement,
     disabled: hideTooltip,
@@ -54,7 +61,7 @@ export const IconButton: FC<IconButtonProps> = ({
         intent={intent}
         busy={busy}
         onClick={onClick}
-        control={control}
+        control={mergeProps(tooltip.control, control ?? {})}
         aria-label={label}
         aria-pressed={pressed}
         className={cx('lnt-icon-button', className)}
@@ -63,7 +70,7 @@ export const IconButton: FC<IconButtonProps> = ({
       >
         {children}
       </Button>
-      {surface}
+      {tooltip.surface}
     </>
   );
 };

@@ -31,6 +31,7 @@
     "@zag-js/accordion": "^1.44.0",
     "@zag-js/avatar": "^1.44.0",
     "@zag-js/checkbox": "^1.44.0",
+    "@zag-js/clipboard": "^1.44.0",
     "@zag-js/collapsible": "^1.44.0",
     "@zag-js/combobox": "^1.44.0",
     "@zag-js/dialog": "^1.44.0",

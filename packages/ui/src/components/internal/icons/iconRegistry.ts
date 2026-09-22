@@ -116,6 +116,34 @@ export const iconRegistry = {
       }
     ]
   },
+  copy: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": "9",
+          "y": "9",
+          "width": "12",
+          "height": "12",
+          "rx": "2.5"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"
+        }
+      }
+    ]
+  },
   error: {
     "viewBox": "0 0 24 24",
     "attrs": {

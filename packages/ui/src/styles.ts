@@ -6,6 +6,10 @@ export {
 } from './components/composites/autocomplete/Autocomplete.stylex.ts';
 
 export {
+  styles as clipboardStyles,
+} from './components/composites/clipboard/Clipboard.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 

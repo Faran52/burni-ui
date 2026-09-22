@@ -6,6 +6,11 @@ export {
 } from './autocomplete/Autocomplete.tsx';
 
 export {
+  type ClipboardProps,
+  Clipboard,
+} from './clipboard/Clipboard.tsx';
+
+export {
   type LoaderProps,
   Loader,
 } from './loader/Loader.tsx';

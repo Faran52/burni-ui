@@ -102,6 +102,10 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   );
 };
 
+export const useOptionalToast = (): ToastApi | null => {
+  return use(ToastContext);
+};
+
 export const useToast = (): ToastApi => {
   const api = use(ToastContext);
 
