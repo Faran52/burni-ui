@@ -108,11 +108,9 @@ export const TableRow = <Row,>({
         styles.rowEnter,
         rowMarker,
         child && styles.openable,
+        styles.rowPosition(position, entry.depth),
       )}
-      style={{
-        '--lnt-row-i': position,
-        '--lnt-row-depth': entry.depth,
-      }}
+
     >
       {columns.map((column, cell) => {
         const subject = cell === 0;

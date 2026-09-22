@@ -49,6 +49,9 @@ export const styles = stylex.create({
     borderRadius: '999px',
     boxShadow: 'var(--sink-edge)',
   },
+  extent: (ratio: number) => ({
+    transform: `scaleX(${String(ratio)})`,
+  }),
   fill: {
     display: 'block',
     height: '100%',

@@ -40,10 +40,9 @@ export const TableSpacer: FC<SpacerProps> = ({
   return (
     <tr aria-hidden="true">
       <td
-        {...part('lnt-table__spacer', styles.spacer)}
+        {...part('lnt-table__spacer', styles.spacer, styles.spacerHeight(height))}
         colSpan={span}
         data-side={side}
-        style={{ height: `${String(height)}px` }}
       />
     </tr>
   );

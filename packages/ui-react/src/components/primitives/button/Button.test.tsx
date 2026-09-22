@@ -55,14 +55,18 @@ describe('Button', () => {
     expect(container.querySelector('.lnt-spinner')).toBeNull();
   });
 
-  it('stands the spinner over the label on a small button, so the width holds', () => {
+  it('stands the spinner over the label at any size, so the width holds', () => {
     const { container, rerender } = render(<Button busy size="sm">Archive</Button>);
 
-    // The label is still there holding the width, just not drawn.
+    // The label is still there holding the width, it is only not drawn.
     expect(screen.getByRole('button', { name: 'Archive' })).not.toBeNull();
     expect(container.querySelector('.lnt-button__label')).not.toBeNull();
 
     rerender(<Button busy size="md">Archive</Button>);
+
+    expect(container.querySelector('.lnt-button__label')).not.toBeNull();
+
+    rerender(<Button size="md">Archive</Button>);
 
     expect(container.querySelector('.lnt-button__label')).toBeNull();
   });

@@ -232,8 +232,6 @@ export const Table = <Row,>({
     }
   }, [order]);
 
-  const scroll = part('lnt-table__scroll', scrollMarker, styles.scroll);
-
   const table = (
     <table
       {...part(
@@ -291,11 +289,12 @@ export const Table = <Row,>({
         : (
             <div
               ref={scrollRef}
-              {...scroll}
-              style={{
-                ...scroll.style,
-                '--lnt-table-max': maxHeight,
-              }}
+              {...part(
+                'lnt-table__scroll',
+                scrollMarker,
+                styles.scroll,
+                styles.tableMax(maxHeight),
+              )}
               onScroll={(event) => {
                 // On the element, so a scroll frame re-renders nothing.
                 const el = event.currentTarget;

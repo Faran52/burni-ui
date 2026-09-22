@@ -9,6 +9,11 @@ export const scrollMarker = stylex.defineMarker();
 // box, its padding and its rule are all derived from it.
 export const vars = stylex.defineVars({
   '--lnt-row-open': stylex.types.number(1),
+  // Set per row and per table from JS, so they are declared here rather than written as literals:
+  // a dynamic style mangles a bare custom property name and the rule reading it would not match.
+  '--lnt-table-max': 'none',
+  '--lnt-row-depth': stylex.types.number(0),
+  '--lnt-row-i': stylex.types.number(0),
 });
 
 const FROSTED = 'color-mix(in oklab, var(--card) 88%, transparent)';
@@ -27,7 +32,7 @@ const rowIn = stylex.keyframes({
 export const styles = stylex.create({
   scroll: {
     minWidth: '0',
-    maxHeight: 'var(--lnt-table-max, none)',
+    maxHeight: vars['--lnt-table-max'],
     marginInline: '-4px',
     overflow: 'auto',
   },
@@ -310,7 +315,7 @@ export const styles = stylex.create({
   subject: {
     color: 'var(--foreground)',
     // Concentric with the twisty it contains: one step per level, measured from the same edge.
-    paddingInlineStart: 'calc(10px + var(--lnt-row-depth, 0) * 17px)',
+    paddingInlineStart: `calc(10px + ${vars['--lnt-row-depth']} * 17px)`,
   },
   empty: {
     paddingBlock: '26px',
@@ -329,6 +334,16 @@ export const styles = stylex.create({
     marginInlineStart: 'auto',
   },
   // Holds the height of the rows outside the window. A table row cannot leave the table's layout.
+  tableMax: (value: string) => ({
+    [vars['--lnt-table-max']]: value,
+  }),
+  rowPosition: (index: number, depth: number) => ({
+    [vars['--lnt-row-i']]: index,
+    [vars['--lnt-row-depth']]: depth,
+  }),
+  spacerHeight: (height: number) => ({
+    height: `${String(height)}px`,
+  }),
   spacer: {
     padding: 0,
   },
@@ -346,6 +361,6 @@ export const styles = stylex.create({
     animationDuration: '260ms',
     animationTimingFunction: 'var(--motion-ease)',
     animationFillMode: 'backwards',
-    animationDelay: 'calc(var(--lnt-row-i, 0) * 28ms)',
+    animationDelay: `calc(${vars['--lnt-row-i']} * 28ms)`,
   },
 });

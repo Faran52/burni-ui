@@ -83,8 +83,7 @@ export const BarRow: FC<BarRowProps> = ({
                   bar is correct before any script runs and after one is skipped. */}
               <span
                 data-part="fill"
-                {...part('lnt-bar__fill', styles.fill)}
-                style={{ transform: `scaleX(${String(ratio)})` }}
+                {...part('lnt-bar__fill', styles.fill, styles.extent(ratio))}
               />
             </div>
             <span {...part('lnt-bar__value', styles.figure)}>

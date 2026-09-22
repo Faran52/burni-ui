@@ -134,6 +134,12 @@ export const styles = stylex.create({
     minWidth: '14rem',
   },
   // The scroller cannot also be the sized content, so the total height lives on a box inside it.
+  sizerHeight: (total: number) => ({
+    height: `${String(total)}px`,
+  }),
+  rowOffset: (start: number) => ({
+    transform: `translateY(${String(start)}px)`,
+  }),
   sizer: {
     position: 'relative',
     width: '100%',

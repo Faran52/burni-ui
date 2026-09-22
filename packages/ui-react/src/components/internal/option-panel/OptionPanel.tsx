@@ -130,8 +130,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         {loading === undefined && (list.window.active
           ? (
               <div
-                {...part('lnt-listbox__sizer', styles.sizer)}
-                style={{ height: `${String(list.window.total)}px` }}
+                {...part('lnt-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
               >
                 {list.window.items.map((virtual) => {
                   const row = list.rows[virtual.index];
@@ -143,8 +142,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
                           key={virtual.key}
                           data-index={virtual.index}
                           ref={list.window.measure}
-                          {...part('lnt-listbox__row', styles.virtualRow)}
-                          style={{ transform: `translateY(${String(virtual.start)}px)` }}
+                          {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
                         >
                           {renderRow(row)}
                         </div>

@@ -67,7 +67,6 @@ export const Button: FC<ButtonProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
-  const swap = busy && size === 'sm';
 
   return (
     <button
@@ -97,13 +96,14 @@ export const Button: FC<ButtonProps> = ({
         style,
       )}
     >
-      {/* Decorative: the label it sits beside already says what is happening. */}
+      {/* The spinner stands over the label rather than beside it, so the label keeps its space and
+          the button is the same width busy as it was idle. */}
       {busy && (
-        <span {...part('lnt-button__busy', swap && styles.busyCentred)}>
+        <span {...part('lnt-button__busy', styles.busyCentred)}>
           <Spinner />
         </span>
       )}
-      {swap
+      {busy
         ? <span {...part('lnt-button__label', styles.busyHidden)}>{children}</span>
         : children}
     </button>
