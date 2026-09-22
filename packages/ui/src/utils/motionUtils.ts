@@ -8,7 +8,7 @@ import {
   rise as RISE,
   stagger as STAGGER,
 } from '@linteljs/tokens';
-import { animate } from 'motion';
+import { animate, frame } from 'motion';
 
 import type { Spring } from '@linteljs/tokens';
 import type { Axis } from '@types';
@@ -71,13 +71,24 @@ const finish = (panel: HTMLElement, open: boolean, dim: Dimension): void => {
   panel.hidden = !open;
 };
 
+/*
+ * The handback runs after Motion's render step. Stopping an animation samples the value it was cut
+ * off at and writes it inline on purpose, so it survives the cancel, and that write is scheduled
+ * rather than immediate: clearing the properties synchronously loses to it every time.
+ */
 const settle = (panel: HTMLElement, anim: Running, open: boolean, dim: Dimension): void => {
   if (running.get(panel) !== anim) {
     return;
   }
 
-  running.delete(panel);
-  finish(panel, open, dim);
+  frame.postRender(() => {
+    if (running.get(panel) !== anim) {
+      return;
+    }
+
+    running.delete(panel);
+    finish(panel, open, dim);
+  });
 };
 
 const watchForRest = (panel: HTMLElement, anim: Running, dim: Dimension): void => {
