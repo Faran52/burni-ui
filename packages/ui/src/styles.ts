@@ -184,7 +184,14 @@ export {
 } from './components/primitives/panel/Panel.stylex.ts';
 
 export {
-<<<<<<< HEAD
+  styles as passwordInputStyles,
+} from './components/primitives/password-input/PasswordInput.stylex.ts';
+
+export {
+  styles as pinInputStyles,
+} from './components/primitives/pin-input/PinInput.stylex.ts';
+
+export {
   styles as popoverStyles,
 } from './components/primitives/popover/Popover.stylex.ts';
 
@@ -197,20 +204,12 @@ export {
 } from './components/primitives/progress-linear/ProgressLinear.stylex.ts';
 
 export {
-  styles as scrollAreaStyles,
-} from './components/primitives/scroll-area/ScrollArea.stylex.ts';
-=======
-  styles as passwordInputStyles,
-} from './components/primitives/password-input/PasswordInput.stylex.ts';
-
-export {
-  styles as pinInputStyles,
-} from './components/primitives/pin-input/PinInput.stylex.ts';
-
-export {
   styles as radioGroupStyles,
 } from './components/primitives/radio-group/RadioGroup.stylex.ts';
->>>>>>> febcdfe (feat: PasswordInput, a field with an eye that announces which way it goes)
+
+export {
+  styles as scrollAreaStyles,
+} from './components/primitives/scroll-area/ScrollArea.stylex.ts';
 
 export {
   styles as sectionHeaderStyles,
