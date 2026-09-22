@@ -4,6 +4,7 @@ import {
   selectStyles as styles,
 } from '@linteljs/ui';
 import {
+  Fragment,
   useCallback,
   useEffect,
   useRef,
@@ -15,7 +16,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { Option } from '@internal/option/Option.tsx';
 
-import type { OptionList } from '@hooks/useOptionList.ts';
+import type { OptionList, OptionRow } from '@hooks/useOptionList.ts';
 import type { ListOption } from '@internal/option/Option.tsx';
 import type { PropTypes } from '@zag-js/react';
 import type {
@@ -77,6 +78,25 @@ export const OptionPanel: FC<OptionPanelProps> = ({
     setScrollNode(mounted ? nodeRef.current : null);
   }, [mounted, setScrollNode]);
 
+  // One renderer for both paths, so a plain list and a windowed one cannot drift apart.
+  const renderRow = (row: OptionRow): ReactNode => {
+    return row.kind === 'group'
+      ? <GroupLabel label={row.label} />
+      : (
+          <Option
+            as="div"
+            label={row.item.label}
+            labelNode={lowered === undefined ? undefined : highlight(row.item.label, lowered)}
+            detail={row.item.detail}
+            icon={row.item.icon}
+            disabled={row.item.disabled}
+            selectable
+            rowProps={api.getItemProps({ item: row.item })}
+            indicatorProps={api.getItemIndicatorProps({ item: row.item })}
+          />
+        );
+  };
+
   // Stable, or React detaches and reattaches the node on every commit.
   const attach = useCallback((node: HTMLElement | null): void => {
     nodeRef.current = node;
@@ -95,51 +115,46 @@ export const OptionPanel: FC<OptionPanelProps> = ({
     <div {...api.getPositionerProps()}>
       <div
         ref={attach}
-        {...machinePart(api.getContentProps(), 'lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
+        {...machinePart(
+          api.getContentProps(),
+          'lnt-listbox',
+          ...popSurface(flat, exiting),
+          styles.listbox,
+          list.active && styles.listboxVirtual,
+        )}
         hidden={!mounted}
       >
         {loading !== undefined && (
           <div {...part('lnt-listbox__loading', styles.listboxEmpty)}>{loading}</div>
         )}
-        <div
-          hidden={loading !== undefined}
-          {...part('lnt-listbox__sizer', styles.sizer)}
-          style={{ height: `${String(list.virtualizer.getTotalSize())}px` }}
-        >
-          {list.virtualizer.getVirtualItems().map((virtual) => {
-            const row = list.rows[virtual.index];
-
-            if (row === undefined) {
-              return null;
-            }
-
-            return (
+        {loading === undefined && (list.active
+          ? (
               <div
-                key={virtual.key}
-                data-index={virtual.index}
-                ref={list.virtualizer.measureElement}
-                {...part('lnt-listbox__row', styles.virtualRow)}
-                style={{ transform: `translateY(${String(virtual.start)}px)` }}
+                {...part('lnt-listbox__sizer', styles.sizer)}
+                style={{ height: `${String(list.virtualizer.getTotalSize())}px` }}
               >
-                {row.kind === 'group'
-                  ? <GroupLabel label={row.label} />
-                  : (
-                      <Option
-                        as="div"
-                        label={row.item.label}
-                        labelNode={lowered === undefined ? undefined : highlight(row.item.label, lowered)}
-                        detail={row.item.detail}
-                        icon={row.item.icon}
-                        disabled={row.item.disabled}
-                        selectable
-                        rowProps={api.getItemProps({ item: row.item })}
-                        indicatorProps={api.getItemIndicatorProps({ item: row.item })}
-                      />
-                    )}
+                {list.virtualizer.getVirtualItems().map((virtual) => {
+                  const row = list.rows[virtual.index];
+
+                  return row === undefined
+                    ? null
+                    : (
+                        <div
+                          key={virtual.key}
+                          data-index={virtual.index}
+                          ref={list.virtualizer.measureElement}
+                          {...part('lnt-listbox__row', styles.virtualRow)}
+                          style={{ transform: `translateY(${String(virtual.start)}px)` }}
+                        >
+                          {renderRow(row)}
+                        </div>
+                      );
+                })}
               </div>
-            );
-          })}
-        </div>
+            )
+          : list.rows.map((row) => {
+              return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
+            }))}
         {children}
       </div>
     </div>,

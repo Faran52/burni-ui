@@ -61,6 +61,9 @@ export interface AutocompleteProps extends PassthroughProps {
     | undefined;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
+  // Windows the list instead of drawing it whole. For a list that arrives from somewhere and can
+  // be long; a list you can count is cheaper drawn.
+  readonly async?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -85,6 +88,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   },
   hint,
   error,
+  async = false,
   className,
   ...rest
 }) => {
@@ -139,7 +143,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     });
   }, [custom, options]);
 
-  const list = useOptionList(options);
+  const list = useOptionList(options, async);
   const service = useMachine(combobox.machine, {
     id,
     collection,

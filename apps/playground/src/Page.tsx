@@ -134,7 +134,7 @@ interface SectionProps {
 const BigSelect = (): ReactNode => {
   const [value, setValue] = useState<string | null>(null);
 
-  return <Select label="Pick a session" options={BIG_OPTIONS} value={value} onValueChange={setValue} />;
+  return <Select async label="Pick a session" options={BIG_OPTIONS} value={value} onValueChange={setValue} />;
 };
 
 const BigAutocomplete = (): ReactNode => {
@@ -155,6 +155,7 @@ const BigAutocomplete = (): ReactNode => {
 
   return (
     <Autocomplete
+      async
       label="Find a session"
       options={matches}
       value={value}
@@ -359,6 +360,7 @@ export const Page = (): ReactNode => {
           <Card title="Every session, virtualized">
             <Table
               columns={columns}
+              async
               rows={BIG_SESSIONS.slice(0, 60)}
               count={5000}
               rowKey={(row) => row.id}

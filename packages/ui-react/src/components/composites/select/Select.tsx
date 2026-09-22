@@ -42,6 +42,9 @@ export interface SelectProps extends PassthroughProps {
   readonly error?: string | undefined;
   // A first load: replaces the list rather than showing an empty one, which says the wrong thing.
   readonly loading?: ReactNode | undefined;
+  // Windows the list instead of drawing it whole. For a list that arrives from somewhere and can
+  // be long; a list you can count is cheaper drawn.
+  readonly async?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -57,6 +60,7 @@ export const Select: FC<SelectProps> = ({
   hint,
   error,
   loading,
+  async = false,
   className,
   ...rest
 }) => {
@@ -88,7 +92,7 @@ export const Select: FC<SelectProps> = ({
     });
   }, [options]);
 
-  const list = useOptionList(options);
+  const list = useOptionList(options, async);
   const service = useMachine(select.machine, {
     id,
     collection,

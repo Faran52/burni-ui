@@ -27,6 +27,8 @@ export type OptionRow = GroupRow | ItemRow;
 
 export interface OptionList {
   readonly rows: readonly OptionRow[];
+  // False for a list short enough to draw whole, which is nearly all of them.
+  readonly active: boolean;
   readonly virtualizer: Virtualizer<HTMLElement, Element>;
   readonly setScrollNode: (node: HTMLElement | null) => void;
   readonly scrollToIndex: (details: ScrollToIndexDetails) => void;
@@ -37,7 +39,7 @@ const ROW_ESTIMATE = 32;
 
 const OVERSCAN = 8;
 
-export const useOptionList = (options: readonly ListOption[]): OptionList => {
+export const useOptionList = (options: readonly ListOption[], enabled: boolean): OptionList => {
   // State, not a ref: the virtualizer has to re-read the scroller on the render it attaches.
   const [node, setNode] = useState<HTMLElement | null>(null);
 
@@ -94,6 +96,7 @@ export const useOptionList = (options: readonly ListOption[]): OptionList => {
       return rows[index]?.key ?? index;
     },
     overscan: OVERSCAN,
+    enabled,
   });
 
   const scrollToIndex = useCallback((details: ScrollToIndexDetails) => {
@@ -114,6 +117,7 @@ export const useOptionList = (options: readonly ListOption[]): OptionList => {
 
   return {
     rows,
+    active: enabled,
     virtualizer,
     setScrollNode: setNode,
     scrollToIndex,

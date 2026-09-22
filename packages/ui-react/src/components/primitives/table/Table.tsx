@@ -56,6 +56,8 @@ export interface TableProps<Row> extends PassthroughProps {
   // Already ordered and already paged. The table renders what it is handed.
   readonly rows: readonly Row[];
   // Total rows when the caller holds one page. What it has not been handed draws as a placeholder.
+  // Windows the rows instead of drawing them all. Needs a maxHeight, because that is the scroller.
+  readonly async?: boolean | undefined;
   readonly count?: number | undefined;
   // Append paging: the loader takes the row after the last one held, and the page replaces it.
   readonly hasMore?: boolean | undefined;
@@ -108,6 +110,7 @@ const EXPAND_LABEL = (): string => {
 export const Table = <Row,>({
   columns,
   rows,
+  async = false,
   count,
   hasMore = false,
   onLoadMore,
@@ -164,8 +167,8 @@ export const Table = <Row,>({
   const order = useMemo(() => {
     return keys.join('\u0000');
   }, [keys]);
-  // A table windows its rows exactly when it has somewhere to scroll them.
-  const rowWindow = useRowWindow(keys, maxHeight !== undefined);
+  // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
+  const rowWindow = useRowWindow(keys, async && maxHeight !== undefined);
 
   useEffect(() => {
     rowWindow.setScrollNode(scrollRef.current);
