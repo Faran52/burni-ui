@@ -1,0 +1,67 @@
+@import "@linteljs/tokens/tokens.css";
+@import "@linteljs/ui/styles.css";
+
+/* The frame a specimen sits in. None of this is kit code: every surface in a story comes from
+   the package, and the kit is dark only, so the shell has to say so. */
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  color: var(--foreground-2);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+#storybook-root,
+.sbdocs-wrapper {
+  position: relative;
+  z-index: 1;
+}
+
+/* Glass has nothing to show through without this. Saturated blobs, soft past the point of being
+   shapes, are what a backdrop-filter is actually filtering. */
+body::before {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  content: "";
+  background-image:
+    radial-gradient(38rem 38rem at 14% 4%, rgb(34 100 184 / 34%), transparent 70%),
+    radial-gradient(30rem 30rem at 72% 26%, rgb(42 161 152 / 22%), transparent 70%),
+    radial-gradient(33rem 33rem at 34% 74%, rgb(122 75 208 / 18%), transparent 70%);
+}
+
+/* Story-local layout, so a story never reaches for a kit class name. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.pane {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.bound {
+  max-width: 380px;
+}

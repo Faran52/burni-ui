@@ -1,0 +1,157 @@
+import {
+  Button,
+  ToastProvider,
+  useToast,
+} from '@linteljs/ui-react';
+
+import type { ToastRequest } from '@linteljs/ui-react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FC } from 'react';
+
+interface PusherProps {
+  readonly requests: readonly ToastRequest[];
+}
+
+type Story = StoryObj<typeof meta>;
+
+const POSITIONS = [
+  'top-start',
+  'top-center',
+  'top-end',
+  'bottom-start',
+  'bottom-center',
+  'bottom-end',
+] as const;
+
+const REQUESTS: readonly ToastRequest[] = [
+  {
+    text: 'Session archived',
+    detail: '1,284 turns moved to cold storage.',
+    action: 'Undo',
+  },
+  {
+    tone: 'info',
+    text: 'Indexing started',
+    detail: '12 workspaces queued.',
+  },
+  {
+    tone: 'success',
+    text: 'Export written',
+    detail: '~/Downloads/sessions.csv',
+  },
+  {
+    tone: 'warn',
+    text: 'Partial index',
+    detail: '3 transcripts were unreadable.',
+  },
+  {
+    tone: 'error',
+    text: 'Export failed',
+    detail: 'The disk is full.',
+  },
+];
+
+const Pusher: FC<PusherProps> = ({ requests }) => {
+  const toast = useToast();
+
+  return (
+    <div className="row">
+      {requests.map((request) => {
+        return (
+          <Button
+            key={request.text}
+            variant={request.tone === 'error' ? 'destructive' : 'subtle'}
+            onClick={() => {
+              toast.push(request);
+            }}
+          >
+            {request.tone ?? 'neutral'}
+          </Button>
+        );
+      })}
+      <Button
+        variant="ghost"
+        onClick={() => {
+          toast.dismiss();
+        }}
+      >
+        Dismiss all
+      </Button>
+    </div>
+  );
+};
+
+const meta = {
+  title: 'Primitives/Toast',
+  component: ToastProvider,
+  tags: ['autodocs'],
+
+  args: {
+    position: 'bottom-end',
+    max: 3,
+    children: null,
+  },
+
+  argTypes: {
+    position: {
+      control: 'select',
+      options: POSITIONS,
+    },
+    max: {
+      control: { type: 'number' },
+      description: 'Past this the oldest leaves to make room.',
+    },
+    children: { table: { disable: true } },
+  },
+
+  render: (args) => {
+    return (
+      <ToastProvider {...args}>
+        <Pusher requests={REQUESTS} />
+      </ToastProvider>
+    );
+  },
+} satisfies Meta<typeof ToastProvider>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Tones: Story = {
+  args: { max: 5 },
+};
+
+export const WithAction: Story = {
+  render: (args) => {
+    return (
+      <ToastProvider {...args}>
+        <Pusher requests={[REQUESTS[0] ?? { text: 'Session archived' }]} />
+      </ToastProvider>
+    );
+  },
+};
+
+export const Persistent: Story = {
+  render: (args) => {
+    return (
+      <ToastProvider {...args}>
+        <Pusher
+          requests={[{
+            tone: 'error',
+            text: 'Export failed',
+            detail: 'Stays until it is dismissed.',
+            duration: Number.MAX_SAFE_INTEGER,
+          }]}
+        />
+      </ToastProvider>
+    );
+  },
+};
+
+export const TopCentre: Story = {
+  args: { position: 'top-center' },
+};
+
+export const OverflowingTheStack: Story = {
+  args: { max: 2 },
+};

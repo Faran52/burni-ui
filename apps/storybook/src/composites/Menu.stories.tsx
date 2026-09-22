@@ -1,0 +1,227 @@
+import { Menu } from '@linteljs/ui-react';
+import { fn } from 'storybook/test';
+
+import {
+  FolderMark,
+  MENU_ITEMS,
+  SearchMark,
+} from '../fixtures.tsx';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+type Story = StoryObj<typeof meta>;
+
+const meta = {
+  title: 'Composites/Menu',
+  component: Menu,
+  tags: ['autodocs'],
+
+  args: {
+    items: MENU_ITEMS,
+    trigger: 'Order and filter',
+    size: 'md',
+    variant: 'subtle',
+    align: 'start',
+    onSelect: fn(),
+  },
+
+  argTypes: {
+    items: { control: 'object' },
+    trigger: {
+      control: 'text',
+      description: 'Content, not the button: the machine props have to land on the control.',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+    },
+    variant: {
+      control: 'inline-radio',
+      options: ['primary', 'subtle', 'ghost', 'destructive'],
+    },
+    align: {
+      control: 'inline-radio',
+      options: ['start', 'end'],
+      description: 'Logical, so it flips in Arabic.',
+    },
+    label: {
+      control: 'text',
+      description: 'Required when the trigger has no text of its own.',
+    },
+    onSelect: { action: 'select' },
+  },
+} satisfies Meta<typeof Menu>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Commands: Story = {
+  args: {
+    trigger: 'Actions',
+    items: [
+      {
+        value: 'open',
+        label: 'Open transcript',
+      },
+      {
+        value: 'export',
+        label: 'Export as JSON',
+      },
+      {
+        value: 'archive',
+        label: 'Archive',
+        disabled: true,
+      },
+      {
+        value: 'delete',
+        label: 'Delete',
+        intent: 'destructive',
+      },
+    ],
+  },
+};
+
+export const WithIcons: Story = {
+  args: {
+    items: [
+      {
+        value: 'find',
+        label: 'Find in transcript',
+        icon: <SearchMark />,
+        hint: '⌘F',
+      },
+      {
+        value: 'reveal',
+        label: 'Reveal in Finder',
+        icon: <FolderMark />,
+        hint: '⌘R',
+      },
+    ],
+  },
+};
+
+export const Checkable: Story = {
+  args: {
+    trigger: 'Filter',
+    items: [
+      {
+        value: 'newest',
+        label: 'Newest first',
+        checked: true,
+        exclusive: true,
+        group: 'Order',
+      },
+      {
+        value: 'oldest',
+        label: 'Oldest first',
+        checked: false,
+        exclusive: true,
+        group: 'Order',
+      },
+      {
+        value: 'errors',
+        label: 'Errors only',
+        checked: true,
+        group: 'Filter',
+      },
+      {
+        value: 'mine',
+        label: 'Mine only',
+        checked: false,
+        group: 'Filter',
+      },
+    ],
+  },
+};
+
+export const Submenus: Story = {
+  args: {
+    trigger: 'Export',
+    items: [
+      {
+        value: 'format',
+        label: 'Format',
+        items: [
+          {
+            value: 'json',
+            label: 'JSON',
+            hint: '⌘J',
+          },
+          {
+            value: 'csv',
+            label: 'CSV',
+            hint: '⌘E',
+          },
+          {
+            value: 'archive',
+            label: 'Archive',
+            items: [
+              {
+                value: 'zip',
+                label: 'Zip',
+              },
+              {
+                value: 'tar',
+                label: 'Tarball',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        value: 'clipboard',
+        label: 'Copy to clipboard',
+      },
+    ],
+  },
+};
+
+export const AlignedToEnd: Story = {
+  args: { align: 'end' },
+  render: (args) => {
+    return (
+      <div className="row" style={{ justifyContent: 'flex-end' }}>
+        <Menu {...args} />
+      </div>
+    );
+  },
+};
+
+export const IconTrigger: Story = {
+  args: {
+    trigger: <SearchMark />,
+    label: 'Session actions',
+    variant: 'ghost',
+    size: 'sm',
+  },
+};
+
+export const Sizes: Story = {
+  render: (args) => {
+    return (
+      <div className="row">
+        <Menu
+          {...args}
+          size="sm"
+          trigger="Small"
+        />
+        <Menu
+          {...args}
+          size="md"
+          trigger="Medium"
+        />
+        <Menu
+          {...args}
+          variant="primary"
+          trigger="Primary"
+        />
+        <Menu
+          {...args}
+          variant="ghost"
+          trigger="Ghost"
+        />
+      </div>
+    );
+  },
+};

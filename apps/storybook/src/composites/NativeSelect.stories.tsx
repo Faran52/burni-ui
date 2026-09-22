@@ -1,0 +1,100 @@
+import { NativeSelect } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
+
+import { AGENTS } from '../fixtures.tsx';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+type Story = StoryObj<typeof meta>;
+
+const meta = {
+  title: 'Composites/NativeSelect',
+  component: NativeSelect,
+  tags: ['autodocs'],
+
+  args: {
+    options: AGENTS,
+    value: 'cx',
+    label: 'Agent, natively',
+    placeholder: 'Choose',
+    size: 'md',
+    disabled: false,
+    onValueChange: fn(),
+  },
+
+  argTypes: {
+    options: { control: 'object' },
+    value: { control: 'text' },
+    label: { control: 'text' },
+    placeholder: {
+      control: 'text',
+      description: 'Dimmer than a value, so an empty control does not read as filled in.',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+    },
+    disabled: { control: 'boolean' },
+    invalid: { control: 'boolean' },
+    hint: { control: 'text' },
+    error: {
+      control: 'text',
+      description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
+    },
+    onValueChange: { table: { disable: true } },
+  },
+
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <NativeSelect
+          {...args}
+          onValueChange={(value) => {
+            updateArgs({ value });
+          }}
+        />
+      </div>
+    );
+  },
+} satisfies Meta<typeof NativeSelect>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Empty: Story = {
+  args: { value: null },
+};
+
+export const Small: Story = {
+  args: { size: 'sm' },
+};
+
+export const Flat: Story = {
+  args: {
+    options: AGENTS.map(({ value, label }) => {
+      return {
+        value,
+        label,
+      };
+    }),
+  },
+};
+
+export const WithHint: Story = {
+  args: { hint: 'The browser draws this list, so it follows the platform.' },
+};
+
+export const Invalid: Story = {
+  args: {
+    value: null,
+    error: 'An agent is required.',
+  },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true },
+};

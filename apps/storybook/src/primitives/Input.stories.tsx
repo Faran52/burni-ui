@@ -1,0 +1,169 @@
+import { Input, Stack } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
+
+import { SearchMark } from '../fixtures.tsx';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+type Story = StoryObj<typeof meta>;
+
+const meta = {
+  title: 'Primitives/Input',
+  component: Input,
+  tags: ['autodocs'],
+
+  args: {
+    value: '~/Projects/ai-manager',
+    label: 'Workspace',
+    hideLabel: false,
+    size: 'md',
+    literal: false,
+    disabled: false,
+    clearLabel: 'Clear',
+    onInput: fn(),
+  },
+
+  argTypes: {
+    value: { control: 'text' },
+    label: {
+      control: 'text',
+      description: 'Required. Rendered visibly, or as the accessible name when hidden.',
+    },
+    hideLabel: { control: 'boolean' },
+    placeholder: {
+      control: 'text',
+      description: 'Never a substitute for the label.',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+    },
+    literal: {
+      control: 'boolean',
+      description: 'Mono, for a value out of a file rather than prose.',
+    },
+    invalid: { control: 'boolean' },
+    disabled: { control: 'boolean' },
+    hint: {
+      control: 'text',
+      description: 'Guidance, wired as aria-describedby.',
+    },
+    error: {
+      control: 'text',
+      description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
+    },
+    clearLabel: { control: 'text' },
+    mark: { table: { disable: true } },
+    onClear: { table: { disable: true } },
+    onEnter: { action: 'enter' },
+    onInput: { table: { disable: true } },
+  },
+
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <Input
+          {...args}
+          onInput={(value) => {
+            updateArgs({ value });
+          }}
+        />
+      </div>
+    );
+  },
+} satisfies Meta<typeof Input>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Sizes: Story = {
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <Stack className="bound">
+        <Input
+          {...args}
+          size="sm"
+          label="Small"
+          onInput={(value) => {
+            updateArgs({ value });
+          }}
+        />
+        <Input
+          {...args}
+          size="md"
+          label="Medium"
+          onInput={(value) => {
+            updateArgs({ value });
+          }}
+        />
+      </Stack>
+    );
+  },
+};
+
+export const Literal: Story = {
+  args: {
+    literal: true,
+    mark: <SearchMark />,
+  },
+};
+
+export const Clearable: Story = {
+  args: { placeholder: 'Filter sessions' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <Input
+          {...args}
+          onInput={(value) => {
+            updateArgs({ value });
+          }}
+          onClear={() => {
+            updateArgs({ value: '' });
+          }}
+        />
+      </div>
+    );
+  },
+};
+
+export const WithHint: Story = {
+  args: {
+    value: '',
+    label: 'Name',
+    placeholder: 'Untitled',
+    hint: 'Shown in the sidebar.',
+  },
+};
+
+export const Invalid: Story = {
+  args: {
+    value: '',
+    label: 'Name',
+    placeholder: 'Untitled',
+    hint: 'Shown in the sidebar.',
+    error: 'A name is required.',
+  },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+export const HiddenLabel: Story = {
+  args: {
+    hideLabel: true,
+    value: '',
+    label: 'Search sessions',
+    placeholder: 'Search sessions',
+    mark: <SearchMark />,
+  },
+};

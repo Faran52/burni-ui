@@ -1,0 +1,142 @@
+import { Select, Spinner } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
+
+import { AGENTS, MANY_OPTIONS } from '../fixtures.tsx';
+
+import type { Meta, StoryObj } from '@storybook/react-vite';
+
+type Story = StoryObj<typeof meta>;
+
+const meta = {
+  title: 'Composites/Select',
+  component: Select,
+  tags: ['autodocs'],
+
+  args: {
+    options: AGENTS,
+    value: 'cc',
+    label: 'Agent',
+    placeholder: 'Choose',
+    size: 'md',
+    disabled: false,
+    async: false,
+    onValueChange: fn(),
+  },
+
+  argTypes: {
+    options: { control: 'object' },
+    value: { control: 'text' },
+    label: { control: 'text' },
+    placeholder: { control: 'text' },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+    },
+    disabled: { control: 'boolean' },
+    invalid: { control: 'boolean' },
+    hint: { control: 'text' },
+    error: {
+      control: 'text',
+      description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
+    },
+    async: {
+      control: 'boolean',
+      description: 'Windows the list instead of drawing it whole.',
+    },
+    loading: {
+      description: 'A first load: replaces the list rather than showing an empty one.',
+      table: { disable: true },
+    },
+    onValueChange: { table: { disable: true } },
+  },
+
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <Select
+          {...args}
+          onValueChange={(value) => {
+            updateArgs({ value });
+          }}
+        />
+      </div>
+    );
+  },
+} satisfies Meta<typeof Select>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Empty: Story = {
+  args: { value: null },
+};
+
+export const Small: Story = {
+  args: { size: 'sm' },
+};
+
+export const Grouped: Story = {
+  args: {
+    options: AGENTS,
+    value: 'zed',
+  },
+};
+
+export const Flat: Story = {
+  args: {
+    options: AGENTS.map(({ value, label }) => {
+      return {
+        value,
+        label,
+      };
+    }),
+  },
+};
+
+export const WithHint: Story = {
+  args: { hint: 'Only agents with an index are listed.' },
+};
+
+export const Invalid: Story = {
+  args: {
+    value: null,
+    error: 'An agent is required.',
+  },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+export const Loading: Story = {
+  args: {
+    options: [],
+    value: null,
+    loading: (
+      <>
+        <Spinner size="sm" />
+        Fetching sessions
+      </>
+    ),
+  },
+};
+
+export const NoOptions: Story = {
+  args: {
+    options: [],
+    value: null,
+  },
+};
+
+export const Virtualised: Story = {
+  args: {
+    async: true,
+    options: MANY_OPTIONS,
+    value: null,
+    label: 'Pick one of five thousand',
+  },
+};

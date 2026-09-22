@@ -1,0 +1,131 @@
+import { SegmentedControl } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
+import { fn } from 'storybook/test';
+
+import type { SegmentedControlProps } from '@linteljs/ui-react';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { FC } from 'react';
+
+type Story = StoryObj<typeof meta>;
+
+// A concrete instantiation, because Storybook reads the prop types off the component it is given.
+const StringSegmentedControl: FC<SegmentedControlProps<string>> = SegmentedControl;
+
+const meta = {
+  title: 'Primitives/SegmentedControl',
+  component: StringSegmentedControl,
+  tags: ['autodocs'],
+
+  args: {
+    label: 'Scope',
+    value: 'all',
+    animated: true,
+    options: [
+      {
+        value: 'all',
+        label: 'All',
+      },
+      {
+        value: 'mine',
+        label: 'Mine',
+      },
+      {
+        value: 'shared',
+        label: 'Shared',
+      },
+    ],
+    onChange: fn(),
+  },
+
+  argTypes: {
+    label: { control: 'text' },
+    value: {
+      control: 'inline-radio',
+      options: ['all', 'mine', 'shared'],
+    },
+    animated: {
+      control: 'boolean',
+      description: 'The travelling thumb. A thumb with nowhere to travel is a fill.',
+    },
+    options: {
+      control: 'object',
+      description: 'Two to four. Past that it is a Select.',
+    },
+    onChange: { table: { disable: true } },
+  },
+
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <SegmentedControl
+        {...args}
+        onChange={(value) => {
+          updateArgs({ value });
+        }}
+      />
+    );
+  },
+} satisfies Meta<typeof StringSegmentedControl>;
+
+export default meta;
+
+export const Playground: Story = {};
+
+export const Static: Story = {
+  args: { animated: false },
+};
+
+export const TwoOptions: Story = {
+  args: {
+    label: 'Material tier',
+    value: 'chrome',
+    options: [
+      {
+        value: 'chrome',
+        label: 'Chrome',
+      },
+      {
+        value: 'flat',
+        label: 'Flat',
+      },
+    ],
+  },
+  argTypes: {
+    value: {
+      control: 'inline-radio',
+      options: ['chrome', 'flat'],
+    },
+  },
+};
+
+export const FourOptions: Story = {
+  args: {
+    label: 'Window',
+    value: 'day',
+    options: [
+      {
+        value: 'hour',
+        label: 'Hour',
+      },
+      {
+        value: 'day',
+        label: 'Day',
+      },
+      {
+        value: 'week',
+        label: 'Week',
+      },
+      {
+        value: 'month',
+        label: 'Month',
+      },
+    ],
+  },
+  argTypes: {
+    value: {
+      control: 'inline-radio',
+      options: ['hour', 'day', 'week', 'month'],
+    },
+  },
+};
