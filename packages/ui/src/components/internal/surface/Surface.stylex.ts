@@ -11,14 +11,63 @@ const fadeOut = stylex.keyframes({
   },
 });
 
+/*
+ * `scale`, never `transform: scale()`.
+ *
+ * These run on the positioner, and a popper positioner is placed by `transform: translate3d(...)`.
+ * A keyframe that writes `transform` replaces that, so the panel leaves its own position and
+ * animates from the top-left corner of the page. `scale` is its own property and composes with
+ * `transform` rather than replacing it.
+ *
+ * The opacity is done in the first third. A glass surface at partial opacity is not a surface
+ * arriving, it is a thinner material: opacity and the tint are the same channel to the eye, so a
+ * long fade reads as the glass being weak and then thickening. It arrives at full strength and
+ * the rest of the time is the scale settling.
+ */
 const popIn = stylex.keyframes({
   from: {
     opacity: 0,
-    transform: 'scale(.96)',
+    scale: '.96',
   },
   to: {
     opacity: 1,
-    transform: 'scale(1)',
+    scale: '1',
+  },
+});
+
+/*
+ * A slab is not a popover and does not arrive like one.
+ *
+ * The opacity is done in the first third, because a glass surface at partial opacity is not a
+ * surface arriving, it is a thinner material: opacity and the tint are the same channel to the
+ * eye, so a long fade on something this size reads as the glass being weak and then thickening.
+ * A popover is small enough and tinted lightly enough that its fade reads as a fade.
+ *
+ * The scale is smaller too. Four percent of a 190px menu is six pixels; of a 440px dialog it is
+ * eighteen, which is a lurch rather than a settle.
+ */
+const slabIn = stylex.keyframes({
+  '0%': {
+    opacity: 0,
+    scale: '.985',
+  },
+  '30%': {
+    opacity: 1,
+  },
+  '100%': {
+    opacity: 1,
+    scale: '1',
+  },
+});
+
+const slabOut = stylex.keyframes({
+  from: {
+    opacity: 1,
+    scale: '1',
+  },
+  to: {
+    opacity: 0,
+    scale: '.985',
   },
 });
 
@@ -33,9 +82,13 @@ const popIn = stylex.keyframes({
  * it is mud.
  */
 const popOut = stylex.keyframes({
+  from: {
+    opacity: 1,
+    scale: '1',
+  },
   to: {
     opacity: 0,
-    transform: 'scale(.96)',
+    scale: '.96',
   },
 });
 
@@ -99,6 +152,26 @@ export const surface = stylex.create({
    * Leaving. A tween rather than a spring, and a CSS animation rather than a JS one, because
    * `@zag-js/presence` completes on `animationend` and a spring never fires it.
    */
+  // The slab pair, for a dialog: the same mechanism on its own curve.
+  slab: {
+    animationName: {
+      'default': slabIn,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-pop)',
+    animationTimingFunction: 'var(--motion-pop-ease)',
+    transformOrigin: 'var(--transform-origin, 50% 50%)',
+  },
+  slabGone: {
+    animationName: {
+      'default': slabOut,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-dismiss)',
+    animationTimingFunction: 'var(--motion-dismiss-ease)',
+    animationFillMode: 'forwards',
+    transformOrigin: 'var(--transform-origin, 50% 50%)',
+  },
   popGone: {
     animationName: {
       'default': popOut,

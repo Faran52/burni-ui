@@ -54,6 +54,12 @@ export const field = stylex.create({
   control: {
     'flexGrow': 1,
     'minWidth': 0,
+    /*
+     * Stated, because the reset this is composed over is a button reset and a button's cursor is
+     * a pointer. Everything else it brings is right for an input; that one line is not, and it
+     * was landing a hand cursor on every text field.
+     */
+    'cursor': 'text',
     'fontSize': 'var(--text-body)',
     'color': 'var(--foreground)',
     'outlineWidth': 0,

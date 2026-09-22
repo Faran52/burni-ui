@@ -109,7 +109,7 @@ export const Dialog: FC<DialogProps> = ({
    * same rule one step out, that the thing carrying the material is not the thing that moves.
    */
   const positionerProps = stylex.props(
-    exiting ? surface.popGone : surface.pop,
+    exiting ? surface.slabGone : surface.slab,
     exiting ? styles.leaving : styles.arriving,
   );
   const rootProps = stylex.props(
