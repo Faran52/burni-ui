@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
+import type { StyleArg } from '@types';
+
 const fadeIn = stylex.keyframes({
   from: { opacity: 0 },
   to: { opacity: 1 },
@@ -280,3 +282,16 @@ export const surface = stylex.create({
     },
   },
 });
+
+/*
+ * A popup surface, in the order the three of them need: glass unless the tier is flat, arriving
+ * or leaving, and `leaving` last because it drops the filter for the duration of the fade.
+ */
+export const popSurface = (flat: boolean, exiting: boolean): readonly StyleArg[] => {
+  return [
+    surface.glass,
+    flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
+    exiting && surface.leaving,
+  ];
+};

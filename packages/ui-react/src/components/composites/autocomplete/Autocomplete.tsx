@@ -7,34 +7,28 @@ import {
   part,
   passthrough,
   reset,
-  surface,
 } from '@linteljs/ui';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import {
-  Fragment,
-  useId,
-  useMemo,
-} from 'react';
+import { useId, useMemo } from 'react';
 
-import {
-  groupBoundaries,
-  GroupLabel,
-  highlight,
-} from '@utils/listUtils.tsx';
-import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 
 import { Spinner, useMaterialTier } from '@primitives';
 
-import { Icon, Option } from '@internal';
+import {
+  Icon,
+  LIST_POSITIONING,
+  Option,
+  OptionPanel,
+} from '@internal';
 
-import type { SelectOption } from '@composites/select/Select.tsx';
+import type { ListOption } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
 import type { ReactNode } from 'react';
 
 export interface AutocompleteProps extends PassthroughProps {
-  readonly options: readonly SelectOption[];
+  readonly options: readonly ListOption[];
   readonly value: string | null;
   readonly onValueChange: (value: string) => void;
   readonly label: string;
@@ -57,17 +51,6 @@ export interface AutocompleteProps extends PassthroughProps {
     | undefined;
   readonly className?: string | undefined;
 }
-
-/*
- * Hoisted, because a new object here is a changed machine prop on every render. Zag tears the
- * open-state effects down and sets them up again when a prop changes, and placement is deferred
- * to a frame whose cleanup cancels it, so the panel never gets positioned at all.
- */
-const FIELD_POSITIONING = {
-  sameWidth: true,
-  gutter: 6,
-  strategy: 'fixed',
-} as const;
 
 export const Autocomplete = ({
   options,
@@ -93,12 +76,6 @@ export const Autocomplete = ({
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 
-  /*
-   * Memoised, and it has to be. A new collection every render is a changed machine prop, which
-   * tears the open-state effects down and sets them up again; placement is deferred to a frame
-   * and its cleanup cancels that frame, so the panel never gets positioned at all.
-   */
-  // Same reason as the collection: a fresh array every render restarts the machine effects.
   const selected = useMemo(() => {
     return value === null ? [] : [value];
   }, [value]);
@@ -121,7 +98,7 @@ export const Autocomplete = ({
   const service = useMachine(combobox.machine, {
     id,
     collection,
-    positioning: FIELD_POSITIONING,
+    positioning: LIST_POSITIONING,
     disabled,
     invalid,
     allowCustomValue: allowCustom,
@@ -139,16 +116,11 @@ export const Autocomplete = ({
   });
 
   const api = combobox.connect(service, normalizeProps);
-  // The machine writes `hidden` the instant it closes, which removes the panel before
-  // an exit could run.
   const {
     mounted,
     exiting,
     setNode,
   } = usePresence(api.open);
-  const groups = groupBoundaries(options.map((entry) => {
-    return entry.group;
-  }));
   // Only when the text names nothing that already exists, so the row never duplicates a match.
   const typed = api.inputValue.trim();
   const custom = allowCustom && typed !== '' && !options.some((entry) => {
@@ -159,8 +131,6 @@ export const Autocomplete = ({
         label: typed,
       }
     : undefined;
-
-  const positioner = api.getPositionerProps();
 
   return (
     <div
@@ -204,64 +174,30 @@ export const Autocomplete = ({
             )}
       </div>
 
-      {portal(
-        <div {...positioner}>
-          <ul
-            ref={setNode}
-            {...api.getContentProps()}
-            hidden={!mounted}
-            {...part(
-              'lnt-listbox',
-              surface.glass,
-              flat && surface.flat,
-              exiting ? surface.popGone : surface.pop,
-              exiting && surface.leaving,
-              styles.listbox,
-            )}
-          >
-            {groups.map(({ group, startsGroup }, index) => {
-              const option = options[index];
+      <OptionPanel
+        api={api}
+        options={options}
+        ref={setNode}
+        mounted={mounted}
+        exiting={exiting}
+        flat={flat}
+        query={api.inputValue}
+      >
+        {/* Offered as a row rather than as a hint, because a hint is something to read and a
+            row is something to choose. */}
+        {custom !== undefined && (
+          <Option
+            label={createLabel(custom.value)}
+            style={styles.create}
+            className="lnt-autocomplete__create"
+            rowProps={api.getItemProps({ item: custom })}
+          />
+        )}
 
-              if (option === undefined) {
-                return null;
-              }
-
-              return (
-                <Fragment key={option.value}>
-                  {startsGroup && group !== undefined && <GroupLabel label={group} />}
-                  <Option
-                    label={option.label}
-                    labelNode={highlight(option.label, api.inputValue)}
-                    detail={option.detail}
-                    icon={option.icon}
-                    disabled={option.disabled}
-                    selectable
-                    rowProps={api.getItemProps({ item: option })}
-                    indicatorProps={api.getItemIndicatorProps({ item: option })}
-                  />
-                </Fragment>
-              );
-            })}
-
-            {/* Offered as a row rather than as a hint, because a hint is something to read and a
-                row is something to choose. */}
-            {custom !== undefined && (
-              <Option
-                label={createLabel(custom.value)}
-                style={styles.create}
-                className="lnt-autocomplete__create"
-                rowProps={api.getItemProps({ item: custom })}
-              />
-            )}
-
-            {options.length === 0 && custom === undefined && (
-              <li {...part('lnt-listbox__empty', styles.empty)}>
-                {emptyLabel}
-              </li>
-            )}
-          </ul>
-        </div>,
-      )}
+        {options.length === 0 && custom === undefined && (
+          <li {...part('lnt-listbox__empty', styles.empty)}>{emptyLabel}</li>
+        )}
+      </OptionPanel>
     </div>
   );
 };

@@ -3,13 +3,13 @@ import {
   menuPanelPad as panelPad,
   menuStyles as styles,
   part,
-  surface,
+  popSurface,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useEffect, useId } from 'react';
 
+import { groupBoundaries } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 
@@ -27,10 +27,6 @@ export interface MenuBranchProps {
   readonly parentService: MenuService;
   readonly item: MenuItem;
   readonly flat: boolean;
-  // Held in the DOM while it leaves. The animation is on the positioner above it; this drops
-  // the filter for the duration, because that fade makes the positioner a backdrop root.
-  readonly mounted?: boolean | undefined;
-  readonly exiting?: boolean | undefined;
 }
 
 export interface MenuPanelProps {
@@ -47,25 +43,13 @@ export interface MenuPanelProps {
   readonly className?: string | undefined;
 }
 
-interface Row {
-  readonly item: MenuItem;
-  readonly startsGroup: boolean;
-  readonly needsRule: boolean;
-}
-
-type PropsOf<T extends MenuApi> = ReturnType<T['getItemProps']>;
+// A panel renders submenus and a submenu renders a panel, so both halves live here: split across
+// two modules they import each other, and a cycle is a worse answer than one file.
 
 /*
- * A panel renders submenus and a submenu renders a panel, so both halves live here: split across
- * two modules they import each other, and a cycle is a worse answer than one file.
- */
-
-/*
- * Hoisted: a fresh object is a changed machine prop, and Zag rebuilds its open-state effects when
- * one changes, cancelling the frame the placement is deferred to.
- *
- * No placement and no gutter, because the machine replaces both for a submenu with its own
- * `{ placement: 'right-start' | 'left-start', gutter: 0 }`. It does not replace `offset`, and
+ * No placement and no gutter: `setSubmenuPlacement` spreads its own
+ * `{ placement: 'right-start' | 'left-start', gutter: 0 }` after whatever is passed here, so
+ * stating either reads as configuration and is not. It does not replace `offset`, and
  * `offset.mainAxis` wins over `gutter` in the popper, so that is where the clearance belongs.
  */
 const SUBMENU_POSITIONING = {
@@ -88,11 +72,6 @@ export const MenuBranch = ({
   flat,
 }: MenuBranchProps): ReactNode => {
   const id = useId();
-  /*
-   * No placement and no gutter. `setSubmenuPlacement` in the machine spreads its own
-   * `{ placement: 'right-start' | 'left-start', gutter: 0 }` after whatever is passed here, so
-   * stating them reads as configuration and is not.
-   */
   const service = useMachine(menu.machine, {
     id,
     positioning: SUBMENU_POSITIONING,
@@ -114,11 +93,6 @@ export const MenuBranch = ({
     menu.connect(service, normalizeProps).setParent(parentService);
   }, [parentService, service]);
 
-  const intoClassName = stylex.props(styles.into).className;
-  const openClassName = stylex.props(styles.open).className;
-
-  const positioner = api.getPositionerProps();
-
   return (
     <>
       <Option
@@ -127,19 +101,20 @@ export const MenuBranch = ({
         icon={item.icon}
         tone={item.tone}
         disabled={item.disabled}
-        className={api.open ? openClassName : undefined}
+        style={api.open ? styles.open : undefined}
         trailing={(
           <Icon
             name="chevronRight"
             size={12}
-            className={cx('lnt-menu__into', intoClassName)}
+            style={styles.into}
+            className="lnt-menu__into"
           />
         )}
         rowProps={parent.getTriggerItemProps(api)}
       />
 
       {portal(
-        <div {...positioner}>
+        <div {...api.getPositionerProps()}>
           <MenuPanel
             ref={setNode}
             api={api}
@@ -148,24 +123,12 @@ export const MenuBranch = ({
             flat={flat}
             mounted={mounted}
             exiting={exiting}
-            className={cx('lnt-menu__sub')}
+            className="lnt-menu__sub"
           />
         </div>,
       )}
     </>
   );
-};
-
-// Worked out before the render rather than during it: a group boundary is a property of the list,
-// and tracking it in a variable the map mutates is a reassignment after render.
-const toRows = (items: readonly MenuItem[]): readonly Row[] => {
-  return items.map((item, index) => {
-    return {
-      item,
-      startsGroup: item.group !== undefined && item.group !== items[index - 1]?.group,
-      needsRule: index > 0,
-    };
-  });
 };
 
 /**
@@ -175,7 +138,7 @@ const toRows = (items: readonly MenuItem[]): readonly Row[] => {
  * one entry does not mean you are finished, while choosing an order is the end of the interaction
  * and leaving the menu up afterwards is one more thing to dismiss.
  */
-const rowProps = (api: MenuApi, item: MenuItem): PropsOf<MenuApi> => {
+const rowProps = (api: MenuApi, item: MenuItem): ReturnType<MenuApi['getItemProps']> => {
   if (item.checked === undefined) {
     return api.getItemProps({
       value: item.value,
@@ -209,33 +172,24 @@ export const MenuPanel = ({
       ref={ref}
       {...api.getContentProps()}
       hidden={!mounted}
-      {...part(
-        cx('lnt-menu', className),
-        surface.glass,
-        flat && surface.flat,
-        exiting ? surface.popGone : surface.pop,
-        exiting && surface.leaving,
-        styles.panel,
-      )}
+      {...part(cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
     >
-      {toRows(items).map(({
+      {groupBoundaries(items).map(({
         item,
+        group,
         startsGroup,
-        needsRule,
-      }) => {
+      }, index) => {
         return (
           <li key={item.value} role="presentation">
             {startsGroup && (
               <>
-                {needsRule && (
+                {index > 0 && (
                   <div
                     {...part('lnt-menu__separator', styles.separator, flat && styles.separatorFlat)}
                     role="separator"
                   />
                 )}
-                <div {...part('lnt-menu__label', styles.groupLabel)}>
-                  {item.group}
-                </div>
+                <div {...part('lnt-menu__label', styles.groupLabel)}>{group}</div>
               </>
             )}
             {item.items === undefined

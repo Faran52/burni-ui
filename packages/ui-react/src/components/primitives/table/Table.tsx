@@ -8,7 +8,6 @@ import {
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import {
   useEffect,
   useLayoutEffect,
@@ -174,8 +173,7 @@ export const Table = <Row,>({
     }
   }, [rows]);
 
-  const footProps = stylex.props(styles.foot);
-  const scrollProps = stylex.props(scrollMarker, styles.scroll);
+  const scroll = part('lnt-table__scroll', scrollMarker, styles.scroll);
 
   const table = (
     <table
@@ -223,44 +221,32 @@ export const Table = <Row,>({
     </table>
   );
 
-  if (maxHeight === undefined) {
-    return footer === undefined
-      ? table
-      : (
-          <>
-            {table}
-            <div {...footProps} className={cx('lnt-table__foot', footProps.className)}>
-              {footer}
-            </div>
-          </>
-        );
-  }
-
   return (
     <>
-      <div
-        ref={scrollRef}
-        {...scrollProps}
-        className={cx('lnt-table__scroll', scrollProps.className)}
-        style={{
-          ...scrollProps.style,
-          '--lnt-table-max': maxHeight,
-        } as CSSProperties}
-        onScroll={(event) => {
-          // A sticky fill is earned by overlap; worn without one it reads as a patch. Toggled on
-          // the element rather than held in state, so a scroll frame re-renders nothing.
-          const el = event.currentTarget;
+      {maxHeight === undefined
+        ? table
+        : (
+            <div
+              ref={scrollRef}
+              {...scroll}
+              style={{
+                ...scroll.style,
+                '--lnt-table-max': maxHeight,
+              } as CSSProperties}
+              onScroll={(event) => {
+                // A sticky fill is earned by overlap; worn without one it reads as a patch.
+                // Toggled on the element, so a scroll frame re-renders nothing.
+                const el = event.currentTarget;
 
-          el.toggleAttribute('data-scrolled', el.scrollLeft > 0);
-          el.toggleAttribute('data-scrolled-y', el.scrollTop > 0);
-        }}
-      >
-        {table}
-      </div>
+                el.toggleAttribute('data-scrolled', el.scrollLeft > 0);
+                el.toggleAttribute('data-scrolled-y', el.scrollTop > 0);
+              }}
+            >
+              {table}
+            </div>
+          )}
       {footer !== undefined && (
-        <div {...footProps} className={cx('lnt-table__foot', footProps.className)}>
-          {footer}
-        </div>
+        <div {...part('lnt-table__foot', styles.foot)}>{footer}</div>
       )}
     </>
   );

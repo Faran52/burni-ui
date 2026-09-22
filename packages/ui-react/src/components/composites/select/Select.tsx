@@ -5,39 +5,26 @@ import {
   passthrough,
   reset,
   selectStyles as styles,
-  surface,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as select from '@zag-js/select';
-import {
-  Fragment,
-  useId,
-  useMemo,
-} from 'react';
+import { useId, useMemo } from 'react';
 
-import { groupBoundaries, GroupLabel } from '@utils/listUtils.tsx';
-import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 
 import { useMaterialTier } from '@primitives';
 
-import { Icon } from '@internal';
+import {
+  Icon,
+  LIST_POSITIONING,
+  OptionPanel,
+} from '@internal';
 
-import { SelectOptionRow } from './partials/SelectOptionRow.tsx';
-
+import type { ListOption } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
-import type { FC, ReactNode } from 'react';
+import type { FC } from 'react';
 
-export interface SelectOption {
-  readonly value: string;
-  readonly label: string;
-  readonly detail?: string | undefined;
-  readonly icon?: ReactNode | undefined;
-  readonly disabled?: boolean | undefined;
-  // Starts a new group. The label prints above the first option that carries it.
-  readonly group?: string | undefined;
-}
+export type SelectOption = ListOption;
 
 export interface SelectProps extends PassthroughProps {
   readonly options: readonly SelectOption[];
@@ -50,19 +37,6 @@ export interface SelectProps extends PassthroughProps {
   readonly invalid?: boolean | undefined;
   readonly className?: string | undefined;
 }
-
-/*
- * Hoisted, because a new object here is a changed machine prop on every render. Zag tears the
- * open-state effects down and sets them up again when a prop changes, and placement is deferred
- * to a frame whose cleanup cancels it, so the panel never gets positioned at all.
- */
-const SELECT_POSITIONING = {
-  sameWidth: true,
-  gutter: 6,
-  // Fixed, because the panel is portalled to the body while the page scrolls under it. Absolute
-  // positions it once against the document and it drifts the moment anything moves.
-  strategy: 'fixed',
-} as const;
 
 export const Select: FC<SelectProps> = ({
   options,
@@ -78,12 +52,6 @@ export const Select: FC<SelectProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
-  /*
-   * Memoised, and it has to be. A new collection every render is a changed machine prop, which
-   * tears the open-state effects down and sets them up again; placement is deferred to a frame
-   * and its cleanup cancels that frame, so the panel never gets positioned at all.
-   */
-  // Same reason as the collection: a fresh array every render restarts the machine effects.
   const selected = useMemo(() => {
     return value === null ? [] : [value];
   }, [value]);
@@ -106,7 +74,7 @@ export const Select: FC<SelectProps> = ({
   const service = useMachine(select.machine, {
     id,
     collection,
-    positioning: SELECT_POSITIONING,
+    positioning: LIST_POSITIONING,
     value: selected,
     disabled,
     invalid,
@@ -120,8 +88,6 @@ export const Select: FC<SelectProps> = ({
   });
 
   const api = select.connect(service, normalizeProps);
-  // The machine writes `hidden` the instant it closes, which removes the panel before
-  // an exit could run.
   const {
     mounted,
     exiting,
@@ -131,11 +97,6 @@ export const Select: FC<SelectProps> = ({
     return option.value === value;
   });
 
-  // The tier arrives through context, not through a marked ancestor: this list portals to
-  // document.body, so no Material root is above it in the DOM.
-
-  const positioner = api.getPositionerProps();
-
   return (
     <span
       {...api.getRootProps()}
@@ -144,7 +105,12 @@ export const Select: FC<SelectProps> = ({
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
-      <span {...api.getLabelProps()} {...stylex.props(reset.srOnly)}>{label}</span>
+      <span
+        {...api.getLabelProps()}
+        {...part('lnt-select__label', reset.srOnly)}
+      >
+        {label}
+      </span>
       <button
         {...api.getTriggerProps()}
         {...part(
@@ -163,49 +129,21 @@ export const Select: FC<SelectProps> = ({
         </span>
       </button>
 
-      <span {...part('lnt-select__mark', styles.mark, api.open && styles.markOpen)} aria-hidden="true">
+      <span
+        {...part('lnt-select__mark', styles.mark, api.open && styles.markOpen)}
+        aria-hidden="true"
+      >
         <Icon name="chevronDown" size={12} />
       </span>
 
-      {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
-          no position:fixed escapes. Only leaving the subtree works. */}
-      {portal(
-        <div {...positioner}>
-          {/* One element, not a wrapper plus a list. Zag puts `hidden` and `data-side` on whatever
-              takes getContentProps, so a decorative wrapper around it is a panel that never hides:
-              the list goes away and the glass stays, floating over the page. */}
-          <ul
-            ref={setNode}
-            {...api.getContentProps()}
-            hidden={!mounted}
-            {...part(
-              'lnt-listbox',
-              surface.glass,
-              flat && surface.flat,
-              exiting ? surface.popGone : surface.pop,
-              exiting && surface.leaving,
-              styles.listbox,
-            )}
-          >
-            {groupBoundaries(options.map((option) => {
-              return option.group;
-            })).map(({ group, startsGroup }, index) => {
-              const option = options[index];
-
-              if (option === undefined) {
-                return null;
-              }
-
-              return (
-                <Fragment key={option.value}>
-                  {startsGroup && group !== undefined && <GroupLabel label={group} />}
-                  <SelectOptionRow api={api} option={option} />
-                </Fragment>
-              );
-            })}
-          </ul>
-        </div>,
-      )}
+      <OptionPanel
+        api={api}
+        options={options}
+        ref={setNode}
+        mounted={mounted}
+        exiting={exiting}
+        flat={flat}
+      />
     </span>
   );
 };

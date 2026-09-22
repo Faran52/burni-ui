@@ -10,12 +10,12 @@ import { useId } from 'react';
 
 import { Icon } from '@internal';
 
+import type { ListOption } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC } from 'react';
-import type { SelectOption } from './Select.tsx';
 
 export interface NativeSelectProps extends PassthroughProps {
-  readonly options: readonly SelectOption[];
+  readonly options: readonly ListOption[];
   readonly value: string | null;
   readonly onValueChange: (value: string) => void;
   readonly label: string;

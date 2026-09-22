@@ -16,6 +16,7 @@ export interface IconProps {
   // declarations. Checkbox animates its tick and its dash through this.
   readonly shapeStyle?: ((tag: string) => StyleProp | undefined)
     | undefined;
+  readonly style?: StyleProp | undefined;
   readonly className?: string | undefined;
 }
 
@@ -25,10 +26,11 @@ export const Icon: FC<IconProps> = ({
   name,
   size = 14,
   shapeStyle,
+  style,
   className,
 }) => {
   const icon = iconRegistry[name];
-  const svgProps = stylex.props(styles.base, styles.size(size));
+  const svgProps = stylex.props(styles.base, styles.size(size), style);
 
   return (
     <svg

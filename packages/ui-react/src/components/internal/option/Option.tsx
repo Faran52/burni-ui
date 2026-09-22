@@ -14,6 +14,22 @@ import type { FC, ReactNode } from 'react';
 
 export type OptionTone = 'default' | 'destructive';
 
+/**
+ * A row in a list a machine owns: Select, Autocomplete, and any listbox after them.
+ *
+ * Lives here rather than in the composite that first needed it, because the panel that draws
+ * these is shared and an internal cannot depend on which composite rendered it.
+ */
+export interface ListOption {
+  readonly value: string;
+  readonly label: string;
+  readonly detail?: string | undefined;
+  readonly icon?: ReactNode | undefined;
+  readonly disabled?: boolean | undefined;
+  // Starts a new group. The label prints above the first option that carries it.
+  readonly group?: string | undefined;
+}
+
 export interface OptionProps {
   readonly label: string;
   readonly detail?: string | undefined;

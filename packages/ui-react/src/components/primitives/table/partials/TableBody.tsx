@@ -138,31 +138,21 @@ export const TableBody = <Row,>({
     }
   }, [ref, rows]);
 
-  if (loading !== undefined) {
-    return (
-      <tbody ref={ref} {...bodyProps}>
-        <tr>
-          <td
-            {...part('lnt-table__first-load', styles.firstLoad)}
-            colSpan={columns.length}
-          >
-            {loading}
-          </td>
-        </tr>
-      </tbody>
-    );
-  }
+  // The head stays in both: removing it makes the state look like a different component.
+  const wholeRow = loading ?? (rows.length === 0 ? empty : undefined);
 
-  if (rows.length === 0) {
+  if (wholeRow !== undefined) {
     return (
       <tbody ref={ref} {...bodyProps}>
         <tr>
-          {/* The head stays: removing it makes the empty state look like a different component. */}
           <td
-            {...part('lnt-table__empty', styles.empty)}
+            {...part(
+              loading === undefined ? 'lnt-table__empty' : 'lnt-table__first-load',
+              loading === undefined ? styles.empty : styles.firstLoad,
+            )}
             colSpan={columns.length}
           >
-            {empty}
+            {wholeRow}
           </td>
         </tr>
       </tbody>
@@ -172,21 +162,6 @@ export const TableBody = <Row,>({
   return (
     <tbody ref={ref} {...bodyProps}>
       {rows.map((entry, index) => {
-        const twisty = (row: FlatRow<Row>): ReactNode => {
-          return (
-            <Twisty
-              leaf={!row.hasChildren}
-              open={expanded.has(row.key)}
-              label={expandLabel(row.row)}
-              onToggle={onToggle === undefined
-                ? undefined
-                : () => {
-                    onToggle(row.key, !expanded.has(row.key));
-                  }}
-            />
-          );
-        };
-
         const isLast = index === rows.length - 1;
         const child = entry.parent !== undefined;
         const rowProps = stylex.props(styles.row, rowMarker, child && styles.openable);
@@ -220,6 +195,24 @@ export const TableBody = <Row,>({
                 child && styles.childCell,
               );
 
+              const content = (
+                <>
+                  {subject && nested && (
+                    <Twisty
+                      leaf={!entry.hasChildren}
+                      open={expanded.has(entry.key)}
+                      label={expandLabel(entry.row)}
+                      onToggle={onToggle === undefined
+                        ? undefined
+                        : () => {
+                            onToggle(entry.key, !expanded.has(entry.key));
+                          }}
+                    />
+                  )}
+                  {column.render(entry.row)}
+                </>
+              );
+
               return (
                 <td
                   key={column.key}
@@ -233,16 +226,10 @@ export const TableBody = <Row,>({
                       a 16px control left outside holds the row open at 17px when it collapses. */}
                   {child
                     ? (
-                        <span {...part('lnt-table__cell', styles.childBox)}>
-                          {subject && nested && twisty(entry)}
-                          {column.render(entry.row)}
-                        </span>
+                        <span {...part('lnt-table__cell', styles.childBox)}>{content}</span>
                       )
                     : (
-                        <>
-                          {subject && nested && twisty(entry)}
-                          {column.render(entry.row)}
-                        </>
+                        <>{content}</>
                       )}
                 </td>
               );

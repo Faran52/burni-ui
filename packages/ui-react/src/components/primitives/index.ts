@@ -27,7 +27,7 @@ export {
 export {
   type CheckboxGroupProps,
   CheckboxGroup,
-} from './checkbox/CheckboxGroup.tsx';
+} from './checkbox-group/CheckboxGroup.tsx';
 
 export {
   type DialogProps,

@@ -2,24 +2,30 @@ import { optionStyles as styles, part } from '@linteljs/ui';
 
 import type { ReactNode } from 'react';
 
-interface Grouped {
+export interface Grouped<Item> {
+  readonly item: Item;
   readonly group: string | undefined;
   readonly startsGroup: boolean;
 }
 
+interface Groupable {
+  readonly group?: string | undefined;
+}
+
 /**
- * Where a group label belongs in a flat option list.
+ * Where a group label belongs in a flat list.
  *
- * Worked out before the render rather than during it: a boundary is a property of the list, and
- * tracking it in a variable the map mutates is a reassignment after render.
+ * Carries the item rather than returning boundaries to index back against: the parallel form
+ * needed a guard for an element that could not be missing, in both callers.
  */
-export const groupBoundaries = (
-  groups: readonly (string | undefined)[],
-): readonly Grouped[] => {
-  return groups.map((group, index) => {
+export const groupBoundaries = <Item extends Groupable>(
+  items: readonly Item[],
+): readonly Grouped<Item>[] => {
+  return items.map((item, index) => {
     return {
-      group,
-      startsGroup: group !== undefined && group !== groups[index - 1],
+      item,
+      group: item.group,
+      startsGroup: item.group !== undefined && item.group !== items[index - 1]?.group,
     };
   });
 };
@@ -42,15 +48,15 @@ export const GroupLabel = ({ label }: { readonly label: string }): ReactNode => 
 export const highlight = (label: string, query: string): ReactNode => {
   const at = query === '' ? -1 : label.toLowerCase().indexOf(query.toLowerCase());
 
+  if (at === -1) {
+    return <>{label}</>;
+  }
+
   return (
     <>
-      {at === -1 ? label : label.slice(0, at)}
-      {at !== -1 && (
-        <>
-          <mark {...part('lnt-option__match', styles.match)}>{label.slice(at, at + query.length)}</mark>
-          {label.slice(at + query.length)}
-        </>
-      )}
+      {label.slice(0, at)}
+      <mark {...part('lnt-option__match', styles.match)}>{label.slice(at, at + query.length)}</mark>
+      {label.slice(at + query.length)}
     </>
   );
 };

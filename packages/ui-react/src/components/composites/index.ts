@@ -26,7 +26,7 @@ export {
 export {
   type NativeSelectProps,
   NativeSelect,
-} from './select/NativeSelect.tsx';
+} from './native-select/NativeSelect.tsx';
 
 export {
   type SelectOption,
