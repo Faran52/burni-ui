@@ -35,7 +35,8 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M6 12.5l4 4 8-9"
+          "d": "M6 12.5l4 4 8-9",
+          "pathLength": "1"
         }
       },
       {
