@@ -110,6 +110,10 @@ export {
 } from './components/primitives/eyebrow/Eyebrow.stylex.ts';
 
 export {
+  styles as iconButtonStyles,
+} from './components/primitives/icon-button/IconButton.stylex.ts';
+
+export {
   styles as inputStyles,
 } from './components/primitives/input/Input.stylex.ts';
 

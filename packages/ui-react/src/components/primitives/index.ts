@@ -86,6 +86,11 @@ export {
 } from './eyebrow/Eyebrow.tsx';
 
 export {
+  type IconButtonProps,
+  IconButton,
+} from './icon-button/IconButton.tsx';
+
+export {
   type InputProps,
   type InputSize,
   Input,
