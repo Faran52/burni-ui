@@ -144,7 +144,7 @@ const ToastRow: FC<ToastRowProps> = ({
   const rowRef = useRef<HTMLDivElement>(null);
   const fromEdge = position.startsWith('top') ? -14 : 14;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (rowRef.current === null || prefersReducedMotion()) {
       return;
     }

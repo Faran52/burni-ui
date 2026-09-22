@@ -19,27 +19,26 @@ export const styles = stylex.create({
     },
     outlineOffset: '2px',
   },
-  // Keyed off the attribute rather than a second class, because the travel animation measures
-  // both ends by flipping it, and a class it cannot toggle would leave it with one end.
+  // `data-state` is the machine's own attribute; the travel animation reads both ends off it.
   checkable: {
     [vars['--lnt-switch-x']]: {
       'default': '0px',
-      ':is([data-checked])': '12px',
+      ':is([data-state="checked"])': '12px',
     },
     backgroundColor: {
       'default': 'var(--sink)',
-      ':is([data-checked])': 'var(--primary)',
+      ':is([data-state="checked"])': 'var(--primary)',
     },
     boxShadow: {
       'default': 'var(--sink-edge)',
-      ':is([data-checked])':
+      ':is([data-state="checked"])':
         'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12)',
     },
   },
   trackCheckedFlat: {
     boxShadow: {
       'default': 'var(--sink-edge)',
-      ':is([data-checked])': 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
+      ':is([data-state="checked"])': 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
     },
   },
   trackDisabled: {
@@ -54,7 +53,10 @@ export const styles = stylex.create({
     top: '2px',
     width: '24px',
     height: '16px',
-    backgroundColor: 'var(--muted-foreground)',
+    backgroundColor: {
+      'default': 'var(--muted-foreground)',
+      ':is([data-state="checked"])': 'color-mix(in oklab, #fff 86%, var(--primary))',
+    },
     borderRadius: '999px',
     boxShadow: 'var(--shadow-thumb)',
     transformOrigin: 'left center',
@@ -63,9 +65,6 @@ export const styles = stylex.create({
       'default': 'background-color var(--motion-state)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-  },
-  thumbChecked: {
-    backgroundColor: 'color-mix(in oklab, #fff 86%, var(--primary))',
   },
   label: {
     display: 'flex',

@@ -1,3 +1,4 @@
+import type { CheckedState } from '@linteljs/ui-react';
 import {
   Autocomplete,
   BarRow,
@@ -134,8 +135,8 @@ export const Page = (): ReactNode => {
   const [query, setQuery] = useState('');
   const [text, setText] = useState('~/Projects/ai-manager');
   const [on, setOn] = useState(true);
-  const [ticked, setTicked] = useState(true);
-  const [some, setSome] = useState<boolean | 'indeterminate'>('indeterminate');
+  const [ticked, setTicked] = useState<CheckedState>(true);
+  const [some, setSome] = useState<CheckedState>('indeterminate');
   const [volume, setVolume] = useState(62);
   const [page, setPage] = useState(2);
   const [size, setSize] = useState(25);

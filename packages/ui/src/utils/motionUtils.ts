@@ -20,6 +20,10 @@ export interface Travel {
   readonly reference: string;
   readonly attribute: string;
   readonly open: boolean;
+  // What the attribute reads at each end. Presence by default, because a kit-drawn part keys off
+  // presence; a machine-drawn one keys off a value, as Zag's `data-state` does.
+  readonly on?: string | undefined;
+  readonly off?: string | undefined;
   readonly spring?: Spring | undefined;
   readonly delay?: number | undefined;
 }
@@ -234,6 +238,8 @@ export const travel = (element: HTMLElement, {
   reference,
   attribute,
   open,
+  on = '',
+  off,
   spring = RELEASE,
   delay = 0,
 }: Travel): void => {
@@ -242,13 +248,23 @@ export const travel = (element: HTMLElement, {
   const read = (): string => {
     return getComputedStyle(element).getPropertyValue(property).trim();
   };
+  const wear = (state: boolean): void => {
+    const value = state ? on : off;
+
+    if (value === undefined) {
+      element.removeAttribute(attribute);
+    }
+    else {
+      element.setAttribute(attribute, value);
+    }
+  };
 
   element.style.removeProperty(property);
-  element.toggleAttribute(attribute, !open);
+  wear(!open);
 
   const from = read();
 
-  element.toggleAttribute(attribute, open);
+  wear(open);
 
   const to = read();
 
@@ -259,8 +275,13 @@ export const travel = (element: HTMLElement, {
     return;
   }
 
-  // Handing the custom property to `animate` creates no animation at all.
   const unit = start[2] ?? '';
+
+  // Pinned before the animation exists. Motion's first onUpdate is a frame away, and for that
+  // frame the property is unset, so the element paints where it is going rather than where it is.
+  element.style.setProperty(property, `${from}`);
+
+  // Handing the custom property to `animate` creates no animation at all.
   const anim = animate(Number(start[1]), Number(landing[1]), {
     ...spring,
     delay,

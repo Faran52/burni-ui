@@ -7,7 +7,7 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import { maxBy } from 'es-toolkit';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -49,7 +49,7 @@ export const BarRow: FC<BarRowProps> = ({
     return row.value;
   })?.value ?? 0;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ref.current !== null) {
       fillBars(ref.current);
     }

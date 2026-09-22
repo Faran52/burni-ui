@@ -1,15 +1,18 @@
 import {
-  ariaAttr,
   cx,
-  dataAttr,
   part,
   passthrough,
-  reset,
   switchStyles as styles,
   switchVars as vars,
   travel,
 } from '@linteljs/ui';
-import { useEffect, useRef } from 'react';
+import { normalizeProps, useMachine } from '@zag-js/react';
+import * as zagSwitch from '@zag-js/switch';
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -22,6 +25,10 @@ export interface SwitchProps extends PassthroughProps {
   // Takes effect immediately. A switch that needs confirming is the wrong control.
   readonly onChange: (checked: boolean) => void;
   readonly label: string;
+  // Submitted with the form, as a checkbox is.
+  readonly name?: string | undefined;
+  readonly value?: string | undefined;
+  readonly form?: string | undefined;
   // Momentary, while a write is in flight.
   readonly busy?: boolean | undefined;
   // Why it cannot be changed, in words. Never opacity alone.
@@ -34,21 +41,42 @@ export const Switch: FC<SwitchProps> = ({
   checked,
   onChange,
   label,
+  name,
+  value = 'on',
+  form,
   busy = false,
   reason,
   showLabel = false,
   className,
   ...rest
 }) => {
-  const ref = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const trackRef = useRef<HTMLSpanElement>(null);
   const flat = useMaterialTier() === 'flat';
   const previousRef = useRef(checked);
+  const disabled = busy || reason !== undefined;
 
-  useEffect(() => {
-    if (ref.current !== null && previousRef.current !== checked) {
-      travel(ref.current, {
+  const service = useMachine(zagSwitch.machine, {
+    id,
+    checked,
+    disabled,
+    label,
+    name,
+    value,
+    form,
+    onCheckedChange: (details) => {
+      onChange(details.checked);
+    },
+  });
+  const api = zagSwitch.connect(service, normalizeProps);
+
+  useLayoutEffect(() => {
+    if (trackRef.current !== null && previousRef.current !== checked) {
+      travel(trackRef.current, {
         reference: vars['--lnt-switch-x'],
-        attribute: 'data-checked',
+        attribute: 'data-state',
+        on: 'checked',
+        off: 'unchecked',
         open: checked,
       });
     }
@@ -56,51 +84,39 @@ export const Switch: FC<SwitchProps> = ({
     previousRef.current = checked;
   }, [checked]);
 
-  const control = (
-    <button
-      ref={ref}
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      data-checked={dataAttr(checked)}
-      aria-label={showLabel ? undefined : label}
-      aria-disabled={ariaAttr(busy || reason !== undefined)}
-      onClick={() => {
-        onChange(!checked);
-      }}
+  return (
+    <label
+      {...api.getRootProps()}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-switch', showLabel ? undefined : className),
-        reset.bareButton,
-        reset.focusRing,
-        styles.track,
-        styles.checkable,
-        flat && styles.trackCheckedFlat,
-        (busy || reason !== undefined) && styles.trackDisabled,
+        cx(showLabel ? 'lnt-switch__label' : 'lnt-switch-root', className),
+        showLabel && styles.label,
       )}
     >
+      <input {...api.getHiddenInputProps()} />
       <span
-        {...part('lnt-switch__thumb', styles.thumb, checked && styles.thumbChecked)}
-        aria-hidden="true"
-      />
-    </button>
-  );
-
-  if (!showLabel) {
-    return control;
-  }
-
-  return (
-    <span {...part(cx('lnt-switch__label', className), styles.label)}>
-      {control}
-      <span>
-        {label}
-        {reason !== undefined && (
-          <span {...part('lnt-switch__reason', styles.reason)}>
-            {reason}
-          </span>
+        ref={trackRef}
+        {...api.getControlProps()}
+        {...part(
+          cx('lnt-switch', showLabel ? undefined : className),
+          styles.track,
+          styles.checkable,
+          flat && styles.trackCheckedFlat,
+          disabled && styles.trackDisabled,
         )}
+      >
+        <span {...api.getThumbProps()} {...part('lnt-switch__thumb', styles.thumb)} />
       </span>
-    </span>
+      {showLabel && (
+        <span {...api.getLabelProps()}>
+          {label}
+          {reason !== undefined && (
+            <span {...part('lnt-switch__reason', styles.reason)}>
+              {reason}
+            </span>
+          )}
+        </span>
+      )}
+    </label>
   );
 };

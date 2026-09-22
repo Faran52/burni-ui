@@ -11,8 +11,8 @@ import {
 import * as collapsible from '@zag-js/collapsible';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
 } from 'react';
 
@@ -62,7 +62,7 @@ export const Disclosure: FC<DisclosureProps> = ({
   });
   const api = collapsible.connect(service, normalizeProps);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (panelRef.current === null) {
       return;
     }

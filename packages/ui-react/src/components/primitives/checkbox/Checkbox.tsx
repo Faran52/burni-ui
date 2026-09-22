@@ -1,5 +1,4 @@
 import {
-  ariaAttr,
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
   cx,
@@ -8,25 +7,30 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
+import * as checkbox from '@zag-js/checkbox';
+import { normalizeProps, useMachine } from '@zag-js/react';
+import { useId } from 'react';
 
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
-export type CheckedState = boolean | 'indeterminate';
+export type CheckedState = checkbox.CheckedState;
 
 export interface CheckboxProps extends PassthroughProps {
   readonly label: ReactNode;
   readonly checked: CheckedState;
-  readonly onCheckedChange: (checked: boolean) => void;
+  // Takes the whole state, so a caller can be handed back to indeterminate. A boolean here made
+  // mixed a state the control could leave and never return to.
+  readonly onCheckedChange: (checked: CheckedState) => void;
   readonly detail?: ReactNode | undefined;
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
   readonly name?: string | undefined;
   readonly value?: string | undefined;
+  readonly form?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -39,24 +43,31 @@ export const Checkbox: FC<CheckboxProps> = ({
   disabled = false,
   invalid = false,
   name,
-  value,
+  value = 'on',
+  form,
   className,
   ...rest
 }) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  // indeterminate is a property with no attribute, so it can only be set imperatively.
-  useEffect(() => {
-    if (inputRef.current !== null) {
-      inputRef.current.indeterminate = checked === 'indeterminate';
-    }
-  }, [checked]);
+  const id = useId();
+  const service = useMachine(checkbox.machine, {
+    id,
+    checked,
+    disabled,
+    invalid,
+    name,
+    value,
+    form,
+    onCheckedChange: (details) => {
+      onCheckedChange(details.checked);
+    },
+  });
+  const api = checkbox.connect(service, normalizeProps);
 
   return (
     <label
+      {...api.getRootProps()}
       data-size={size}
       data-invalid={dataAttr(invalid)}
-      aria-disabled={ariaAttr(disabled)}
       {...passthrough(rest)}
       {...part(
         cx('lnt-checkbox', className),
@@ -66,37 +77,28 @@ export const Checkbox: FC<CheckboxProps> = ({
       )}
     >
       <span
+        {...api.getControlProps()}
         {...part(
           'lnt-checkbox__box',
           styles.box,
-          checked !== false && styles.boxActive,
-          checked === true && styles.boxCheckedMark,
-          checked === 'indeterminate' && styles.boxIndeterminateMark,
+          api.checkedState !== false && styles.boxActive,
+          api.checked && styles.boxCheckedMark,
+          api.indeterminate && styles.boxIndeterminateMark,
           invalid && styles.boxInvalid,
         )}
       >
-        <input
-          ref={inputRef}
-          type="checkbox"
-          name={name}
-          value={value}
-          disabled={disabled}
-          checked={checked === true}
-          onChange={(event) => {
-            onCheckedChange(event.target.checked);
-          }}
-          {...stylex.props(styles.input, inputMarker)}
-        />
+        <input {...api.getHiddenInputProps()} {...stylex.props(styles.input, inputMarker)} />
         <Icon
           name="checkboxMark"
           size={16}
           shapeStyle={(tag) => {
             return tag === 'rect' ? styles.markDash : styles.markTick;
           }}
-          className={cx('lnt-checkbox__mark', stylex.props(styles.mark).className)}
+          style={styles.mark}
+          className="lnt-checkbox__mark"
         />
       </span>
-      <span {...part('lnt-checkbox__label', styles.label)}>
+      <span {...api.getLabelProps()} {...part('lnt-checkbox__label', styles.label)}>
         {label}
         {detail !== undefined && (
           <span {...part('lnt-checkbox__detail', styles.detail)}>

@@ -1,12 +1,13 @@
 import {
   ariaAttr,
   cx,
-  GAP,
-  pageWindow,
   paginationStyles as styles,
   part,
   passthrough,
 } from '@linteljs/ui';
+import * as pagination from '@zag-js/pagination';
+import { normalizeProps, useMachine } from '@zag-js/react';
+import { useId } from 'react';
 
 import { Button } from '@primitives';
 
@@ -62,33 +63,45 @@ export const Pagination: FC<PaginationProps> = ({
   className,
   ...rest
 }) => {
-  const pages = Math.max(1, Math.ceil(count / pageSize));
-  const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(page * pageSize, count);
-  const atStart = page <= 1;
-  const atEnd = page >= pages;
+  const id = useId();
+  const service = useMachine(pagination.machine, {
+    id,
+    count,
+    page,
+    pageSize,
+    siblingCount,
+    onPageChange: (details) => {
+      onPageChange(details.page);
+    },
+    onPageSizeChange: (details) => {
+      onPageSizeChange?.(details.pageSize);
+    },
+  });
+  const api = pagination.connect(service, normalizeProps);
+  const { start, end } = api.pageRange;
+  const from = count === 0 ? 0 : start + 1;
+  const to = Math.min(end + 1, count);
 
-  const step = (direction: -1 | 1, spent: boolean, ariaLabel: string): ReactNode => {
+  const step = (control: Record<string, unknown>, back: boolean, ariaLabel: string): ReactNode => {
+    const spent = back ? api.previousPage === null : api.nextPage === null;
+
     return (
       <Button
+        control={control}
         variant="ghost"
         size="sm"
         aria-label={ariaLabel}
         aria-disabled={ariaAttr(spent)}
         style={spent ? styles.stepSpent : undefined}
-        onClick={spent
-          ? undefined
-          : () => {
-              onPageChange(page + direction);
-            }}
       >
-        <Icon name={direction === -1 ? 'chevronLeft' : 'chevronRight'} size={14} />
+        <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={14} />
       </Button>
     );
   };
 
   return (
     <nav
+      {...api.getRootProps()}
       aria-label={label}
       {...passthrough(rest)}
       {...part(cx('lnt-pagination', className), styles.root)}
@@ -114,9 +127,7 @@ export const Pagination: FC<PaginationProps> = ({
                 };
               })}
               onValueChange={(next) => {
-                onPageSizeChange(Number(next));
-                // A size change means the old page number names different rows, so it resets.
-                onPageChange(1);
+                api.setPageSize(Number(next));
               }}
             />
           </div>
@@ -124,20 +135,25 @@ export const Pagination: FC<PaginationProps> = ({
       </div>
 
       <div {...part('lnt-pagination__pages', styles.pages)}>
-        {step(-1, atStart, previousLabel)}
+        {step(api.getPrevTriggerProps(), true, previousLabel)}
         {compact
           ? (
               <span {...part('lnt-pagination__count', styles.count)}>
                 {String(page)}
                 {' / '}
-                {String(pages)}
+                {String(api.totalPages)}
               </span>
             )
-          : pageWindow(page, pages, siblingCount).map((slot, index) => {
-              if (slot === GAP) {
+          : api.pages.map((slot, index) => {
+              // Keyed by where the slot is, not by what is in it, so the count is constant and a
+              // button survives a page change to transition.
+              const key = `slot-${String(index)}`;
+
+              if (slot.type === 'ellipsis') {
                 return (
                   <span
-                    key={`slot-${String(index)}`}
+                    key={key}
+                    {...api.getEllipsisProps({ index })}
                     {...part('lnt-pagination__gap', styles.gap)}
                     aria-hidden="true"
                   >
@@ -146,27 +162,24 @@ export const Pagination: FC<PaginationProps> = ({
                 );
               }
 
-              const current = slot === page;
+              const current = slot.value === api.page;
 
-              // Keyed by where the slot is, not by what is in it.
               return (
                 <Button
-                  key={`slot-${String(index)}`}
+                  key={key}
+                  control={api.getItemProps({
+                    type: 'page',
+                    value: slot.value,
+                  })}
                   variant={current ? 'subtle' : 'ghost'}
                   size="sm"
-                  aria-current={current ? 'page' : undefined}
                   style={current ? [styles.page, styles.pageCurrent] : styles.page}
-                  onClick={current
-                    ? undefined
-                    : () => {
-                        onPageChange(slot);
-                      }}
                 >
-                  {String(slot)}
+                  {String(slot.value)}
                 </Button>
               );
             })}
-        {step(1, atEnd, nextLabel)}
+        {step(api.getNextTriggerProps(), false, nextLabel)}
       </div>
     </nav>
   );

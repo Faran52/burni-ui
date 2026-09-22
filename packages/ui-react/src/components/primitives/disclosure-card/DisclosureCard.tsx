@@ -10,8 +10,8 @@ import {
 import * as collapsible from '@zag-js/collapsible';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
-  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
 } from 'react';
 
@@ -119,7 +119,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
 
   // The spring stays ours: the machine's exit tracker ends on the frame it starts when the content
   // carries no CSS animation, so `api.open` is what a JS collapse follows.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (panelRef.current === null) {
       return;
     }

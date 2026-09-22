@@ -141,12 +141,6 @@ export {
 } from './utils/motionUtils.ts';
 
 export {
-  GAP,
-  pageWindow,
-  type PageSlot,
-} from './utils/paginationUtils.ts';
-
-export {
   ariaAttr,
   cx,
   dataAttr,

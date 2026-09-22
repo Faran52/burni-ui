@@ -12,7 +12,7 @@ import {
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
 import { partition } from 'es-toolkit';
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { Icon } from '@internal';
 
@@ -97,7 +97,7 @@ export const TableBody = <Row,>({
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
   // so a list peels away from the row that owns it rather than all of it landing at once.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const body = ref.current;
 
     if (body === null) {
