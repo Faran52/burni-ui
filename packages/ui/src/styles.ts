@@ -48,6 +48,10 @@ export {
 } from './components/internal/code/Code.stylex.ts';
 
 export {
+  contentSurface,
+} from './components/internal/content-surface/ContentSurface.stylex.ts';
+
+export {
   field,
 } from './components/internal/field/Field.stylex.ts';
 

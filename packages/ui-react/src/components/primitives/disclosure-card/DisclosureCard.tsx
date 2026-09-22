@@ -1,5 +1,6 @@
 import {
   collapse,
+  contentSurface,
   cx,
   dataAttr,
   disclosureCardStyles as styles,
@@ -53,14 +54,14 @@ export interface DisclosureCardProps extends PassthroughProps {
 
 const CARD_TONE: Readonly<Record<CardTone, StyleArg>> = {
   neutral: undefined,
-  warn: styles.cardWarn,
-  error: styles.cardError,
+  warn: contentSurface.warn,
+  error: contentSurface.error,
 };
 
 const ICON_TONE: Readonly<Record<CardTone, StyleArg>> = {
   neutral: undefined,
-  warn: styles.iconWarn,
-  error: styles.iconError,
+  warn: contentSurface.inkWarn,
+  error: contentSurface.inkError,
 };
 
 // Rotation is 2x2 (orientation x open), not two independent toggles, so it resolves to one
@@ -132,9 +133,10 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       {...machinePart(
         api.getRootProps(),
         cx('lnt-dcard', className),
-        styles.card,
-        flat && styles.cardFlat,
+        contentSurface.base,
+        flat && contentSurface.flat,
         CARD_TONE[tone],
+        styles.card,
         horizontal && styles.cardHorizontal,
       )}
       data-tone={tone === 'neutral' ? undefined : tone}
