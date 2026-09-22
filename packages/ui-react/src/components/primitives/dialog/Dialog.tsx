@@ -99,22 +99,11 @@ export const Dialog: FC<DialogProps> = ({
     exiting && surface.fadeGone,
     exiting && styles.leaving,
   );
-  /*
-   * The entrance rides the positioner, and the glass sits still inside it.
-   *
-   * An element that carries `backdrop-filter` has to re-snapshot what is behind it every frame
-   * it moves, and the first frames of a scale land before the snapshot does: the panel showed its
-   * own tint with nothing behind it, which is a dark slab, and turned into glass when the
-   * animation stopped. The plan already says never to animate a backdrop filter; this is the
-   * same rule one step out, that the thing carrying the material is not the thing that moves.
-   */
-  const positionerProps = stylex.props(
-    exiting ? surface.slabGone : surface.slab,
-    exiting ? styles.leaving : styles.arriving,
-  );
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting ? surface.slabGone : surface.slab,
+    exiting ? styles.leaving : styles.arriving,
     exiting && surface.leaving,
     styles.root,
     WIDTH[size],
@@ -135,7 +124,7 @@ export const Dialog: FC<DialogProps> = ({
       hidden={!mounted}
       className={cx('lnt-dialog__scrim', scrimProps.className)}
     >
-      <div {...api.getPositionerProps()} {...positionerProps}>
+      <div {...api.getPositionerProps()}>
         <div
           {...passthrough(rest)}
           {...api.getContentProps()}

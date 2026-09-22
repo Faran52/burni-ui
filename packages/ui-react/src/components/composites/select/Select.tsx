@@ -1,7 +1,6 @@
 import {
   cx,
   passthrough,
-  popperMarker,
   reset,
   selectStyles as styles,
   surface,
@@ -146,19 +145,9 @@ export const Select: FC<SelectProps> = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
     exiting && surface.leaving,
     styles.listbox,
-  );
-
-  /*
-   * On the positioner, not on the panel. An element carrying `backdrop-filter` re-snapshots what
-   * is behind it every frame it moves, and the first frames of a scale land before the snapshot
-   * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
-   * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
-   */
-  const panelMotion = stylex.props(
-    popperMarker,
-    exiting ? surface.popGone : surface.pop,
   );
 
   const positioner = api.getPositionerProps();
@@ -191,11 +180,12 @@ export const Select: FC<SelectProps> = ({
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
       {portal(
-        <div {...positioner} {...panelMotion} ref={setNode}>
+        <div {...positioner}>
           {/* One element, not a wrapper plus a list. Zag puts `hidden` and `data-side` on whatever
               takes getContentProps, so a decorative wrapper around it is a panel that never hides:
               the list goes away and the glass stays, floating over the page. */}
           <ul
+            ref={setNode}
             {...api.getContentProps()}
             hidden={!mounted}
             {...listboxProps}

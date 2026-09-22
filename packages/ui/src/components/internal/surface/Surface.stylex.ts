@@ -1,12 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
 
-/*
- * On the positioner, so the surface can read the placement off the panel inside it. Zag puts
- * `data-placement` on the content and nothing on the positioner, and `when.descendant` is the
- * way round that: it compiles to `:has()`.
- */
-export const popperMarker = stylex.defineMarker();
-
 const fadeIn = stylex.keyframes({
   from: { opacity: 0 },
   to: { opacity: 1 },
@@ -32,6 +25,15 @@ const fadeOut = stylex.keyframes({
  * the rest of the time is the scale settling.
  */
 /*
+ * THE SCALE LIVES ON THE PANEL, NEVER ON THE POSITIONER.
+ *
+ * A positioner is placed by `transform: translate3d(var(--x), var(--y), 0)`, and Transforms Level
+ * 2 builds the matrix as origin, `translate`, `rotate`, `scale`, `transform`, origin back. The
+ * scale is applied before the transform and multiplies it, so a panel placed at x=583 draws at
+ * 536 while the scale is at .92 and slides 47 pixels out as it settles. That is the sideways
+ * travel, and no origin or duration reaches it: the scale has to be on an element that carries no
+ * position, which is the panel.
+ *
  * NO OPACITY IN AN ENTRANCE. This is a spec rule, not a preference.
  *
  * `backdrop-filter` filters the pixels behind an element up to the nearest backdrop root, and an
@@ -146,16 +148,20 @@ export const surface = stylex.create({
     animationTimingFunction: 'var(--motion-pop-ease)',
     // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
     /*
-     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
-     * point under the trigger, and scaling about a point that is not the panel's own midline
-     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
-     * come in by the same amount and nothing travels.
+     * The edge it came from, centred along that edge, from `data-placement` on this element.
+     *
+     * That attribute is the supported surface: Zag's styling guide exposes machine state as
+     * `data-*` for styling, and menu and select both list this one. `api.placement` carries the
+     * same value at runtime and is in none of the published `Api` interfaces, so reading it means
+     * casting into an internal. Zag also offers `--transform-origin`, and it is the wrong shape:
+     * it is a point under the trigger, and scaling about a point off the panel's midline slides
+     * its centre sideways rather than growing it in place.
      */
     transformOrigin: {
-      default: 'center top',
-      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
-      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
-      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+      'default': 'center top',
+      ':is([data-placement^="top"])': 'center bottom',
+      ':is([data-placement^="left"])': 'right center',
+      ':is([data-placement^="right"])': 'left center',
     },
   },
   /*
@@ -171,16 +177,20 @@ export const surface = stylex.create({
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
     /*
-     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
-     * point under the trigger, and scaling about a point that is not the panel's own midline
-     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
-     * come in by the same amount and nothing travels.
+     * The edge it came from, centred along that edge, from `data-placement` on this element.
+     *
+     * That attribute is the supported surface: Zag's styling guide exposes machine state as
+     * `data-*` for styling, and menu and select both list this one. `api.placement` carries the
+     * same value at runtime and is in none of the published `Api` interfaces, so reading it means
+     * casting into an internal. Zag also offers `--transform-origin`, and it is the wrong shape:
+     * it is a point under the trigger, and scaling about a point off the panel's midline slides
+     * its centre sideways rather than growing it in place.
      */
     transformOrigin: {
-      default: 'center top',
-      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
-      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
-      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+      'default': 'center top',
+      ':is([data-placement^="top"])': 'center bottom',
+      ':is([data-placement^="left"])': 'right center',
+      ':is([data-placement^="right"])': 'left center',
     },
   },
   slabGone: {
@@ -192,16 +202,20 @@ export const surface = stylex.create({
     animationTimingFunction: 'var(--motion-dismiss-ease)',
     animationFillMode: 'forwards',
     /*
-     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
-     * point under the trigger, and scaling about a point that is not the panel's own midline
-     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
-     * come in by the same amount and nothing travels.
+     * The edge it came from, centred along that edge, from `data-placement` on this element.
+     *
+     * That attribute is the supported surface: Zag's styling guide exposes machine state as
+     * `data-*` for styling, and menu and select both list this one. `api.placement` carries the
+     * same value at runtime and is in none of the published `Api` interfaces, so reading it means
+     * casting into an internal. Zag also offers `--transform-origin`, and it is the wrong shape:
+     * it is a point under the trigger, and scaling about a point off the panel's midline slides
+     * its centre sideways rather than growing it in place.
      */
     transformOrigin: {
-      default: 'center top',
-      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
-      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
-      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+      'default': 'center top',
+      ':is([data-placement^="top"])': 'center bottom',
+      ':is([data-placement^="left"])': 'right center',
+      ':is([data-placement^="right"])': 'left center',
     },
   },
   popGone: {
@@ -213,16 +227,20 @@ export const surface = stylex.create({
     animationTimingFunction: 'var(--motion-dismiss-ease)',
     animationFillMode: 'forwards',
     /*
-     * The edge it came from, centred along that edge. Zag computes `--transform-origin` as a
-     * point under the trigger, and scaling about a point that is not the panel's own midline
-     * moves its centre sideways: the panel slid left or right as it grew. Centred, the two edges
-     * come in by the same amount and nothing travels.
+     * The edge it came from, centred along that edge, from `data-placement` on this element.
+     *
+     * That attribute is the supported surface: Zag's styling guide exposes machine state as
+     * `data-*` for styling, and menu and select both list this one. `api.placement` carries the
+     * same value at runtime and is in none of the published `Api` interfaces, so reading it means
+     * casting into an internal. Zag also offers `--transform-origin`, and it is the wrong shape:
+     * it is a point under the trigger, and scaling about a point off the panel's midline slides
+     * its centre sideways rather than growing it in place.
      */
     transformOrigin: {
-      default: 'center top',
-      [stylex.when.descendant('[data-placement^="top"]', popperMarker)]: 'center bottom',
-      [stylex.when.descendant('[data-placement^="left"]', popperMarker)]: 'right center',
-      [stylex.when.descendant('[data-placement^="right"]', popperMarker)]: 'left center',
+      'default': 'center top',
+      ':is([data-placement^="top"])': 'center bottom',
+      ':is([data-placement^="left"])': 'right center',
+      ':is([data-placement^="right"])': 'left center',
     },
   },
   fadeGone: {

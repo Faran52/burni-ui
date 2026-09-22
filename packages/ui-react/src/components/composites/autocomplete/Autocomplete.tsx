@@ -4,7 +4,6 @@ import {
   cx,
   field,
   passthrough,
-  popperMarker,
   reset,
   surface,
 } from '@linteljs/ui';
@@ -159,6 +158,7 @@ export const Autocomplete = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
     exiting && surface.leaving,
     styles.listbox,
   );
@@ -176,17 +176,6 @@ export const Autocomplete = ({
         label: typed,
       }
     : undefined;
-
-  /*
-   * On the positioner, not on the panel. An element carrying `backdrop-filter` re-snapshots what
-   * is behind it every frame it moves, and the first frames of a scale land before the snapshot
-   * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
-   * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
-   */
-  const panelMotion = stylex.props(
-    popperMarker,
-    exiting ? surface.popGone : surface.pop,
-  );
 
   const positioner = api.getPositionerProps();
 
@@ -226,8 +215,9 @@ export const Autocomplete = ({
       </div>
 
       {portal(
-        <div {...positioner} {...panelMotion} ref={setNode}>
+        <div {...positioner}>
           <ul
+            ref={setNode}
             {...api.getContentProps()}
             hidden={!mounted}
             {...listboxProps}

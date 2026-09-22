@@ -1,9 +1,4 @@
-import {
-  passthrough,
-  popperMarker,
-  surface,
-} from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
+import { passthrough } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
@@ -94,17 +89,6 @@ export const Menu = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  /*
-   * On the positioner, not on the panel. An element carrying `backdrop-filter` re-snapshots what
-   * is behind it every frame it moves, and the first frames of a scale land before the snapshot
-   * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
-   * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
-   */
-  const panelMotion = stylex.props(
-    popperMarker,
-    exiting ? surface.popGone : surface.pop,
-  );
-
   const positioner = api.getPositionerProps();
 
   return (
@@ -122,8 +106,9 @@ export const Menu = ({
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
           no position:fixed escapes. Only leaving the subtree works. */}
       {portal(
-        <div {...positioner} {...panelMotion} ref={setNode}>
+        <div {...positioner}>
           <MenuPanel
+            ref={setNode}
             api={api}
             service={service}
             items={items}

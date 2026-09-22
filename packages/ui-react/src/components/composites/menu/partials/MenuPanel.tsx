@@ -2,7 +2,6 @@ import {
   cx,
   menuPanelPad as panelPad,
   menuStyles as styles,
-  popperMarker,
   surface,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
@@ -117,17 +116,6 @@ export const MenuBranch = ({
   const intoClassName = stylex.props(styles.into).className;
   const openClassName = stylex.props(styles.open).className;
 
-  /*
-   * On the positioner, not on the panel. An element carrying `backdrop-filter` re-snapshots what
-   * is behind it every frame it moves, and the first frames of a scale land before the snapshot
-   * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
-   * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
-   */
-  const panelMotion = stylex.props(
-    popperMarker,
-    exiting ? surface.popGone : surface.pop,
-  );
-
   const positioner = api.getPositionerProps();
 
   return (
@@ -144,8 +132,9 @@ export const MenuBranch = ({
       />
 
       {portal(
-        <div {...positioner} {...panelMotion} ref={setNode}>
+        <div {...positioner}>
           <MenuPanel
+            ref={setNode}
             api={api}
             service={service}
             items={item.items ?? []}
@@ -211,6 +200,7 @@ export const MenuPanel = ({
   const panelProps = stylex.props(
     surface.glass,
     flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
     exiting && surface.leaving,
     styles.panel,
   );
