@@ -25,6 +25,8 @@ body {
   position: fixed;
   inset: 0;
   z-index: 0;
+  /* The blobs are wider than a narrow viewport, and a fixed box still grows the scrollable area. */
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -111,7 +113,8 @@ body {
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  /* min(), or the 240px floor is wider than the container itself on a narrow phone. */
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 14px;
   align-items: start;
 }

@@ -4,6 +4,9 @@ export const styles = stylex.create({
   root: {
     display: 'flex',
     flexWrap: 'wrap',
+    // A flex item refuses to shrink under its content without this, and the strip is wider than a
+    // narrow phone before it wraps.
+    minWidth: 0,
     gap: '16px',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -26,6 +29,8 @@ export const styles = stylex.create({
   },
   pages: {
     display: 'flex',
+    flexWrap: 'wrap',
+    minWidth: 0,
     gap: '4px',
     alignItems: 'center',
   },
