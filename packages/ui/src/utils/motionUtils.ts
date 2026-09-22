@@ -2,10 +2,8 @@ import {
   collapse as COLLAPSE,
   fill as FILL,
   grab as GRAB,
-  leave as LEAVE,
   release as RELEASE,
   reorder as REORDER,
-  rise as RISE,
   stagger as STAGGER,
   state as STATE,
 } from '@linteljs/tokens';
@@ -314,30 +312,4 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
   bars.forEach((bar) => {
     void animate(bar, held ? BAR_HELD : BAR_REST, spec);
   });
-};
-
-export const toastIn = (row: HTMLElement | null, fromEdge: number): void => {
-  if (row === null || prefersReducedMotion()) {
-    return;
-  }
-
-  void animate(row, {
-    opacity: [0, 1],
-    y: [fromEdge, 0],
-    scale: [0.96, 1],
-  }, RISE);
-};
-
-export const toastOut = (row: HTMLElement | null, fromEdge: number): number => {
-  if (row === null || prefersReducedMotion()) {
-    return 0;
-  }
-
-  void animate(row, {
-    opacity: 0,
-    y: fromEdge,
-    scale: 0.97,
-  }, LEAVE);
-
-  return LEAVE.duration * 1000;
 };
