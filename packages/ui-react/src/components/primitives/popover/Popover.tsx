@@ -1,0 +1,173 @@
+import {
+  cx,
+  part,
+  passthrough,
+  popoverStyles as styles,
+  popSurface,
+  reset,
+} from '@linteljs/ui';
+import * as popover from '@zag-js/popover';
+import { normalizeProps, useMachine } from '@zag-js/react';
+import { useId } from 'react';
+
+import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
+
+import { Button } from '@primitives/button/Button.tsx';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { Icon } from '@internal';
+
+import type { PassthroughProps } from '@linteljs/ui';
+import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
+import type { Placement } from '@zag-js/popover';
+import type { FC, ReactNode } from 'react';
+
+export interface PopoverProps extends PassthroughProps {
+  readonly children: ReactNode;
+  // Content, not the button: the machine props have to land on the control.
+  readonly trigger: ReactNode;
+  // Required. A popover is a dialog, and a dialog is named or it is nameless to a reader.
+  readonly title: string;
+  readonly hideTitle?: boolean | undefined;
+  readonly note?: string | undefined;
+  readonly size?: ButtonSize | undefined;
+  readonly variant?: ButtonVariant | undefined;
+  // Required when the trigger has no text of its own.
+  readonly label?: string | undefined;
+  readonly placement?: Placement | undefined;
+  readonly open?: boolean | undefined;
+  readonly defaultOpen?: boolean | undefined;
+  readonly onOpenChange?: ((open: boolean) => void)
+    | undefined;
+  // Blocks the page behind it, traps focus, and hides everything else from a reader.
+  readonly modal?: boolean | undefined;
+  readonly autoFocus?: boolean | undefined;
+  readonly initialFocusEl?: (() => HTMLElement | null)
+    | undefined;
+  readonly finalFocusEl?: (() => HTMLElement | null)
+    | undefined;
+  readonly restoreFocus?: boolean | undefined;
+  readonly closeOnInteractOutside?: boolean | undefined;
+  readonly closeOnEscape?: boolean | undefined;
+  readonly closeLabel?: string | undefined;
+  readonly className?: string | undefined;
+}
+
+export const Popover: FC<PopoverProps> = ({
+  children,
+  trigger,
+  title,
+  hideTitle = false,
+  note,
+  size = 'md',
+  variant = 'subtle',
+  label,
+  placement = 'bottom',
+  open,
+  defaultOpen,
+  onOpenChange,
+  modal = false,
+  autoFocus = true,
+  initialFocusEl,
+  finalFocusEl,
+  restoreFocus = true,
+  closeOnInteractOutside = true,
+  closeOnEscape = true,
+  closeLabel = 'Close',
+  className,
+  ...rest
+}) => {
+  const id = useId();
+  const flat = useMaterialTier() === 'flat';
+
+  const service = useMachine(popover.machine, {
+    id,
+    open,
+    defaultOpen,
+    modal,
+    autoFocus,
+    initialFocusEl,
+    finalFocusEl,
+    restoreFocus,
+    closeOnInteractOutside,
+    closeOnEscape,
+    translations: { closeTriggerLabel: closeLabel },
+    positioning: {
+      placement,
+      gutter: 6,
+      strategy: 'fixed',
+    },
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
+  });
+
+  const api = popover.connect(service, normalizeProps);
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
+
+  return (
+    <>
+      <Button
+        control={api.getTriggerProps()}
+        size={size}
+        variant={variant}
+        aria-label={label}
+        {...passthrough(rest)}
+      >
+        {trigger}
+      </Button>
+
+      {/* A Card sets backdrop-filter, and only leaving that subtree escapes the stacking context. */}
+      {portal(
+        <div {...api.getPositionerProps()}>
+          <div
+            ref={setNode}
+            {...machinePart(
+              api.getContentProps(),
+              cx('lnt-popover', className),
+              ...popSurface(flat, exiting),
+              styles.panel,
+            )}
+            hidden={!mounted}
+          >
+            <div {...part('lnt-popover__head', styles.head)}>
+              <h2
+                {...machinePart(
+                  api.getTitleProps(),
+                  'lnt-popover__title',
+                  styles.title,
+                  hideTitle && reset.srOnly,
+                )}
+              >
+                {title}
+              </h2>
+              <button
+                {...machinePart(
+                  api.getCloseTriggerProps(),
+                  'lnt-popover__close',
+                  reset.bareButton,
+                  reset.focusRing,
+                  styles.close,
+                )}
+              >
+                <Icon name="close" size={12} />
+              </button>
+            </div>
+            {note !== undefined && (
+              <p {...machinePart(api.getDescriptionProps(), 'lnt-popover__note', styles.note)}>
+                {note}
+              </p>
+            )}
+            <div {...part('lnt-popover__body', styles.body)}>{children}</div>
+          </div>
+        </div>,
+      )}
+    </>
+  );
+};

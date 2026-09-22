@@ -1,0 +1,120 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Card } from '@primitives/card/Card.tsx';
+
+import { Popover } from './Popover.tsx';
+
+describe('Popover', () => {
+  it('keeps its panel shut until the trigger is pressed', () => {
+    render(
+      <Popover
+        trigger="Filters"
+        title="Filter runs"
+      >
+        Body
+      </Popover>,
+    );
+
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('opens on a press, named by the title it was given', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Popover
+        trigger="Filters"
+        title="Filter runs"
+      >
+        Body
+      </Popover>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    expect(await screen.findByRole('dialog', { name: 'Filter runs' })).not.toBeNull();
+  });
+
+  it('leaves the card it was opened from, because a filtered ancestor traps a panel', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Card title="Run" data-testid="card">
+        <Popover
+          trigger="Filters"
+          title="Filter runs"
+        >
+          Body
+        </Popover>
+      </Card>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
+
+    expect(screen.getByTestId('card').contains(panel)).toBe(false);
+  });
+
+  it('closes on Escape', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <Popover
+        trigger="Filters"
+        title="Filter runs"
+        defaultOpen
+        onOpenChange={onOpenChange}
+      >
+        Body
+      </Popover>,
+    );
+    await user.keyboard('{Escape}');
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('closes from the mark in its own corner', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <Popover
+        trigger="Filters"
+        title="Filter runs"
+        defaultOpen
+        closeLabel="Dismiss"
+        onOpenChange={onOpenChange}
+      >
+        Body
+      </Popover>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Dismiss' }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it('describes the panel with the note under its title', async () => {
+    render(
+      <Popover
+        trigger="Filters"
+        title="Filter runs"
+        note="Only the runs indexed this week."
+        defaultOpen
+      >
+        Body
+      </Popover>,
+    );
+
+    const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
+    const note = screen.getByText('Only the runs indexed this week.');
+
+    expect(panel.getAttribute('aria-describedby')).toBe(note.id);
+  });
+});

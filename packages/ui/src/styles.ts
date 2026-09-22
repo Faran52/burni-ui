@@ -164,6 +164,10 @@ export {
 } from './components/primitives/panel/Panel.stylex.ts';
 
 export {
+  styles as popoverStyles,
+} from './components/primitives/popover/Popover.stylex.ts';
+
+export {
   styles as progressCircularStyles,
 } from './components/primitives/progress-circular/ProgressCircular.stylex.ts';
 

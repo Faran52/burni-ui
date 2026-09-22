@@ -164,6 +164,11 @@ export {
 } from './panel/Panel.tsx';
 
 export {
+  type PopoverProps,
+  Popover,
+} from './popover/Popover.tsx';
+
+export {
   type ProgressCircularProps,
   ProgressCircular,
 } from './progress-circular/ProgressCircular.tsx';
