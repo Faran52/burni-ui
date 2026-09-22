@@ -1,5 +1,6 @@
 import {
   cx,
+  dataAttr,
   part,
   passthrough,
   reset,
@@ -40,7 +41,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   placeholder = 'Choose',
   size = 'md',
   disabled = false,
-  invalid = false,
+  invalid,
   hint,
   error,
   className,
@@ -58,6 +59,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   return (
     <span
       data-size={size}
+      data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
       {...part(cx('lnt-select', className), styles.select)}
     >
@@ -79,6 +81,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           styles.native,
           value === null && styles.valuePlaceholder,
           disabled && styles.controlDisabled,
+          described.invalid && styles.controlInvalid,
         )}
       >
         {value === null && (
@@ -90,7 +93,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
             {placeholder}
           </option>
         )}
-        {groupRuns(options).map(({ group, items }) => {
+        {groupRuns(options).map(({ group, items }, index) => {
           const run = items.map((option) => {
             return (
               <option
@@ -105,7 +108,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           });
 
           return group === undefined
-            ? <Fragment key="ungrouped">{run}</Fragment>
+            ? <Fragment key={`run-${String(index)}`}>{run}</Fragment>
             : <optgroup key={group} label={group}>{run}</optgroup>;
         })}
       </select>

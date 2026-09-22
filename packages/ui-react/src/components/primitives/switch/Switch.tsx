@@ -3,6 +3,7 @@ import {
   cx,
   part,
   passthrough,
+  reset,
   switchStyles as styles,
   switchVars as vars,
   travel,
@@ -71,6 +72,7 @@ export const Switch: FC<SwitchProps> = ({
     id,
     checked,
     disabled,
+    invalid: described.invalid,
     label,
     name,
     value,
@@ -119,19 +121,16 @@ export const Switch: FC<SwitchProps> = ({
       >
         <span {...machinePart(api.getThumbProps(), 'lnt-switch__thumb', styles.thumb)} />
       </span>
-      {showLabel && (
-        <span {...api.getLabelProps()}>
-          {label}
-          {reason !== undefined && (
-            <span
-              id={described.getHintProps().id}
-              {...part('lnt-switch__reason', styles.reason)}
-            >
-              {reason}
-            </span>
-          )}
-        </span>
-      )}
+      {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
+      <span {...part('lnt-switch__text', !showLabel && reset.srOnly)}>
+        <span {...machinePart(api.getLabelProps(), 'lnt-switch__name')}>{label}</span>
+        {described.showHint && (
+          <span {...described.getHintProps(styles.reason)}>{reason}</span>
+        )}
+        {described.showError && (
+          <span {...described.getErrorProps(styles.reason)}>{error}</span>
+        )}
+      </span>
     </label>
   );
 };

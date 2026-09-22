@@ -50,7 +50,7 @@ export const Select: FC<SelectProps> = ({
   placeholder = 'Choose',
   size = 'md',
   disabled = false,
-  invalid = false,
+  invalid,
   hint,
   error,
   className,
@@ -115,6 +115,7 @@ export const Select: FC<SelectProps> = ({
       {...machinePart(api.getRootProps(), cx('lnt-select', className), styles.select)}
       data-size={size}
       data-open={dataAttr(api.open)}
+      data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
     >
       <span
@@ -133,6 +134,7 @@ export const Select: FC<SelectProps> = ({
           size === 'md' && styles.controlMd,
           api.open && styles.controlExpanded,
           disabled && styles.controlDisabled,
+          described.invalid && styles.controlInvalid,
         )}
 
         data-placeholder={dataAttr(chosen === undefined)}

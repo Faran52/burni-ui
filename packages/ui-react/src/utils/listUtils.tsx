@@ -21,6 +21,11 @@ export interface GroupRun<Item> {
   readonly items: readonly Item[];
 }
 
+interface OpenRun<Item> {
+  readonly group: string | undefined;
+  readonly items: Item[];
+}
+
 // Where a group label belongs in a flat list.
 export const groupBoundaries = <Item extends Groupable>(
   items: readonly Item[],
@@ -38,16 +43,13 @@ export const groupBoundaries = <Item extends Groupable>(
 export const groupRuns = <Item extends Groupable>(
   items: readonly Item[],
 ): readonly GroupRun<Item>[] => {
-  const runs: GroupRun<Item>[] = [];
+  const runs: OpenRun<Item>[] = [];
 
   for (const item of items) {
     const last = runs.at(-1);
 
     if (last !== undefined && last.group === item.group) {
-      runs[runs.length - 1] = {
-        group: last.group,
-        items: [...last.items, item],
-      };
+      last.items.push(item);
     }
     else {
       runs.push({

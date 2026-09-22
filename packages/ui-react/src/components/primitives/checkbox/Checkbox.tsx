@@ -6,7 +6,6 @@ import {
   part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
@@ -101,8 +100,12 @@ export const Checkbox: FC<CheckboxProps> = ({
       >
         <input
           {...described.getDescribedProps()}
-          {...api.getHiddenInputProps()}
-          {...stylex.props(styles.input, inputMarker)}
+          {...machinePart(
+            api.getHiddenInputProps(),
+            'lnt-checkbox__input',
+            styles.input,
+            inputMarker,
+          )}
         />
         <Icon
           name="checkboxMark"
@@ -114,15 +117,14 @@ export const Checkbox: FC<CheckboxProps> = ({
           className="lnt-checkbox__mark"
         />
       </span>
-      <span {...machinePart(api.getLabelProps(), 'lnt-checkbox__label', styles.label)}>
-        {label}
-        {detail !== undefined && (
-          <span
-            id={described.getHintProps().id}
-            {...part('lnt-checkbox__detail', styles.detail)}
-          >
-            {detail}
-          </span>
+      <span {...part('lnt-checkbox__label', styles.label)}>
+        {/* The name alone: a description inside the `aria-labelledby` target is read twice. */}
+        <span {...machinePart(api.getLabelProps(), 'lnt-checkbox__name')}>{label}</span>
+        {described.showHint && (
+          <span {...described.getHintProps(styles.detail)}>{detail}</span>
+        )}
+        {described.showError && (
+          <span {...described.getErrorProps(styles.detail)}>{error}</span>
         )}
       </span>
     </label>

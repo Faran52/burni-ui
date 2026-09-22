@@ -52,11 +52,4 @@ export const styles = stylex.create({
   create: {
     color: 'var(--muted-foreground)',
   },
-  empty: {
-    paddingBlock: '14px',
-    paddingInline: '9px',
-    fontSize: 'var(--text-body)',
-    color: 'var(--faint)',
-    textAlign: 'center',
-  },
 });

@@ -7,6 +7,7 @@ import {
   part,
   passthrough,
   reset,
+  selectStyles as listbox,
 } from '@linteljs/ui';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -69,7 +70,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   placeholder,
   size = 'md',
   disabled = false,
-  invalid = false,
+  invalid,
   onInputChange,
   allowCustom = false,
   loading = false,
@@ -178,16 +179,16 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           'lnt-input',
           field.shell,
           field[size],
-          invalid && field.invalid,
+          described.invalid && field.invalid,
           disabled && field.disabled,
         )}
         data-size={size}
+        data-invalid={dataAttr(described.invalid)}
       >
         <input
           {...described.getDescribedProps()}
           {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
           placeholder={placeholder}
-
         />
         {loading
           ? <Spinner size="sm" />
@@ -230,7 +231,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         )}
 
         {options.length === 0 && custom === undefined && (
-          <li {...part('lnt-listbox__empty', styles.empty)}>{emptyLabel}</li>
+          <li {...part('lnt-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</li>
         )}
       </OptionPanel>
     </div>

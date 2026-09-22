@@ -7,7 +7,7 @@ import {
 } from '@linteljs/ui';
 import { useId } from 'react';
 
-import type { PartProps } from '@linteljs/ui';
+import type { PartProps, StyleArg } from '@linteljs/ui';
 import type { ReactNode } from 'react';
 
 export interface FieldOptions {
@@ -36,6 +36,10 @@ export interface DescriptionProps extends PartProps {
   readonly id: string;
 }
 
+export interface ErrorProps extends DescriptionProps {
+  readonly role: 'alert';
+}
+
 export interface FieldApi {
   readonly invalid: boolean;
   readonly showHint: boolean;
@@ -45,8 +49,9 @@ export interface FieldApi {
   readonly getLabelProps: () => PartProps;
   readonly getShellProps: () => ShellProps;
   readonly getControlProps: () => Described;
-  readonly getHintProps: () => DescriptionProps;
-  readonly getErrorProps: () => DescriptionProps;
+  // Extra styles, because a description sits in whatever box its control draws for it.
+  readonly getHintProps: (...styles: readonly StyleArg[]) => DescriptionProps;
+  readonly getErrorProps: (...styles: readonly StyleArg[]) => ErrorProps;
 }
 
 /*
@@ -101,15 +106,15 @@ export const useField = ({
         ...described,
       };
     },
-    getHintProps: () => {
+    getHintProps: (...styles) => {
       return {
-        ...part('lnt-field__hint', field.hint),
+        ...part('lnt-field__hint', field.hint, ...styles),
         id: `${id}-hint`,
       };
     },
-    getErrorProps: () => {
+    getErrorProps: (...styles) => {
       return {
-        ...part('lnt-field__error', field.hint, field.hintError),
+        ...part('lnt-field__error', field.hint, ...styles, field.hintError),
         id: `${id}-error`,
         role: 'alert',
       };

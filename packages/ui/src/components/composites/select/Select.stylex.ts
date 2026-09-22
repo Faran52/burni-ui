@@ -59,6 +59,12 @@ export const styles = stylex.create({
     outline: '0',
     boxShadow: 'var(--ring-expanded)',
   },
+  controlInvalid: {
+    boxShadow: {
+      'default': 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
+      ':focus-visible': 'var(--ring-invalid)',
+    },
+  },
   controlDisabled: {
     pointerEvents: 'none',
     opacity: '.5',
