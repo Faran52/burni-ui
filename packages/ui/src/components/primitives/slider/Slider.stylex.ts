@@ -3,6 +3,16 @@ import * as stylex from '@stylexjs/stylex';
 // On the root, so the thumb can see that the hand is holding it.
 export const draggingMarker = stylex.defineMarker();
 
+/**
+ * Registered, not merely declared. An unregistered custom property is an untyped token with
+ * nothing to interpolate between, so the fill jumped straight back to opaque and the glass in
+ * the thumb never appeared at all: the filter was mounted the whole time with nothing to show
+ * through it.
+ */
+export const vars = stylex.defineVars({
+  '--lnt-thumb-alpha': stylex.types.number(1),
+});
+
 export const styles = stylex.create({
   row: {
     display: 'flex',
@@ -53,13 +63,30 @@ export const styles = stylex.create({
     width: '28px',
     height: '18px',
     overflow: 'hidden',
-    backgroundColor: 'rgb(255 255 255 / var(--lnt-thumb-alpha, 1))',
+    /*
+     * The alpha is the whole effect, and CSS owns it: the filter stays mounted for the entire
+     * gesture and only the fill thins, because `backdrop-filter` forces a full re-composite per
+     * frame and a drag needs those frames for the pointer.
+     */
+    [vars['--lnt-thumb-alpha']]: {
+      default: 1,
+      [stylex.when.ancestor('[data-dragging]', draggingMarker)]: 0.34,
+    },
+    backgroundColor: `rgb(255 255 255 / ${vars['--lnt-thumb-alpha']})`,
+    transitionProperty: '--lnt-thumb-alpha',
+    transitionDuration: {
+      'default': 'var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
     borderRadius: '9px',
     boxShadow: 'var(--shadow-lens)',
     isolation: 'isolate',
     backdropFilter: 'blur(1px) saturate(150%) brightness(1.18)',
     outlineOffset: '2px',
   },
+  // No glass to see through, so the thumb stays ink for the whole gesture. It still morphs:
+  // the morph is the control answering the hand and has nothing to do with the material.
   thumbFlat: {
     backgroundColor: 'var(--foreground)',
     backdropFilter: 'none',

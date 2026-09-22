@@ -50,17 +50,17 @@ const THUMB_SQUASH_PX = 34;
  * a material. The alpha rides a custom property rather than the colour, because an inline colour
  * beats every rule and the flat tier has to be able to say the thumb is opaque.
  */
+// Size only. The fill alpha rides `data-dragging` in the stylesheet, so the thumb is correct
+// with no script mounted and the glass does not depend on this having run.
 const LENS_REST = {
-  'width': '28px',
-  'height': '18px',
-  'borderRadius': '9px',
-  '--lnt-thumb-alpha': 1,
+  width: '28px',
+  height: '18px',
+  borderRadius: '9px',
 };
 const LENS_HELD = {
-  'width': '46px',
-  'height': '28px',
-  'borderRadius': '14px',
-  '--lnt-thumb-alpha': 0.34,
+  width: '46px',
+  height: '28px',
+  borderRadius: '14px',
 };
 const BAR_REST = { height: '6px' };
 const BAR_HELD = { height: '7px' };

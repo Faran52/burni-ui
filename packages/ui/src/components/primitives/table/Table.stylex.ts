@@ -183,6 +183,13 @@ export const styles = stylex.create({
     paddingBlock: '9px',
     paddingInline: '10px',
     verticalAlign: 'middle',
+    /*
+     * Stated, never `normal`. A normal line box is sized by whatever font happens to land in the
+     * cell, so a mono figure, a sans label and a status mark each give the row a different
+     * height and a table of identical rows measures 33, 34 and 35. It is also what makes the
+     * child row exact: its box is `1lh`, which is only a known number once this one is.
+     */
+    lineHeight: '16px',
     color: 'var(--foreground-2)',
     borderBlockEndWidth: '1px',
     borderBlockEndStyle: 'solid',

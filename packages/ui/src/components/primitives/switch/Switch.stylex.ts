@@ -10,13 +10,20 @@ export const vars = stylex.defineVars({
 });
 
 export const styles = stylex.create({
-  // A true capsule, so it opts out of the global corner. CSS owns both rest positions and the
-  // script only animates between them: a switch rendered checked sits right before anything runs.
+  /*
+   * A true capsule, so it opts out of the global corner. CSS owns both rest positions and the
+   * script only animates between them: a switch rendered checked sits right before anything runs.
+   *
+   * 44 by 20, down from the 52 by 24 the mocks drew. The proportions are the ones that mattered
+   * and they are unchanged: a 2px inset all round, a thumb clearly wider than it is tall, and a
+   * travel that is whatever is left. What was wrong was the absolute size, which put the switch
+   * half again the height of the checkbox it sits beside.
+   */
   track: {
     position: 'relative',
     flex: 'none',
-    width: '52px',
-    height: '24px',
+    width: '44px',
+    height: '20px',
     borderRadius: '999px',
     transition: {
       'default': 'background-color var(--motion-state)',
@@ -29,7 +36,7 @@ export const styles = stylex.create({
   checkable: {
     [vars['--lnt-switch-x']]: {
       'default': '0px',
-      ':is([data-checked])': '20px',
+      ':is([data-checked])': '18px',
     },
     backgroundColor: {
       'default': 'var(--sink)',
@@ -57,8 +64,8 @@ export const styles = stylex.create({
     position: 'absolute',
     insetInlineStart: '2px',
     top: '2px',
-    width: '28px',
-    height: '20px',
+    width: '22px',
+    height: '16px',
     backgroundColor: 'var(--muted-foreground)',
     borderRadius: '999px',
     boxShadow: 'var(--shadow-thumb)',

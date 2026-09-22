@@ -57,7 +57,7 @@ export const styles = stylex.create({
       'default': 'background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    '--lnt-check-dash-offset': 'var(--lnt-check-len, 24)',
+    '--lnt-check-dash-offset': 1,
     '--lnt-check-rect-scale': 0,
     'outline': {
       default: 'none',
@@ -115,8 +115,15 @@ export const styles = stylex.create({
     strokeWidth: 2.4,
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
-    strokeDasharray: 'var(--lnt-check-len, 24)',
-    strokeDashoffset: 'var(--lnt-check-dash-offset, var(--lnt-check-len, 24))',
+    /*
+     * 1, because the path carries `pathLength="1"` and SVG then reports itself as one unit long
+     * however the shape is drawn. The number here used to be a guess at the real length and it
+     * was a third too big, so the dash cleared the end of the tick a quarter of the way through
+     * the transition and the check read as instant while the uncheck, riding the slow tail of
+     * the same curve, read as correct.
+     */
+    strokeDasharray: '1',
+    strokeDashoffset: 'var(--lnt-check-dash-offset, 1)',
     transition: {
       'default': 'stroke-dashoffset 180ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',

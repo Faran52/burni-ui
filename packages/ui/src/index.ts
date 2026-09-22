@@ -98,6 +98,7 @@ export {
 
 export {
   draggingMarker as sliderDraggingMarker,
+  vars as sliderVars,
   styles as sliderStyles,
 } from './components/primitives/slider/Slider.stylex.ts';
 

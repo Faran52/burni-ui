@@ -32,6 +32,8 @@ export interface ToastRequest {
 export interface ActiveToast extends ToastRequest {
   readonly id: number;
   readonly tone: ToastTone;
+  // Resolved on the way in, because the row is what has to honour it.
+  readonly duration: number;
 }
 
 export interface ToastApi {
@@ -60,6 +62,12 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'to
     });
   }, []);
 
+  /*
+   * No timer here. The provider owns the list and the row owns how a toast leaves, and a toast
+   * that expired used to be dropped from state directly: React unmounted the row, so the exit
+   * never ran and only the close button was ever animated. One exit path, and the duration
+   * travels with the toast to the row that has to honour it.
+   */
   const push = useCallback((request: ToastRequest) => {
     const id = nextIdRef.current;
 
@@ -69,13 +77,10 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'to
         ...request,
         id,
         tone: request.tone ?? 'info',
+        duration: request.duration ?? DISMISS_MS,
       }];
     });
-
-    window.setTimeout(() => {
-      dismiss(id);
-    }, request.duration ?? DISMISS_MS);
-  }, [dismiss]);
+  }, []);
 
   const api = useMemo<ToastApi>(() => {
     return {

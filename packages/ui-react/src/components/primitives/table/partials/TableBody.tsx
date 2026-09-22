@@ -73,7 +73,10 @@ const Twisty = ({
       {...props}
       className={cx('lnt-table__twisty', props.className)}
     >
-      {!leaf && <Icon name="chevronRight" size={12} />}
+      {/* Rendered for a leaf too, and hidden by `visibility`. An empty inline box takes its
+          baseline from its bottom edge rather than from text inside it, so dropping the glyph
+          drops the whole button below the baseline and makes a leaf row two pixels taller. */}
+      <Icon name="chevronRight" size={12} />
     </button>
   );
 };

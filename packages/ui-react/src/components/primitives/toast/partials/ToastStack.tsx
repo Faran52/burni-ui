@@ -8,7 +8,11 @@ import {
   toastStyles as styles,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
-import { useEffect, useRef } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+} from 'react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -149,17 +153,28 @@ const ToastRow: FC<ToastRowProps> = ({
     toastIn(rowRef.current, fromEdge);
   }, [fromEdge]);
 
-  const dismiss = (): void => {
+  const leave = useCallback(() => {
     if (rowRef.current === null || prefersReducedMotion()) {
       onDismiss(toast.id);
 
       return;
     }
 
+    // The exit is a transform, and `.finished` never resolves for one, so the unmount is a
+    // guarded timeout of the length the animation reports rather than a promise.
     window.setTimeout(() => {
       onDismiss(toast.id);
     }, toastOut(rowRef.current, fromEdge));
-  };
+  }, [fromEdge, onDismiss, toast.id]);
+
+  // Its own lifetime, so an expiry and a close leave the same way.
+  useEffect(() => {
+    const timer = window.setTimeout(leave, toast.duration);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [leave, toast.duration]);
 
   const flat = useMaterialTier() === 'flat';
   const toastProps = stylex.props(styles.toast, TONE_TINT[toast.tone], flat && styles.toastFlat);
@@ -196,7 +211,7 @@ const ToastRow: FC<ToastRowProps> = ({
             className={cx('lnt-toast__action', actionProps.className)}
             onClick={() => {
               toast.onAction?.();
-              dismiss();
+              leave();
             }}
           >
             {toast.action}
@@ -208,7 +223,7 @@ const ToastRow: FC<ToastRowProps> = ({
         {...closeProps}
         className={cx('lnt-toast__close', closeProps.className)}
         aria-label="Dismiss"
-        onClick={dismiss}
+        onClick={leave}
       >
         <Icon name="close" size={13} />
       </button>
