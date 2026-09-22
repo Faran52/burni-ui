@@ -3,7 +3,7 @@ import {
   PinInput,
   Stack,
 } from '@linteljs/ui-react';
-import { useArgs } from 'storybook/preview-api';
+import { useState } from 'react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -28,8 +28,9 @@ const meta = {
   },
 
   argTypes: {
+    // updateArgs commits after Zag's flush, so focus returns to a stale cell and every second digit is lost.
     value: {
-      control: 'object',
+      control: false,
       description: 'Controlled, one string per cell.',
     },
     count: { control: 'number' },
@@ -82,14 +83,13 @@ const meta = {
   },
 
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const [value, setValue] = useState(args.value);
 
     return (
       <PinInput
         {...args}
-        onValueChange={(value) => {
-          updateArgs({ value });
-        }}
+        value={value}
+        onValueChange={setValue}
       />
     );
   },
@@ -142,7 +142,7 @@ export const InAForm: Story = {
     required: true,
   },
   render: function Render(args) {
-    const [, updateArgs] = useArgs();
+    const [value, setValue] = useState(args.value);
 
     return (
       <form
@@ -153,9 +153,8 @@ export const InAForm: Story = {
         <Stack gap="sm">
           <PinInput
             {...args}
-            onValueChange={(value) => {
-              updateArgs({ value });
-            }}
+            value={value}
+            onValueChange={setValue}
           />
           <Button type="submit">Verify</Button>
         </Stack>

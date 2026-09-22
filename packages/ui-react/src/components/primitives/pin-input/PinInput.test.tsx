@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import {
   describe,
   expect,
@@ -8,6 +9,21 @@ import {
 } from 'vitest';
 
 import { PinInput } from './PinInput.tsx';
+
+import type { FC } from 'react';
+
+const Owner: FC = () => {
+  const [value, setValue] = useState<readonly string[]>(['', '', '', '']);
+
+  return (
+    <PinInput
+      value={value}
+      onValueChange={setValue}
+      count={4}
+      label="Verification code"
+    />
+  );
+};
 
 describe('PinInput', () => {
   it('is a group named by its label, holding one cell per digit', () => {
@@ -52,6 +68,20 @@ describe('PinInput', () => {
     await user.type(screen.getByRole('textbox', { name: 'pin code 2 of 4' }), '7');
 
     expect(onValueChange).toHaveBeenCalledWith(['1', '7', '', '']);
+  });
+
+  it('takes a code typed straight through when its owner holds the value in state', async () => {
+    const user = userEvent.setup();
+
+    render(<Owner />);
+    await user.click(screen.getByRole('textbox', { name: 'pin code 1 of 4' }));
+    await user.keyboard('4815');
+
+    const cells = screen.getAllByRole<HTMLInputElement>('textbox').map((cell) => {
+      return cell.value;
+    });
+
+    expect(cells).toEqual(['4', '8', '1', '5']);
   });
 
   it('says when the last cell lands, which is the only moment worth acting on', () => {
