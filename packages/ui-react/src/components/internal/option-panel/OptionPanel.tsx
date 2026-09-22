@@ -20,11 +20,15 @@ import type {
 } from 'react';
 
 // The slice of a select or combobox api this needs, so one panel serves both machines.
+interface ItemProps {
+  readonly item: ListOption;
+}
+
 export interface OptionPanelApi {
   readonly getPositionerProps: () => PropTypes['element'];
   readonly getContentProps: () => PropTypes['element'];
-  readonly getItemProps: (props: { item: ListOption }) => PropTypes['element'];
-  readonly getItemIndicatorProps: (props: { item: ListOption }) => PropTypes['element'];
+  readonly getItemProps: (props: ItemProps) => PropTypes['element'];
+  readonly getItemIndicatorProps: (props: ItemProps) => PropTypes['element'];
 }
 
 export interface OptionPanelProps {

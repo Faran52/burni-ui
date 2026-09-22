@@ -19,6 +19,7 @@ import {
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useField } from '@hooks/useField.ts';
 import { Spinner, useMaterialTier } from '@primitives';
 
 import {
@@ -54,6 +55,10 @@ export interface AutocompleteProps extends PassthroughProps {
   // Names the row that offers what was typed. The caller translates it.
   readonly createLabel?: ((value: string) => string)
     | undefined;
+  // What to enter. Prints nothing when absent.
+  readonly hint?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -75,12 +80,22 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   createLabel = (value) => {
     return `Add ${value}`;
   },
+  hint,
+  error,
   className,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
   const [typed, setTyped] = useState('');
+  const described = useField({
+    hideLabel,
+    size,
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
 
   const selected = useMemo(() => {
     return value === null ? [] : [value];
@@ -125,7 +140,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     collection,
     positioning: LIST_POSITIONING,
     disabled,
-    invalid,
+    invalid: described.invalid,
     allowCustomValue: allowCustom,
     value: selected,
     onValueChange: (details) => {
@@ -155,7 +170,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
       {...passthrough(rest)}
     >
       <label
-        {...machinePart(api.getLabelProps(), 'lnt-input__label', field.label, hideLabel && reset.srOnly)}
+        {...machinePart(api.getLabelProps(), 'lnt-field__label', field.label, hideLabel && reset.srOnly)}
       >
         {label}
       </label>
@@ -171,7 +186,8 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         data-size={size}
       >
         <input
-          {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareButton, field.control)}
+          {...described.getDescribedProps()}
+          {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
           placeholder={placeholder}
 
         />
@@ -192,6 +208,9 @@ export const Autocomplete: FC<AutocompleteProps> = ({
               </button>
             )}
       </div>
+
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
 
       <OptionPanel
         api={api}

@@ -13,6 +13,7 @@ import { useId, useMemo } from 'react';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useField } from '@hooks/useField.ts';
 import { useMaterialTier } from '@primitives';
 
 import {
@@ -36,6 +37,10 @@ export interface SelectProps extends PassthroughProps {
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
+  // What to enter. Prints nothing when absent.
+  readonly hint?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -48,11 +53,20 @@ export const Select: FC<SelectProps> = ({
   size = 'md',
   disabled = false,
   invalid = false,
+  hint,
+  error,
   className,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const described = useField({
+    size,
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
   const selected = useMemo(() => {
     return value === null ? [] : [value];
   }, [value]);
@@ -78,7 +92,7 @@ export const Select: FC<SelectProps> = ({
     positioning: LIST_POSITIONING,
     value: selected,
     disabled,
-    invalid,
+    invalid: described.invalid,
     onValueChange: (details) => {
       const next = details.value[0];
 
@@ -101,7 +115,6 @@ export const Select: FC<SelectProps> = ({
   return (
     <span
       {...machinePart(api.getRootProps(), cx('lnt-select', className), styles.select)}
-
       data-size={size}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
@@ -112,6 +125,7 @@ export const Select: FC<SelectProps> = ({
         {label}
       </span>
       <button
+        {...described.getDescribedProps()}
         {...machinePart(
           api.getTriggerProps(),
           'lnt-select__control',
@@ -136,6 +150,9 @@ export const Select: FC<SelectProps> = ({
       >
         <Icon name="chevronDown" size={12} />
       </span>
+
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
 
       <OptionPanel
         api={api}

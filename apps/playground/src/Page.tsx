@@ -1,4 +1,4 @@
-import type { CheckedState } from '@linteljs/ui-react';
+import type { CheckedState, SortState } from '@linteljs/ui-react';
 import {
   Autocomplete,
   BarRow,
@@ -100,7 +100,12 @@ const SearchMark = (): ReactNode => {
 
 const TONE = { ok: 'success', warn: 'warn', error: 'error' } as const;
 
-const Section = ({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactNode => {
+interface SectionProps {
+  readonly title: string;
+  readonly children: ReactNode;
+}
+
+const Section = ({ title, children }: SectionProps): ReactNode => {
   return (
     <Card title={title}>
       <div className="stack">{children}</div>
@@ -145,7 +150,7 @@ export const Page = (): ReactNode => {
   const [tab, setTab] = useState('turns');
   const [scope, setScope] = useState('all');
   const [open, setOpen] = useState(false);
-  const [sort, setSort] = useState<{ key: string; direction: 'ascending' | 'descending' }>({
+  const [sort, setSort] = useState<SortState>({
     key: 'turns',
     direction: 'descending',
   });
@@ -234,7 +239,14 @@ export const Page = (): ReactNode => {
 
             <Section title="Fields">
               <Input value={text} onInput={setText} label="Workspace" literal mark={<SearchMark />} onClear={() => { setText(''); }} />
-              <Input value="" onInput={() => {}} label="Name" placeholder="Untitled" invalid hint="A name is required." />
+              <Input
+                value=""
+                onInput={() => {}}
+                label="Name"
+                placeholder="Untitled"
+                hint="Shown in the sidebar."
+                error="A name is required."
+              />
             </Section>
 
             <Section title="Select">

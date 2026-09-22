@@ -17,6 +17,7 @@ import {
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useField } from '@hooks/useField.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -36,6 +37,8 @@ export interface SwitchProps extends PassthroughProps {
   readonly busy?: boolean | undefined;
   // Why it cannot be changed, in words. Never opacity alone.
   readonly reason?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance.
+  readonly error?: string | undefined;
   readonly showLabel?: boolean | undefined;
   readonly className?: string | undefined;
 }
@@ -49,6 +52,7 @@ export const Switch: FC<SwitchProps> = ({
   form,
   busy = false,
   reason,
+  error,
   showLabel = false,
   className,
   ...rest
@@ -58,6 +62,11 @@ export const Switch: FC<SwitchProps> = ({
   const flat = useMaterialTier() === 'flat';
   const previousRef = useRef(checked);
   const disabled = busy || reason !== undefined;
+  // `reason` says why it cannot be changed, so it is the control's description, not loose text.
+  const described = useField({
+    hint: reason,
+    error,
+  });
 
   const service = useMachine(zagSwitch.machine, {
     id,
@@ -97,7 +106,7 @@ export const Switch: FC<SwitchProps> = ({
       )}
       {...passthrough(rest)}
     >
-      <input {...api.getHiddenInputProps()} />
+      <input {...described.getDescribedProps()} {...api.getHiddenInputProps()} />
       <span
         ref={trackRef}
         {...machinePart(
@@ -115,7 +124,10 @@ export const Switch: FC<SwitchProps> = ({
         <span {...api.getLabelProps()}>
           {label}
           {reason !== undefined && (
-            <span {...part('lnt-switch__reason', styles.reason)}>
+            <span
+              id={described.getHintProps().id}
+              {...part('lnt-switch__reason', styles.reason)}
+            >
               {reason}
             </span>
           )}

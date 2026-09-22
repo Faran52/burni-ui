@@ -16,6 +16,18 @@ export const reset = stylex.create({
     borderStyle: 'none',
     appearance: 'none',
   },
+  // The same reset for an element that takes text, where a pointer cursor would be a lie.
+  bareInput: {
+    padding: 0,
+    margin: 0,
+    font: 'inherit',
+    color: 'inherit',
+    backgroundColor: 'transparent',
+    backgroundImage: 'none',
+    borderWidth: 0,
+    borderStyle: 'none',
+    appearance: 'none',
+  },
   // Present to a screen reader, absent to everything else. A label that has to exist but must not
   // be seen is a reset, not a component style.
   srOnly: {

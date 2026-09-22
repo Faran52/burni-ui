@@ -1,5 +1,4 @@
 import {
-  ariaAttr,
   cx,
   part,
   passthrough,
@@ -9,6 +8,8 @@ import {
 import { Fragment, useId } from 'react';
 
 import { groupRuns } from '@utils/listUtils.tsx';
+
+import { useField } from '@hooks/useField.ts';
 
 import { Icon } from '@internal';
 
@@ -26,6 +27,10 @@ export interface NativeSelectProps extends PassthroughProps {
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
+  // What to enter. Prints nothing when absent.
+  readonly hint?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -38,10 +43,19 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   size = 'md',
   disabled = false,
   invalid = false,
+  hint,
+  error,
   className,
   ...rest
 }) => {
   const id = useId();
+  const described = useField({
+    size,
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
 
   return (
     <span
@@ -54,13 +68,13 @@ export const NativeSelect: FC<NativeSelectProps> = ({
         id={id}
         value={value ?? ''}
         disabled={disabled}
-        aria-invalid={ariaAttr(invalid)}
+        {...described.getDescribedProps()}
         onChange={(event) => {
           onValueChange(event.target.value);
         }}
         {...part(
           'lnt-select__control',
-          reset.bareButton,
+          reset.bareInput,
           reset.focusRing,
           styles.control,
           size === 'sm' ? styles.controlSm : styles.controlMd,
@@ -97,6 +111,8 @@ export const NativeSelect: FC<NativeSelectProps> = ({
             : <optgroup key={group} label={group}>{run}</optgroup>;
         })}
       </select>
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
       <span {...part('lnt-select__mark', styles.mark)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>

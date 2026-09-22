@@ -49,9 +49,6 @@ export const field = stylex.create({
   control: {
     'flexGrow': 1,
     'minWidth': 0,
-    // Stated, because the reset this is composed over is a button reset and a button's cursor is a
-    // pointer.
-    'cursor': 'text',
     'fontSize': 'var(--text-body)',
     'color': 'var(--foreground)',
     'outlineWidth': 0,

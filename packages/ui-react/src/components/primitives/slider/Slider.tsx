@@ -17,6 +17,7 @@ import {
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useField } from '@hooks/useField.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -35,9 +36,17 @@ export interface SliderProps extends PassthroughProps {
   readonly max?: number | undefined;
   readonly step?: number | undefined;
   readonly disabled?: boolean | undefined;
+  readonly invalid?: boolean | undefined;
+  // Submitted with the form, as an input of type range is.
+  readonly name?: string | undefined;
+  readonly form?: string | undefined;
   // Renders the figure. Absent prints nothing, because a number nobody asked for is noise.
   readonly formatValue?: ((value: number) => string)
     | undefined;
+  // What to enter. Prints nothing when absent.
+  readonly hint?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -50,13 +59,24 @@ export const Slider: FC<SliderProps> = ({
   max = 100,
   step = 1,
   disabled = false,
+  invalid,
+  name,
+  form,
   formatValue,
+  hint,
+  error,
   className,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
   const controlRef = useRef<HTMLDivElement>(null);
+  const described = useField({
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
 
   const sliderValue = useMemo(() => {
     return [value];
@@ -68,6 +88,9 @@ export const Slider: FC<SliderProps> = ({
     max,
     step,
     disabled,
+    invalid: described.invalid,
+    name,
+    form,
     value: sliderValue,
     onValueChange: (details) => {
       const next = details.value[0];
@@ -111,9 +134,11 @@ export const Slider: FC<SliderProps> = ({
             flat && styles.thumbFlat,
           )}
         >
-          <input {...api.getHiddenInputProps({ index: 0 })} />
+          <input {...described.getDescribedProps()} {...api.getHiddenInputProps({ index: 0 })} />
         </div>
       </div>
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
       {formatValue !== undefined && (
         <output {...machinePart(api.getValueTextProps(), 'lnt-slider__value', styles.value)}>
           {formatValue(value)}

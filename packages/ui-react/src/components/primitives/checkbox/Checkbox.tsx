@@ -13,6 +13,8 @@ import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useField } from '@hooks/useField.ts';
+
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -30,6 +32,8 @@ export interface CheckboxProps extends PassthroughProps {
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly name?: string | undefined;
   readonly value?: string | undefined;
   readonly form?: string | undefined;
@@ -43,7 +47,8 @@ export const Checkbox: FC<CheckboxProps> = ({
   detail,
   size = 'md',
   disabled = false,
-  invalid = false,
+  invalid,
+  error,
   name,
   value = 'on',
   form,
@@ -51,11 +56,17 @@ export const Checkbox: FC<CheckboxProps> = ({
   ...rest
 }) => {
   const id = useId();
+  // `detail` is the description, so it is announced with the control rather than merely near it.
+  const described = useField({
+    hint: detail,
+    error,
+    invalid,
+  });
   const service = useMachine(checkbox.machine, {
     id,
     checked,
     disabled,
-    invalid,
+    invalid: described.invalid,
     name,
     value,
     form,
@@ -75,7 +86,7 @@ export const Checkbox: FC<CheckboxProps> = ({
         disabled && styles.disabled,
       )}
       data-size={size}
-      data-invalid={dataAttr(invalid)}
+      data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
     >
       <span
@@ -86,10 +97,14 @@ export const Checkbox: FC<CheckboxProps> = ({
           api.checkedState !== false && styles.boxActive,
           api.checked && styles.boxCheckedMark,
           api.indeterminate && styles.boxIndeterminateMark,
-          invalid && styles.boxInvalid,
+          described.invalid && styles.boxInvalid,
         )}
       >
-        <input {...api.getHiddenInputProps()} {...stylex.props(styles.input, inputMarker)} />
+        <input
+          {...described.getDescribedProps()}
+          {...api.getHiddenInputProps()}
+          {...stylex.props(styles.input, inputMarker)}
+        />
         <Icon
           name="checkboxMark"
           size={16}
@@ -103,7 +118,10 @@ export const Checkbox: FC<CheckboxProps> = ({
       <span {...machinePart(api.getLabelProps(), 'lnt-checkbox__label', styles.label)}>
         {label}
         {detail !== undefined && (
-          <span {...part('lnt-checkbox__detail', styles.detail)}>
+          <span
+            id={described.getHintProps().id}
+            {...part('lnt-checkbox__detail', styles.detail)}
+          >
             {detail}
           </span>
         )}

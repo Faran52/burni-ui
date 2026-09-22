@@ -8,7 +8,8 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
-import { useId } from 'react';
+
+import { useField } from '@hooks/useField.ts';
 
 import { Icon } from '@internal';
 
@@ -37,8 +38,10 @@ export interface InputProps extends PassthroughProps {
     | undefined;
   readonly invalid?: boolean | undefined;
   readonly disabled?: boolean | undefined;
-  // Prints nothing when absent.
+  // What to type. Prints nothing when absent.
   readonly hint?: string | undefined;
+  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
+  readonly error?: string | undefined;
   readonly clearLabel?: string | undefined;
   readonly className?: string | undefined;
 }
@@ -54,36 +57,30 @@ export const Input: FC<InputProps> = ({
   mark,
   onClear,
   onEnter,
-  invalid = false,
+  invalid,
   disabled = false,
   hint,
+  error,
   clearLabel = 'Clear',
   className,
   ...rest
 }) => {
-  const id = useId();
-  const hintId = `${id}-hint`;
+  const api = useField({
+    hideLabel,
+    size,
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
 
   return (
     <div {...part(cx('lnt-field', className), field.root)}>
-      <label
-        htmlFor={id}
-        {...part('lnt-field__label', field.label, hideLabel && reset.srOnly)}
-      >
-        {label}
-      </label>
+      <label {...api.getLabelProps()}>{label}</label>
       <div
-        data-size={size}
-        data-invalid={dataAttr(invalid)}
+        {...api.getShellProps()}
         aria-disabled={ariaAttr(disabled)}
         {...passthrough(rest)}
-        {...part(
-          'lnt-input',
-          field.shell,
-          field[size],
-          invalid && field.invalid,
-          disabled && field.disabled,
-        )}
       >
         {mark !== undefined && (
           <span {...part('lnt-input__mark', styles.mark)} aria-hidden="true">
@@ -91,12 +88,10 @@ export const Input: FC<InputProps> = ({
           </span>
         )}
         <input
-          id={id}
+          {...api.getControlProps()}
           value={value}
           placeholder={placeholder}
           disabled={disabled}
-          aria-invalid={ariaAttr(invalid)}
-          aria-describedby={hint === undefined ? undefined : hintId}
           data-literal={dataAttr(literal)}
           onChange={(event) => {
             onInput(event.target.value);
@@ -106,7 +101,7 @@ export const Input: FC<InputProps> = ({
               onEnter();
             }
           }}
-          {...part('lnt-input__control', reset.bareButton, field.control, literal && styles.literal)}
+          {...part('lnt-input__control', reset.bareInput, field.control, literal && styles.literal)}
         />
         {onClear !== undefined && value !== '' && (
           <button
@@ -119,15 +114,8 @@ export const Input: FC<InputProps> = ({
           </button>
         )}
       </div>
-      {hint !== undefined && (
-        <span
-          id={hintId}
-          data-tone={invalid ? 'error' : undefined}
-          {...part('lnt-field__hint', field.hint, invalid && field.hintError)}
-        >
-          {hint}
-        </span>
-      )}
+      {api.showHint && <span {...api.getHintProps()}>{hint}</span>}
+      {api.showError && <span {...api.getErrorProps()}>{error}</span>}
     </div>
   );
 };

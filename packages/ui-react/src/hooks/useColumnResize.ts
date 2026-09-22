@@ -3,6 +3,12 @@ import { useState } from 'react';
 
 import type { PointerEvent } from 'react';
 
+interface Drag {
+  readonly key: string;
+  readonly x: number;
+  readonly width: number;
+}
+
 export interface ColumnResize {
   readonly resizing: string | undefined;
   readonly start: (key: string, event: PointerEvent<HTMLElement>) => void;
@@ -22,12 +28,7 @@ export const useColumnResize = (
   onResize: ((key: string, width: number) => void)
     | undefined,
 ): ColumnResize => {
-  const [drag, setDrag] = useState<{
-    key: string;
-    x: number;
-    width: number;
-  }
-  | undefined>(undefined);
+  const [drag, setDrag] = useState<Drag | undefined>(undefined);
   const [report] = useState(() => {
     return throttle((fn: () => void) => {
       fn();
