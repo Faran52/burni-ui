@@ -106,7 +106,7 @@ export const Dialog: FC<DialogProps> = ({
       ref={setNode}
       hidden={!mounted}
     >
-      <div {...api.getPositionerProps()}>
+      <div {...machinePart(api.getPositionerProps(), 'lnt-dialog__positioner', styles.positioner)}>
         <div
           {...passthrough(rest)}
           {...machinePart(

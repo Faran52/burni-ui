@@ -1,13 +1,12 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // place-items is start, not center: a dialog that grows downward from a fixed offset stays put
-  // as its content changes, and one centred vertically walks up the screen while you read it.
+  // Top-aligned, not centred: a dialog centred vertically walks up the screen as its content grows.
   scrim: {
     position: 'fixed',
     inset: 0,
     zIndex: 60,
-    placeItems: 'start center',
+    alignItems: 'start',
     paddingTop: '12vh',
     paddingRight: '16px',
     paddingBottom: '16px',
@@ -27,6 +26,11 @@ export const styles = stylex.create({
   // display outranks that rule, which is why the closed state used to need an attribute selector.
   scrimOpen: {
     display: 'grid',
+  },
+  // Full width, centring its dialog, so a size resolves against the screen and not the text.
+  positioner: {
+    display: 'grid',
+    justifyItems: 'center',
   },
   root: {
     width: 'min(440px, 100%)',
