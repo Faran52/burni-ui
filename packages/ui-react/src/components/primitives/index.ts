@@ -74,6 +74,13 @@ export {
 } from './divider-label/DividerLabel.tsx';
 
 export {
+  type EyebrowElement,
+  type EyebrowProps,
+  type EyebrowSize,
+  Eyebrow,
+} from './eyebrow/Eyebrow.tsx';
+
+export {
   type InputProps,
   type InputSize,
   Input,

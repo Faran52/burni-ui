@@ -102,6 +102,10 @@ export {
 } from './components/primitives/divider-label/DividerLabel.stylex.ts';
 
 export {
+  styles as eyebrowStyles,
+} from './components/primitives/eyebrow/Eyebrow.stylex.ts';
+
+export {
   styles as inputStyles,
 } from './components/primitives/input/Input.stylex.ts';
 
