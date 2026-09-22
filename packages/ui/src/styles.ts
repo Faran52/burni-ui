@@ -138,6 +138,10 @@ export {
 } from './components/primitives/input/Input.stylex.ts';
 
 export {
+  styles as linkOverlayStyles,
+} from './components/primitives/link-overlay/LinkOverlay.stylex.ts';
+
+export {
   styles as materialStyles,
 } from './components/primitives/material/Material.stylex.ts';
 

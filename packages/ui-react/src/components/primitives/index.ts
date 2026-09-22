@@ -129,6 +129,11 @@ export {
 } from './input-group/InputGroup.tsx';
 
 export {
+  type LinkOverlayProps,
+  LinkOverlay,
+} from './link-overlay/LinkOverlay.tsx';
+
+export {
   type MaterialProps,
   type MaterialTier,
   Material,
