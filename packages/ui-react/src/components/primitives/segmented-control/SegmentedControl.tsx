@@ -29,6 +29,8 @@ export interface SegmentedControlProps<T extends string> extends PassthroughProp
   readonly label: string;
   // The travelling thumb. Off by default, because one that has nowhere to travel is a fill.
   readonly animated?: boolean | undefined;
+  // Takes the container's width and shares it between the options, rather than hugging them.
+  readonly fill?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -38,6 +40,7 @@ export const SegmentedControl = <T extends string>({
   onChange,
   label,
   animated = false,
+  fill = false,
   className,
   ...rest
 }: SegmentedControlProps<T>): ReactNode => {
@@ -64,7 +67,7 @@ export const SegmentedControl = <T extends string>({
 
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), track.root)}
+      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), track.root, fill && track.rootFill)}
       {...passthrough(rest)}
     >
       <span {...machinePart(api.getLabelProps(), 'lnt-segmented__label', reset.srOnly)}>
@@ -89,6 +92,7 @@ export const SegmentedControl = <T extends string>({
               'lnt-segmented__option',
               reset.focusRing,
               track.item,
+              fill && track.itemFill,
               selected && track.itemSelected,
               selected && !animated && track.itemStill,
               selected && !animated && flat && track.itemStillFlat,

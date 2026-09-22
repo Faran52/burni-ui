@@ -20,6 +20,7 @@ const meta = {
     label: 'Scope',
     value: 'all',
     animated: true,
+    fill: false,
     options: [
       {
         value: 'all',
@@ -47,6 +48,10 @@ const meta = {
       control: 'boolean',
       description: 'The travelling thumb. A thumb with nowhere to travel is a fill.',
     },
+    fill: {
+      control: 'boolean',
+      description: 'Takes the container width and shares it between the options, rather than hugging them.',
+    },
     options: {
       control: 'object',
       description: 'Two to four. Past that it is a Select.',
@@ -71,6 +76,24 @@ const meta = {
 export default meta;
 
 export const Playground: Story = {};
+
+export const Fill: Story = {
+  args: { fill: true },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <SegmentedControl
+          {...args}
+          onChange={(value) => {
+            updateArgs({ value });
+          }}
+        />
+      </div>
+    );
+  },
+};
 
 export const Static: Story = {
   args: { animated: false },

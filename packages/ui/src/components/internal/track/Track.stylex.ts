@@ -15,10 +15,18 @@ export const track = stylex.create({
     position: 'relative',
     display: 'flex',
     gap: '2px',
+    width: 'fit-content',
     padding: '2px',
     backgroundColor: 'var(--sink)',
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--sink-edge)',
+  },
+  rootFill: {
+    width: '100%',
+  },
+  itemFill: {
+    flex: '1',
+    justifyContent: 'center',
   },
   // The machine places the marker on the axis itself, so a vertical track owes only the cross
   // inset and the size it reads.
