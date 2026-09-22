@@ -44,6 +44,12 @@ export {
 } from './button/Button.tsx';
 
 export {
+  type ButtonGroupGap,
+  type ButtonGroupProps,
+  ButtonGroup,
+} from './button-group/ButtonGroup.tsx';
+
+export {
   type CardProps,
   Card,
 } from './card/Card.tsx';

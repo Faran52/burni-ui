@@ -77,6 +77,10 @@ export {
 } from './components/primitives/breadcrumb/Breadcrumb.stylex.ts';
 
 export {
+  styles as buttonGroupStyles,
+} from './components/primitives/button-group/ButtonGroup.stylex.ts';
+
+export {
   styles as buttonStyles,
 } from './components/primitives/button/Button.stylex.ts';
 
