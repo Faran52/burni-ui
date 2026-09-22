@@ -33,6 +33,17 @@ export {
 } from './utils/propsUtils.ts';
 
 export {
+  fieldProps,
+  type ControlProps,
+  type DescribedProps,
+  type DescriptionProps,
+  type ErrorProps,
+  type FieldParts,
+  type FieldState,
+  type ShellProps,
+} from './utils/fieldUtils.ts';
+
+export {
   flattenRows,
   type FlatRow,
 } from './utils/treeUtils.ts';
