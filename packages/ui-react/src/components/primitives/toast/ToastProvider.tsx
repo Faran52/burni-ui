@@ -1,10 +1,11 @@
+import { useMachine } from '@zag-js/react';
+import * as toast from '@zag-js/toast';
 import { invariant } from 'es-toolkit';
 import {
   createContext,
   use,
-  useCallback,
+  useId,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 
@@ -30,69 +31,89 @@ export interface ToastRequest {
   readonly duration?: number | undefined;
 }
 
-export interface ActiveToast extends ToastRequest {
-  readonly id: number;
-  readonly tone: ToastTone;
-  // Resolved on the way in, because the row is what has to honour it.
-  readonly duration: number;
-}
-
 export interface ToastApi {
   readonly push: (request: ToastRequest) => void;
-  readonly dismiss: (id: number) => void;
+  readonly dismiss: (id?: string) => void;
 }
 
 export interface ToastProviderProps {
   readonly children: ReactNode;
   readonly position?: ToastPosition | undefined;
+  // Past this the oldest leaves to make room, rather than the stack growing off the screen.
+  readonly max?: number | undefined;
 }
 
 const DISMISS_MS = 4000;
 
+// Zag's own `warning`, and its centre placements carry no suffix.
+const TYPE = {
+  info: 'info',
+  success: 'success',
+  warn: 'warning',
+  error: 'error',
+} as const;
+
+const PLACEMENT = {
+  'top-start': 'top-start',
+  'top-center': 'top',
+  'top-end': 'top-end',
+  'bottom-start': 'bottom-start',
+  'bottom-center': 'bottom',
+  'bottom-end': 'bottom-end',
+} as const;
+
 const ToastContext = createContext<ToastApi | null>(null);
 
-export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'top-end' }) => {
-  const [toasts, setToasts] = useState<readonly ActiveToast[]>([]);
-  const nextIdRef = useRef(0);
-
-  const dismiss = useCallback((id: number) => {
-    setToasts((current) => {
-      return current.filter((toast) => {
-        return toast.id !== id;
-      });
+export const ToastProvider: FC<ToastProviderProps> = ({
+  children,
+  position = 'top-end',
+  max = 5,
+}) => {
+  const id = useId();
+  const [store] = useState(() => {
+    return toast.createStore({
+      placement: PLACEMENT[position],
+      max,
+      duration: DISMISS_MS,
+      // The gesture the hand-rolled version could not express: a toast carrying an Undo used to
+      // expire at four seconds whether or not the pointer was on it.
+      pauseOnPageIdle: true,
     });
-  }, []);
+  });
 
-  // No timer here.
-  const push = useCallback((request: ToastRequest) => {
-    const id = nextIdRef.current;
-
-    nextIdRef.current += 1;
-    setToasts((current) => {
-      return [...current, {
-        ...request,
-        id,
-        tone: request.tone ?? 'info',
-        duration: request.duration ?? DISMISS_MS,
-      }];
-    });
-  }, []);
+  const service = useMachine(toast.group.machine, {
+    id,
+    store,
+  });
 
   const api = useMemo<ToastApi>(() => {
     return {
-      push,
-      dismiss,
+      push: (request) => {
+        store.create({
+          title: request.text,
+          description: request.detail,
+          type: TYPE[request.tone ?? 'info'],
+          duration: request.duration,
+          action: request.action === undefined
+            ? undefined
+            : {
+                label: request.action,
+                onClick: request.onAction ?? (() => {
+                  return undefined;
+                }),
+              },
+        });
+      },
+      dismiss: (toastId) => {
+        store.dismiss(toastId);
+      },
     };
-  }, [dismiss, push]);
+  }, [store]);
 
   return (
     <ToastContext value={api}>
       {children}
-      <ToastStack
-        toasts={toasts}
-        position={position}
-        onDismiss={dismiss}
-      />
+      <ToastStack service={service} position={position} />
     </ToastContext>
   );
 };

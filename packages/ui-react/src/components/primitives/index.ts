@@ -99,7 +99,6 @@ export {
 } from './table/Table.tsx';
 
 export {
-  type ActiveToast,
   type ToastApi,
   type ToastPosition,
   type ToastProviderProps,

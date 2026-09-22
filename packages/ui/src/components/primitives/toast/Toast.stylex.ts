@@ -1,33 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // One direction for both edges.
+  /**
+   * One direction for both edges.
+   * Placement, stacking and gap are the machine's, written inline off the store. This is only
+   * what it does not own.
+   */
   stack: {
-    position: 'fixed',
-    zIndex: 70,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '8px',
     padding: '14px',
     pointerEvents: 'none',
-  },
-  top: {
-    top: '0',
-  },
-  bottom: {
-    bottom: '0',
-  },
-  start: {
-    insetInlineStart: '0',
-    alignItems: 'flex-start',
-  },
-  end: {
-    insetInlineEnd: '0',
-    alignItems: 'flex-end',
-  },
-  center: {
-    insetInline: '0',
-    alignItems: 'center',
   },
   toast: {
     display: 'flex',
