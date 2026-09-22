@@ -1,0 +1,39 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "types": [
+      "node"
+    ],
+    "paths": {
+      "@components": [
+        "./src/components/index.ts"
+      ],
+      "@composites/*": [
+        "./src/components/composites/*"
+      ],
+      "@hooks/*": [
+        "./src/hooks/*"
+      ],
+      "@internal": [
+        "./src/components/internal/index.ts"
+      ],
+      "@internal/*": [
+        "./src/components/internal/*"
+      ],
+      "@primitives": [
+        "./src/components/primitives/index.ts"
+      ],
+      "@primitives/*": [
+        "./src/components/primitives/*"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "tsdown.config.ts"
+  ]
+}

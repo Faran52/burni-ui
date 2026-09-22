@@ -116,7 +116,6 @@ export const styles = stylex.create({
     textTransform: 'inherit',
     letterSpacing: 'inherit',
     cursor: 'pointer',
-    background: 'none',
     color: {
       'default': 'inherit',
       ':hover': 'var(--foreground-2)',

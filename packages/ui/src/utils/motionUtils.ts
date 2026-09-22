@@ -2,9 +2,11 @@ import {
   collapse as COLLAPSE,
   fill as FILL,
   grab as GRAB,
+  leave as LEAVE,
   popover as POPOVER,
   release as RELEASE,
   reorder as REORDER,
+  rise as RISE,
   stagger as STAGGER,
 } from '@linteljs/tokens';
 import { animate } from 'motion';
@@ -30,6 +32,9 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 // Below a pixel a collapsing panel shows only line leading while the rule under it keeps drifting.
 // Motion ignores restDelta alongside visualDuration, so the threshold is watched by hand.
 const REST_THRESHOLD_PX = 0.5;
+
+// A computed custom property is a number and maybe a unit: `1`, `0`, `20px`.
+const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 
 // The inset the track gives the thumb, so the first option lands at zero rather than at 2.
 const PADDING_PX = 2;
@@ -233,16 +238,21 @@ export const slideThumb = (group: HTMLElement, value: string): void => {
   }
 
   const x = option.offsetLeft - PADDING_PX;
+  const was = thumb.style.transform;
 
+  /**
+   * Put it where it belongs first, then spring it in from where it was. Left to the animation
+   * alone the thumb sits under the first option until something runs, which is wrong on a
+   * server, wrong with reduced motion, and wrong for the frame before the spring starts.
+   */
   thumb.style.width = `${String(option.offsetWidth)}px`;
+  thumb.style.transform = `translateX(${String(x)}px)`;
 
-  if (prefersReducedMotion()) {
-    thumb.style.transform = `translateX(${String(x)}px)`;
-
+  if (was === '' || prefersReducedMotion()) {
     return;
   }
 
-  void animate(thumb, { x }, POPOVER);
+  void animate(thumb, { transform: [was, `translateX(${String(x)}px)`] }, POPOVER);
 };
 
 export const squashThumb = (track: HTMLElement | null, pressed: boolean): void => {
@@ -305,15 +315,29 @@ export const travel = (element: HTMLElement, {
 
   const to = read();
 
-  if (prefersReducedMotion() || from === to) {
+  const start = NUMBER.exec(from);
+  const finish = NUMBER.exec(to);
+
+  if (start === null || finish === null || from === to || prefersReducedMotion()) {
     return;
   }
 
-  element.style.setProperty(property, from);
-  void release(element, property, animate(element, { [property]: to }, {
+  /*
+   * The number is sprung and the property written on each frame, rather than handing the property
+   * to `animate` directly. That looks like it works and does nothing at all: no animation is
+   * created, and the pinned start value is left behind, so the element sits at the end it came
+   * from instead of the one it was going to.
+   */
+  const unit = start[2] ?? '';
+  const anim = animate(Number(start[1]), Number(finish[1]), {
     ...spring,
     delay,
-  }));
+    onUpdate: (value: number) => {
+      element.style.setProperty(property, `${String(value)}${unit}`);
+    },
+  });
+
+  void release(element, property, anim);
 };
 
 // The rail and the fill move together because they are two halves of one bar.
@@ -333,4 +357,62 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
   bars.forEach((bar) => {
     void animate(bar, held ? BAR_HELD : BAR_REST, spec);
   });
+};
+
+/**
+ * A panel arriving.
+ *
+ * It is already mounted, already positioned and already visible when this runs, so it only ever
+ * animates the reveal: skip it and the panel is simply there, which is what it should be with no
+ * script and under reduced motion.
+ *
+ * Opening is a spring because a hand caused it and it should settle. Closing is not animated
+ * here at all: the machine writes `hidden` the moment it closes, and `display: none` takes the
+ * element out before any exit could run. That needs presence tracking, not a longer duration.
+ */
+export const popOpen = (panel: HTMLElement | null): void => {
+  if (panel === null || prefersReducedMotion()) {
+    return;
+  }
+
+  void animate(panel, {
+    opacity: [0, 1],
+    transform: ['scale(.96)', 'none'],
+  }, POPOVER);
+};
+
+/**
+ * A toast arriving and leaving.
+ *
+ * The most-watched motion in the kit, so it gets the longest spring, and it leaves on a tween:
+ * a surface that springs shut overshoots into nothing and reads as a flinch. `fromEdge` is the
+ * distance and the sign, so the same call serves a stack at the top and one at the bottom.
+ *
+ * Returns how long the exit takes, because the caller has to keep the toast mounted for it and
+ * awaiting the animation is not an option: `.finished` never resolves for a transform.
+ */
+export const toastIn = (row: HTMLElement | null, fromEdge: number): void => {
+  if (row === null || prefersReducedMotion()) {
+    return;
+  }
+
+  void animate(row, {
+    opacity: [0, 1],
+    y: [fromEdge, 0],
+    scale: [0.96, 1],
+  }, RISE);
+};
+
+export const toastOut = (row: HTMLElement | null, fromEdge: number): number => {
+  if (row === null || prefersReducedMotion()) {
+    return 0;
+  }
+
+  void animate(row, {
+    opacity: 0,
+    y: fromEdge,
+    scale: 0.97,
+  }, LEAVE);
+
+  return LEAVE.duration * 1000;
 };

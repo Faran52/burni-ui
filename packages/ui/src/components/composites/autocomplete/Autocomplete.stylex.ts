@@ -4,13 +4,10 @@ import * as stylex from '@stylexjs/stylex';
 export const openMarker = stylex.defineMarker();
 
 export const styles = stylex.create({
+  // Relative because the listbox is positioned against it, and stacked because it holds a label
+  // above a control, the same as any other field.
   root: {
     position: 'relative',
-    display: 'flex',
-    width: '100%',
-  },
-  field: {
-    width: '100%',
   },
   toggle: {
     display: 'flex',
@@ -33,8 +30,7 @@ export const styles = stylex.create({
     },
   },
   listbox: {
-    position: 'fixed',
-    zIndex: 60,
+    width: '100%',
     padding: '5px',
     margin: 0,
     borderRadius: 'var(--radius-xl)',

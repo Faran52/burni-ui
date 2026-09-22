@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
+
 export const styles = stylex.create({
   base: {
     position: 'relative',
@@ -54,7 +56,7 @@ export const styles = stylex.create({
   // One gradient shape, three ramps. The stops move on hover rather than the whole declaration,
   // which is what keeps each variant to two readable lines.
   raised: {
-    backgroundImage: 'linear-gradient(var(--lnt-lit), var(--lnt-shade))',
+    backgroundImage: `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     boxShadow: {
       'default': 'var(--shadow-raised)',
       ':active': 'var(--shadow-pressed)',
@@ -106,7 +108,7 @@ export const styles = stylex.create({
     },
     'backgroundImage': {
       'default': 'none',
-      ':hover': 'linear-gradient(var(--lnt-lit), var(--lnt-shade))',
+      ':hover': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     },
     'boxShadow': {
       'default': null,

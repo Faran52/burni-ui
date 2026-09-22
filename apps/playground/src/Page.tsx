@@ -1,0 +1,339 @@
+import {
+  Autocomplete,
+  BarRow,
+  Button,
+  Card,
+  Checkbox,
+  CheckboxGroup,
+  Dialog,
+  Disclosure,
+  DisclosureCard,
+  Input,
+  Loader,
+  Material,
+  Menu,
+  NativeSelect,
+  Pagination,
+  SegmentedControl,
+  Select,
+  Slider,
+  Spinner,
+  Status,
+  Switch,
+  Table,
+  ToastProvider,
+  useToast,
+} from '@linteljs/ui-react';
+import { useState } from 'react';
+
+import type { Column, MaterialTier, MenuItem } from '@linteljs/ui-react';
+import type { ReactNode } from 'react';
+
+interface Session {
+  readonly id: string;
+  readonly agent: string;
+  readonly turns: number;
+  readonly cost: string;
+  readonly seen: string;
+  readonly state: 'ok' | 'warn' | 'error';
+  readonly children?: readonly Session[];
+}
+
+const ROWS: readonly Session[] = [
+  {
+    id: 'cc',
+    agent: 'Claude Code',
+    turns: 1284,
+    cost: '$412.90',
+    seen: '2026-09-22',
+    state: 'ok',
+    children: [
+      { id: 'cc-1', agent: 'Refactor the settings panel', turns: 48, cost: '$3.40', seen: '09:14', state: 'ok' },
+      { id: 'cc-2', agent: 'Port the design system', turns: 211, cost: '$18.02', seen: '11:37', state: 'warn' },
+    ],
+  },
+  { id: 'cx', agent: 'Codex', turns: 337, cost: '$88.14', seen: '2026-09-21', state: 'warn' },
+  { id: 'cu', agent: 'Cursor', turns: 96, cost: '$12.80', seen: '2026-09-19', state: 'error' },
+];
+
+const AGENTS = [
+  { value: 'cc', label: 'Claude Code', detail: 'Anthropic', group: 'Agents' },
+  { value: 'cx', label: 'Codex', detail: 'OpenAI', group: 'Agents' },
+  { value: 'zed', label: 'Zed', detail: 'Zed Industries', group: 'Editors' },
+  { value: 'cu', label: 'Cursor', detail: 'Anysphere', group: 'Editors' },
+];
+
+const MENU: readonly MenuItem[] = [
+  { value: 'newest', label: 'Newest first', checked: true, exclusive: true, group: 'Order' },
+  { value: 'oldest', label: 'Oldest first', checked: false, exclusive: true, group: 'Order' },
+  { value: 'errors', label: 'Errors only', checked: true, group: 'Filter' },
+  { value: 'mine', label: 'Mine only', checked: false, group: 'Filter' },
+  {
+    value: 'export',
+    label: 'Export',
+    group: 'Actions',
+    items: [
+      { value: 'json', label: 'JSON', hint: '⌘J' },
+      { value: 'csv', label: 'CSV', hint: '⌘E' },
+    ],
+  },
+  { value: 'delete', label: 'Delete all', tone: 'destructive', group: 'Actions' },
+];
+
+const BARS = [
+  { key: 'cc', label: 'claude-code', value: 1284, trailing: '62%' },
+  { key: 'cx', label: 'codex', value: 337, trailing: '17%' },
+  { key: 'cu', label: 'cursor', value: 96, trailing: '5%' },
+];
+
+const TONE = { ok: 'success', warn: 'warn', error: 'error' } as const;
+
+const Section = ({ title, children }: { readonly title: string; readonly children: ReactNode }): ReactNode => {
+  return (
+    <Card title={title}>
+      <div className="stack">{children}</div>
+    </Card>
+  );
+};
+
+const Toasts = (): ReactNode => {
+  const toast = useToast();
+
+  return (
+    <div className="row">
+      <Button onClick={() => {
+        toast.push({ text: 'Session archived', detail: '1,284 turns moved to cold storage.', action: 'Undo', onAction: () => {} });
+      }}
+      >
+        Notice
+      </Button>
+      <Button variant="destructive" onClick={() => {
+        toast.push({ tone: 'error', text: 'Export failed', detail: 'The disk is full.' });
+      }}
+      >
+        Error
+      </Button>
+    </div>
+  );
+};
+
+export const Page = (): ReactNode => {
+  const [tier, setTier] = useState<MaterialTier>('chrome');
+  const [agent, setAgent] = useState<string | null>('cc');
+  const [native, setNative] = useState<string | null>('cx');
+  const [found, setFound] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
+  const [text, setText] = useState('~/Projects/ai-manager');
+  const [on, setOn] = useState(true);
+  const [ticked, setTicked] = useState(true);
+  const [some, setSome] = useState<boolean | 'indeterminate'>('indeterminate');
+  const [volume, setVolume] = useState(62);
+  const [page, setPage] = useState(2);
+  const [size, setSize] = useState(25);
+  const [scope, setScope] = useState('all');
+  const [open, setOpen] = useState(false);
+  const [sort, setSort] = useState<{ key: string; direction: 'ascending' | 'descending' }>({
+    key: 'turns',
+    direction: 'descending',
+  });
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set(['cc']));
+  const [widths, setWidths] = useState<Readonly<Record<string, string>>>({});
+
+  const columns: readonly Column<Session>[] = [
+    {
+      key: 'agent',
+      header: 'Agent',
+      sortable: true,
+      resizable: true,
+      width: widths.agent,
+      render: (row) => row.agent,
+    },
+    { key: 'turns', header: 'Turns', align: 'end', sortable: true, variant: 'figure', render: (row) => String(row.turns) },
+    { key: 'cost', header: 'Cost', align: 'end', variant: 'figure', render: (row) => row.cost },
+    { key: 'seen', header: 'Last seen', variant: 'literal', render: (row) => row.seen },
+    {
+      key: 'state',
+      header: 'State',
+      render: (row) => {
+        return <Status tone={TONE[row.state]}>{row.state === 'ok' ? 'Indexed' : row.state === 'warn' ? 'Partial' : 'Failed'}</Status>;
+      },
+    },
+  ];
+
+  const matches = AGENTS.filter((option) => {
+    return option.label.toLowerCase().includes(query.toLowerCase());
+  });
+
+  return (
+    <Material tier={tier}>
+      <ToastProvider>
+        <div className="page">
+          <h1>
+            LintelJS UI
+            {' '}
+            <span>{tier}</span>
+          </h1>
+
+          <div className="row">
+            <SegmentedControl
+              label="Material tier"
+              animated
+              value={tier}
+              options={[{ value: 'chrome', label: 'Chrome' }, { value: 'flat', label: 'Flat' }]}
+              onChange={setTier}
+            />
+            <Menu items={MENU} onSelect={() => {}} trigger={<Button size="sm">Order and filter</Button>} />
+            <Toasts />
+          </div>
+
+          <div className="grid">
+            <Section title="Button">
+              <div className="row">
+                <Button variant="primary">Primary</Button>
+                <Button>Subtle</Button>
+                <Button variant="ghost">Ghost</Button>
+                <Button variant="destructive">Delete</Button>
+              </div>
+              <div className="row">
+                <Button size="sm" busy><Spinner />Saving</Button>
+                <Button size="sm" variant="ghost" data-tone="destructive">Discard</Button>
+              </div>
+            </Section>
+
+            <Section title="Switch and Checkbox">
+              <Switch checked={on} onChange={setOn} label="Index new sessions" showLabel />
+              <CheckboxGroup label="Scopes">
+                <Checkbox checked={some} onCheckedChange={setSome} label="Every project" />
+                <CheckboxGroup label="Projects" nested>
+                  <Checkbox checked={ticked} onCheckedChange={setTicked} label="ai-manager" detail="1,284 turns" />
+                  <Checkbox checked={false} onCheckedChange={() => {}} label="linteljs" />
+                </CheckboxGroup>
+              </CheckboxGroup>
+            </Section>
+
+            <Section title="Fields">
+              <Input value={text} onInput={setText} label="Workspace" literal mark={<Spinner size="sm" />} onClear={() => { setText(''); }} />
+              <Input value="" onInput={() => {}} label="Name" placeholder="Untitled" invalid hint="A name is required." />
+            </Section>
+
+            <Section title="Select">
+              <Select options={AGENTS} value={agent} onValueChange={setAgent} label="Agent" />
+              <NativeSelect options={AGENTS} value={native} onValueChange={setNative} label="Agent, natively" />
+              <Autocomplete
+                options={matches}
+                value={found}
+                onValueChange={setFound}
+                onInputChange={setQuery}
+                label="Find an agent"
+                allowCustom
+              />
+            </Section>
+
+            <Section title="Slider">
+              <Slider value={volume} onChange={setVolume} label="Retention" formatValue={(v) => String(Math.round(v))} />
+            </Section>
+
+            <Section title="Usage">
+              <BarRow rows={BARS} label="Turns by agent" formatValue={(v) => v.toLocaleString()} />
+            </Section>
+
+            <Section title="Disclosure">
+              <Disclosure summary="What the indexer reads" meta="4 paths">
+                Every transcript under the workspace root, plus the session index beside it.
+              </Disclosure>
+              <Disclosure summary="What it never reads" meta="2 paths">
+                Anything inside node_modules, and any file the project marks private.
+              </Disclosure>
+            </Section>
+
+            <Section title="Loader">
+              <Loader label="Reading session history" />
+            </Section>
+          </div>
+
+          <DisclosureCard summary="Tool execution" meta="git status" tone="neutral">
+            On branch main. Your branch is up to date with origin/main.
+          </DisclosureCard>
+
+          <Card title="Sessions" action={<Button size="sm" variant="ghost" onClick={() => { setOpen(true); }}>Open dialog</Button>}>
+            <Table
+              columns={columns}
+              rows={ROWS}
+              rowKey={(row) => row.id}
+              sort={sort}
+              onSort={(key) => {
+                setSort((was) => {
+                  return {
+                    key,
+                    direction: was.key === key && was.direction === 'descending' ? 'ascending' : 'descending',
+                  };
+                });
+              }}
+              getChildren={(row) => row.children}
+              expanded={expanded}
+              onExpandedChange={(key, isOpen) => {
+                setExpanded((was) => {
+                  const next = new Set(was);
+
+                  if (isOpen) {
+                    next.add(key);
+                  }
+                  else {
+                    next.delete(key);
+                  }
+
+                  return next;
+                });
+              }}
+              expandLabel={(row) => `Show sessions for ${row.agent}`}
+              onColumnResize={(key, width) => {
+                setWidths((was) => {
+                  return { ...was, [key]: `${String(Math.round(width))}px` };
+                });
+              }}
+              layout="fixed"
+              maxHeight="20rem"
+              footer={(
+                <Pagination
+                  page={page}
+                  onPageChange={setPage}
+                  count={384}
+                  pageSize={size}
+                  onPageSizeChange={setSize}
+                  label="Sessions"
+                />
+              )}
+            />
+          </Card>
+
+          <div className="row">
+            <SegmentedControl
+              label="Scope"
+              value={scope}
+              options={[{ value: 'all', label: 'All' }, { value: 'mine', label: 'Mine' }, { value: 'shared', label: 'Shared' }]}
+              onChange={setScope}
+            />
+            <Status tone="success">Indexed</Status>
+            <Status tone="warn">Partial</Status>
+            <Status tone="error">Failed</Status>
+          </div>
+
+          <Dialog
+            open={open}
+            onClose={() => { setOpen(false); }}
+            title="Delete every session?"
+            note="1,284 transcripts and their indexes. This cannot be undone."
+            footer={(
+              <>
+                <Button variant="ghost" onClick={() => { setOpen(false); }}>Cancel</Button>
+                <Button variant="destructive" onClick={() => { setOpen(false); }}>Delete</Button>
+              </>
+            )}
+          >
+            <p>Everything under the current workspace, including archived runs.</p>
+          </Dialog>
+        </div>
+      </ToastProvider>
+    </Material>
+  );
+};

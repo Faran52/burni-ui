@@ -98,7 +98,6 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     color: 'var(--primary)',
     cursor: 'pointer',
-    background: 'none',
     borderRadius: 'var(--radius-xs)',
     textDecoration: {
       'default': 'none',
@@ -117,7 +116,6 @@ export const styles = stylex.create({
     marginBottom: '0',
     marginLeft: '0',
     cursor: 'pointer',
-    background: 'none',
     borderRadius: 'var(--radius-sm)',
     color: {
       'default': 'var(--faint)',

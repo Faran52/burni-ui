@@ -28,7 +28,6 @@ export const styles = stylex.create({
     'fontSize': 'var(--text-body)',
     'textAlign': 'start',
     'cursor': 'pointer',
-    'background': 'none',
     'borderRadius': 'var(--radius-sm)',
     'transition': 'color var(--motion-fast)',
     '--lnt-disclosure-mark-color': {

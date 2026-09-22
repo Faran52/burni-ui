@@ -1,0 +1,52 @@
+:root {
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  color: var(--foreground);
+  background:
+    radial-gradient(1200px 700px at 15% -10%, #1d2a3d, transparent 60%),
+    radial-gradient(900px 600px at 95% 0%, #241f33, transparent 55%),
+    #0d1015;
+  background-attachment: fixed;
+}
+
+.page {
+  display: grid;
+  gap: 22px;
+  max-width: 1080px;
+  padding: 40px 24px 120px;
+  margin: 0 auto;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: var(--text-metric);
+  font-weight: 500;
+}
+
+.page h1 span {
+  color: var(--faint);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.stack {
+  display: grid;
+  gap: 14px;
+}

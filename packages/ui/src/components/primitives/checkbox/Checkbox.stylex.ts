@@ -1,5 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
+
 // On the input. `when.descendant` compiles to `:has(.marker:focus-visible)`, so without this the
 // box has a focus ring that can never match anything.
 export const inputMarker = stylex.defineMarker();
@@ -48,14 +50,14 @@ export const styles = stylex.create({
     'width': 'var(--lnt-check-size, 16px)',
     'height': 'var(--lnt-check-size, 16px)',
     'marginBlockStart': '1px',
-    'background': 'var(--sink)',
+    'backgroundColor': 'var(--sink)',
     'borderRadius': 'var(--radius-xs)',
     'boxShadow': 'var(--lnt-checkbox-box-shadow, var(--sink-edge))',
     'transition': {
       'default': 'background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    '--lnt-check-dash-offset': 'var(--lnt-check-len)',
+    '--lnt-check-dash-offset': 'var(--lnt-check-len, 24)',
     '--lnt-check-rect-scale': 0,
     'outline': {
       default: 'none',
@@ -66,7 +68,7 @@ export const styles = stylex.create({
   boxActive: {
     '--lnt-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
     '--lnt-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
-    'backgroundImage': 'linear-gradient(var(--lnt-lit), var(--lnt-shade))',
+    'backgroundImage': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     'boxShadow': 'var(--shadow-mark)',
   },
   boxCheckedMark: {

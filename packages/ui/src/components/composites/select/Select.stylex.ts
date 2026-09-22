@@ -25,7 +25,7 @@ export const styles = stylex.create({
     textAlign: 'start',
     appearance: 'none',
     cursor: 'pointer',
-    background: 'var(--sink)',
+    backgroundColor: 'var(--sink)',
     borderRadius: 'var(--radius-md)',
     // :focus-visible is browser-driven and controlExpanded is api.open-driven, but they are one
     // ring, so the open state reuses the token rather than restating it.
@@ -105,8 +105,7 @@ export const styles = stylex.create({
   // One element now: Zag puts hidden and data-side on whatever takes getContentProps, so the
   // panel and the list are the same node. Both attributes are read off it directly.
   listbox: {
-    position: 'fixed',
-    zIndex: 60,
+    width: '100%',
     padding: '5px',
     margin: '0',
     borderRadius: 'var(--radius-xl)',

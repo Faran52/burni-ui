@@ -36,8 +36,14 @@ export const styles = stylex.create({
     paddingInline: '6px',
     fontVariantNumeric: 'tabular-nums',
   },
+  // A flat accent rather than the raised gradient a subtle Button draws: the current page is a
+  // state, not a control, and a page you are already on should not look pressable.
   pageCurrent: {
+    color: 'var(--foreground)',
     cursor: 'default',
+    backgroundColor: 'var(--accent)',
+    backgroundImage: 'none',
+    boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .07)',
   },
   // A step that has nowhere to go keeps its space rather than letting the row reflow under it.
   stepSpent: {

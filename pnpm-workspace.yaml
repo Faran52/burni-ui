@@ -1,5 +1,6 @@
 allowBuilds:
-  unrs-resolver: set this to true or false
+  esbuild: true
+  unrs-resolver: true
 
 catalog:
   '@types/node': ^26.6.2
@@ -18,3 +19,4 @@ catalog:
 
 packages:
   - 'packages/*'
+  - 'apps/*'

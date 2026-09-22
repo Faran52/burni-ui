@@ -6,26 +6,11 @@
       "node"
     ],
     "paths": {
-      "@components": [
-        "./src/components/index.ts"
-      ],
-      "@composites": [
-        "./src/components/composites/index.ts"
-      ],
       "@composites/*": [
         "./src/components/composites/*"
       ],
-      "@hooks/*": [
-        "./src/hooks/*"
-      ],
-      "@internal": [
-        "./src/components/internal/index.ts"
-      ],
       "@internal/*": [
         "./src/components/internal/*"
-      ],
-      "@primitives": [
-        "./src/components/primitives/index.ts"
       ],
       "@primitives/*": [
         "./src/components/primitives/*"

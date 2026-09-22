@@ -17,7 +17,7 @@ interface Paths {
   readonly compilerOptions: { readonly paths: Readonly<Record<string, readonly string[]>> };
 }
 
-const TSCONFIG = 'packages/ui/tsconfig.json';
+const TSCONFIG = 'packages/ui-react/tsconfig.json';
 
 /**
  * Read from the tsconfig rather than restated here. The compiler already owns where an alias
@@ -30,7 +30,7 @@ const aliasMap = (): Readonly<Record<string, string>> => {
   const entries = Object.entries(parsed.compilerOptions.paths).map(([key, targets]) => {
     const target: string = targets[0] ?? '';
 
-    return [key, `packages/ui/${target.replace('./', '')}`] as const;
+    return [key, `packages/ui-react/${target.replace('./', '')}`] as const;
   });
 
   return Object.fromEntries(entries);
@@ -48,6 +48,8 @@ const config = [
       '**/dist/**',
       '**/coverage/**',
       '**/node_modules/**',
+      // A dev surface, not a published one. It exists to be looked at.
+      'apps/playground/**',
       // Generated from assets/svgs by scripts/buildIcons.ts.
       '**/iconRegistry.ts',
     ],
@@ -91,7 +93,34 @@ const config = [
     files: ['**/*.stylex.ts', '**/*.tsx'],
     plugins: { '@stylexjs': stylex },
     rules: {
-      '@stylexjs/valid-styles': 'error',
+      '@stylexjs/valid-styles': ['error', {
+        /*
+         * An explicit ban, because the rule's own check does not reach these.
+         * `allowRawCSSVars` defaults to true, so any value containing a `var()` skips validation
+         * entirely, and almost every value in this kit contains one. `background: var(--muted)`
+         * went through untouched and compiled to nothing at all.
+         */
+        propLimits: Object.fromEntries([
+          'animation',
+          'background',
+          'border',
+          'borderBlock',
+          'borderBlockEnd',
+          'borderBlockStart',
+          'borderBottom',
+          'borderInline',
+          'borderInlineEnd',
+          'borderInlineStart',
+          'borderLeft',
+          'borderRight',
+          'borderTop',
+        ].map((prop) => {
+          return [prop, {
+            limit: null,
+            reason: 'StyleX drops this shorthand with no error. Use the longhands.',
+          }];
+        })),
+      }],
       '@stylexjs/valid-shorthands': 'error',
       '@stylexjs/no-conflicting-props': 'error',
       '@stylexjs/no-unused': 'error',

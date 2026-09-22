@@ -65,14 +65,19 @@ export const styles = stylex.create({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
-  // Always present and always reserving its width, so selecting does not shift the label.
+  /*
+   * Always present and always reserving its width, so choosing does not shift the label.
+   *
+   * Two attributes because two machines disagree: a listbox row reports `aria-selected` and a menu
+   * row reports `aria-checked`, and this component draws the tick for both.
+   */
   state: {
     display: 'flex',
     flex: 'none',
     color: 'var(--primary)',
     visibility: {
       default: 'hidden',
-      [stylex.when.ancestor('[aria-selected="true"]', rowMarker)]: 'visible',
+      [stylex.when.ancestor(':is([aria-selected="true"], [aria-checked="true"])', rowMarker)]: 'visible',
     },
   },
   hint: {

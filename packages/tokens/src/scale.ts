@@ -4,16 +4,16 @@ export type ScaleToken = keyof typeof scale;
 
 export const text = {
   /* Six steps. Pointer-first density: the body step is 11.5px, not 14. */
-  'text-eyebrow': '.594rem',
-  'text-figure': '.688rem',
-  'text-body': '.719rem',
-  'text-value': '.813rem',
-  'text-title': '1rem',
-  'text-display': '1.375rem',
+  'text-eyebrow': '.594rem', /* an uppercase label above a group */
+  'text-figure': '.688rem', /* a number, in mono */
+  'text-body': '.719rem', /* prose, and the small control */
+  'text-ui': '.781rem', /* the standard control */
+  'text-value': '.875rem', /* a title, and a figure worth reading first */
+  'text-metric': '1.063rem', /* the one number on a card */
 } as const;
 
 export const fonts = {
-  'font-sans': '"Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  'font-sans': '"Geist Variable", ui-sans-serif, system-ui, -apple-system, sans-serif',
   'font-mono': '"Geist Mono Variable", ui-monospace, "SF Mono", menlo, consolas, monospace',
 } as const;
 

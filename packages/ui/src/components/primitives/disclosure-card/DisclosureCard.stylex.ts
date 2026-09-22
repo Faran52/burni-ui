@@ -4,16 +4,16 @@ export const styles = stylex.create({
   card: {
     display: 'grid',
     overflow: 'hidden',
-    background: 'var(--muted)',
+    backgroundColor: 'var(--muted)',
     borderRadius: 'var(--radius-md)',
     boxShadow: 'inset 0 0 0 1px var(--border)',
   },
   cardWarn: {
-    background: 'color-mix(in oklab, var(--warn) 7%, var(--muted))',
+    backgroundColor: 'color-mix(in oklab, var(--warn) 7%, var(--muted))',
     boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--warn) 40%, transparent)',
   },
   cardError: {
-    background: 'color-mix(in oklab, var(--destructive) 7%, var(--muted))',
+    backgroundColor: 'color-mix(in oklab, var(--destructive) 7%, var(--muted))',
     boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--destructive) 40%, transparent)',
   },
   cardHorizontal: {
@@ -35,7 +35,6 @@ export const styles = stylex.create({
     textAlign: 'start',
     appearance: 'none',
     cursor: 'pointer',
-    background: 'none',
     color: {
       'default': 'var(--foreground-2)',
       ':hover': 'var(--foreground)',
