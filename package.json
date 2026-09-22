@@ -15,7 +15,7 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "build": "pnpm -r build",
-    "check": "pnpm lint && pnpm lint:css && pnpm typecheck && pnpm test:coverage && pnpm build"
+    "check": "pnpm build && pnpm lint && pnpm lint:css && pnpm typecheck && pnpm test:coverage"
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.20.0",
