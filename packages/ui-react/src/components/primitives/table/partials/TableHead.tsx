@@ -148,7 +148,7 @@ const HeadCell = <Row,>({
       )}
 
       {mark && (
-        <span {...part('lnt-table__loading', styles.loading)}>
+        <span aria-hidden="true" {...part('lnt-table__loading', styles.loading)}>
           <Spinner size="sm" />
           {busyLabel}
         </span>

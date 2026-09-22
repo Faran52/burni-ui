@@ -20,6 +20,8 @@ import {
 import { useColumnResize } from '@hooks/useColumnResize.ts';
 import { useWindow } from '@hooks/useWindow.ts';
 
+import { Loader } from '@composites/loader/Loader.tsx';
+
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
 
@@ -284,28 +286,35 @@ export const Table = <Row,>({
 
   return (
     <>
-      {maxHeight === undefined
-        ? table
-        : (
-            <div
-              ref={scrollRef}
-              {...part(
-                'lnt-table__scroll',
-                scrollMarker,
-                styles.scroll,
-                styles.tableMax(maxHeight),
-              )}
-              onScroll={(event) => {
-                // On the element, so a scroll frame re-renders nothing.
-                const el = event.currentTarget;
+      <div {...part('lnt-table__frame', styles.frame)}>
+        {maxHeight === undefined
+          ? table
+          : (
+              <div
+                ref={scrollRef}
+                {...part(
+                  'lnt-table__scroll',
+                  scrollMarker,
+                  styles.scroll,
+                  styles.tableMax(maxHeight),
+                )}
+                onScroll={(event) => {
+                  // On the element, so a scroll frame re-renders nothing.
+                  const el = event.currentTarget;
 
-                el.toggleAttribute('data-scrolled', el.scrollLeft > 0);
-                el.toggleAttribute('data-scrolled-y', el.scrollTop > 0);
-              }}
-            >
-              {table}
-            </div>
-          )}
+                  el.toggleAttribute('data-scrolled', el.scrollLeft > 0);
+                  el.toggleAttribute('data-scrolled-y', el.scrollTop > 0);
+                }}
+              >
+                {table}
+              </div>
+            )}
+        {busy && busyLabel !== undefined && (
+          <div {...part('lnt-table__busy', styles.busyLoader)}>
+            <Loader label={busyLabel} />
+          </div>
+        )}
+      </div>
       {footer !== undefined && (
         <div {...part('lnt-table__foot', styles.foot)}>{footer}</div>
       )}

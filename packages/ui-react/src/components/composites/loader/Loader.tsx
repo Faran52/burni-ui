@@ -5,7 +5,7 @@ import {
   passthrough,
 } from '@linteljs/ui';
 
-import { Spinner } from '@primitives';
+import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';

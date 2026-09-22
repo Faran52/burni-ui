@@ -32,6 +32,17 @@ const rowIn = stylex.keyframes({
 });
 
 export const styles = stylex.create({
+  frame: {
+    position: 'relative',
+    minWidth: '0',
+  },
+  busyLoader: {
+    position: 'absolute',
+    inset: 0,
+    display: 'grid',
+    placeItems: 'center',
+    pointerEvents: 'none',
+  },
   scroll: {
     minWidth: '0',
     maxHeight: vars['--lnt-table-max'],
