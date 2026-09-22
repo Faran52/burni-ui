@@ -6,6 +6,7 @@ import {
 } from '@linteljs/ui';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
+import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -23,7 +24,7 @@ import type {
 import type { FC } from 'react';
 
 export interface ToastStackProps {
-  readonly service: toast.GroupService;
+  readonly store: toast.Store;
   readonly position: ToastPosition;
 }
 
@@ -48,7 +49,12 @@ const TONE_ICON: Readonly<Record<ToastTone, StyleArg>> = {
   error: styles.iconToneError,
 };
 
-export const ToastStack: FC<ToastStackProps> = ({ service, position }) => {
+export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
+  const id = useId();
+  const service = useMachine(toast.group.machine, {
+    id,
+    store,
+  });
   const api = toast.group.connect(service, normalizeProps);
 
   return (

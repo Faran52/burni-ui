@@ -10,7 +10,25 @@ export const styles = stylex.create({
     padding: '14px',
     pointerEvents: 'none',
   },
+  // Zag places each toast absolutely and steps it through enter, stack and exit by these variables.
   toast: {
+    translate: 'var(--x) var(--y)',
+    scale: 'var(--scale)',
+    height: 'var(--height)',
+    opacity: 'var(--opacity)',
+    willChange: 'translate, opacity, scale',
+    transitionProperty: {
+      'default': 'translate, scale, opacity, height',
+      '@media (prefers-reduced-motion: reduce)': 'opacity',
+    },
+    transitionDuration: {
+      'default': 'var(--motion-rise)',
+      ':is([data-state="closed"])': 'var(--motion-leave)',
+    },
+    transitionTimingFunction: {
+      'default': 'var(--motion-rise-ease)',
+      ':is([data-state="closed"])': 'var(--motion-leave-ease)',
+    },
     display: 'flex',
     gap: '9px',
     alignItems: 'flex-start',

@@ -1,13 +1,11 @@
+import { leave } from '@linteljs/tokens';
 import { toastPlacement, toastType } from '@linteljs/ui';
-import { useMachine } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
 import { invariant } from 'es-toolkit';
 import {
   createContext,
   use,
-  useId,
   useMemo,
-  useState,
 } from 'react';
 
 import { ToastStack } from './partials/ToastStack.tsx';
@@ -53,22 +51,19 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   position = 'top-end',
   max = 5,
 }) => {
-  const id = useId();
-  const [store] = useState(() => {
+  // Rebuilt when the placement changes: the store reads it once, at creation.
+  const store = useMemo(() => {
     return toast.createStore({
       placement: toastPlacement(position),
       max,
       duration: DISMISS_MS,
+      // Held in the DOM for exactly the leave, or the exit is cut off before it lands.
+      removeDelay: leave.duration * 1000,
       // The gesture the hand-rolled version could not express: a toast carrying an Undo used to
       // expire at four seconds whether or not the pointer was on it.
       pauseOnPageIdle: true,
     });
-  });
-
-  const service = useMachine(toast.group.machine, {
-    id,
-    store,
-  });
+  }, [max, position]);
 
   const api = useMemo<ToastApi>(() => {
     return {
@@ -97,7 +92,11 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   return (
     <ToastContext value={api}>
       {children}
-      <ToastStack service={service} position={position} />
+      <ToastStack
+        key={position}
+        store={store}
+        position={position}
+      />
     </ToastContext>
   );
 };
