@@ -84,17 +84,37 @@ export const Dialog: FC<DialogProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  /*
+   * The scrim does not fade in, and that is deliberate.
+   *
+   * The panel filters through it, so a scrim animating from clear to a quarter black is a scrim
+   * animating the panel: the glass samples the undimmed page on the first frame and reads light,
+   * then darkens as the veil arrives under it. The veil is context and the panel is the subject,
+   * so the veil is simply there and the panel is what moves. Leaving it still fades, because by
+   * then the panel is going too and the two read as one thing.
+   */
   const scrimProps = stylex.props(
     styles.scrim,
     mounted && styles.scrimOpen,
-    exiting ? surface.fadeGone : surface.fade,
+    exiting && surface.fadeGone,
+    exiting && styles.leaving,
+  );
+  /*
+   * The entrance rides the positioner, and the glass sits still inside it.
+   *
+   * An element that carries `backdrop-filter` has to re-snapshot what is behind it every frame
+   * it moves, and the first frames of a scale land before the snapshot does: the panel showed its
+   * own tint with nothing behind it, which is a dark slab, and turned into glass when the
+   * animation stopped. The plan already says never to animate a backdrop filter; this is the
+   * same rule one step out, that the thing carrying the material is not the thing that moves.
+   */
+  const positionerProps = stylex.props(
+    exiting ? surface.popGone : surface.pop,
     exiting ? styles.leaving : styles.arriving,
   );
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
-    exiting ? surface.popGone : surface.pop,
-    exiting ? styles.leaving : styles.arriving,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,
@@ -114,7 +134,7 @@ export const Dialog: FC<DialogProps> = ({
       hidden={!mounted}
       className={cx('lnt-dialog__scrim', scrimProps.className)}
     >
-      <div {...api.getPositionerProps()}>
+      <div {...api.getPositionerProps()} {...positionerProps}>
         <div
           {...passthrough(rest)}
           {...api.getContentProps()}

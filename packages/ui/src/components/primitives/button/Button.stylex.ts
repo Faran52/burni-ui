@@ -64,6 +64,13 @@ export const styles = stylex.create({
   // which is what keeps each variant to two readable lines.
   raised: {
     backgroundImage: `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
+    // Both stops are mixed toward transparent by the variants, so the page reads through the
+    // ramp rather than behind it, and the bevel survives because the two stops thin together.
+    backdropFilter: {
+      'default': 'blur(var(--button-blur)) saturate(150%)',
+      '@media (prefers-reduced-transparency: reduce)': 'none',
+      '@media (prefers-contrast: more)': 'none',
+    },
     boxShadow: {
       'default': 'var(--shadow-raised)',
       ':active': 'var(--shadow-pressed)',
@@ -72,12 +79,12 @@ export const styles = stylex.create({
   subtle: {
     'color': 'var(--foreground)',
     '--lnt-lit': {
-      'default': 'var(--accent)',
-      ':hover': 'color-mix(in oklab, var(--accent) 80%, #fff)',
+      'default': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
+      ':hover': 'color-mix(in oklab, color-mix(in oklab, var(--accent) 80%, #fff) var(--button-frost), transparent)',
     },
     '--lnt-shade': {
-      'default': 'var(--muted)',
-      ':hover': 'var(--accent)',
+      'default': 'color-mix(in oklab, var(--muted) var(--button-frost), transparent)',
+      ':hover': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
     },
   },
   primary: {

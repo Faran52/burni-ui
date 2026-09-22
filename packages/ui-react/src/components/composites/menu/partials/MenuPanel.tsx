@@ -26,9 +26,8 @@ export interface MenuBranchProps {
   readonly parentService: MenuService;
   readonly item: MenuItem;
   readonly flat: boolean;
-  // Held in the DOM while it leaves, and drawing the leaving half of the animation while it does.
+  // Held in the DOM while it leaves. The leaving animation is on the positioner above it.
   readonly mounted?: boolean | undefined;
-  readonly exiting?: boolean | undefined;
 }
 
 export interface MenuPanelProps {
@@ -38,9 +37,8 @@ export interface MenuPanelProps {
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
   readonly flat: boolean;
-  // Held in the DOM while it leaves, and drawing the leaving half of the animation while it does.
+  // Held in the DOM while it leaves. The leaving animation is on the positioner above it.
   readonly mounted?: boolean | undefined;
-  readonly exiting?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -114,6 +112,14 @@ export const MenuBranch = ({
   const intoClassName = stylex.props(styles.into).className;
   const openClassName = stylex.props(styles.open).className;
 
+  /*
+   * On the positioner, not on the panel. An element carrying `backdrop-filter` re-snapshots what
+   * is behind it every frame it moves, and the first frames of a scale land before the snapshot
+   * does, so the glass shows as a flat tint and then resolves. Presence tracks this element for
+   * the same reason: it is the one the animation is on, and `animationend` is what it waits for.
+   */
+  const panelMotion = stylex.props(exiting ? surface.popGone : surface.pop);
+
   const positioner = api.getPositionerProps();
 
   return (
@@ -130,15 +136,13 @@ export const MenuBranch = ({
       />
 
       {portal(
-        <div {...positioner}>
+        <div {...positioner} {...panelMotion} ref={setNode}>
           <MenuPanel
-            ref={setNode}
             api={api}
             service={service}
             items={item.items ?? []}
             flat={flat}
             mounted={mounted}
-            exiting={exiting}
             className={cx('lnt-menu__sub')}
           />
         </div>,
@@ -192,15 +196,9 @@ export const MenuPanel = ({
   items,
   flat,
   mounted = true,
-  exiting = false,
   className,
 }: MenuPanelProps): ReactNode => {
-  const panelProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    exiting ? surface.popGone : surface.pop,
-    styles.panel,
-  );
+  const panelProps = stylex.props(surface.glass, flat && surface.flat, styles.panel);
   const groupLabelProps = stylex.props(styles.groupLabel);
   const separatorProps = stylex.props(styles.separator, flat && styles.separatorFlat);
 

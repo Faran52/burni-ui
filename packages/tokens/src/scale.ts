@@ -60,6 +60,13 @@ export const material = {
    * backdrop is smeared twice and the shapes behind the glass stop being shapes.
    */
   'scrim': 'rgb(0 0 0 / .24)',
+  /*
+   * A button is the thickest small thing in the kit and the one you look straight at, so its
+   * glass is denser and darker than a sheet: more tint, less blur, less saturation. Frost scales
+   * with thickness and a control is not a slab, so 10 rather than the card's 22.
+   */
+  'button-blur': '10px',
+  'button-frost': '78%',
 } as const;
 
 /*
