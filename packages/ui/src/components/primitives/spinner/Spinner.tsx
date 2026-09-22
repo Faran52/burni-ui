@@ -12,6 +12,7 @@ export type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
 export interface SpinnerProps extends PassthroughProps {
   // A glyph centred in the ring. The ring reads as a spinner without one.
   readonly children?: ReactNode | undefined;
+  // Omit it inside a control and the control decides.
   readonly size?: SpinnerSize | undefined;
   // Only when it stands alone. Beside a word that already says it, the spinner is decorative.
   readonly label?: string | undefined;
@@ -20,12 +21,16 @@ export interface SpinnerProps extends PassthroughProps {
 
 export const Spinner: FC<SpinnerProps> = ({
   children,
-  size = 'md',
+  size,
   label,
   className,
   ...rest
 }) => {
-  const rootProps = stylex.props(styles.root, children !== undefined && styles.hosting);
+  const rootProps = stylex.props(
+    styles.root,
+    size !== undefined && styles[size],
+    children !== undefined && styles.hosting,
+  );
 
   return (
     <span

@@ -3,7 +3,7 @@ import { useId } from 'react';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { styles } from './Input.stylex.ts';
@@ -125,7 +125,7 @@ export const Input: FC<InputProps> = ({
             {...clearProps}
             className={cx('lnt-input__clear', clearProps.className)}
           >
-            <Icon name="close" />
+            <Icon name="close" size={12} />
           </button>
         )}
       </div>

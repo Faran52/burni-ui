@@ -6,7 +6,9 @@ import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@utils/motionUtils.ts';
 import { cx } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { styles } from '../Toast.stylex.ts';
@@ -155,7 +157,8 @@ const ToastRow: FC<ToastRowProps> = ({
     }, LEAVE.duration * 1000);
   };
 
-  const toastProps = stylex.props(styles.toast, TONE_TINT[toast.tone]);
+  const flat = useMaterialTier() === 'flat';
+  const toastProps = stylex.props(styles.toast, TONE_TINT[toast.tone], flat && styles.toastFlat);
   const iconWrapProps = stylex.props(styles.icon, TONE_ICON[toast.tone]);
   const bodyProps = stylex.props(styles.body);
   const textProps = stylex.props(styles.text);
@@ -203,7 +206,7 @@ const ToastRow: FC<ToastRowProps> = ({
         aria-label="Dismiss"
         onClick={dismiss}
       >
-        <Icon name="close" className={stylex.props(styles.closeSvg).className} />
+        <Icon name="close" size={13} />
       </button>
     </div>
   );

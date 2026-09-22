@@ -67,6 +67,23 @@ const config = [
    * in `@linteljs/tokens` as a custom property the consumer can retheme.
    */
   {
+    // A dynamic style has to be an arrow with a concise body: the compiler evaluates the object
+    // literal it returns and cannot follow a block with a return statement in it.
+    files: ['**/*.stylex.ts'],
+    rules: { '@linteljs/prefer-arrow-functions': 'off' },
+  },
+
+  {
+    /*
+     * Barrels are written in file order and one export per component, so they are already sorted
+     * by construction and the rule has nothing to do here. It is off because it also treats a
+     * blank line as a group boundary, and these read better with one export per paragraph.
+     */
+    files: ['**/index.ts'],
+    rules: { 'simple-import-sort/exports': 'off' },
+  },
+
+  {
     files: ['**/*.stylex.ts', '**/*.tsx'],
     plugins: { '@stylexjs': stylex },
     rules: {

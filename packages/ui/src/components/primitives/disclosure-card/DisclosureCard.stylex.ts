@@ -67,10 +67,6 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
-  markIcon: {
-    width: '11px',
-    height: '11px',
-  },
   markOpen: {
     rotate: '180deg',
   },

@@ -18,11 +18,10 @@
     "./package.json": "./package.json"
   },
   "scripts": {
-    "build": "pnpm run icons && tsdown && node scripts/bundleCss.js",
+    "build": "pnpm run icons && tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "icons": "node --experimental-strip-types scripts/buildIcons.ts",
-    "stylex": "node --experimental-strip-types scripts/cssToStylex.ts"
+    "icons": "node scripts/buildIcons.ts"
   },
   "dependencies": {
     "@linteljs/tokens": "workspace:*",

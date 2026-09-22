@@ -6,14 +6,14 @@ import { createPortal } from 'react-dom';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
+import { useMaterialTier } from '@primitives';
 import { styles as material } from '@primitives/material/Material.stylex.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { Option } from '@internal/option/Option.tsx';
+import { Option } from '@internal';
 
 import { styles } from './Menu.stylex.ts';
 
-import type { OptionTone } from '@internal/option/Option.tsx';
+import type { OptionTone } from '@internal';
 import type { PassthroughProps } from '@types';
 import type { ReactNode } from 'react';
 

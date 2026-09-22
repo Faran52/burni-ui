@@ -76,7 +76,7 @@ export const Option: FC<OptionProps> = ({
       )}
       {selectable && (
         <span {...indicatorProps} {...stateProps} className={cx('lnt-option__state', stateProps.className)}>
-          <Icon name="check" />
+          <Icon name="check" size={14} />
         </span>
       )}
     </Element>

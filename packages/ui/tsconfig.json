@@ -6,20 +6,35 @@
       "node"
     ],
     "paths": {
-      "@types": [
-        "./src/types.ts"
+      "@components": [
+        "./src/components/index.ts"
       ],
-      "@utils/*": [
-        "./src/utils/*"
+      "@composites": [
+        "./src/components/composites/index.ts"
+      ],
+      "@composites/*": [
+        "./src/components/composites/*"
+      ],
+      "@hooks/*": [
+        "./src/hooks/*"
+      ],
+      "@internal": [
+        "./src/components/internal/index.ts"
       ],
       "@internal/*": [
         "./src/components/internal/*"
       ],
+      "@primitives": [
+        "./src/components/primitives/index.ts"
+      ],
       "@primitives/*": [
         "./src/components/primitives/*"
       ],
-      "@composites/*": [
-        "./src/components/composites/*"
+      "@types": [
+        "./src/types/index.ts"
+      ],
+      "@utils/*": [
+        "./src/utils/*"
       ]
     }
   },

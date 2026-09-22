@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 
 import { inputMarker, styles } from './Checkbox.stylex.ts';
 
@@ -82,6 +82,10 @@ export const Checkbox: FC<CheckboxProps> = ({
         />
         <Icon
           name="checkboxMark"
+          size={16}
+          shapeStyle={(tag) => {
+            return tag === 'rect' ? styles.markDash : styles.markTick;
+          }}
           className={cx('lnt-checkbox__mark', stylex.props(styles.mark).className)}
         />
       </span>

@@ -73,8 +73,14 @@ export const styles = stylex.create({
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--faint)',
   },
+  // `hidden` is toggled imperatively by the collapse effect, to skip the mount animation, so the
+  // rule reads the attribute rather than a prop that would re-render to set it.
   panel: {
     overflow: 'hidden',
+    display: {
+      'default': 'block',
+      ':is([hidden])': 'none',
+    },
   },
   body: {
     paddingTop: '0',

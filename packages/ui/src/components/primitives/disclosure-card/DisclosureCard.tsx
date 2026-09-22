@@ -9,7 +9,7 @@ import {
 import { collapse } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { styles } from './DisclosureCard.stylex.ts';
@@ -141,7 +141,6 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
   const summaryProps = stylex.props(styles.summary, horizontal && styles.summaryHorizontal);
   const metaProps = stylex.props(styles.meta, horizontal && styles.metaHorizontal);
   const markProps = stylex.props(styles.mark, markRotation(horizontal, isOpen));
-  const markIconProps = stylex.props(styles.markIcon);
   const panelProps = stylex.props(styles.panel);
   const bodyProps = stylex.props(styles.body);
 
@@ -178,7 +177,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           className={cx('lnt-dcard__mark', markProps.className)}
           aria-hidden="true"
         >
-          <Icon name="chevronDown" className={markIconProps.className} />
+          <Icon name="chevronDown" size={11} />
         </span>
       </button>
       <div

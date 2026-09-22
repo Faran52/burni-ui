@@ -1,6 +1,0 @@
-/* The glyph is the consumer own node, so its size cannot be set from a style object. */
-
-.lnt-loader__glyph svg {
-  width: 26px;
-  height: 26px;
-}

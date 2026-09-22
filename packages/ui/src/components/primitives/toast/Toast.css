@@ -1,9 +1,0 @@
-/* Reports something that already happened. Six positions from two axes. */
-
-/* data-material lives on an ancestor Card/Material this component never renders, so there is no
-   prop to key a StyleX conditional on without threading new context through. Kept as CSS. */
-[data-material="flat"] .lnt-toast {
-  background: var(--lnt-toast-tint, var(--popover));
-  box-shadow: inset 0 0 0 1px var(--raised), 0 10px 30px rgb(0 0 0 / .34);
-  backdrop-filter: none;
-}

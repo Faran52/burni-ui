@@ -63,6 +63,15 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     opacity: '.5',
   },
+  // The native control, for a form post or a list short enough that the platform picker is
+  // better than anything a kit can draw. Pixel identical to Select until it opens.
+  native: {
+    colorScheme: 'dark',
+  },
+  nativeOption: {
+    color: 'var(--foreground)',
+    backgroundColor: 'var(--popover)',
+  },
   value: {
     flex: '1',
     minWidth: '0',
@@ -82,10 +91,6 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     rotate: '0deg',
     transition: 'rotate var(--motion-fast) var(--motion-ease)',
-  },
-  markIcon: {
-    width: '12px',
-    height: '12px',
   },
   markOpen: {
     color: 'var(--muted-foreground)',

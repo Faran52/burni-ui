@@ -5,7 +5,7 @@ import { useEffect, useRef } from 'react';
 import { travel } from '@utils/motionUtils.ts';
 import { cx } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import {
@@ -14,13 +14,13 @@ import {
   vars,
 } from '../Table.stylex.ts';
 
+import type { FlatRow } from '@utils/treeUtils.ts';
 import type {
   CSSProperties,
   ReactNode,
   RefObject,
 } from 'react';
 import type { Column } from '../Table.tsx';
-import type { FlatRow } from './flattenRows.ts';
 
 export interface TableBodyProps<Row> {
   readonly ref: RefObject<HTMLTableSectionElement | null>;
@@ -75,7 +75,7 @@ const Twisty = ({
       {...props}
       className={cx('lnt-table__twisty', props.className)}
     >
-      {!leaf && <Icon name="chevronRight" />}
+      {!leaf && <Icon name="chevronRight" size={12} />}
     </button>
   );
 };

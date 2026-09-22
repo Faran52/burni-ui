@@ -5,8 +5,11 @@ const turn = stylex.keyframes({
 });
 
 export const styles = stylex.create({
-  // The size is read from a variable rather than set here, because Button sets it from outside on
-  // a Spinner it does not render. A StyleX rule would win that argument, and should not.
+  /*
+   * The size reads a variable with its own fallback, so a Spinner given no size follows whatever
+   * control it is inside. Button sets the variable; an explicit `size` sets it here and wins,
+   * which is the way round the old descendant rule had backwards.
+   */
   root: {
     'position': 'relative',
     'display': 'inline-block',
@@ -46,6 +49,22 @@ export const styles = stylex.create({
   },
   // The ring is a frame as well as a mark: Loader puts a glyph in the middle of it, and one
   // centred child is cheaper than a second positioned element over the top.
+  sm: {
+    '--lnt-spinner-size': '13px',
+    '--lnt-spinner-stroke': '1.5px',
+  },
+  md: {
+    '--lnt-spinner-size': '16px',
+    '--lnt-spinner-stroke': '2px',
+  },
+  lg: {
+    '--lnt-spinner-size': '26px',
+    '--lnt-spinner-stroke': '2.5px',
+  },
+  xl: {
+    '--lnt-spinner-size': '64px',
+    '--lnt-spinner-stroke': '2px',
+  },
   hosting: {
     display: 'grid',
     placeItems: 'center',

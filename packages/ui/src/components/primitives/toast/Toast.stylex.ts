@@ -47,6 +47,11 @@ export const styles = stylex.create({
     boxShadow: 'var(--shadow-sheet)',
     backdropFilter: 'blur(22px) saturate(190%)',
   },
+  toastFlat: {
+    backgroundColor: 'var(--lnt-toast-tint, var(--popover))',
+    boxShadow: 'inset 0 0 0 1px var(--raised), 0 10px 30px rgb(0 0 0 / .34)',
+    backdropFilter: 'none',
+  },
   toneSuccess: {
     '--lnt-toast-tint': 'color-mix(in oklab, var(--ok) 26%, var(--card))',
   },
@@ -61,10 +66,6 @@ export const styles = stylex.create({
     flex: 'none',
     marginBlockStart: '1px',
     color: 'var(--faint)',
-  },
-  iconSvg: {
-    width: '15px',
-    height: '15px',
   },
   iconToneSuccess: {
     color: 'var(--ok)',
@@ -127,9 +128,5 @@ export const styles = stylex.create({
       ':hover': 'rgb(255 255 255 / .08)',
     },
     outlineOffset: '1px',
-  },
-  closeSvg: {
-    width: '13px',
-    height: '13px',
   },
 });

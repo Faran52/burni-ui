@@ -6,13 +6,11 @@ import { createPortal } from 'react-dom';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
+import { Spinner, useMaterialTier } from '@primitives';
 import { styles as field } from '@primitives/input/Input.stylex.ts';
 import { styles as material } from '@primitives/material/Material.stylex.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
-import { Icon } from '@internal/icons/Icon.tsx';
-import { Option } from '@internal/option/Option.tsx';
+import { Icon, Option } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { openMarker, styles } from './Autocomplete.stylex.ts';
@@ -145,7 +143,7 @@ export const Autocomplete = ({
                 {...toggleProps}
                 className={cx('lnt-autocomplete__toggle', toggleProps.className)}
               >
-                <Icon name="chevronDown" />
+                <Icon name="chevronDown" size={12} />
               </button>
             )}
       </div>

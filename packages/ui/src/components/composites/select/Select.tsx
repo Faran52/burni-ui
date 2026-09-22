@@ -6,10 +6,10 @@ import { createPortal } from 'react-dom';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
+import { useMaterialTier } from '@primitives';
 import { styles as material } from '@primitives/material/Material.stylex.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { SelectOptionRow } from './partials/SelectOptionRow.tsx';
@@ -96,7 +96,6 @@ export const Select: FC<SelectProps> = ({
   );
   const valueProps = stylex.props(styles.value, chosen === undefined && styles.valuePlaceholder);
   const markProps = stylex.props(styles.mark, api.open && styles.markOpen);
-  const markIconProps = stylex.props(styles.markIcon);
   // The tier arrives through context, not through a marked ancestor: this list portals to
   // document.body, so no Material root is above it in the DOM.
   const listboxProps = stylex.props(
@@ -128,7 +127,7 @@ export const Select: FC<SelectProps> = ({
       </span>
 
       <span {...markProps} className={cx('lnt-select__mark', markProps.className)} aria-hidden="true">
-        <Icon name="chevronDown" className={markIconProps.className} />
+        <Icon name="chevronDown" size={12} />
       </span>
 
       {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and

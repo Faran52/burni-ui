@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
+import { Spinner } from '@primitives';
 
 import { styles } from './Loader.stylex.ts';
 

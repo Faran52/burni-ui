@@ -9,7 +9,7 @@ import {
 import { collapse } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { rootMarker, styles } from './Disclosure.stylex.ts';
@@ -113,7 +113,7 @@ export const Disclosure: FC<DisclosureProps> = ({
           {...markProps}
           className={cx('lnt-disclosure__mark', markProps.className)}
         >
-          {mark ?? <Icon name="chevronDown" />}
+          {mark ?? <Icon name="chevronDown" size={12} />}
         </span>
       </button>
       <div

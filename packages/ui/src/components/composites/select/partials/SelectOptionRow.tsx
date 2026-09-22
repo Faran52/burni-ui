@@ -1,4 +1,4 @@
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 
 import type * as select from '@zag-js/select';
 import type { FC } from 'react';
@@ -21,7 +21,7 @@ export const SelectOptionRow: FC<SelectOptionRowProps> = ({ api, option }) => {
       </span>
       {/* Always present and always reserving its width, so selecting does not shift the label. */}
       <span {...api.getItemIndicatorProps({ item: option })} className="lnt-option__state">
-        <Icon name="check" />
+        <Icon name="check" size={14} />
       </span>
     </li>
   );

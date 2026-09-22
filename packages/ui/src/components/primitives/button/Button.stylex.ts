@@ -35,15 +35,21 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     opacity: 0.55,
   },
+  // A Spinner given no size of its own follows the control it is in, which is what these two
+  // variables are for. One passed an explicit size overrides them, and should.
   sm: {
-    height: '28px',
-    paddingInline: '10px',
-    fontSize: 'var(--text-body)',
+    'height': '28px',
+    'paddingInline': '10px',
+    'fontSize': 'var(--text-body)',
+    '--lnt-spinner-size': '12px',
+    '--lnt-spinner-stroke': '1.5px',
   },
   md: {
-    height: '36px',
-    paddingInline: '14px',
-    fontSize: 'var(--text-ui)',
+    'height': '36px',
+    'paddingInline': '14px',
+    'fontSize': 'var(--text-ui)',
+    '--lnt-spinner-size': '14px',
+    '--lnt-spinner-stroke': '2px',
   },
   // One gradient shape, three ramps. The stops move on hover rather than the whole declaration,
   // which is what keeps each variant to two readable lines.

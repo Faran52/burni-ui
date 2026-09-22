@@ -1,14 +1,14 @@
 import * as stylex from '@stylexjs/stylex';
 
+import { GAP, pageWindow } from '@utils/paginationUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
 
-import { Button } from '@primitives/button/Button.tsx';
+import { Button } from '@primitives';
 
 import { Select } from '@composites/select/Select.tsx';
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 
 import { styles } from './Pagination.stylex.ts';
-import { GAP, pageWindow } from './partials/pageWindow.ts';
 
 import type { PassthroughProps } from '@types';
 import type { ReactNode } from 'react';
@@ -87,7 +87,7 @@ export const Pagination = ({
               onPageChange(page + direction);
             }}
       >
-        <Icon name={direction === -1 ? 'chevronLeft' : 'chevronRight'} />
+        <Icon name={direction === -1 ? 'chevronLeft' : 'chevronRight'} size={14} />
       </Button>
     );
   };

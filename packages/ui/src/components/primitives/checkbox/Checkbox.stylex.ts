@@ -5,6 +5,16 @@ import * as stylex from '@stylexjs/stylex';
 export const inputMarker = stylex.defineMarker();
 
 export const styles = stylex.create({
+  // A run of related checkboxes, and the indent that says which ones a parent governs.
+  group: {
+    display: 'grid',
+    gap: '10px',
+  },
+  groupChildren: {
+    display: 'grid',
+    gap: '10px',
+    marginInlineStart: '25px',
+  },
   root: {
     'display': 'inline-flex',
     'gap': '9px',
@@ -45,8 +55,8 @@ export const styles = stylex.create({
       'default': 'background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    '--lnt-check-dash-offset': 'initial',
-    '--lnt-check-rect-scale': 'initial',
+    '--lnt-check-dash-offset': 'var(--lnt-check-len)',
+    '--lnt-check-rect-scale': 0,
     'outline': {
       default: 'none',
       [stylex.when.descendant(':focus-visible', inputMarker)]: '2px solid var(--ring)',
@@ -91,5 +101,32 @@ export const styles = stylex.create({
     marginBlockStart: '2px',
     fontSize: 'var(--text-figure)',
     color: 'var(--faint)',
+  },
+  /*
+   * The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed
+   * to it rather than a rule written about its insides. They are two shapes because they are two
+   * states: the tick is stroked and draws itself on, the dash is filled and widens from nothing.
+   */
+  markTick: {
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.4,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    strokeDasharray: 'var(--lnt-check-len, 24)',
+    strokeDashoffset: 'var(--lnt-check-dash-offset, var(--lnt-check-len, 24))',
+    transition: {
+      'default': 'stroke-dashoffset 180ms var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  markDash: {
+    fill: 'currentColor',
+    transformOrigin: 'center',
+    scale: 'var(--lnt-check-rect-scale, 0) 1',
+    transition: {
+      'default': 'scale 180ms var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
 });

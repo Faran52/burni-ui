@@ -1,7 +1,0 @@
-/* Icons a consumer passes in, which no component here renders. */
-
-.lnt-option__icon svg,
-.lnt-option__state svg {
-  width: 14px;
-  height: 14px;
-}

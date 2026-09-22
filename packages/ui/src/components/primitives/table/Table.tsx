@@ -7,11 +7,12 @@ import {
 
 import { flipRows } from '@utils/motionUtils.ts';
 import { cx, passthrough } from '@utils/propsUtils.ts';
+import { flattenRows } from '@utils/treeUtils.ts';
 
-import { flattenRows } from './partials/flattenRows.ts';
+import { useColumnResize } from '@hooks/useColumnResize.ts';
+
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
-import { useColumnResize } from './partials/useColumnResize.ts';
 import { scrollMarker, styles } from './Table.stylex.ts';
 
 import type { PassthroughProps } from '@types';

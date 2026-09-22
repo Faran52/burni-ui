@@ -127,8 +127,6 @@ export const styles = stylex.create({
     color: 'var(--foreground-2)',
   },
   sortIcon: {
-    width: '11px',
-    height: '11px',
     opacity: '0',
     transition: 'opacity var(--motion-fast)',
   },

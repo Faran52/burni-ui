@@ -4,7 +4,7 @@ import { cx } from '@utils/propsUtils.ts';
 
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '@internal';
 import { reset } from '@internal/reset/Reset.stylex.ts';
 
 import { styles } from '../Table.stylex.ts';
@@ -66,7 +66,7 @@ const SortLabel = <Row,>({
           }}
         >
           {column.header}
-          <Icon name="sortArrow" className={iconClassName} />
+          <Icon name="sortArrow" size={11} className={iconClassName} />
         </button>
       )
     : column.header;
