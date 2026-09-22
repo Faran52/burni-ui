@@ -10,8 +10,7 @@ import { Button, useMaterialTier } from '@primitives';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';
 
-import type { OptionTone } from '@internal';
-import type { PassthroughProps } from '@linteljs/ui';
+import type { Intent, PassthroughProps } from '@linteljs/ui';
 import type { ButtonSize, ButtonVariant } from '@primitives';
 import type { FC, ReactNode } from 'react';
 
@@ -25,7 +24,7 @@ export interface MenuItem {
   readonly icon?: ReactNode | undefined;
   // The menu never binds it: the app already did.
   readonly hint?: string | undefined;
-  readonly tone?: OptionTone | undefined;
+  readonly intent?: Intent | undefined;
   readonly disabled?: boolean | undefined;
   // Starts a group. The label prints above the first item carrying it.
   readonly group?: string | undefined;

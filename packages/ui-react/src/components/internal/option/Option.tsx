@@ -7,11 +7,9 @@ import {
 
 import { Icon } from '@internal/icons/Icon.tsx';
 
-import type { StyleProp } from '@linteljs/ui';
+import type { Intent, StyleProp } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';
 import type { FC, ReactNode } from 'react';
-
-export type OptionTone = 'default' | 'destructive';
 
 export interface ListOption {
   readonly value: string;
@@ -29,7 +27,7 @@ export interface OptionProps {
   readonly icon?: ReactNode | undefined;
   // A keyboard shortcut, in mono. Menu rows carry one; list rows do not.
   readonly hint?: string | undefined;
-  readonly tone?: OptionTone | undefined;
+  readonly intent?: Intent | undefined;
   readonly disabled?: boolean | undefined;
   readonly selectable?: boolean | undefined;
   // A mark after everything else: the chevron on a row that owns a submenu.
@@ -48,7 +46,7 @@ export const Option: FC<OptionProps> = ({
   detail,
   icon,
   hint,
-  tone = 'default',
+  intent = 'default',
   disabled = false,
   selectable = false,
   trailing,
@@ -60,14 +58,14 @@ export const Option: FC<OptionProps> = ({
 }) => {
   return (
     <Element
-      data-tone={tone === 'default' ? undefined : tone}
+      data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(disabled)}
       {...rowProps}
       {...part(
         'lnt-option',
         rowMarker,
         styles.row,
-        tone === 'destructive' && styles.rowDestructive,
+        intent === 'destructive' && styles.rowDestructive,
         disabled && styles.rowDisabled,
         style,
       )}

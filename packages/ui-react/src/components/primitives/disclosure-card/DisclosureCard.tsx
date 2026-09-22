@@ -19,10 +19,10 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps, Tone } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
-export type CardTone = 'neutral' | 'warn' | 'error';
+export type CardTone = Extract<Tone, 'neutral' | 'warn' | 'error'>;
 export type CardOrientation = 'vertical' | 'horizontal';
 
 export interface DisclosureCardProps extends PassthroughProps {

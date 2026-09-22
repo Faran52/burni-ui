@@ -39,6 +39,7 @@ export {
 export {
   type Align,
   type Axis,
+  type Intent,
   type StyleArg,
   type PassthroughKey,
   type PassthroughProps,

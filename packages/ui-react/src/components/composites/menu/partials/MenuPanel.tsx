@@ -81,7 +81,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
         as="div"
         label={item.label}
         icon={item.icon}
-        tone={item.tone}
+        intent={item.intent}
         disabled={item.disabled}
         style={api.open ? styles.open : undefined}
         trailing={(
@@ -174,7 +174,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                     label={item.label}
                     icon={item.icon}
                     hint={item.hint}
-                    tone={item.tone}
+                    intent={item.intent}
                     disabled={item.disabled}
                     selectable={item.checked !== undefined}
                     rowProps={rowProps(api, item)}

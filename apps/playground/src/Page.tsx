@@ -80,7 +80,7 @@ const MENU: readonly MenuItem[] = [
       { value: 'csv', label: 'CSV', hint: '⌘E' },
     ],
   },
-  { value: 'delete', label: 'Delete all', tone: 'destructive', group: 'Actions' },
+  { value: 'delete', label: 'Delete all', intent: 'destructive', group: 'Actions' },
 ];
 
 const BARS = [
@@ -217,7 +217,7 @@ export const Page = (): ReactNode => {
               </div>
               <div className="row">
                 <Button size="sm" busy><Spinner />Saving</Button>
-                <Button size="sm" variant="ghost" tone="destructive">Discard</Button>
+                <Button size="sm" variant="ghost" intent="destructive">Discard</Button>
               </div>
             </Section>
 

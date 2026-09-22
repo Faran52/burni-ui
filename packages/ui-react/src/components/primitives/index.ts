@@ -9,7 +9,6 @@ export {
 export {
   type ButtonProps,
   type ButtonSize,
-  type ButtonTone,
   type ButtonVariant,
   Button,
 } from './button/Button.tsx';

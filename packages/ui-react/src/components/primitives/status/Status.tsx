@@ -19,7 +19,8 @@ export interface StatusProps extends PassthroughProps {
 }
 
 const TONE = {
-  default: undefined,
+  neutral: undefined,
+  info: undefined,
   success: styles.success,
   warn: styles.warn,
   error: styles.error,
@@ -27,14 +28,14 @@ const TONE = {
 
 export const Status: FC<StatusProps> = ({
   children,
-  tone = 'default',
+  tone = 'neutral',
   icon,
   className,
   ...rest
 }) => {
   return (
     <span
-      data-tone={tone === 'default' ? undefined : tone}
+      data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...part(cx('lnt-status', className), styles.root, TONE[tone])}
     >

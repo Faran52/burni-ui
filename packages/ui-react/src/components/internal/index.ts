@@ -8,7 +8,6 @@ export {
 export {
   type ListOption,
   type OptionProps,
-  type OptionTone,
   Option,
 } from './option/Option.tsx';
 

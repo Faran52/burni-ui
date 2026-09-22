@@ -11,9 +11,13 @@ import {
 
 import { ToastStack } from './partials/ToastStack.tsx';
 
+import type { Tone } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
-export type ToastTone = 'info' | 'success' | 'warn' | 'error';
+export type ToastTone = Extract<Tone, 'info'
+  | 'success'
+  | 'warn'
+  | 'error'>;
 
 export type ToastPosition
   = | 'top-start' | 'top-center' | 'top-end'
@@ -46,12 +50,12 @@ export interface ToastProviderProps {
 const DISMISS_MS = 4000;
 
 // Zag's own `warning`, and its centre placements carry no suffix.
-const TYPE = {
+const TYPE: Readonly<Record<ToastTone, string>> = {
   info: 'info',
   success: 'success',
   warn: 'warning',
   error: 'error',
-} as const;
+};
 
 const PLACEMENT = {
   'top-start': 'top-start',

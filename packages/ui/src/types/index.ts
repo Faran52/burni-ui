@@ -1,6 +1,7 @@
 export type {
   Align,
   Axis,
+  Intent,
   Tone,
 } from './layout.ts';
 
