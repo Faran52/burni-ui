@@ -154,6 +154,11 @@ export {
 } from './components/primitives/output-block/OutputBlock.stylex.ts';
 
 export {
+  styles as paneDividerStyles,
+  vars as paneDividerVars,
+} from './components/primitives/pane-divider/PaneDivider.stylex.ts';
+
+export {
   styles as panelStyles,
 } from './components/primitives/panel/Panel.stylex.ts';
 

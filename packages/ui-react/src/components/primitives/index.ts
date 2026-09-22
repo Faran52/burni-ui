@@ -154,6 +154,10 @@ export {
   type PanelProps,
   Panel,
 } from './panel/Panel.tsx';
+  type Pane,
+  type PaneDividerProps,
+  PaneDivider,
+} from './pane-divider/PaneDivider.tsx';
 
 export {
   type SegmentedControlProps,
