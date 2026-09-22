@@ -50,8 +50,6 @@ const config = [
       '**/node_modules/**',
       // Agent worktrees are whole copies of this repo, and linting them exhausts the heap.
       '**/.claude/**',
-      // A dev surface, not a published one. It exists to be looked at.
-      'apps/playground/**',
       // Generated from assets/svgs by scripts/buildIcons.ts.
       '**/iconRegistry.ts',
       // Generated from the folder layout by scripts/buildStyles.ts.

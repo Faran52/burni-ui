@@ -106,7 +106,7 @@ re-derive it or quietly contradict it.
   `setTimeout` grid and never `getComputedStyle`, which misreports colour mid-transition. The tab
   does not throttle `requestAnimationFrame`, so a per-frame sample is honest.
 - Some generated files say so on line 1. Edit the source they are generated from.
-- **Wait for the settled state before reading the DOM.** `apps/playground` is the specimen, and
+- **Wait for the settled state before reading the DOM.** `apps/storybook` is the specimen, and
   three wrong conclusions this pass came from measuring mid-transition, one of which blamed
   `mergeProps` for a regression that was a wedged dev server. Poll for `hidden`, for the final
   state, or for `getAnimations()` to empty, then inspect. Bound any rAF loop by wall clock.
