@@ -40,6 +40,11 @@ export {
 } from './checkbox-group/CheckboxGroup.tsx';
 
 export {
+  type CodeLineProps,
+  CodeLine,
+} from './code-line/CodeLine.tsx';
+
+export {
   type DialogProps,
   type DialogSize,
   type DialogVariant,
