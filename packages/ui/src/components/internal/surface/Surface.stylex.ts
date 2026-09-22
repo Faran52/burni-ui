@@ -13,11 +13,8 @@ const fadeOut = stylex.keyframes({
   },
 });
 
-/**
- * On the panel and never the positioner, whose `transform` is its position: Transforms L2 applies
- * `scale` first, so it would multiply the placement. No opacity either, at any frame: below 1 it
- * makes a backdrop root, and a backdrop root leaves `backdrop-filter` nothing to filter.
- */
+// On the panel and never the positioner, whose `transform` is its position: Transforms L2 applies
+// `scale` first, so it would multiply the placement.
 const popIn = stylex.keyframes({
   from: {
     scale: '.92',
@@ -105,11 +102,7 @@ export const surface = stylex.create({
     },
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
-    /**
-     * Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
-     * `data-placement`, not `api.placement`, which is in no published Api, nor popper's
-     * `--transform-origin`, which is a point under the trigger rather than on the panel's midline.
-     */
+    // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
     transformOrigin: {
       'default': 'center top',
       ':is([data-placement^="top"])': 'center bottom',

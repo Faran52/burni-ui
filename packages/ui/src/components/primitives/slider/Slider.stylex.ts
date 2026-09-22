@@ -54,11 +54,7 @@ export const styles = stylex.create({
     width: '28px',
     height: '18px',
     overflow: 'hidden',
-    /**
-     * The alpha is the whole effect, and CSS owns it: the filter stays mounted for the entire
-     * gesture and only the fill thins, because `backdrop-filter` forces a full re-composite per
-     * frame and a drag needs those frames for the pointer.
-     */
+    // Only the fill thins: animating `backdrop-filter` re-composites every frame.
     [vars['--lnt-thumb-alpha']]: {
       default: 1,
       [stylex.when.ancestor('[data-dragging]', draggingMarker)]: 0.34,

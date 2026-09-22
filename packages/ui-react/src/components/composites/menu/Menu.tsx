@@ -23,24 +23,23 @@ export interface MenuItem {
   readonly value: string;
   readonly label: string;
   readonly icon?: ReactNode | undefined;
-  // A keyboard shortcut, printed in mono. The menu never binds it: the app already did.
+  // The menu never binds it: the app already did.
   readonly hint?: string | undefined;
   readonly tone?: OptionTone | undefined;
   readonly disabled?: boolean | undefined;
-  // Starts a new group. The label prints above the first item that carries it.
+  // Starts a group. The label prints above the first item carrying it.
   readonly group?: string | undefined;
   // Pass it and the row is a state rather than a command.
   readonly checked?: boolean | undefined;
   readonly exclusive?: boolean | undefined;
-  // A submenu. The row becomes its trigger and stays lit while the child is showing.
+  // The row becomes the trigger and stays lit while the child shows.
   readonly items?: readonly MenuItem[] | undefined;
 }
 
 export interface MenuProps extends PassthroughProps {
   readonly items: readonly MenuItem[];
   readonly onSelect: (value: string) => void;
-  // The content of the button that opens it, not the button: the machine props have to land on
-  // the control, so the menu renders it.
+  // Content, not the button: the machine props have to land on the control.
   readonly trigger: ReactNode;
   readonly size?: ButtonSize | undefined;
   readonly variant?: ButtonVariant | undefined;
@@ -78,8 +77,6 @@ export const Menu: FC<MenuProps> = ({
   });
 
   const api = menu.connect(service, normalizeProps);
-  // The machine writes `hidden` the instant it closes, which removes the panel before
-  // an exit could run.
   const {
     mounted,
     exiting,

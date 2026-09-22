@@ -55,6 +55,32 @@ Two places it does not go, both semantic rather than stylistic:
 - Run `pnpm lint:fix`, not lint without fixes.
 - Never use `git stash`, `git reset`, `--no-verify`, `--amend`, `git add -A`, or `git add .`.
 - Commit messages carry no `Co-Authored-By` or tool-attribution trailers.
-- Default to no comments. Add one only where the reason cannot be read off the code, and keep it to
-  one line. Count what you added before declaring work complete; a refactor adds zero.
 - No em dashes in comments. Use a comma, a colon, parentheses, or a second sentence.
+
+## Comments: the default is none
+
+Asked for repeatedly, and the failure is never disagreement, it is drift: agreeing, then writing
+blocks again two edits later. So this is a budget, not a preference.
+
+**One line, and only for a fact the code cannot state.** A block comment is a defect. If the
+explanation needs a second line it is documentation, and documentation belongs in
+`~/Desktop/linteljs-ui-plan.md` or the specimen page, not beside the code that obeys it.
+
+Four tests, in order. Delete the comment unless it passes all four.
+
+1. **Does it say something the identifiers do not?** `// A portal, or nothing on the server` above
+   `portal()` says nothing. Rename before you annotate.
+2. **Would removing it cause a wrong edit?** Keep `restDelta is ignored alongside visualDuration`.
+   Delete `The scrim behind a dialog`.
+3. **Is it the reason rather than the behaviour?** The behaviour is in the code underneath. Only
+   the *why* is worth a line, and a why that is really design rationale goes in the plan.
+4. **Is it still true?** A wrong reason is worse than none, because the next person prices a
+   constraint against it. Three comments in this repo asserted a Zag rule the machine source
+   contradicts, and they shaped the code around them.
+
+A pure refactor adds zero. Before saying any coding work is done, count the added comment lines in
+the diff and cut anything that fails the four tests:
+
+```
+git diff -U0 | grep -cE '^\+\s*(//|/\*|\*)'
+```

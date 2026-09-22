@@ -1,13 +1,4 @@
-/**
- * Reads `assets/svgs/*.svg` and writes the typed registry the Icon component renders from.
- *
- * The SVGs stay real files: openable in a design tool, diffable, replaceable without touching
- * TypeScript. Adding one and rebuilding widens the `IconName` union, so a wrong name is a compile
- * error rather than a blank square.
- *
- * It emits structured elements rather than a markup string, so Icon renders real JSX and no part
- * of the kit reaches for dangerouslySetInnerHTML.
- */
+// Reads `assets/svgs/*.svg` and writes the typed registry the Icon component renders from.
 import {
   readdirSync,
   readFileSync,

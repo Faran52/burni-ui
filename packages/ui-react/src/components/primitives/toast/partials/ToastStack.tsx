@@ -80,11 +80,8 @@ export const ToastStack: FC<ToastStackProps> = ({
 
   const stackRef = useRef<HTMLDivElement>(null);
 
-  /**
-   * The gap a dismissed toast leaves is closed by FLIP, not by a jump, and an arriving one pushes
-   * the rest along the same way.
-   * A layout effect, not an effect.
-   */
+  // The gap a dismissed toast leaves is closed by FLIP, not by a jump, and an arriving one pushes
+  // the rest along the same way.
   useLayoutEffect(() => {
     flipRows(stackRef.current);
   }, [toasts]);

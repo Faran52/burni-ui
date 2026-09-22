@@ -112,11 +112,7 @@ export const Disclosure: FC<DisclosureProps> = ({
       <div
         {...api.getContentProps()}
         ref={panelRef}
-        /**
-         * The resting state, in the markup rather than written by an effect: an open disclosure
-         * used to render closed until something ran, which is wrong on a server and wrong on any
-         * page that never mounted.
-         */
+        // In the markup, not an effect: an open disclosure used to render closed until something ran.
         hidden={!api.open}
         {...part('lnt-disclosure__panel', styles.panel)}
       >

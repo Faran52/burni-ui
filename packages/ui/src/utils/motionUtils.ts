@@ -17,9 +17,7 @@ type Dimension = 'width' | 'height';
 type Running = ReturnType<typeof animate>;
 
 export interface Travel {
-  // The `var(--name)` StyleX hands back for the registered property being sprung.
   readonly reference: string;
-  // The attribute the stylesheet keys both resting values off.
   readonly attribute: string;
   readonly open: boolean;
   readonly spring?: Spring | undefined;
@@ -28,18 +26,12 @@ export interface Travel {
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-// Below a pixel a collapsing panel shows only line leading while the rule under it keeps drifting.
-// Motion ignores restDelta alongside visualDuration, so the threshold is watched by hand.
+// Motion ignores restDelta alongside visualDuration, so the tail is cut by hand.
 const REST_THRESHOLD_PX = 0.5;
 
-// A computed custom property is a number and maybe a unit: `1`, `0`, `20px`.
 const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 
-/**
- * macOS grows the thing under the finger and stretches it along the drag axis.
- * Size only. The fill alpha rides `data-dragging` in the stylesheet, so the thumb is correct
- * with no script mounted and the glass does not depend on this having run.
- */
+// Size only. The fill alpha rides `data-dragging`, so the thumb is right with no script.
 const LENS_REST = {
   width: '28px',
   height: '18px',
@@ -57,7 +49,6 @@ const BAR_HELD = { height: '7px' };
 const running = new WeakMap<HTMLElement, Running>();
 const positions = new WeakMap<HTMLElement, Map<Element, number>>();
 
-// Motion drives layout through rAF, so the CSS media rule cannot reach it.
 export const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -71,11 +62,8 @@ const finish = (panel: HTMLElement, open: boolean, dim: Dimension): void => {
   panel.hidden = !open;
 };
 
-/*
- * The handback runs after Motion's render step. Stopping an animation samples the value it was cut
- * off at and writes it inline on purpose, so it survives the cancel, and that write is scheduled
- * rather than immediate: clearing the properties synchronously loses to it every time.
- */
+// After Motion's render step: `stop` writes the cut-off value inline, on a scheduled frame, so a
+// synchronous clear loses to it.
 const settle = (panel: HTMLElement, anim: Running, open: boolean, dim: Dimension): void => {
   if (running.get(panel) !== anim) {
     return;
@@ -126,19 +114,15 @@ const settleWhenDone = async (
   settle(panel, anim, open, dim);
 };
 
-// Height cannot animate to auto, so the panel is measured, pinned, sprung, then handed back to
-// auto: left at a fixed height it clips the moment its content changes.
+// Height cannot animate to auto, and left at a fixed one the panel clips when its content grows.
 export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'): void => {
   const interrupted = running.get(panel);
 
   interrupted?.stop();
 
   const dim: Dimension = axis === 'inline' ? 'width' : 'height';
-  /**
-   * An opening panel starts at nothing unless it is catching one that was already leaving, and
-   * measuring for that start is what does not work: the markup carries the resting state, so by the
-   * time an effect runs the panel is already at the height it is supposed to arrive at.
-   */
+  // Not measured: the markup carries the resting state, so by the time an effect runs the panel
+  // already reports the height it is supposed to arrive at.
   const from = open && interrupted === undefined
     ? 0
     : panel.getBoundingClientRect()[dim];
@@ -171,8 +155,7 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
   void settleWhenDone(panel, anim, open, dim);
 };
 
-// `offsetTop`, not a bounding rect: a rect includes transforms, so mid-flight it records where
-// a row is being painted rather than where it belongs.
+// `offsetTop`, not a rect: a rect includes transforms, so mid-flight it records the paint.
 const record = (container: HTMLElement): void => {
   const before = new Map<Element, number>();
 
@@ -183,8 +166,7 @@ const record = (container: HTMLElement): void => {
   positions.set(container, before);
 };
 
-// FLIP, and the hand-written replacement for Motion's React-only layout prop: every adapter uses
-// this unchanged. Transform only, so reordering a hundred rows stays a compositor job.
+// Motion's `layout` prop is React-only; every adapter uses this instead.
 export const flipRows = (container: HTMLElement | null): void => {
   if (container === null) {
     return;
@@ -207,8 +189,7 @@ export const flipRows = (container: HTMLElement | null): void => {
     const dy = was === undefined ? 0 : was - (child as HTMLElement).offsetTop;
 
     if (dy !== 0) {
-      // `y`, not `transform`: Motion composes its own transform string every frame out of x/y,
-      // so writing the raw property is a second writer on one style and it loses.
+      // `y`, not `transform`: Motion composes that string itself and the raw write loses.
       animate(child as HTMLElement, { y: [dy, 0] }, REORDER);
     }
   }
@@ -216,12 +197,9 @@ export const flipRows = (container: HTMLElement | null): void => {
   record(container);
 };
 
-// Long lists stop feeling like a queue. Capped at about a dozen, past which the last bar is
-// waiting on nothing the reader is still watching.
+// Past about a dozen the last bar waits on nothing the reader is still watching.
 const MAX_STAGGERED = 12;
 
-// The bar is already at its real width when this runs: it animates in from zero and hands the
-// value straight back, so a skipped animation leaves the chart correct rather than empty.
 export const fillBars = (list: HTMLElement): void => {
   if (prefersReducedMotion()) {
     return;
@@ -250,8 +228,8 @@ const release = async (element: HTMLElement, property: string, anim: Running): P
   element.style.removeProperty(property);
 };
 
-// Both ends are read off the stylesheet by flipping the attribute, because React has already
-// applied the new state by the time an effect runs and the element reports the target twice.
+// Both ends come off the stylesheet by flipping the attribute: React has already applied the new
+// state, so the element reports the target twice.
 export const travel = (element: HTMLElement, {
   reference,
   attribute,
@@ -281,8 +259,7 @@ export const travel = (element: HTMLElement, {
     return;
   }
 
-  // The number is sprung and written per frame: handing the custom property to `animate` creates
-  // no animation at all and leaves the pinned start value behind.
+  // Handing the custom property to `animate` creates no animation at all.
   const unit = start[2] ?? '';
   const anim = animate(Number(start[1]), Number(landing[1]), {
     ...spring,

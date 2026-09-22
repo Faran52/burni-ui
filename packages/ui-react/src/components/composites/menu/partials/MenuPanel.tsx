@@ -36,29 +36,20 @@ export interface MenuPanelProps {
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
   readonly flat: boolean;
-  // Held in the DOM while it leaves. The animation is on the positioner above it; this drops
-  // the filter for the duration, because that fade makes the positioner a backdrop root.
+  // Held in the DOM while it leaves; the fade above makes the positioner a backdrop root.
   readonly mounted?: boolean | undefined;
   readonly exiting?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
-/**
- * No placement and no gutter: `setSubmenuPlacement` spreads its own `{ placement: 'right-start' |
- * 'left-start', gutter: 0 }` after whatever is passed here, so stating either reads as
- * configuration and is not.
- */
+// No placement and no gutter: `setSubmenuPlacement` spreads its own after whatever is passed.
 // Both halves live here: in two modules they would import each other.
 const SUBMENU_POSITIONING = {
   strategy: 'fixed',
   offset: { mainAxis: panelPad },
 } as const;
 
-/**
- * A submenu owns its own machine, which is why it is a component rather than another branch of the
- * panel: one `useMachine` per submenu instance keeps the hook order stable however the item list
- * changes, and React gives each instance its own.
- */
+// A component, not a branch: one `useMachine` per submenu keeps the hook order stable.
 export const MenuBranch: FC<MenuBranchProps> = ({
   parent,
   parentService,
@@ -77,11 +68,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     setNode,
   } = usePresence(api.open);
 
-  /**
-   * Linked off the services rather than the connected apis, because only the services are stable:
-   * depending on an api relinks the pair on every render, and the child re-derives a placement it
-   * is already using.
-   */
+  // Off the services, not the apis: an api dep relinks the pair every render.
   useEffect(() => {
     menu.connect(parentService, normalizeProps).setChild(service);
     menu.connect(service, normalizeProps).setParent(parentService);

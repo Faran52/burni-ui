@@ -38,8 +38,7 @@ export interface Column<Row> {
   // Figures right-align so digits line up down the column.
   readonly align?: 'start' | 'end' | undefined;
   readonly sortable?: boolean | undefined;
-  // Mono and tabular. Declared by the column rather than marked up by whatever `render` returns,
-  // so a figure is a figure whichever caller draws it.
+  // Declared by the column, so a figure is a figure whichever caller draws it.
   readonly variant?: CellVariant | undefined;
   // Required by resizing and by virtualisation, both of which need `layout: 'fixed'`.
   readonly width?: string | undefined;
@@ -59,7 +58,6 @@ export interface TableProps<Row> extends PassthroughProps {
   // Omit it and no head is a button.
   readonly onSort?: ((key: string) => void)
     | undefined;
-  // Pass it and rows nest.
   readonly getChildren?: ((row: Row) => readonly Row[] | undefined)
     | undefined;
   // Controlled, like everything else here. Absent means every row is collapsed.
@@ -69,8 +67,7 @@ export interface TableProps<Row> extends PassthroughProps {
   // Names the twisty, so a screen reader hears which row it opens rather than "expand".
   readonly expandLabel?: ((row: Row) => string)
     | undefined;
-  // Reports the dragged width; the caller feeds it back as `Column.width`, the same shape sorting
-  // has.
+  // The caller feeds the width back as `Column.width`, the same shape sorting has.
   readonly onColumnResize?: ((key: string, width: number) => void)
     | undefined;
   readonly resizeLabel?: ((column: Column<Row>) => string)
@@ -134,8 +131,7 @@ export const Table = <Row,>({
     });
   }, [expanded, getChildren, rowKey, rows]);
 
-  // Joined, so the effect below depends on the order itself rather than on an array whose
-  // identity is new every render and fired it every render.
+  // Joined: a fresh array as a dep fires the effect every render.
   const order = flat.map((entry) => {
     return entry.key;
   }).join('\u0000');
@@ -146,15 +142,13 @@ export const Table = <Row,>({
     end,
   } = useColumnResize(onColumnResize);
 
-  // A layout effect: `useEffect` runs after paint, so the row is drawn once at its destination
-  // before the inverse transform lands and then jumps back. That one frame is the stutter.
+  // Layout, not effect: after paint the row draws at its destination first, then jumps back.
   useLayoutEffect(() => {
     const before = previousRef.current;
 
     previousRef.current = order;
 
-    // The same rows in a different order. A set membership test, because comparing every key
-    // against every other one is quadratic in the row count.
+    // A set, because key-against-key is quadratic in the row count.
     const keys = order.split('\u0000');
     const seen = new Set(before.split('\u0000'));
     const reordered = before !== ''
@@ -234,8 +228,7 @@ export const Table = <Row,>({
                 '--lnt-table-max': maxHeight,
               }}
               onScroll={(event) => {
-                // A sticky fill is earned by overlap; worn without one it reads as a patch.
-                // Toggled on the element, so a scroll frame re-renders nothing.
+                // On the element, so a scroll frame re-renders nothing.
                 const el = event.currentTarget;
 
                 el.toggleAttribute('data-scrolled', el.scrollLeft > 0);

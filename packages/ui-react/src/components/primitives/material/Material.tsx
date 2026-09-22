@@ -19,11 +19,7 @@ export interface MaterialProps extends PassthroughProps {
 
 const MaterialContext = createContext<MaterialTier>('chrome');
 
-/**
- * Context rather than `stylex.when.ancestor`, which compiles to a DOM descendant selector: every
- * popup in this kit portals to `document.body` to escape a filtered ancestor, so no tier root is
- * its DOM ancestor.
- */
+// Context, not `when.ancestor`: every popup portals out, so no tier root is its DOM ancestor.
 export const useMaterialTier = (): MaterialTier => {
   return use(MaterialContext);
 };
