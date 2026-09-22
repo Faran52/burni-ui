@@ -112,9 +112,11 @@ export const TableMoreRow = <Row,>({
       aria-rowindex={index + 2}
       {...part('lnt-table__row', styles.row)}
     >
-      <td {...part('lnt-table__more', styles.cell, styles.loading)} colSpan={columns.length}>
-        <Spinner size="sm" />
-        {label}
+      <td {...part('lnt-table__more', styles.cell)} colSpan={columns.length}>
+        <span {...part('lnt-table__more-label', styles.more)}>
+          <Spinner size="sm" />
+          {label}
+        </span>
       </td>
     </tr>
   );

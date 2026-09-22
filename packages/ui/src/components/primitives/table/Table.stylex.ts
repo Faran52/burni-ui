@@ -328,6 +328,14 @@ export const styles = stylex.create({
     paddingBlock: '44px',
     paddingInline: '10px',
   },
+  // Inside the cell, never on it: a td given a display stops being a cell and ignores colSpan.
+  more: {
+    display: 'flex',
+    gap: '7px',
+    justifyContent: 'center',
+    alignItems: 'center',
+    color: 'var(--faint)',
+  },
   // A block ignores text-align, so a bar standing in for a figure has to be pushed to the edge
   // the figure would have sat on.
   pendingEnd: {
