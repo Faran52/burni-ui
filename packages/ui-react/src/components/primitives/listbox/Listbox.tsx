@@ -169,8 +169,7 @@ export const Listbox: FC<ListboxProps> = ({
             );
           }
 
-          // The run, not the name: a group that is not contiguous starts a run every time it
-          // reappears, and the name alone would be one id for all of them.
+          // The run, not the name: a non-contiguous group starts one every time it reappears.
           const groupId = String(index);
 
           return (
