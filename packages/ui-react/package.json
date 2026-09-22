@@ -5,6 +5,9 @@
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist"
   ],

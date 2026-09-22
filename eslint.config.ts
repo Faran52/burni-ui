@@ -52,6 +52,8 @@ const config = [
       'apps/playground/**',
       // Generated from assets/svgs by scripts/buildIcons.ts.
       '**/iconRegistry.ts',
+      // Generated from the folder layout by scripts/buildStyles.ts.
+      '**/ui/src/styles.ts',
     ],
   }),
 

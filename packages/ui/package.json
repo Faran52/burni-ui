@@ -5,6 +5,9 @@
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist",
     "assets"
@@ -21,7 +24,7 @@
     "build": "pnpm run icons && tsdown",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "icons": "node scripts/buildIcons.ts"
+    "icons": "node scripts/buildIcons.ts && node scripts/buildStyles.ts"
   },
   "dependencies": {
     "@linteljs/tokens": "workspace:*",
