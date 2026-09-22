@@ -16,6 +16,7 @@ export interface OutputBlockProps extends PassthroughProps {
   // Already in the reader's language: "output", "stderr", "result".
   readonly label: string;
   readonly text: string;
+  // The block scrolls, never the page: a payload that pushes the rest off screen is read nowhere.
   readonly maxHeight?: string | undefined;
   // The kit's own wording is English, and this is how a caller replaces it.
   readonly formatLength?: ((chars: number) => string)
@@ -47,8 +48,8 @@ export const OutputBlock: FC<OutputBlockProps> = ({
         {' · '}
         {length}
       </Eyebrow>
-      <div {...part('lnt-output-block__body', styles.body, styles.bound(maxHeight))}>
-        <CodeLine text={body} />
+      <div {...part('lnt-output-block__body', styles.body)}>
+        <CodeLine text={body} maxHeight={maxHeight} />
       </div>
     </div>
   );

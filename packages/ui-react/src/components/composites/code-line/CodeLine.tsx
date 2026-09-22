@@ -19,6 +19,8 @@ export interface CodeLineProps extends PassthroughProps {
   readonly text: string;
   // Absent draws the text as it is, because output is not code.
   readonly language?: string | undefined;
+  // Bounded, the text scrolls inside the well, so the well keeps its edge and its copy button.
+  readonly maxHeight?: string | undefined;
   readonly copyLabel?: string | undefined;
   readonly copiedLabel?: string | undefined;
   readonly className?: string | undefined;
@@ -27,6 +29,7 @@ export interface CodeLineProps extends PassthroughProps {
 export const CodeLine: FC<CodeLineProps> = ({
   text,
   language,
+  maxHeight,
   copyLabel,
   copiedLabel,
   className,
@@ -42,7 +45,14 @@ export const CodeLine: FC<CodeLineProps> = ({
       {...passthrough(rest)}
       {...part(cx('lnt-code-line', className), codeStyles.well, styles.root)}
     >
-      <pre {...part('lnt-code-line__text', codeStyles.text, styles.text)}>
+      <pre
+        {...part(
+          'lnt-code-line__text',
+          codeStyles.text,
+          styles.text,
+          maxHeight !== undefined && styles.bound(maxHeight),
+        )}
+      >
         {lines.map((line, index) => {
           return (
             <Fragment key={`line:${String(index)}`}>

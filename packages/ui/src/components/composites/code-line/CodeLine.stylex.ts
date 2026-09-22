@@ -15,4 +15,8 @@ export const styles = stylex.create({
     overflowX: 'auto',
     paddingBlock: '4px',
   },
+  bound: (maxHeight: string) => ({
+    maxHeight,
+    overflowY: 'auto',
+  }),
 });
