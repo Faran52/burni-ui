@@ -1,0 +1,163 @@
+import {
+  cx,
+  field,
+  passthrough,
+  passwordInputStyles as styles,
+  reset,
+} from '@linteljs/ui';
+import * as passwordInput from '@zag-js/password-input';
+import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+} from '@zag-js/react';
+import { useId } from 'react';
+
+import { machinePart } from '@utils/propsUtils.ts';
+
+import { useField } from '@hooks/useField.ts';
+
+import { Icon } from '@internal';
+
+import type { PassthroughProps } from '@linteljs/ui';
+import type { FC } from 'react';
+
+export interface PasswordInputProps extends PassthroughProps {
+  // Controlled. The machine owns whether the characters show, not what they are.
+  readonly value: string;
+  readonly onInput: (value: string) => void;
+  readonly label: string;
+  readonly hideLabel?: boolean | undefined;
+  readonly placeholder?: string | undefined;
+  readonly size?: 'sm' | 'md' | undefined;
+  // Controlled reveal, for a form that wants one eye for several fields.
+  readonly visible?: boolean | undefined;
+  readonly defaultVisible?: boolean | undefined;
+  readonly onVisibilityChange?: ((visible: boolean) => void)
+    | undefined;
+  // `new-password` on a sign-up, so a manager offers to generate rather than to fill.
+  readonly autoComplete?: 'current-password' | 'new-password' | undefined;
+  readonly ignorePasswordManagers?: boolean | undefined;
+  // A control with no name posts nothing, which is why these are not optional extras.
+  readonly name?: string | undefined;
+  readonly form?: string | undefined;
+  readonly required?: boolean | undefined;
+  readonly readOnly?: boolean | undefined;
+  readonly maxLength?: number | undefined;
+  readonly invalid?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  readonly revealLabel?: string | undefined;
+  readonly concealLabel?: string | undefined;
+  readonly className?: string | undefined;
+}
+
+export const PasswordInput: FC<PasswordInputProps> = ({
+  value,
+  onInput,
+  label,
+  hideLabel = false,
+  placeholder,
+  size = 'md',
+  visible,
+  defaultVisible,
+  onVisibilityChange,
+  autoComplete,
+  ignorePasswordManagers,
+  name,
+  form,
+  required,
+  readOnly,
+  maxLength,
+  invalid,
+  disabled = false,
+  hint,
+  error,
+  revealLabel = 'Show password',
+  concealLabel = 'Hide password',
+  className,
+  ...rest
+}) => {
+  const id = useId();
+  const described = useField({
+    hideLabel,
+    size,
+    disabled,
+    hint,
+    error,
+    invalid,
+  });
+
+  const service = useMachine(passwordInput.machine, {
+    id,
+    visible,
+    defaultVisible,
+    autoComplete,
+    ignorePasswordManagers,
+    name,
+    required,
+    readOnly,
+    disabled,
+    invalid: described.invalid,
+    translations: {
+      visibilityTrigger: (shown) => {
+        return shown ? concealLabel : revealLabel;
+      },
+    },
+    onVisibilityChange: (details) => {
+      onVisibilityChange?.(details.visible);
+    },
+  });
+  const api = passwordInput.connect(service, normalizeProps);
+
+  return (
+    <div {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}>
+      <label
+        {...machinePart(
+          api.getLabelProps(),
+          'lnt-field__label',
+          field.label,
+          hideLabel && reset.srOnly,
+        )}
+      >
+        {label}
+      </label>
+      <div
+        {...passthrough(rest)}
+        {...mergeProps(api.getControlProps(), described.getShellProps())}
+      >
+        <input
+          {...described.getDescribedProps()}
+          {...machinePart(
+            api.getInputProps(),
+            'lnt-password-input__control',
+            reset.bareInput,
+            field.control,
+            styles.control,
+          )}
+          value={value}
+          placeholder={placeholder}
+          form={form}
+          maxLength={maxLength}
+          onChange={(event) => {
+            onInput(event.target.value);
+          }}
+        />
+        <button
+          {...machinePart(
+            api.getVisibilityTriggerProps(),
+            'lnt-password-input__reveal',
+            reset.bareButton,
+            reset.focusRing,
+            styles.reveal,
+          )}
+        >
+          <Icon name={api.visible ? 'eyeOff' : 'eye'} size={14} />
+        </button>
+      </div>
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+    </div>
+  );
+};

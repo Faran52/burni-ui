@@ -186,6 +186,11 @@ export {
 } from './panel/Panel.tsx';
 
 export {
+  type PasswordInputProps,
+  PasswordInput,
+} from './password-input/PasswordInput.tsx';
+
+export {
   type PopoverProps,
   Popover,
 } from './popover/Popover.tsx';
