@@ -9,6 +9,7 @@ import {
 import * as stylex from '@stylexjs/stylex';
 import {
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
@@ -141,7 +142,13 @@ export const Table = <Row,>({
   });
   const { resizing, start } = useColumnResize(onColumnResize);
 
-  useEffect(() => {
+  /*
+   * A layout effect, not an effect. `useEffect` runs after the browser has painted, so the row is
+   * drawn once at its new position before the inverse transform lands and then jumps back to
+   * animate from it. That one frame is the stutter. FLIP has to measure and invert between the
+   * commit and the paint, which is the whole reason this hook exists.
+   */
+  useLayoutEffect(() => {
     const before = previousRef.current;
 
     previousRef.current = keys;

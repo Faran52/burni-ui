@@ -11,6 +11,7 @@ import * as stylex from '@stylexjs/stylex';
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
 } from 'react';
 
@@ -90,7 +91,13 @@ export const ToastStack: FC<ToastStackProps> = ({
    * The gap a dismissed toast leaves is closed by FLIP, not by a jump, and an arriving one pushes
    * the rest along the same way. A stack that reflows instantly claims the toast went somewhere.
    */
-  useEffect(() => {
+  /*
+   * A layout effect, not an effect. `useEffect` runs after the browser has painted, so the row is
+   * drawn once at its new position before the inverse transform lands and then jumps back to
+   * animate from it. That one frame is the stutter. FLIP has to measure and invert between the
+   * commit and the paint, which is the whole reason this hook exists.
+   */
+  useLayoutEffect(() => {
     flipRows(stackRef.current);
   }, [toasts]);
 
