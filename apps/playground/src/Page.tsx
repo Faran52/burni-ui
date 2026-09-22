@@ -28,9 +28,9 @@ import {
   ToastProvider,
   useToast,
 } from '@linteljs/ui-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import type { Column, ListOption, MaterialTier, MenuItem } from '@linteljs/ui-react';
+import type { Column, ListOption, MaterialTier, MenuItem, RowRange } from '@linteljs/ui-react';
 import type { ReactNode } from 'react';
 
 interface Session {
@@ -162,14 +162,17 @@ const PagedSessions = ({ columns }: { readonly columns: readonly Column<Session>
     return Array.from({ length: Object.keys(held).length === 0 ? 0 : top + 1 }, (_, i) => held[i]).filter((r) => r !== undefined);
   }, [held]);
 
+  const rowKey = useCallback((row: Session) => row.id, []);
+  const onRangeChange = useCallback(({ start, end }: RowRange) => { fetchRange(start, end); }, []);
+
   return (
     <Table
       columns={columns}
       async
       rows={rows}
       count={5000}
-      rowKey={(row) => row.id}
-      onRangeChange={({ start, end }) => { fetchRange(start, end); }}
+      rowKey={rowKey}
+      onRangeChange={onRangeChange}
       maxHeight="26rem"
       layout="fixed"
     />

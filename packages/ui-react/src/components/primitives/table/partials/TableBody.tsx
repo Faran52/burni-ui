@@ -200,7 +200,7 @@ export const TableBody = <Row,>({
   return (
     <tbody ref={ref} {...bodyProps}>
       {window.active && window.before > 0 && spacer(window.before, 'before')}
-      {visible.map(({ entry, index }) => {
+      {visible.map(({ entry, index }, position) => {
         if (entry === undefined && moreLabel !== undefined && index >= held) {
           return (
             <tr
@@ -265,7 +265,7 @@ export const TableBody = <Row,>({
         const rowProps = part(
           'lnt-table__row',
           styles.row,
-          !window.active && styles.rowEnter,
+          styles.rowEnter,
           rowMarker,
           child && styles.openable,
         );
@@ -281,7 +281,9 @@ export const TableBody = <Row,>({
             aria-rowindex={index + 2}
             {...rowProps}
             style={{
-              '--lnt-row-i': index,
+              // The position in the window, not the row number: a stagger keyed on index 4,999
+              // delays that row by 140 seconds, and `backwards` holds it invisible until then.
+              '--lnt-row-i': window.active ? position : index,
               '--lnt-row-depth': entry.depth,
             }}
           >
