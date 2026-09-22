@@ -159,6 +159,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         onValueChange(next);
       }
     },
+    placeholder,
     onInputValueChange: (details) => {
       setTyped(details.inputValue);
       onInputChange?.(details.inputValue);
@@ -198,7 +199,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         <input
           {...described.getDescribedProps()}
           {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
-          placeholder={placeholder}
         />
         {loading
           ? <Spinner size="sm" />
