@@ -42,6 +42,14 @@ export const styles = stylex.create({
     minWidth: '100%',
     tableLayout: 'fixed',
   },
+  /**
+   * `table-layout: fixed` needs a definite width or the browser lays the table out automatically,
+   * sizing every column from the content of the rows that happen to be rendered. Windowed, that
+   * set changes as you scroll, so the columns shifted under the header on the way into a skeleton.
+   */
+  windowedLayout: {
+    width: '100%',
+  },
   foot: {
     display: 'grid',
     paddingBlockStart: '12px',

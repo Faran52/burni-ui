@@ -24,7 +24,6 @@ import { useField } from '@hooks/useField.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import { Spinner, useMaterialTier } from '@primitives';
 
-import { Loader } from '@composites/loader/Loader.tsx';
 import {
   Icon,
   LIST_POSITIONING,
@@ -230,7 +229,14 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         exiting={exiting}
         flat={flat}
         query={api.inputValue}
-        loading={loading ? <Loader label={loadingLabel} /> : undefined}
+        loading={loading
+          ? (
+              <>
+                <Spinner size="sm" />
+                {loadingLabel}
+              </>
+            )
+          : undefined}
       >
         {/* Offered as a row rather than as a hint, because a hint is something to read and a
             row is something to choose. */}

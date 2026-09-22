@@ -227,6 +227,7 @@ export const Table = <Row,>({
         cx('lnt-table', className),
         styles.table,
         layout === 'fixed' && styles.fixedLayout,
+        rowWindow.active && styles.windowedLayout,
         resizing !== undefined && styles.resizing,
       )}
       data-busy={dataAttr(busy)}

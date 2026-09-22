@@ -144,6 +144,16 @@ export const styles = stylex.create({
     top: 0,
     width: '100%',
   },
+  listboxBusy: {
+    display: 'flex',
+    gap: '8px',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingBlock: '18px',
+    paddingInline: '9px',
+    fontSize: 'var(--text-body)',
+    color: 'var(--faint)',
+  },
   listboxEmpty: {
     paddingBlock: '16px',
     paddingInline: '9px',

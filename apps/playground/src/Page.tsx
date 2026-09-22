@@ -149,7 +149,7 @@ const BigSelect = (): ReactNode => {
       options={options}
       value={value}
       onValueChange={setValue}
-      loading={options.length === 0 ? <Loader label="Fetching sessions" /> : undefined}
+      loading={options.length === 0 ? <><Spinner size="sm" />Fetching sessions</> : undefined}
     />
   );
 };

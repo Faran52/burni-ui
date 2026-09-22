@@ -125,7 +125,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         hidden={!mounted}
       >
         {loading !== undefined && (
-          <div {...part('lnt-listbox__loading', styles.listboxEmpty)}>{loading}</div>
+          <div {...part('lnt-listbox__loading', styles.listboxBusy)}>{loading}</div>
         )}
         {loading === undefined && (list.active
           ? (
