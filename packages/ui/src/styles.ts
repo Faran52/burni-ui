@@ -122,6 +122,10 @@ export {
 } from './components/primitives/material/Material.stylex.ts';
 
 export {
+  styles as metricCardStyles,
+} from './components/primitives/metric-card/MetricCard.stylex.ts';
+
+export {
   styles as skeletonStyles,
 } from './components/primitives/skeleton/Skeleton.stylex.ts';
 

@@ -104,6 +104,11 @@ export {
 } from './material/Material.tsx';
 
 export {
+  type MetricCardProps,
+  MetricCard,
+} from './metric-card/MetricCard.tsx';
+
+export {
   type SegmentedControlProps,
   type SegmentedOption,
   SegmentedControl,
