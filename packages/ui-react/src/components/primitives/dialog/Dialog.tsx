@@ -88,11 +88,13 @@ export const Dialog: FC<DialogProps> = ({
     styles.scrim,
     mounted && styles.scrimOpen,
     exiting ? surface.fadeGone : surface.fade,
+    exiting ? styles.leaving : styles.arriving,
   );
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
     exiting ? surface.popGone : surface.pop,
+    exiting ? styles.leaving : styles.arriving,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,

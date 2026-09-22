@@ -1,9 +1,10 @@
 import { passthrough } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import { useId, useRef } from 'react';
+import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
 
 import { Button, useMaterialTier } from '@primitives';
 
@@ -81,8 +82,13 @@ export const Menu = ({
   });
 
   const api = menu.connect(service, normalizeProps);
-  const panelRef = useRef<HTMLUListElement>(null);
-
+  // The machine writes `hidden` the instant it closes, which removes the panel before
+  // an exit could run.
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
   const positioner = api.getPositionerProps();
 
   return (
@@ -102,11 +108,13 @@ export const Menu = ({
       {portal(
         <div {...positioner}>
           <MenuPanel
-            ref={panelRef}
+            ref={setNode}
             api={api}
             service={service}
             items={items}
             flat={flat}
+            mounted={mounted}
+            exiting={exiting}
             className={className}
           />
         </div>,

@@ -15,6 +15,19 @@ export const styles = stylex.create({
     backgroundColor: 'rgb(0 0 0 / .42)',
     backdropFilter: 'blur(3px)',
   },
+  /*
+   * Composed after the shared surface, which carries the keyframes and the popover clock. Only
+   * the clock changes: a dialog arrives on `rise` and leaves on `leave`, which is what the motion
+   * table gives it, and at popover speed it snapped in and out like something much smaller.
+   */
+  arriving: {
+    animationDuration: 'var(--motion-rise)',
+    animationTimingFunction: 'var(--motion-rise-ease)',
+  },
+  leaving: {
+    animationDuration: 'var(--motion-leave)',
+    animationTimingFunction: 'var(--motion-leave-ease)',
+  },
   // `display` only while open, so the UA rule behind `hidden` still hides it. A class that sets
   // display outranks that rule, which is why the closed state used to need an attribute selector.
   scrimOpen: {

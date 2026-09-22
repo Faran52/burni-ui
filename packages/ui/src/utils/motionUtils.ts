@@ -39,14 +39,6 @@ const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 // The inset the track gives the thumb, so the first option lands at zero rather than at 2.
 const PADDING_PX = 2;
 
-/**
- * The thumb widens under the finger and springs back. Its resting width lives in the stylesheet,
- * so only the stretched one is stated here.
- * A ratio, not a width. The width is the stylesheet's and is read back from it, so resizing
- * the switch does not need this file changed too.
- */
-const THUMB_SQUASH = 1.22;
-
 /*
  * macOS grows the thing under the finger and stretches it along the drag axis. It does not grow
  * upright and it does not gain a halo: a halo reads as a glow, which is a web effect rather than
@@ -166,11 +158,17 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
   void settleWhenDone(panel, anim, open, dim);
 };
 
+/*
+ * `offsetTop`, not the bounding rect. A rect includes transforms, so recording one mid-flight
+ * stores where a row is being painted rather than where it belongs, and the next pass measures
+ * its delta against that. In a toast stack something is almost always mid-flight, which is what
+ * made the push read as a stutter instead of a slide.
+ */
 const record = (container: HTMLElement): void => {
   const before = new Map<Element, number>();
 
   for (const child of container.children) {
-    before.set(child, child.getBoundingClientRect().top);
+    before.set(child, (child as HTMLElement).offsetTop);
   }
 
   positions.set(container, before);
@@ -197,7 +195,7 @@ export const flipRows = (container: HTMLElement | null): void => {
 
   for (const child of container.children) {
     const was = before.get(child);
-    const dy = was === undefined ? 0 : was - child.getBoundingClientRect().top;
+    const dy = was === undefined ? 0 : was - (child as HTMLElement).offsetTop;
 
     if (dy !== 0) {
       animate(
@@ -260,32 +258,6 @@ export const slideThumb = (group: HTMLElement, value: string): void => {
   }
 
   void animate(thumb, { transform: [was, `translateX(${String(x)}px)`] }, POPOVER);
-};
-
-export const squashThumb = (track: HTMLElement | null, pressed: boolean): void => {
-  const thumb = track?.querySelector<HTMLElement>('.lnt-switch__thumb');
-
-  if (thumb === undefined || thumb === null || prefersReducedMotion()) {
-    return;
-  }
-
-  /*
-   * The rest width is whatever the stylesheet says, read by clearing the inline one the last
-   * animation left and asking for the computed value. It used to be a constant here, and when
-   * the switch was resized the release animated to the old number instead of back: the thumb
-   * ended a press wider than it started and stayed there.
-   */
-  const current = getComputedStyle(thumb).width;
-
-  thumb.style.removeProperty('width');
-
-  const rest = Number.parseFloat(getComputedStyle(thumb).width);
-
-  thumb.style.width = current;
-
-  const target = pressed ? rest * THUMB_SQUASH : rest;
-
-  void animate(thumb, { width: `${String(target)}px` }, pressed ? GRAB : RELEASE);
 };
 
 /**

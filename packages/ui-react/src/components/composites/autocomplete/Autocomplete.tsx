@@ -14,7 +14,6 @@ import {
   Fragment,
   useId,
   useMemo,
-  useRef,
 } from 'react';
 
 import {
@@ -23,6 +22,7 @@ import {
   highlight,
 } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
 
 import { Spinner, useMaterialTier } from '@primitives';
 
@@ -138,8 +138,13 @@ export const Autocomplete = ({
   });
 
   const api = combobox.connect(service, normalizeProps);
-  const panelRef = useRef<HTMLUListElement>(null);
-
+  // The machine writes `hidden` the instant it closes, which removes the panel before
+  // an exit could run.
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
   const rootProps = stylex.props(openMarker, field.root, styles.root);
   const fieldProps = stylex.props(
     field.shell,
@@ -153,7 +158,7 @@ export const Autocomplete = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
-    surface.pop,
+    exiting ? surface.popGone : surface.pop,
     styles.listbox,
   );
   const emptyProps = stylex.props(styles.empty);
@@ -211,8 +216,9 @@ export const Autocomplete = ({
       {portal(
         <div {...positioner}>
           <ul
-            ref={panelRef}
+            ref={setNode}
             {...api.getContentProps()}
+            hidden={!mounted}
             {...listboxProps}
             className={cx('lnt-listbox', listboxProps.className)}
           >

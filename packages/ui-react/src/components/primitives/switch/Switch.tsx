@@ -2,7 +2,6 @@ import {
   cx,
   passthrough,
   reset,
-  squashThumb,
   switchStyles as styles,
   switchVars as vars,
   travel,
@@ -76,15 +75,6 @@ export const Switch: FC<SwitchProps> = ({
       data-checked={checked ? '' : undefined}
       aria-label={showLabel ? undefined : label}
       aria-disabled={busy || reason !== undefined || undefined}
-      onPointerDown={() => {
-        squashThumb(ref.current, true);
-      }}
-      onPointerUp={() => {
-        squashThumb(ref.current, false);
-      }}
-      onPointerLeave={() => {
-        squashThumb(ref.current, false);
-      }}
       onClick={() => {
         onChange(!checked);
       }}

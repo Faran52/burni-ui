@@ -12,11 +12,11 @@ import {
   Fragment,
   useId,
   useMemo,
-  useRef,
 } from 'react';
 
 import { groupBoundaries, GroupLabel } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
 
 import { useMaterialTier } from '@primitives';
 
@@ -118,11 +118,16 @@ export const Select: FC<SelectProps> = ({
   });
 
   const api = select.connect(service, normalizeProps);
+  // The machine writes `hidden` the instant it closes, which removes the panel before
+  // an exit could run.
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
   const chosen = options.find((option) => {
     return option.value === value;
   });
-
-  const panelRef = useRef<HTMLUListElement>(null);
 
   const rootProps = stylex.props(styles.select);
   const controlProps = stylex.props(
@@ -140,7 +145,7 @@ export const Select: FC<SelectProps> = ({
   const listboxProps = stylex.props(
     surface.glass,
     flat && surface.flat,
-    surface.pop,
+    exiting ? surface.popGone : surface.pop,
     styles.listbox,
   );
 
@@ -179,8 +184,9 @@ export const Select: FC<SelectProps> = ({
               takes getContentProps, so a decorative wrapper around it is a panel that never hides:
               the list goes away and the glass stays, floating over the page. */}
           <ul
-            ref={panelRef}
+            ref={setNode}
             {...api.getContentProps()}
+            hidden={!mounted}
             {...listboxProps}
             className={cx('lnt-listbox', listboxProps.className)}
           >

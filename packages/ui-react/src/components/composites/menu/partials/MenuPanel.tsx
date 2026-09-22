@@ -10,10 +10,11 @@ import { normalizeProps, useMachine } from '@zag-js/react';
 import { useEffect, useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
 
 import { Icon, Option } from '@internal';
 
-import type { ReactNode, RefObject } from 'react';
+import type { ReactNode, Ref } from 'react';
 import type {
   MenuApi,
   MenuItem,
@@ -25,14 +26,21 @@ export interface MenuBranchProps {
   readonly parentService: MenuService;
   readonly item: MenuItem;
   readonly flat: boolean;
+  // Held in the DOM while it leaves, and drawing the leaving half of the animation while it does.
+  readonly mounted?: boolean | undefined;
+  readonly exiting?: boolean | undefined;
 }
 
 export interface MenuPanelProps {
-  readonly ref?: RefObject<HTMLUListElement | null> | undefined;
+  // A callback ref, because presence hands the node over rather than holding a box for it.
+  readonly ref?: Ref<HTMLUListElement> | undefined;
   readonly api: MenuApi;
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
   readonly flat: boolean;
+  // Held in the DOM while it leaves, and drawing the leaving half of the animation while it does.
+  readonly mounted?: boolean | undefined;
+  readonly exiting?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -87,6 +95,11 @@ export const MenuBranch = ({
     positioning: SUBMENU_POSITIONING,
   });
   const api = menu.connect(service, normalizeProps);
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
 
   /*
    * Linked off the services rather than the connected apis, because only the services are stable:
@@ -119,10 +132,13 @@ export const MenuBranch = ({
       {portal(
         <div {...positioner}>
           <MenuPanel
+            ref={setNode}
             api={api}
             service={service}
             items={item.items ?? []}
             flat={flat}
+            mounted={mounted}
+            exiting={exiting}
             className={cx('lnt-menu__sub')}
           />
         </div>,
@@ -175,9 +191,16 @@ export const MenuPanel = ({
   service,
   items,
   flat,
+  mounted = true,
+  exiting = false,
   className,
 }: MenuPanelProps): ReactNode => {
-  const panelProps = stylex.props(surface.glass, flat && surface.flat, surface.pop, styles.panel);
+  const panelProps = stylex.props(
+    surface.glass,
+    flat && surface.flat,
+    exiting ? surface.popGone : surface.pop,
+    styles.panel,
+  );
   const groupLabelProps = stylex.props(styles.groupLabel);
   const separatorProps = stylex.props(styles.separator, flat && styles.separatorFlat);
 
@@ -185,6 +208,7 @@ export const MenuPanel = ({
     <ul
       ref={ref}
       {...api.getContentProps()}
+      hidden={!mounted}
       {...panelProps}
       className={cx('lnt-menu', panelProps.className, className)}
     >

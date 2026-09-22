@@ -140,7 +140,6 @@ export {
   morphThumb,
   prefersReducedMotion,
   slideThumb,
-  squashThumb,
   toastIn,
   toastOut,
   travel,

@@ -118,4 +118,12 @@ export const motionCss = {
   'motion-pop-ease': 'cubic-bezier(.2,.9,.3,1)',
   'motion-dismiss': `${String(dismiss.duration * 1000)}ms`,
   'motion-dismiss-ease': 'cubic-bezier(.4,0,1,1)',
+  /* A dialog is a slab, not a popover, and the motion table pairs it with `rise` and `leave`
+     rather than with `popover` and `dismiss`. Bigger surfaces move slower, and the overshoot is
+     `rise`'s bounce made visible: the one place a CSS curve is allowed past 1, because a scale
+     settling past its target is the whole point of a spring and nothing can interrupt it. */
+  'motion-rise': `${String(rise.visualDuration * 1000)}ms`,
+  'motion-rise-ease': 'cubic-bezier(.22,1.12,.3,1)',
+  'motion-leave': `${String(leave.duration * 1000)}ms`,
+  'motion-leave-ease': 'cubic-bezier(.4,0,1,1)',
 } as const;
