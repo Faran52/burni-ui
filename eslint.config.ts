@@ -87,7 +87,7 @@ const config = [
      * React Compiler skips the hook by design and the rule reporting that skip has nothing the
      * file can act on. Same call as ai-manager's virtualized timeline.
      */
-    files: ['**/hooks/useOptionList.ts'],
+    files: ['**/hooks/useOptionList.ts', '**/hooks/useRowWindow.ts'],
     rules: { 'react-hooks/incompatible-library': 'off' },
   },
 

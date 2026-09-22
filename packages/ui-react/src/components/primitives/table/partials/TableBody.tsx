@@ -13,8 +13,11 @@ import {
 import { partition } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
+import { Spinner } from '@primitives/spinner/Spinner.tsx';
+
 import { Icon } from '@internal';
 
+import type { RowWindow } from '@hooks/useRowWindow.ts';
 import type { FlatRow } from '@linteljs/ui';
 import type { ReactNode, RefObject } from 'react';
 import type { Column } from '../Table.tsx';
@@ -32,6 +35,11 @@ export interface TableBodyProps<Row> {
   readonly empty: ReactNode | undefined;
   readonly busy: boolean;
   readonly layout: 'auto' | 'fixed';
+  readonly window: RowWindow;
+  // Rows the caller has, plus the ones it has said exist but has not fetched.
+  readonly total: number;
+  readonly held: number;
+  readonly moreLabel: string | undefined;
 }
 
 interface TwistyProps {
@@ -90,6 +98,10 @@ export const TableBody = <Row,>({
   empty,
   busy,
   layout,
+  window,
+  total,
+  held,
+  moreLabel,
 }: TableBodyProps<Row>): ReactNode => {
   const bodyProps = part('lnt-table__body', busy && styles.busyBody);
   const openRef = useRef(new Map<string, boolean>());
@@ -157,19 +169,89 @@ export const TableBody = <Row,>({
     );
   }
 
+  const spacer = (height: number, side: string): ReactNode => {
+    return (
+      <tr aria-hidden="true">
+        <td
+          {...part('lnt-table__spacer', styles.spacer)}
+          colSpan={columns.length}
+          data-side={side}
+          style={{ height: `${String(height)}px` }}
+        />
+      </tr>
+    );
+  };
+
+  const visible = window.active
+    ? window.items.map((item) => {
+        return {
+          entry: rows[item.index],
+          index: item.index,
+        };
+      })
+    : rows.map((entry, index) => {
+        return {
+          entry,
+          index,
+        };
+      });
+
   return (
     <tbody ref={ref} {...bodyProps}>
-      {rows.map((entry, index) => {
-        const isLast = index === rows.length - 1;
+      {window.active && window.before > 0 && spacer(window.before, 'before')}
+      {visible.map(({ entry, index }) => {
+        if (entry === undefined && moreLabel !== undefined && index >= held) {
+          return (
+            <tr
+              key="loading-more"
+              ref={window.active ? window.measure : undefined}
+              data-index={index}
+              data-loading=""
+              aria-rowindex={index + 2}
+              {...part('lnt-table__row', styles.row)}
+            >
+              <td {...part('lnt-table__more', styles.cell, styles.loading)} colSpan={columns.length}>
+                <Spinner size="sm" />
+                {moreLabel}
+              </td>
+            </tr>
+          );
+        }
+
+        if (entry === undefined) {
+          return (
+            <tr
+              key={`pending:${String(index)}`}
+              ref={window.active ? window.measure : undefined}
+              data-index={index}
+              data-pending=""
+              aria-rowindex={index + 2}
+              {...part('lnt-table__row', styles.row, rowMarker)}
+            >
+              {columns.map((column) => {
+                return (
+                  <td key={column.key} {...part('lnt-table__cell', styles.cell)}>
+                    <span {...part('lnt-table__pending', styles.placeholderBar)} />
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        }
+
+        const isLast = index === total - 1;
         const child = entry.parent !== undefined;
         const rowProps = part('lnt-table__row', styles.row, rowMarker, child && styles.openable);
 
         return (
           <tr
             key={entry.key}
+            ref={window.active ? window.measure : undefined}
+            data-index={index}
             data-key={entry.key}
             data-depth={nested ? entry.depth : undefined}
             data-open={dataAttr(child && entry.open)}
+            aria-rowindex={index + 2}
             {...rowProps}
             style={{
               '--lnt-row-i': index,
@@ -234,6 +316,7 @@ export const TableBody = <Row,>({
           </tr>
         );
       })}
+      {window.active && window.after > 0 && spacer(window.after, 'after')}
     </tbody>
   );
 };

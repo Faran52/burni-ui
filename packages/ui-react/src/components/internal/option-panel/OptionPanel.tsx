@@ -41,6 +41,8 @@ export interface OptionPanelProps {
   readonly flat: boolean;
   // Marks the matched run in each label, already lowered. Only a component owning an input passes one.
   readonly query?: string | undefined;
+  // A first load: there is nothing to window yet, so this replaces the list. Same shape as Table.
+  readonly loading?: ReactNode | undefined;
   // Rows the panel does not own: what was typed, or why the list is empty. Never virtualised.
   readonly children?: ReactNode | undefined;
 }
@@ -53,6 +55,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   exiting,
   flat,
   query,
+  loading,
   children,
 }) => {
   const lowered = query?.toLowerCase();
@@ -83,7 +86,11 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         {...machinePart(api.getContentProps(), 'lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
         hidden={!mounted}
       >
+        {loading !== undefined && (
+          <div {...part('lnt-listbox__loading', styles.listboxEmpty)}>{loading}</div>
+        )}
         <div
+          hidden={loading !== undefined}
           {...part('lnt-listbox__sizer', styles.sizer)}
           style={{ height: `${String(list.virtualizer.getTotalSize())}px` }}
         >

@@ -13,6 +13,13 @@ export const vars = stylex.defineVars({
 
 const FROSTED = 'color-mix(in oklab, var(--card) 88%, transparent)';
 
+// The same breath the Loader uses, so a row waiting on a page reads as the same kind of waiting.
+const breathe = stylex.keyframes({
+  '0%': { opacity: 0.55 },
+  '50%': { opacity: 1 },
+  '100%': { opacity: 0.55 },
+});
+
 const rowIn = stylex.keyframes({
   from: {
     opacity: '0',
@@ -314,6 +321,25 @@ export const styles = stylex.create({
   firstLoad: {
     paddingBlock: '44px',
     paddingInline: '10px',
+  },
+  // Not blank: a blank row reads as data that is missing rather than data that is on its way.
+  placeholderBar: {
+    // A span is inline and ignores a height, which drew the row as nothing at all.
+    display: 'block',
+    maxWidth: '9rem',
+    height: '9px',
+    borderRadius: 'var(--radius-xs)',
+    backgroundColor: 'var(--accent)',
+    animationName: {
+      'default': breathe,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: '1.4s',
+    animationIterationCount: 'infinite',
+  },
+  // Holds the height of the rows outside the window. A table row cannot leave the table's layout.
+  spacer: {
+    padding: 0,
   },
   row: {
     animationName: {

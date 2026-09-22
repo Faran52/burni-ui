@@ -25,7 +25,7 @@ import {
 
 import type { ListOption } from '@internal';
 import type { PassthroughProps } from '@linteljs/ui';
-import type { FC } from 'react';
+import type { FC, ReactNode } from 'react';
 
 export type SelectOption = ListOption;
 
@@ -40,6 +40,8 @@ export interface SelectProps extends PassthroughProps {
   readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
+  // A first load: replaces the list rather than showing an empty one, which says the wrong thing.
+  readonly loading?: ReactNode | undefined;
   readonly className?: string | undefined;
 }
 
@@ -54,6 +56,7 @@ export const Select: FC<SelectProps> = ({
   invalid,
   hint,
   error,
+  loading,
   className,
   ...rest
 }) => {
@@ -164,6 +167,7 @@ export const Select: FC<SelectProps> = ({
         mounted={mounted}
         exiting={exiting}
         flat={flat}
+        loading={loading}
       />
     </span>
   );

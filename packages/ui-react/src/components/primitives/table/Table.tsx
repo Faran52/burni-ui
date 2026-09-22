@@ -9,6 +9,7 @@ import {
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
 } from '@linteljs/ui';
+import { range } from 'es-toolkit';
 import {
   useEffect,
   useLayoutEffect,
@@ -17,6 +18,7 @@ import {
 } from 'react';
 
 import { useColumnResize } from '@hooks/useColumnResize.ts';
+import { useRowWindow } from '@hooks/useRowWindow.ts';
 
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
@@ -53,6 +55,13 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly columns: readonly Column<Row>[];
   // Already ordered and already paged. The table renders what it is handed.
   readonly rows: readonly Row[];
+  // Total rows when the caller holds one page. What it has not been handed draws as a placeholder.
+  readonly count?: number | undefined;
+  // Append paging: the loader takes the row after the last one held, and the page replaces it.
+  readonly hasMore?: boolean | undefined;
+  readonly onLoadMore?: (() => void)
+    | undefined;
+  readonly moreLabel?: string | undefined;
   // Identity, so a re-sort moves rows rather than rewriting them.
   readonly rowKey: (row: Row) => string;
   readonly sort?: SortState | undefined;
@@ -99,6 +108,10 @@ const EXPAND_LABEL = (): string => {
 export const Table = <Row,>({
   columns,
   rows,
+  count,
+  hasMore = false,
+  onLoadMore,
+  moreLabel = 'Loading more',
   rowKey,
   sort,
   onSort,
@@ -132,12 +145,38 @@ export const Table = <Row,>({
     });
   }, [expanded, getChildren, rowKey, rows]);
 
+  const held = Math.max(count ?? 0, flat.length);
+  // The loader is a row, so the window measures and scrolls it like any other.
+  const total = held + (hasMore ? 1 : 0);
+  const keys = useMemo(() => {
+    const present = flat.map((entry) => {
+      return entry.key;
+    });
+
+    return present.length >= total
+      ? present
+      : [...present, ...range(present.length, total).map((index) => {
+          return `pending:${String(index)}`;
+        })];
+  }, [flat, total]);
+
   // Joined: a fresh array as a dep fires the effect every render.
   const order = useMemo(() => {
-    return flat.map((entry) => {
-      return entry.key;
-    }).join('\u0000');
-  }, [flat]);
+    return keys.join('\u0000');
+  }, [keys]);
+  // A table windows its rows exactly when it has somewhere to scroll them.
+  const rowWindow = useRowWindow(keys, maxHeight !== undefined);
+
+  useEffect(() => {
+    rowWindow.setScrollNode(scrollRef.current);
+  }, [rowWindow]);
+
+  // Asking for the loader's row is the request: the window only reaches it by being scrolled there.
+  useEffect(() => {
+    if (hasMore && rowWindow.reach >= held) {
+      onLoadMore?.();
+    }
+  }, [hasMore, held, onLoadMore, rowWindow.reach]);
   const {
     resizing,
     start,
@@ -190,6 +229,7 @@ export const Table = <Row,>({
       data-busy={dataAttr(busy)}
       data-resizing={dataAttr(resizing !== undefined)}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
+      aria-rowcount={total + 1}
       {...passthrough(rest)}
     >
       <TableHead
@@ -211,6 +251,10 @@ export const Table = <Row,>({
         ref={bodyRef}
         columns={columns}
         rows={flat}
+        total={total}
+        held={held}
+        moreLabel={hasMore ? moreLabel : undefined}
+        window={rowWindow}
         expanded={expanded}
         onToggle={onExpandedChange}
         expandLabel={expandLabel ?? EXPAND_LABEL}

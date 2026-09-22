@@ -24,6 +24,7 @@ import { useField } from '@hooks/useField.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import { Spinner, useMaterialTier } from '@primitives';
 
+import { Loader } from '@composites/loader/Loader.tsx';
 import {
   Icon,
   LIST_POSITIONING,
@@ -53,6 +54,7 @@ export interface AutocompleteProps extends PassthroughProps {
   // A spinner in the field, never an empty list, which says the wrong thing.
   readonly loading?: boolean | undefined;
   readonly emptyLabel?: string | undefined;
+  readonly loadingLabel?: string | undefined;
   readonly toggleLabel?: string | undefined;
   // Names the row that offers what was typed. The caller translates it.
   readonly createLabel?: ((value: string) => string)
@@ -76,6 +78,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   allowCustom = false,
   loading = false,
   emptyLabel = 'No matches',
+  loadingLabel = 'Searching',
   toggleLabel = 'Show options',
   createLabel = (value) => {
     return `Add ${value}`;
@@ -223,6 +226,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         exiting={exiting}
         flat={flat}
         query={api.inputValue}
+        loading={loading ? <Loader label={loadingLabel} /> : undefined}
       >
         {/* Offered as a row rather than as a hint, because a hint is something to read and a
             row is something to choose. */}
