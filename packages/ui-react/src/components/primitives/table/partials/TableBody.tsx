@@ -1,11 +1,6 @@
 import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/tokens';
 import {
-  ariaAttr,
-  cx,
-  dataAttr,
   part,
-  reset,
-  tableRowMarker as rowMarker,
   tableStyles as styles,
   tableVars as vars,
   travel,
@@ -13,10 +8,12 @@ import {
 import { partition } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
-import { Skeleton } from '@primitives/skeleton/Skeleton.tsx';
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
-
-import { Icon } from '@internal';
+import { TableRow } from './TableRow.tsx';
+import {
+  TableMoreRow,
+  TablePendingRow,
+  TableSpacer,
+} from './TableWaiting.tsx';
 
 import type { Windowed } from '@hooks/useWindow.ts';
 import type { FlatRow } from '@linteljs/ui';
@@ -42,50 +39,6 @@ export interface TableBodyProps<Row> {
   readonly held: number;
   readonly moreLabel: string | undefined;
 }
-
-interface TwistyProps {
-  readonly leaf: boolean;
-  readonly open: boolean;
-  readonly label: string;
-  readonly onToggle: (() => void)
-    | undefined;
-}
-
-const VARIANT = {
-  figure: styles.figure,
-  literal: styles.literal,
-} as const;
-
-const Twisty = ({
-  leaf,
-  open,
-  label,
-  onToggle,
-}: TwistyProps): ReactNode => {
-  return (
-    <button
-      type="button"
-      aria-expanded={leaf ? undefined : open}
-      aria-label={leaf ? undefined : label}
-      aria-hidden={ariaAttr(leaf)}
-      tabIndex={leaf ? -1 : undefined}
-      data-leaf={dataAttr(leaf)}
-      onClick={leaf ? undefined : onToggle}
-      {...part(
-        'lnt-table__twisty',
-        reset.bareButton,
-        reset.focusRing,
-        styles.twisty,
-        leaf && styles.twistyLeaf,
-      )}
-    >
-      {/* Rendered for a leaf too, and hidden by `visibility`. An empty inline box takes its
-          baseline from its bottom edge rather than from text inside it, so dropping the glyph
-          drops the whole button below the baseline and makes a leaf row two pixels taller. */}
-      <Icon name="chevronRight" size={12} />
-    </button>
-  );
-};
 
 export const TableBody = <Row,>({
   ref,
@@ -170,19 +123,6 @@ export const TableBody = <Row,>({
     );
   }
 
-  const spacer = (height: number, side: string): ReactNode => {
-    return (
-      <tr aria-hidden="true">
-        <td
-          {...part('lnt-table__spacer', styles.spacer)}
-          colSpan={columns.length}
-          data-side={side}
-          style={{ height: `${String(height)}px` }}
-        />
-      </tr>
-    );
-  };
-
   const visible = window.active
     ? window.items.map((item) => {
         return {
@@ -199,153 +139,63 @@ export const TableBody = <Row,>({
 
   return (
     <tbody ref={ref} {...bodyProps}>
-      {window.active && window.before > 0 && spacer(window.before, 'before')}
+      {window.active && window.before > 0 && (
+        <TableSpacer
+          span={columns.length}
+          height={window.before}
+          side="before"
+        />
+      )}
       {visible.map(({ entry, index }, position) => {
-        if (entry === undefined && moreLabel !== undefined && index >= held) {
-          return (
-            <tr
-              key="loading-more"
-              ref={window.active ? window.measure : undefined}
-              data-index={index}
-              data-loading=""
-              aria-rowindex={index + 2}
-              {...part('lnt-table__row', styles.row)}
-            >
-              <td {...part('lnt-table__more', styles.cell, styles.loading)} colSpan={columns.length}>
-                <Spinner size="sm" />
-                {moreLabel}
-              </td>
-            </tr>
-          );
-        }
+        const measure = window.active ? window.measure : undefined;
 
         if (entry === undefined) {
-          return (
-            <tr
-              key={`pending:${String(index)}`}
-              ref={window.active ? window.measure : undefined}
-              data-index={index}
-              data-pending=""
-              aria-rowindex={index + 2}
-              {...part('lnt-table__row', styles.row)}
-            >
-              {columns.map((column, cell) => {
-                return (
-                  <td
-                    key={column.key}
-                    {...part(
-                      'lnt-table__cell',
-                      styles.cell,
-                      cell === 0 && styles.cellFirst,
-                      cell === columns.length - 1 && styles.cellLast,
-                      // Without this a bar wider than its column widens the table itself.
-                      layout === 'fixed' && styles.fixedCell,
-                      column.align === 'end' && styles.alignEnd,
-                      column.frozen === true && styles.frozenCell,
-                    )}
-                    data-align={column.align}
-                    data-frozen={dataAttr(column.frozen)}
-                  >
-                    {/* A percentage, not a measure: an intrinsic width inside a cell is part of
-                        what sizes that cell, so a bar wider than its column widens the table. */}
-                    <Skeleton
-                      width="62%"
-                      className="lnt-table__pending"
-                      style={column.align === 'end' ? styles.pendingEnd : undefined}
-                    />
-                  </td>
-                );
-              })}
-            </tr>
-          );
+          return moreLabel !== undefined && index >= held
+            ? (
+                <TableMoreRow
+                  key="loading-more"
+                  columns={columns}
+                  index={index}
+                  layout={layout}
+                  label={moreLabel}
+                  measure={measure}
+                />
+              )
+            : (
+                <TablePendingRow
+                  key={`pending:${String(index)}`}
+                  columns={columns}
+                  index={index}
+                  layout={layout}
+                  measure={measure}
+                />
+              );
         }
 
-        const isLast = index === total - 1;
-        const child = entry.parent !== undefined;
-        const rowProps = part(
-          'lnt-table__row',
-          styles.row,
-          styles.rowEnter,
-          rowMarker,
-          child && styles.openable,
-        );
-
         return (
-          <tr
+          <TableRow
             key={entry.key}
-            ref={window.active ? window.measure : undefined}
-            data-index={index}
-            data-key={entry.key}
-            data-depth={nested ? entry.depth : undefined}
-            data-open={dataAttr(child && entry.open)}
-            aria-rowindex={index + 2}
-            {...rowProps}
-            style={{
-              // The position in the window, not the row number: a stagger keyed on index 4,999
-              // delays that row by 140 seconds, and `backwards` holds it invisible until then.
-              '--lnt-row-i': window.active ? position : index,
-              '--lnt-row-depth': entry.depth,
-            }}
-          >
-            {columns.map((column, cell) => {
-              const subject = cell === 0;
-              const cellProps = part(
-                cx('lnt-table__cell', subject && 'lnt-table__subject'),
-                styles.cell,
-                subject && styles.cellFirst,
-                cell === columns.length - 1 && styles.cellLast,
-                isLast && styles.cellNoBorder,
-                subject && styles.subject,
-                subject && entry.depth > 0 && styles.subjectNested,
-                column.variant !== undefined && VARIANT[column.variant],
-                column.align === 'end' && styles.alignEnd,
-                layout === 'fixed' && styles.fixedCell,
-                column.frozen === true && styles.frozenCell,
-                child && styles.childCell,
-              );
-
-              const content = (
-                <>
-                  {subject && nested && (
-                    <Twisty
-                      leaf={!entry.hasChildren}
-                      open={expanded.has(entry.key)}
-                      label={expandLabel(entry.row)}
-                      onToggle={onToggle === undefined
-                        ? undefined
-                        : () => {
-                            onToggle(entry.key, !expanded.has(entry.key));
-                          }}
-                    />
-                  )}
-                  {column.render(entry.row)}
-                </>
-              );
-
-              return (
-                <td
-                  key={column.key}
-                  {...cellProps}
-                  data-align={column.align}
-                  data-frozen={dataAttr(column.frozen)}
-                >
-                  {/* The box is what has a height to animate: a `<td>` does not, and a `<tr>`
-                      does not either. The twisty goes inside it rather than beside it, because
-                      a 16px control left outside holds the row open at 17px when it collapses. */}
-                  {child
-                    ? (
-                        <span {...part('lnt-table__box', styles.childBox)}>{content}</span>
-                      )
-                    : (
-                        <>{content}</>
-                      )}
-                </td>
-              );
-            })}
-          </tr>
+            columns={columns}
+            entry={entry}
+            index={index}
+            position={window.active ? position : index}
+            last={index === total - 1}
+            nested={nested}
+            expanded={expanded}
+            onToggle={onToggle}
+            expandLabel={expandLabel}
+            layout={layout}
+            measure={measure}
+          />
         );
       })}
-      {window.active && window.after > 0 && spacer(window.after, 'after')}
+      {window.active && window.after > 0 && (
+        <TableSpacer
+          span={columns.length}
+          height={window.after}
+          side="after"
+        />
+      )}
     </tbody>
   );
 };

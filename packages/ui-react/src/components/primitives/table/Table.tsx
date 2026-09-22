@@ -64,10 +64,9 @@ export interface TableProps<Row> extends PassthroughProps {
   // Windows the rows instead of drawing them all. Needs a maxHeight, because that is the scroller.
   readonly async?: boolean | undefined;
   readonly count?: number | undefined;
-  // Append paging: the loader takes the row after the last one held, and the page replaces it.
+  // Append paging, where nobody knows the total: the loader takes the row after the last one held
+  // and the page replaces it. Reaching it is reported by `onRangeChange` like any other row.
   readonly hasMore?: boolean | undefined;
-  readonly onLoadMore?: (() => void)
-    | undefined;
   readonly moreLabel?: string | undefined;
   // Which rows the window is showing. A caller holding a page fetches this range and hands the
   // rows back; until it does they draw as placeholders.
@@ -125,7 +124,6 @@ export const Table = <Row,>({
   async = false,
   count,
   hasMore = false,
-  onLoadMore,
   moreLabel = 'Loading more',
   onRangeChange,
   rowKey,
@@ -195,13 +193,6 @@ export const Table = <Row,>({
       });
     }
   }, [onRangeChange, rowWindow.active, rowWindow.reach, rowWindow.start]);
-
-  // Asking for the loader's row is the request: the window only reaches it by being scrolled there.
-  useEffect(() => {
-    if (hasMore && rowWindow.reach >= held) {
-      onLoadMore?.();
-    }
-  }, [hasMore, held, onLoadMore, rowWindow.reach]);
   const {
     resizing,
     start,
