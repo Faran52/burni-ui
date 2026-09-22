@@ -1,0 +1,125 @@
+import {
+  cx,
+  part,
+  passthrough,
+  reset,
+  toggleGroupStyles as styles,
+  track,
+} from '@linteljs/ui';
+import { normalizeProps, useMachine } from '@zag-js/react';
+import * as toggleGroup from '@zag-js/toggle-group';
+import { useId } from 'react';
+
+import { machinePart } from '@utils/propsUtils.ts';
+
+import { useField } from '@hooks/useField.ts';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+
+import type { PassthroughProps } from '@linteljs/ui';
+import type { FC } from 'react';
+
+export interface ToggleGroupItem {
+  readonly value: string;
+  readonly label: string;
+  readonly disabled?: boolean | undefined;
+}
+
+export interface ToggleGroupProps extends PassthroughProps {
+  readonly items: readonly ToggleGroupItem[];
+  // Controlled, and a list even when only one can be on: the machine speaks in sets.
+  readonly value: readonly string[];
+  readonly onValueChange: (value: string[]) => void;
+  // Names the set, since the group draws no label of its own.
+  readonly label: string;
+  readonly multiple?: boolean | undefined;
+  readonly orientation?: 'horizontal' | 'vertical' | undefined;
+  // Ignored while `multiple`, which the machine documents.
+  readonly deselectable?: boolean | undefined;
+  readonly loopFocus?: boolean | undefined;
+  readonly rovingFocus?: boolean | undefined;
+  readonly disabled?: boolean | undefined;
+  readonly hint?: string | undefined;
+  readonly error?: string | undefined;
+  readonly className?: string | undefined;
+}
+
+export const ToggleGroup: FC<ToggleGroupProps> = ({
+  items,
+  value,
+  onValueChange,
+  label,
+  multiple = false,
+  orientation = 'horizontal',
+  deselectable = true,
+  loopFocus = true,
+  rovingFocus = true,
+  disabled = false,
+  hint,
+  error,
+  className,
+  ...rest
+}) => {
+  const id = useId();
+  const flat = useMaterialTier() === 'flat';
+  const described = useField({
+    disabled,
+    hint,
+    error,
+  });
+
+  const service = useMachine(toggleGroup.machine, {
+    id,
+    value: [...value],
+    multiple,
+    orientation,
+    deselectable,
+    loopFocus,
+    rovingFocus,
+    disabled,
+    onValueChange: (details) => {
+      onValueChange(details.value);
+    },
+  });
+  const api = toggleGroup.connect(service, normalizeProps);
+
+  return (
+    <span {...part('lnt-toggle-group-field', styles.field)}>
+      <div
+        aria-label={label}
+        {...described.getDescribedProps()}
+        {...passthrough(rest)}
+        {...machinePart(
+          api.getRootProps(),
+          cx('lnt-toggle-group', className),
+          track.root,
+          orientation === 'vertical' && styles.vertical,
+        )}
+      >
+        {items.map((item) => {
+          const state = api.getItemState(item);
+
+          return (
+            <button
+              key={item.value}
+              {...machinePart(
+                api.getItemProps(item),
+                'lnt-toggle-group__item',
+                reset.bareButton,
+                reset.focusRing,
+                track.item,
+                state.pressed && track.itemSelected,
+                state.pressed && track.itemStill,
+                state.pressed && flat && track.itemStillFlat,
+                state.disabled && track.itemDisabled,
+              )}
+            >
+              {item.label}
+            </button>
+          );
+        })}
+      </div>
+      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
+      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+    </span>
+  );
+};

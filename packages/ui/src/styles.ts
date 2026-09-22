@@ -250,6 +250,10 @@ export {
 } from './components/primitives/toast/Toast.stylex.ts';
 
 export {
+  styles as toggleGroupStyles,
+} from './components/primitives/toggle-group/ToggleGroup.stylex.ts';
+
+export {
   styles as toggleStyles,
 } from './components/primitives/toggle/Toggle.stylex.ts';
 

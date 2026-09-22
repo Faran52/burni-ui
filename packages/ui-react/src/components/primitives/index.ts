@@ -294,6 +294,12 @@ export {
 } from './toast/ToastProvider.tsx';
 
 export {
+  type ToggleGroupItem,
+  type ToggleGroupProps,
+  ToggleGroup,
+} from './toggle-group/ToggleGroup.tsx';
+
+export {
   type ToggleProps,
   Toggle,
 } from './toggle/Toggle.tsx';

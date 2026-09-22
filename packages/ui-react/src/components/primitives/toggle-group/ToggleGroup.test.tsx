@@ -1,0 +1,124 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { ToggleGroup } from './ToggleGroup.tsx';
+
+const ITEMS = [
+  {
+    value: 'bold',
+    label: 'Bold',
+  },
+  {
+    value: 'italic',
+    label: 'Italic',
+  },
+  {
+    value: 'underline',
+    label: 'Underline',
+    disabled: true,
+  },
+];
+
+describe('ToggleGroup', () => {
+  it('is one of N by default, so its items are radios', () => {
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={['bold']}
+        onValueChange={vi.fn()}
+        label="Emphasis"
+      />,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Bold' }).getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('is a set of independent toggles while multiple, so its items are pressed', () => {
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={['bold', 'italic']}
+        onValueChange={vi.fn()}
+        label="Emphasis"
+        multiple
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Italic' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('hands back the whole set, not the item that moved', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={['bold']}
+        onValueChange={onValueChange}
+        label="Emphasis"
+        multiple
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Italic' }));
+
+    expect(onValueChange).toHaveBeenCalledWith(['bold', 'italic']);
+  });
+
+  it('moves focus with an arrow rather than a tab per item', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Emphasis"
+      />,
+    );
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(document.activeElement).toBe(screen.getByRole('radio', { name: 'Italic' }));
+  });
+
+  it('will not move an item its caller disabled', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={[]}
+        onValueChange={onValueChange}
+        label="Emphasis"
+      />,
+    );
+    await user.click(screen.getByRole('radio', { name: 'Underline' }));
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('is named as a group, and describes itself with the hint it draws', () => {
+    render(
+      <ToggleGroup
+        items={ITEMS}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Emphasis"
+        hint="Applies to the selection."
+      />,
+    );
+
+    const group = screen.getByRole('radiogroup', { name: 'Emphasis' });
+    const hint = document.getElementById(group.getAttribute('aria-describedby') ?? '');
+
+    expect(hint?.textContent).toBe('Applies to the selection.');
+  });
+});
