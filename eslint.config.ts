@@ -67,8 +67,12 @@ const config = [
    * in `@linteljs/tokens` as a custom property the consumer can retheme.
    */
   {
-    // A dynamic style has to be an arrow with a concise body: the compiler evaluates the object
-    // literal it returns and cannot follow a block with a return statement in it.
+    /*
+     * A dynamic style is an arrow whose body is an object literal, and StyleX documents that
+     * `{ return {} }` is not allowed: the compiler evaluates the literal and cannot follow a
+     * block. The rule autofixes the one form that works into the one that breaks the build, and
+     * its only option is `forceHoisted`, so there is nothing narrower than turning it off here.
+     */
     files: ['**/*.stylex.ts'],
     rules: { '@linteljs/prefer-arrow-functions': 'off' },
   },
