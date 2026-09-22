@@ -39,10 +39,13 @@ const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 // The inset the track gives the thumb, so the first option lands at zero rather than at 2.
 const PADDING_PX = 2;
 
-// The thumb widens under the finger and springs back. Its resting width lives in the stylesheet,
-// so only the stretched one is stated here.
-const THUMB_REST_PX = 28;
-const THUMB_SQUASH_PX = 34;
+/**
+ * The thumb widens under the finger and springs back. Its resting width lives in the stylesheet,
+ * so only the stretched one is stated here.
+ * A ratio, not a width. The width is the stylesheet's and is read back from it, so resizing
+ * the switch does not need this file changed too.
+ */
+const THUMB_SQUASH = 1.22;
 
 /*
  * macOS grows the thing under the finger and stretches it along the drag axis. It does not grow
@@ -266,9 +269,23 @@ export const squashThumb = (track: HTMLElement | null, pressed: boolean): void =
     return;
   }
 
-  const width = `${String(pressed ? THUMB_SQUASH_PX : THUMB_REST_PX)}px`;
+  /*
+   * The rest width is whatever the stylesheet says, read by clearing the inline one the last
+   * animation left and asking for the computed value. It used to be a constant here, and when
+   * the switch was resized the release animated to the old number instead of back: the thumb
+   * ended a press wider than it started and stayed there.
+   */
+  const current = getComputedStyle(thumb).width;
 
-  void animate(thumb, { width }, pressed ? GRAB : RELEASE);
+  thumb.style.removeProperty('width');
+
+  const rest = Number.parseFloat(getComputedStyle(thumb).width);
+
+  thumb.style.width = current;
+
+  const target = pressed ? rest * THUMB_SQUASH : rest;
+
+  void animate(thumb, { width: `${String(target)}px` }, pressed ? GRAB : RELEASE);
 };
 
 /**

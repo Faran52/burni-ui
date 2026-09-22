@@ -116,13 +116,16 @@ export const styles = stylex.create({
     strokeLinecap: 'round',
     strokeLinejoin: 'round',
     /*
-     * 1, because the path carries `pathLength="1"` and SVG then reports itself as one unit long
-     * however the shape is drawn. The number here used to be a guess at the real length and it
-     * was a third too big, so the dash cleared the end of the tick a quarter of the way through
-     * the transition and the check read as instant while the uncheck, riding the slow tail of
-     * the same curve, read as correct.
+     * The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
+     * drawn and these numbers cannot be a guess at its real length, which is what they were.
+     *
+     * A dash of 1 and a gap of 2, not a bare 1. A bare 1 is dash 1 gap 1, and hiding it puts the
+     * end of the path exactly on a dash boundary: the spec renders a zero-length dash under a
+     * round linecap as a full circle, so unchecking left a dot behind. A gap wider than the path
+     * has no boundary to land on, and a dash of exactly 1 keeps the draw spanning the whole
+     * transition rather than finishing early.
      */
-    strokeDasharray: '1',
+    strokeDasharray: '1 2',
     strokeDashoffset: 'var(--lnt-check-dash-offset, 1)',
     transition: {
       'default': 'stroke-dashoffset 180ms var(--motion-ease)',

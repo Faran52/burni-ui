@@ -75,7 +75,12 @@ export const rise: Spring = {
   visualDuration: 0.42,
   bounce: 0.12,
 };
-export const leave: Tween = { duration: 0.18 };
+/*
+ * Closing is a tween, because a surface that springs shut overshoots into nothing and reads as a
+ * flinch. It is not as short as it was: 0.18 against a 0.42 entrance is under half the weight,
+ * and a toast that arrives unhurried and then vanishes reads as a glitch rather than as leaving.
+ */
+export const leave: Tween = { duration: 0.3 };
 
 /* A chart may never overshoot, so a fill is a tween. Dialled in by feel at 1000ms: the complaint
    at 950 was not the duration but the tail of a hard ease-out, which is why the curve is

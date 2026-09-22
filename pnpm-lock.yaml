@@ -366,6 +366,9 @@ importers:
       '@zag-js/menu':
         specifier: ^1.44.0
         version: 1.44.0
+      '@zag-js/presence':
+        specifier: ^1.44.0
+        version: 1.44.0
       '@zag-js/react':
         specifier: 'catalog:'
         version: 1.44.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -1737,6 +1740,9 @@ packages:
 
   '@zag-js/popper@1.44.0':
     resolution: {integrity: sha512-uSYqdkGlDC/rCQqYecHAfjhASQjziAR2uiFBjceUK9eG8bjua4Ev6vcaFEjrD4EcOKMMosve5mjWfHcHh5lL6A==}
+
+  '@zag-js/presence@1.44.0':
+    resolution: {integrity: sha512-8Xc35GDX9o7emuarazpF8bn7suub+37PUoaV/5pVfBrsSAGAJYzoZfXqXHvOguKFJlhQYnFHepiEiPQbmdmZvw==}
 
   '@zag-js/react@1.44.0':
     resolution: {integrity: sha512-qRO5LJLzKuul97it+qYj/IrriS+IX9KZ7OrhCxPbY1Xd2g7TJdOpuGRU5IsGwTJCUfW6vQBrBj/0Qhc1GMClog==}
@@ -4879,6 +4885,12 @@ snapshots:
       '@floating-ui/dom': 1.8.0
       '@zag-js/dom-query': 1.44.0
       '@zag-js/utils': 1.44.0
+
+  '@zag-js/presence@1.44.0':
+    dependencies:
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
+      '@zag-js/types': 1.44.0
 
   '@zag-js/react@1.44.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)':
     dependencies:

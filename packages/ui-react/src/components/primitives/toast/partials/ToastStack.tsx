@@ -95,6 +95,13 @@ export const ToastStack: FC<ToastStackProps> = ({
   }, [toasts]);
 
   const stackProps = stylex.props(styles.stack, POSITION_EDGE[position], POSITION_SIDE[position]);
+
+  /*
+   * Newest nearest the edge, so the older ones are pushed away from it. Anchored at the bottom
+   * the list already reads that way; anchored at the top it has to be turned around, or a new
+   * toast appears below everything that is already there and nothing moves.
+   */
+  const ordered = position.startsWith('top') ? [...toasts].reverse() : toasts;
   const srProps = stylex.props(reset.srOnly);
 
   return (
@@ -105,7 +112,7 @@ export const ToastStack: FC<ToastStackProps> = ({
         className={cx('lnt-toast-stack', stackProps.className)}
         data-position={position}
       >
-        {toasts.map((toast) => {
+        {ordered.map((toast) => {
           return (
             <ToastRow
               key={toast.id}

@@ -5,6 +5,12 @@ const fadeIn = stylex.keyframes({
   to: { opacity: 1 },
 });
 
+const fadeOut = stylex.keyframes({
+  to: {
+    opacity: 0,
+  },
+});
+
 const popIn = stylex.keyframes({
   from: {
     opacity: 0,
@@ -26,6 +32,13 @@ const popIn = stylex.keyframes({
  * idea at a third the blur, because it is a sheet and not a slab: put a form on full vibrancy and
  * it is mud.
  */
+const popOut = stylex.keyframes({
+  to: {
+    opacity: 0,
+    transform: 'scale(.96)',
+  },
+});
+
 export const surface = stylex.create({
   glass: {
     'position': 'relative',
@@ -81,6 +94,29 @@ export const surface = stylex.create({
     animationTimingFunction: 'var(--motion-pop-ease)',
     // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
     transformOrigin: 'var(--transform-origin, 50% 50%)',
+  },
+  /*
+   * Leaving. A tween rather than a spring, and a CSS animation rather than a JS one, because
+   * `@zag-js/presence` completes on `animationend` and a spring never fires it.
+   */
+  popGone: {
+    animationName: {
+      'default': popOut,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-dismiss)',
+    animationTimingFunction: 'var(--motion-dismiss-ease)',
+    animationFillMode: 'forwards',
+    transformOrigin: 'var(--transform-origin, 50% 50%)',
+  },
+  fadeGone: {
+    animationName: {
+      'default': fadeOut,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-dismiss)',
+    animationTimingFunction: 'var(--motion-dismiss-ease)',
+    animationFillMode: 'forwards',
   },
   // The scrim behind a dialog, on the same clock as the panel it darkens.
   fade: {

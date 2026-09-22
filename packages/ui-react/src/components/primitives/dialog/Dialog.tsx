@@ -11,6 +11,7 @@ import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -76,11 +77,22 @@ export const Dialog: FC<DialogProps> = ({
   });
 
   const api = dialog.connect(service, normalizeProps);
-  const scrimProps = stylex.props(styles.scrim, api.open && styles.scrimOpen, surface.fade);
+  // The machine writes `hidden` the instant it closes, so the exit needs something to hold
+  // the surface in the DOM while it runs.
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(api.open);
+  const scrimProps = stylex.props(
+    styles.scrim,
+    mounted && styles.scrimOpen,
+    exiting ? surface.fadeGone : surface.fade,
+  );
   const rootProps = stylex.props(
     surface.glass,
     flat && surface.flat,
-    surface.pop,
+    exiting ? surface.popGone : surface.pop,
     styles.root,
     WIDTH[size],
     sheet && styles.sheet,
@@ -93,11 +105,18 @@ export const Dialog: FC<DialogProps> = ({
 
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   return portal(
-    <div {...api.getBackdropProps()} {...scrimProps} className={cx('lnt-dialog__scrim', scrimProps.className)}>
+    <div
+      {...api.getBackdropProps()}
+      {...scrimProps}
+      ref={setNode}
+      hidden={!mounted}
+      className={cx('lnt-dialog__scrim', scrimProps.className)}
+    >
       <div {...api.getPositionerProps()}>
         <div
           {...passthrough(rest)}
           {...api.getContentProps()}
+          hidden={!mounted}
           {...rootProps}
           data-variant={variant}
           className={cx('lnt-dialog', rootProps.className, className)}
