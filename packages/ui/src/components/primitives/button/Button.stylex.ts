@@ -13,10 +13,25 @@ export const styles = stylex.create({
     fontWeight: 500,
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
-    transition: {
-      'default': 'background var(--motion-state), box-shadow var(--motion-state), translate 90ms var(--motion-ease)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    /*
+     * The two ramp stops by name, not `background`. `background-image` has an animation type of
+     * discrete, so a gradient named through the shorthand swaps at the halfway point instead of
+     * fading, which is what made hover snap. The stops are registered `<color>`s, which is the
+     * whole reason they are registered, and the gradient re-resolves every frame as they move.
+     *
+     * Written out rather than read off the vars object: `transition-property` takes a property
+     * name, and the vars object gives back a `var()` reference to its value.
+     */
+    transitionProperty: '--lnt-lit, --lnt-shade, background-color, box-shadow, color, translate',
+    // Positional, against the list above. The press is quicker than the rest of it on purpose.
+    transitionDuration: {
+      'default': [
+        'var(--motion-fast)', 'var(--motion-fast)', 'var(--motion-fast)',
+        'var(--motion-fast)', 'var(--motion-fast)', '90ms',
+      ].join(', '),
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    transitionTimingFunction: 'var(--motion-ease)',
     translate: {
       'default': null,
       ':active': '0 1px',

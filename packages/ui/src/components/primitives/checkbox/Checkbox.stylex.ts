@@ -51,12 +51,22 @@ export const styles = stylex.create({
     'height': 'var(--lnt-check-size, 16px)',
     'marginBlockStart': '1px',
     'backgroundColor': 'var(--sink)',
+    /*
+     * Declared here rather than only when ticked, and transparent until then: the registered
+     * stops start at `#0000`. `background-image` animates discretely, so a box that gains its
+     * gradient on being ticked swaps to it at the halfway point, while a box that always has one
+     * and moves its two stops fades. Same reason the stops are named in the transition below and
+     * `background` is not.
+     */
+    'backgroundImage': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     'borderRadius': 'var(--radius-xs)',
     'boxShadow': 'var(--lnt-checkbox-box-shadow, var(--sink-edge))',
-    'transition': {
-      'default': 'background var(--motion-fast) var(--motion-ease), box-shadow var(--motion-fast) var(--motion-ease)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    'transitionProperty': '--lnt-lit, --lnt-shade, background-color, box-shadow',
+    'transitionDuration': {
+      'default': 'var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    'transitionTimingFunction': 'var(--motion-ease)',
     '--lnt-check-dash-offset': 1,
     '--lnt-check-rect-scale': 0,
     'outline': {
@@ -65,10 +75,10 @@ export const styles = stylex.create({
     },
     'outlineOffset': '2px',
   },
+  // Only the stops move. The gradient itself is on the box and is transparent until this runs.
   boxActive: {
     '--lnt-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
     '--lnt-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
-    'backgroundImage': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
     'boxShadow': 'var(--shadow-mark)',
   },
   boxCheckedMark: {

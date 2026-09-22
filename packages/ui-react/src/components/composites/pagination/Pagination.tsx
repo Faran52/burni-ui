@@ -145,7 +145,7 @@ export const Pagination = ({
               if (slot === GAP) {
                 return (
                   <span
-                    key={`gap-${String(index)}`}
+                    key={`slot-${String(index)}`}
                     {...gapProps}
                     className={cx('lnt-pagination__gap', gapProps.className)}
                     aria-hidden="true"
@@ -157,9 +157,17 @@ export const Pagination = ({
 
               const current = slot === page;
 
+              /*
+               * Keyed by where the slot is, not by what is in it. Keyed by the page number, a
+               * slot that goes from 3 to 4 is a different element to React, so it is torn down
+               * and built again and the fill has nothing to move from: the highlight appeared
+               * and disappeared rather than travelling. The bar is a fixed run of positions now,
+               * which is what makes a position a usable identity, and Button already transitions
+               * its background.
+               */
               return (
                 <Button
-                  key={slot}
+                  key={`slot-${String(index)}`}
                   variant={current ? 'subtle' : 'ghost'}
                   size="sm"
                   aria-current={current ? 'page' : undefined}

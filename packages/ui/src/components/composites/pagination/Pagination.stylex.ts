@@ -49,8 +49,10 @@ export const styles = stylex.create({
   stepSpent: {
     visibility: 'hidden',
   },
+  // A page's width, not its own. A gap and a number trade places as the window moves, and at two
+  // different widths that trade moves every slot after it.
   gap: {
-    minWidth: '20px',
+    minWidth: '28px',
     fontSize: 'var(--text-figure)',
     color: 'var(--dim)',
     textAlign: 'center',

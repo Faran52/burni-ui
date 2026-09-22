@@ -198,11 +198,14 @@ export const flipRows = (container: HTMLElement | null): void => {
     const dy = was === undefined ? 0 : was - (child as HTMLElement).offsetTop;
 
     if (dy !== 0) {
-      animate(
-        child as HTMLElement,
-        { transform: [`translateY(${String(dy)}px)`, 'translateY(0px)'] },
-        REORDER,
-      );
+      /*
+       * `y`, not `transform`. Motion composes a transform string every frame out of its own
+       * `x`/`y`/`scale` state, so an animation of the raw property and an animation of an axis
+       * are two writers on one style: a toast that arrived on `y` keeps being rewritten to
+       * `translateY(0px)` and the offset this puts there never survives a frame. Same channel,
+       * and they compose.
+       */
+      animate(child as HTMLElement, { y: [dy, 0] }, REORDER);
     }
   }
 
