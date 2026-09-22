@@ -48,4 +48,26 @@ describe('fieldProps', () => {
   it('marks the error as an alert so it is announced when it appears', () => {
     expect(fieldProps('f', { hasError: true }).getErrorProps().role).toBe('alert');
   });
+
+  it('aims the label at the control, which is what names the field', () => {
+    const api = fieldProps('f', {});
+
+    expect(api.getLabelProps().htmlFor).toBe('f');
+    expect(api.getControlProps().id).toBe('f');
+  });
+
+  it('keeps a hidden label in the tree, because hiding it is visual only', () => {
+    const shown = fieldProps('f', {}).getLabelProps();
+    const hidden = fieldProps('f', { hideLabel: true }).getLabelProps();
+
+    expect(hidden.htmlFor).toBe('f');
+    expect(hidden.className).not.toBe(shown.className);
+  });
+
+  it('marks the shell invalid too, so the ring is drawn by the same fact aria reports', () => {
+    const shell = fieldProps('f', { hasError: true }).getShellProps();
+
+    expect(shell['data-invalid']).toBe('');
+    expect(shell['data-size']).toBe('md');
+  });
 });

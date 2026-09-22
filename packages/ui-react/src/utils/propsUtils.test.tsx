@@ -1,0 +1,47 @@
+import { skeletonStyles } from '@linteljs/ui';
+import { render, screen } from '@testing-library/react';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import { machinePart } from './propsUtils.ts';
+
+describe('machinePart', () => {
+  it('keeps both class names, which a spread drops one of', () => {
+    const merged = machinePart({ className: 'from-machine' }, 'lnt-thing');
+
+    expect(merged.className).toContain('from-machine');
+    expect(merged.className).toContain('lnt-thing');
+  });
+
+  it('keeps both inline styles, because the machine writes layout the kit does not', () => {
+    render(
+      <div
+        data-testid="probe"
+        {...machinePart(
+          { style: { touchAction: 'none' } },
+          'lnt-thing',
+          skeletonStyles.size('40px', '8px'),
+        )}
+      />,
+    );
+
+    const probe = screen.getByTestId('probe');
+
+    // StyleX owns the custom property's name, so the value is the stable half to assert on.
+    expect(probe.style.touchAction).toBe('none');
+    expect(probe.getAttribute('style')).toContain('40px');
+  });
+
+  it('leaves the machine its own attributes', () => {
+    const merged = machinePart({
+      'data-part': 'trigger',
+      'aria-expanded': 'true',
+    }, 'lnt-thing');
+
+    expect(merged['data-part']).toBe('trigger');
+    expect(merged['aria-expanded']).toBe('true');
+  });
+});
