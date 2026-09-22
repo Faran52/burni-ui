@@ -74,6 +74,11 @@ export {
 } from './divider-label/DividerLabel.tsx';
 
 export {
+  type EmptyStateProps,
+  EmptyState,
+} from './empty-state/EmptyState.tsx';
+
+export {
   type EyebrowElement,
   type EyebrowProps,
   type EyebrowSize,

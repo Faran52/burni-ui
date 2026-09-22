@@ -102,6 +102,10 @@ export {
 } from './components/primitives/divider-label/DividerLabel.stylex.ts';
 
 export {
+  styles as emptyStateStyles,
+} from './components/primitives/empty-state/EmptyState.stylex.ts';
+
+export {
   styles as eyebrowStyles,
 } from './components/primitives/eyebrow/Eyebrow.stylex.ts';
 
