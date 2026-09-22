@@ -10,7 +10,6 @@ import {
   tableVars as vars,
   travel,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { partition } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
@@ -92,7 +91,7 @@ export const TableBody = <Row,>({
   busy,
   layout,
 }: TableBodyProps<Row>): ReactNode => {
-  const bodyProps = stylex.props(busy && styles.busyBody);
+  const bodyProps = part('lnt-table__body', busy && styles.busyBody);
   const openRef = useRef(new Map<string, boolean>());
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
@@ -163,7 +162,7 @@ export const TableBody = <Row,>({
       {rows.map((entry, index) => {
         const isLast = index === rows.length - 1;
         const child = entry.parent !== undefined;
-        const rowProps = stylex.props(styles.row, rowMarker, child && styles.openable);
+        const rowProps = part('lnt-table__row', styles.row, rowMarker, child && styles.openable);
 
         return (
           <tr
@@ -179,7 +178,8 @@ export const TableBody = <Row,>({
           >
             {columns.map((column, cell) => {
               const subject = cell === 0;
-              const cellProps = stylex.props(
+              const cellProps = part(
+                cx('lnt-table__cell', subject && 'lnt-table__subject'),
                 styles.cell,
                 subject && styles.cellFirst,
                 cell === columns.length - 1 && styles.cellLast,
@@ -215,7 +215,6 @@ export const TableBody = <Row,>({
                 <td
                   key={column.key}
                   {...cellProps}
-                  className={cx(subject && 'lnt-table__subject', cellProps.className)}
                   data-align={column.align}
                   data-frozen={dataAttr(column.frozen)}
                 >
@@ -224,7 +223,7 @@ export const TableBody = <Row,>({
                       a 16px control left outside holds the row open at 17px when it collapses. */}
                   {child
                     ? (
-                        <span {...part('lnt-table__cell', styles.childBox)}>{content}</span>
+                        <span {...part('lnt-table__box', styles.childBox)}>{content}</span>
                       )
                     : (
                         <>{content}</>

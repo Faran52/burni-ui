@@ -17,6 +17,7 @@ import { Select } from '@composites/select/Select.tsx';
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
+import type { ButtonProps } from '@primitives';
 import type { FC, ReactNode } from 'react';
 
 export interface PaginationProps extends PassthroughProps {
@@ -84,7 +85,7 @@ export const Pagination: FC<PaginationProps> = ({
   const from = count === 0 ? 0 : start + 1;
   const to = Math.min(end + 1, count);
 
-  const step = (control: Record<string, unknown>, back: boolean, ariaLabel: string): ReactNode => {
+  const step = (control: ButtonProps['control'], back: boolean, ariaLabel: string): ReactNode => {
     const spent = back ? api.previousPage === null : api.nextPage === null;
 
     return (
@@ -155,7 +156,6 @@ export const Pagination: FC<PaginationProps> = ({
                   <span
                     key={key}
                     {...machinePart(api.getEllipsisProps({ index }), 'lnt-pagination__gap', styles.gap)}
-
                     aria-hidden="true"
                   >
                     &#8230;

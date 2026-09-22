@@ -2,11 +2,6 @@ import * as stylex from '@stylexjs/stylex';
 
 import type { StyleArg } from '@types';
 
-const fadeIn = stylex.keyframes({
-  from: { opacity: 0 },
-  to: { opacity: 1 },
-});
-
 const fadeOut = stylex.keyframes({
   to: {
     opacity: 0,
@@ -162,14 +157,6 @@ export const surface = stylex.create({
     animationDuration: 'var(--motion-dismiss)',
     animationTimingFunction: 'var(--motion-dismiss-ease)',
     animationFillMode: 'forwards',
-  },
-  fade: {
-    animationName: {
-      'default': fadeIn,
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-    animationDuration: 'var(--motion-pop)',
-    animationTimingFunction: 'var(--motion-pop-ease)',
   },
   // The fade above makes an ancestor a backdrop root, so say the filter is off rather than
   // letting it flash off on the first frame of every close.

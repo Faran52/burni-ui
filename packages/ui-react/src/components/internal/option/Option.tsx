@@ -5,6 +5,8 @@ import {
   part,
 } from '@linteljs/ui';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { Icon } from '@internal/icons/Icon.tsx';
 
 import type { Intent, StyleProp } from '@linteljs/ui';
@@ -60,8 +62,8 @@ export const Option: FC<OptionProps> = ({
     <Element
       data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(disabled)}
-      {...rowProps}
-      {...part(
+      {...machinePart(
+        rowProps ?? {},
         'lnt-option',
         rowMarker,
         styles.row,
@@ -85,7 +87,7 @@ export const Option: FC<OptionProps> = ({
         <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
       )}
       {selectable && (
-        <span {...indicatorProps} {...part('lnt-option__state', styles.state)}>
+        <span {...machinePart(indicatorProps ?? {}, 'lnt-option__state', styles.state)}>
           <Icon name="check" size={14} />
         </span>
       )}

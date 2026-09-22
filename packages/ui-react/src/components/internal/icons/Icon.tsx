@@ -1,9 +1,8 @@
 import {
-  cx,
   iconRegistry,
   iconStyles as styles,
+  part,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { createElement } from 'react';
 
 import type { IconName, StyleProp } from '@linteljs/ui';
@@ -30,21 +29,19 @@ export const Icon: FC<IconProps> = ({
   className,
 }) => {
   const icon = iconRegistry[name];
-  const svgProps = stylex.props(styles.base, styles.size(size), style);
 
   return (
     <svg
       viewBox={icon.viewBox}
       aria-hidden="true"
       {...icon.attrs}
-      {...svgProps}
-      className={cx(svgProps.className, className)}
+      {...part(className ?? '', styles.base, styles.size(size), style)}
     >
       {icon.shapes.map((shape, index) => {
         return createElement(shape.tag, {
           key: `${shape.tag}-${String(index)}`,
           ...shape.attrs,
-          ...stylex.props(shapeStyle?.(shape.tag)),
+          ...part('lnt-icon__shape', shapeStyle?.(shape.tag)),
         });
       })}
     </svg>

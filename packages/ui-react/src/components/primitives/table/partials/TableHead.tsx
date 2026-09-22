@@ -4,7 +4,6 @@ import {
   reset,
   tableStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
@@ -46,11 +45,12 @@ const SortLabel = <Row,>({
     | undefined;
 }): ReactNode => {
   const sort = column.sortable === true ? onSort : undefined;
-  const iconClassName = stylex.props(
+  const icon = part(
+    'lnt-table__sort-icon',
     styles.sortIcon,
     sorted !== undefined && styles.sortIconActive,
     sorted === 'descending' && styles.sortIconDescending,
-  ).className;
+  );
 
   // Omit onSort and no head is a button: a control that does nothing is worse than a label.
   return sort !== undefined
@@ -72,7 +72,7 @@ const SortLabel = <Row,>({
           <Icon
             name="sortArrow"
             size={11}
-            className={iconClassName}
+            className={icon.className}
           />
         </button>
       )
@@ -101,7 +101,8 @@ const HeadCell = <Row,>({
   const handle = resizable && column.resizable === true && !last;
   const mark = last && busy && busyLabel !== undefined;
 
-  const cellProps = stylex.props(
+  const cellProps = part(
+    'lnt-table__head-cell',
     styles.headCell,
     sticky && styles.headCellSticky,
     sticky && styles.headCellScrolled,

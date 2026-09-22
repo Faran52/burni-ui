@@ -4,7 +4,6 @@ import {
   part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { Spinner } from '@primitives';
 
@@ -25,7 +24,7 @@ export const Loader: FC<LoaderProps> = ({
   className,
   ...rest
 }) => {
-  const markClass = stylex.props(styles.mark).className;
+  const mark = part('lnt-loader__mark', styles.mark);
 
   return (
     <div
@@ -34,7 +33,7 @@ export const Loader: FC<LoaderProps> = ({
       {...passthrough(rest)}
       {...part(cx('lnt-loader', className), styles.root)}
     >
-      <Spinner size="xl" className={cx('lnt-loader__mark', markClass)}>
+      <Spinner size="xl" className={mark.className}>
         {icon !== undefined && (
           <span {...part('lnt-loader__glyph', styles.glyph)}>
             {icon}

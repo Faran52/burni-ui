@@ -14,6 +14,7 @@ import { Icon } from '@internal';
 
 import { ToastIcon } from './ToastIcon.tsx';
 
+import type { StyleArg } from '@linteljs/ui';
 import type { FC } from 'react';
 import type { ToastPosition, ToastTone } from '../ToastProvider.tsx';
 
@@ -28,17 +29,18 @@ interface ToastRowProps {
   readonly parent: toast.GroupService;
 }
 
-const TONE_TINT = {
+// Keyed in the kit's vocabulary, so the mapping off Zag's happens once, at `tone`.
+const TONE_TINT: Readonly<Record<ToastTone, StyleArg>> = {
   info: undefined,
   success: styles.toneSuccess,
-  warning: styles.toneWarn,
+  warn: styles.toneWarn,
   error: styles.toneError,
 };
 
-const TONE_ICON = {
+const TONE_ICON: Readonly<Record<ToastTone, StyleArg>> = {
   info: undefined,
   success: styles.iconToneSuccess,
-  warning: styles.iconToneWarn,
+  warn: styles.iconToneWarn,
   error: styles.iconToneError,
 };
 
@@ -59,7 +61,6 @@ export const ToastStack: FC<ToastStackProps> = ({ service, position }) => {
   return (
     <div
       {...machinePart(api.getGroupProps(), 'lnt-toast-stack', styles.stack)}
-
       data-position={position}
     >
       {api.getToasts().map((item, index) => {
@@ -102,15 +103,14 @@ const ToastRow: FC<ToastRowProps> = ({
         api.getRootProps(),
         'lnt-toast',
         styles.toast,
-        TONE_TINT[api.type as keyof typeof TONE_TINT],
+        TONE_TINT[type],
         flat && styles.toastFlat,
       )}
-
       data-tone={type}
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
       <span {...api.getGhostBeforeProps()} />
-      <span {...part('lnt-toast__icon', styles.icon, TONE_ICON[api.type as keyof typeof TONE_ICON])}>
+      <span {...part('lnt-toast__icon', styles.icon, TONE_ICON[type])}>
         <ToastIcon tone={type} />
       </span>
       <div {...part('lnt-toast__body', styles.body)}>
