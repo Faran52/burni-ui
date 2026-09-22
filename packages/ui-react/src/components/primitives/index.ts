@@ -69,6 +69,11 @@ export {
 } from './disclosure-card/DisclosureCard.tsx';
 
 export {
+  type DividerLabelProps,
+  DividerLabel,
+} from './divider-label/DividerLabel.tsx';
+
+export {
   type InputProps,
   type InputSize,
   Input,

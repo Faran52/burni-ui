@@ -98,6 +98,10 @@ export {
 } from './components/primitives/disclosure/Disclosure.stylex.ts';
 
 export {
+  styles as dividerLabelStyles,
+} from './components/primitives/divider-label/DividerLabel.stylex.ts';
+
+export {
   styles as inputStyles,
 } from './components/primitives/input/Input.stylex.ts';
 
