@@ -18,7 +18,7 @@ const meta = {
     activationMode: 'focus',
     submitMode: 'both',
     selectOnFocus: true,
-    autoResize: false,
+    autoResize: true,
     disabled: false,
     onValueChange: fn(),
   },
@@ -113,10 +113,6 @@ export const OnDoubleClick: Story = {
     activationMode: 'dblclick',
     hint: 'Double click the name to rename it.',
   },
-};
-
-export const AutoResize: Story = {
-  args: { autoResize: true },
 };
 
 export const Invalid: Story = {

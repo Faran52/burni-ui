@@ -73,7 +73,7 @@ export const Editable: FC<EditableProps> = ({
   activationMode = 'focus',
   submitMode = 'both',
   selectOnFocus = true,
-  autoResize,
+  autoResize = true,
   edit,
   defaultEdit,
   onEditChange,

@@ -53,7 +53,10 @@ export const styles = stylex.create({
     gap: '3px',
   },
   action: {
-    display: 'flex',
+    display: {
+      'default': 'flex',
+      ':is([hidden])': 'none',
+    },
     padding: '4px',
     color: {
       'default': 'var(--faint)',
