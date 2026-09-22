@@ -136,10 +136,11 @@ export const Popover: FC<PopoverProps> = ({
               cx('lnt-popover', className),
               ...popSurface(flat, exiting),
               styles.panel,
+              hideTitle && styles.headless,
             )}
             hidden={!mounted}
           >
-            <div {...part('lnt-popover__head', styles.head)}>
+            <div {...part('lnt-popover__head', styles.head, hideTitle && styles.headHidden)}>
               <h2
                 {...machinePart(
                   api.getTitleProps(),

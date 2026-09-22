@@ -12,6 +12,15 @@ export const styles = stylex.create({
     padding: '12px',
     borderRadius: 'var(--radius-xl)',
   },
+  // Only the close button is left to draw, so it floats and the text starts at the top beside it.
+  headless: {
+    paddingInlineEnd: '32px',
+  },
+  headHidden: {
+    position: 'absolute',
+    insetBlockStart: '12px',
+    insetInlineEnd: '12px',
+  },
   head: {
     display: 'flex',
     gap: '10px',
