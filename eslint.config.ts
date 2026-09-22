@@ -48,6 +48,8 @@ const config = [
       '**/dist/**',
       '**/coverage/**',
       '**/node_modules/**',
+      // Agent worktrees are whole copies of this repo, and linting them exhausts the heap.
+      '**/.claude/**',
       // A dev surface, not a published one. It exists to be looked at.
       'apps/playground/**',
       // Generated from assets/svgs by scripts/buildIcons.ts.
@@ -78,6 +80,17 @@ const config = [
      * its only option is `forceHoisted`, so there is nothing narrower than turning it off here.
      */
     files: ['**/*.stylex.ts'],
+    rules: { '@linteljs/prefer-arrow-functions': 'off' },
+  },
+
+  {
+    /*
+     * Storybook renders a story's `render` as a component, so `useArgs` inside one is a hook in a
+     * component. Both rules-of-hooks implementations only see that when the function is named and
+     * capitalised, which is why Storybook's own docs write `render: function Render(args)`. The
+     * arrow the autofix wants is the form the hook rules then reject.
+     */
+    files: ['**/*.stories.tsx'],
     rules: { '@linteljs/prefer-arrow-functions': 'off' },
   },
 

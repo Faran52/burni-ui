@@ -6,3 +6,5 @@ dist
 .vscode/
 
 coverage
+storybook-static
+.claude/worktrees
