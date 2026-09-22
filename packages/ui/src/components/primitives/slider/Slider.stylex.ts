@@ -29,11 +29,10 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     opacity: 0.5,
   },
-  // The track thickens under the hand, 6px to 7px. The rail and the fill move together because
-  // they are two halves of one bar, not a bar and a marker.
+  // Zag nests the range inside the track and places both, so the rail is the row's flexible bar.
   rail: {
-    position: 'absolute',
-    insetInline: 0,
+    flex: '1',
+    minWidth: 0,
     height: '6px',
     backgroundColor: 'var(--sink-deep)',
     borderRadius: '999px',
@@ -42,8 +41,6 @@ export const styles = stylex.create({
   // The fill spans the whole track rather than stopping at the centre of the thumb. Tracking the
   // centre leaves half a thumb of empty track at 0 and half unfilled at 100.
   fill: {
-    position: 'absolute',
-    insetInlineStart: 0,
     height: '6px',
     backgroundColor: 'var(--primary)',
     borderRadius: '999px',

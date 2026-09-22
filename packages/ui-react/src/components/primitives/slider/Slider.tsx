@@ -120,8 +120,9 @@ export const Slider: FC<SliderProps> = ({
         {...passthrough(rest)}
         {...machinePart(api.getControlProps(), 'lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}
       >
-        <div {...machinePart(api.getTrackProps(), 'lnt-slider__rail', styles.rail)} />
-        <div {...machinePart(api.getRangeProps(), 'lnt-slider__fill', styles.fill)} />
+        <div {...machinePart(api.getTrackProps(), 'lnt-slider__rail', styles.rail)}>
+          <div {...machinePart(api.getRangeProps(), 'lnt-slider__fill', styles.fill)} />
+        </div>
         <div
           {...machinePart(
             api.getThumbProps({ index: 0 }),
