@@ -2,7 +2,7 @@ import {
   cx,
   passthrough,
   reset,
-  segmentedControlStyles as styles,
+  track,
 } from '@linteljs/ui';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps, useMachine } from '@zag-js/react';
@@ -58,7 +58,7 @@ export const SegmentedControl = <T extends string>({
 
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), styles.root)}
+      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), track.root)}
       {...passthrough(rest)}
     >
       <span {...machinePart(api.getLabelProps(), 'lnt-segmented__label', reset.srOnly)}>
@@ -67,7 +67,7 @@ export const SegmentedControl = <T extends string>({
 
       {animated && (
         <span
-          {...machinePart(api.getIndicatorProps(), 'lnt-segmented__thumb', styles.thumb, flat && styles.thumbFlat)}
+          {...machinePart(api.getIndicatorProps(), 'lnt-segmented__thumb', track.marker, flat && track.markerFlat)}
 
         />
       )}
@@ -82,10 +82,10 @@ export const SegmentedControl = <T extends string>({
               api.getItemProps({ value: option.value }),
               'lnt-segmented__option',
               reset.focusRing,
-              styles.option,
-              selected && styles.optionSelected,
-              selected && !animated && styles.optionStill,
-              selected && !animated && flat && styles.optionStillFlat,
+              track.item,
+              selected && track.itemSelected,
+              selected && !animated && track.itemStill,
+              selected && !animated && flat && track.itemStillFlat,
             )}
           >
             <span {...api.getItemTextProps({ value: option.value })}>{option.label}</span>

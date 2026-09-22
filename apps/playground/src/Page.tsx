@@ -22,6 +22,8 @@ import {
   Status,
   Switch,
   Table,
+  Tabs,
+  TabsPanel,
   ToastProvider,
   useToast,
 } from '@linteljs/ui-react';
@@ -140,6 +142,7 @@ export const Page = (): ReactNode => {
   const [volume, setVolume] = useState(62);
   const [page, setPage] = useState(2);
   const [size, setSize] = useState(25);
+  const [tab, setTab] = useState('turns');
   const [scope, setScope] = useState('all');
   const [open, setOpen] = useState(false);
   const [sort, setSort] = useState<{ key: string; direction: 'ascending' | 'descending' }>({
@@ -336,6 +339,23 @@ export const Page = (): ReactNode => {
             <Status tone="warn">Partial</Status>
             <Status tone="error">Failed</Status>
           </div>
+
+          <Card title="Tabs">
+            <Tabs
+              label="Session detail"
+              value={tab}
+              onChange={setTab}
+              items={[
+                { value: 'turns', label: 'Turns' },
+                { value: 'files', label: 'Files' },
+                { value: 'cost', label: 'Cost', disabled: true },
+              ]}
+            >
+              <TabsPanel value="turns">1,284 turns across 12 sessions.</TabsPanel>
+              <TabsPanel value="files">42 files read, 8 written.</TabsPanel>
+              <TabsPanel value="cost">$412.90 this month.</TabsPanel>
+            </Tabs>
+          </Card>
 
           <Dialog
             open={open}

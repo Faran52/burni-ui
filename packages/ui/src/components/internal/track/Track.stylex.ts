@@ -1,10 +1,16 @@
 import * as stylex from '@stylexjs/stylex';
 
+/*
+ * The sunken track with a travelling marker, shared by every one-of-N control that draws one.
+ * SegmentedControl and Tabs are the same object to the eye, and two copies of these numbers drift
+ * the first time one of them is tuned.
+ */
+
 // Opaque role tokens only. An alpha fill renders differently on glass and on a panel, and a
 // segmented control sits on both.
 const SELECTED = 'inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .35)';
 
-export const styles = stylex.create({
+export const track = stylex.create({
   root: {
     position: 'relative',
     display: 'flex',
@@ -14,12 +20,12 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--sink-edge)',
   },
-  option: {
+  item: {
     position: 'relative',
     zIndex: 1,
     display: 'flex',
+    gap: '6px',
     alignItems: 'center',
-    cursor: 'default',
     paddingBlock: '4px',
     paddingInline: '10px',
     fontSize: 'var(--text-body)',
@@ -32,23 +38,28 @@ export const styles = stylex.create({
       'default': 'color 140ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
+    cursor: 'default',
     outlineOffset: '1px',
   },
-  optionSelected: {
+  itemSelected: {
     color: 'var(--foreground)',
   },
-  // Only when no thumb is travelling. With one, the fill is the thumb and drawing it twice leaves
-  // the old cell lit until the spring lands.
-  optionStill: {
+  itemDisabled: {
+    color: 'var(--faint)',
+    cursor: 'not-allowed',
+  },
+  // Only when no marker is travelling. With one, the fill is the marker, and drawing it twice
+  // leaves the old cell lit until the travel lands.
+  itemStill: {
     backgroundColor: 'var(--accent)',
     boxShadow: SELECTED,
   },
-  optionStillFlat: {
+  itemStillFlat: {
     boxShadow: 'none',
   },
-  // Placed by the machine, which measures the checked item and writes `--left` and `--width` onto
+  // Placed by the machine, which measures the selected item and writes `--left` and `--width` onto
   // this element along with the transition it drives them with.
-  thumb: {
+  marker: {
     '--transition-duration': 'var(--motion-fast)',
     '--transition-timing-function': 'var(--motion-ease)',
     'insetBlock': '2px',
@@ -58,7 +69,7 @@ export const styles = stylex.create({
     'borderRadius': 'var(--radius-sm)',
     'boxShadow': SELECTED,
   },
-  thumbFlat: {
+  markerFlat: {
     boxShadow: 'none',
   },
 });

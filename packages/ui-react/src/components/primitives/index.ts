@@ -90,6 +90,18 @@ export {
 } from './switch/Switch.tsx';
 
 export {
+  type TabItem,
+  type TabsApi,
+  type TabsProps,
+  Tabs,
+} from './tabs/Tabs.tsx';
+
+export {
+  type TabsPanelProps,
+  TabsPanel,
+} from './tabs/partials/TabsPanel.tsx';
+
+export {
   type CellVariant,
   type Column,
   type SortDirection,

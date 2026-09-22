@@ -396,6 +396,9 @@ importers:
       '@zag-js/switch':
         specifier: ^1.44.0
         version: 1.44.0
+      '@zag-js/tabs':
+        specifier: ^1.44.0
+        version: 1.44.0
       '@zag-js/toast':
         specifier: ^1.44.0
         version: 1.44.0
@@ -1800,6 +1803,9 @@ packages:
 
   '@zag-js/switch@1.44.0':
     resolution: {integrity: sha512-J4Xk4kK2NmY5CGho8a4AOlcxtJI/it9ITNmmP3ZONdfu3IJGJxs7VCLHfcRc+89iKtqLuD+KB2yaCyZ8lS/tOQ==}
+
+  '@zag-js/tabs@1.44.0':
+    resolution: {integrity: sha512-RZq89qz3SRVDHa1Og/Apco1gGPt0qK9tfoiWf61NA/ckV8r2LGf8IxvilGgUuHc5TUYWh938ERzZ4vjqWzGRug==}
 
   '@zag-js/toast@1.44.0':
     resolution: {integrity: sha512-rcfVWoghcoGyNs0pvGJB0qwuBdpyvtUnac5pmkIKYFW046rCAeVaSnw5hjkr9GMvt3iikvEjhFDTEP1z7j/Q7g==}
@@ -5005,6 +5011,14 @@ snapshots:
       '@zag-js/core': 1.44.0
       '@zag-js/dom-query': 1.44.0
       '@zag-js/focus-visible': 1.44.0
+      '@zag-js/types': 1.44.0
+      '@zag-js/utils': 1.44.0
+
+  '@zag-js/tabs@1.44.0':
+    dependencies:
+      '@zag-js/anatomy': 1.44.0
+      '@zag-js/core': 1.44.0
+      '@zag-js/dom-query': 1.44.0
       '@zag-js/types': 1.44.0
       '@zag-js/utils': 1.44.0
 

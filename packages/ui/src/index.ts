@@ -50,6 +50,10 @@ export {
 } from './components/internal/surface/Surface.stylex.ts';
 
 export {
+  track,
+} from './components/internal/track/Track.stylex.ts';
+
+export {
   styles as barRowStyles,
 } from './components/primitives/bar-row/BarRow.stylex.ts';
 
@@ -88,10 +92,6 @@ export {
 } from './components/primitives/material/Material.stylex.ts';
 
 export {
-  styles as segmentedControlStyles,
-} from './components/primitives/segmented-control/SegmentedControl.stylex.ts';
-
-export {
   draggingMarker as sliderDraggingMarker,
   vars as sliderVars,
   styles as sliderStyles,
@@ -116,6 +116,10 @@ export {
   vars as tableVars,
   styles as tableStyles,
 } from './components/primitives/table/Table.stylex.ts';
+
+export {
+  styles as tabsStyles,
+} from './components/primitives/tabs/Tabs.stylex.ts';
 
 export {
   styles as toastStyles,
