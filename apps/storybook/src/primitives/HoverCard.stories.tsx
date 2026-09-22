@@ -21,6 +21,8 @@ const meta = {
   title: 'Primitives/HoverCard',
   component: HoverCard,
   tags: ['autodocs'],
+  // Centred, so every placement has room on its side instead of shifting back on screen.
+  parameters: { layout: 'centered' },
 
   args: {
     trigger: <a href="#session">Session 4128</a>,
