@@ -13,6 +13,7 @@ import {
 import { partition } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
+import { Skeleton } from '@primitives/skeleton/Skeleton.tsx';
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import { Icon } from '@internal';
@@ -226,12 +227,12 @@ export const TableBody = <Row,>({
               data-index={index}
               data-pending=""
               aria-rowindex={index + 2}
-              {...part('lnt-table__row', styles.row, rowMarker)}
+              {...part('lnt-table__row', styles.row)}
             >
               {columns.map((column) => {
                 return (
                   <td key={column.key} {...part('lnt-table__cell', styles.cell)}>
-                    <span {...part('lnt-table__pending', styles.placeholderBar)} />
+                    <Skeleton width="9rem" className="lnt-table__pending" />
                   </td>
                 );
               })}

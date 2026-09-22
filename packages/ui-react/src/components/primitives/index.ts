@@ -73,6 +73,11 @@ export {
 } from './slider/Slider.tsx';
 
 export {
+  type SkeletonProps,
+  Skeleton,
+} from './skeleton/Skeleton.tsx';
+
+export {
   type SpinnerProps,
   type SpinnerSize,
   Spinner,

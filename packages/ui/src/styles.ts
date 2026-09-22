@@ -90,6 +90,10 @@ export {
 } from './components/primitives/material/Material.stylex.ts';
 
 export {
+  styles as skeletonStyles,
+} from './components/primitives/skeleton/Skeleton.stylex.ts';
+
+export {
   draggingMarker as sliderDraggingMarker,
   styles as sliderStyles,
   vars as sliderVars,
