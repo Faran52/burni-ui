@@ -1,4 +1,5 @@
 import { Menu } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import {
@@ -101,6 +102,7 @@ export const WithIcons: Story = {
   },
 };
 
+// Checkable rows are state, so the story has to hold it: static args cannot move a tick.
 export const Checkable: Story = {
   args: {
     trigger: 'Filter',
@@ -132,6 +134,43 @@ export const Checkable: Story = {
         group: 'Filter',
       },
     ],
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <Menu
+        {...args}
+        onSelect={(value) => {
+          const picked = args.items.find((item) => {
+            return item.value === value;
+          });
+
+          updateArgs({
+            items: args.items.map((item) => {
+              if (item.checked === undefined) {
+                return item;
+              }
+
+              // One of a set turns the others off; a tick is its own.
+              if (picked?.exclusive === true && item.group === picked.group) {
+                return {
+                  ...item,
+                  checked: item.value === value,
+                };
+              }
+
+              return item.value === value
+                ? {
+                    ...item,
+                    checked: !item.checked,
+                  }
+                : item;
+            }),
+          });
+        }}
+      />
+    );
   },
 };
 
