@@ -115,6 +115,11 @@ export {
 } from './eyebrow/Eyebrow.tsx';
 
 export {
+  type HoverCardProps,
+  HoverCard,
+} from './hover-card/HoverCard.tsx';
+
+export {
   type IconButtonProps,
   IconButton,
 } from './icon-button/IconButton.tsx';

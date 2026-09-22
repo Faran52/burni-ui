@@ -127,6 +127,10 @@ export {
 } from './components/primitives/eyebrow/Eyebrow.stylex.ts';
 
 export {
+  styles as hoverCardStyles,
+} from './components/primitives/hover-card/HoverCard.stylex.ts';
+
+export {
   styles as iconButtonStyles,
 } from './components/primitives/icon-button/IconButton.stylex.ts';
 

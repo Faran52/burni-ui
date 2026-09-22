@@ -1,0 +1,87 @@
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { Card } from '@primitives/card/Card.tsx';
+
+import { HoverCard } from './HoverCard.tsx';
+
+describe('HoverCard', () => {
+  it('keeps the card hidden until the pointer arrives', () => {
+    render(
+      <HoverCard trigger={<a href="/runs/4128">Session 4128</a>}>
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    expect(screen.getByText('Indexed an hour ago').hidden).toBe(true);
+  });
+
+  it('shows the card once the pointer has rested on the trigger', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <HoverCard
+        trigger={<a href="/runs/4128">Session 4128</a>}
+        openDelay={0}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+    await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Indexed an hour ago').hidden).toBe(false);
+    });
+  });
+
+  it('stays shut while it is disabled', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <HoverCard
+        trigger={<a href="/runs/4128">Session 4128</a>}
+        openDelay={0}
+        disabled
+        onOpenChange={onOpenChange}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+    await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it('leaves the card it was opened from, because a filtered ancestor traps a panel', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Card title="Runs" data-testid="card">
+        <HoverCard
+          trigger={<a href="/runs/4128">Session 4128</a>}
+          openDelay={0}
+        >
+          Indexed an hour ago
+        </HoverCard>
+      </Card>,
+    );
+    await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
+
+    await waitFor(() => {
+      expect(screen.getByText('Indexed an hour ago').hidden).toBe(false);
+    });
+
+    expect(screen.getByTestId('card').contains(screen.getByText('Indexed an hour ago'))).toBe(false);
+  });
+});
