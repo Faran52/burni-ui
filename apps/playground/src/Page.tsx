@@ -28,9 +28,9 @@ import {
   ToastProvider,
   useToast,
 } from '@linteljs/ui-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import type { Column, MaterialTier, MenuItem } from '@linteljs/ui-react';
+import type { Column, ListOption, MaterialTier, MenuItem } from '@linteljs/ui-react';
 import type { ReactNode } from 'react';
 
 interface Session {
@@ -133,8 +133,25 @@ interface SectionProps {
 
 const BigSelect = (): ReactNode => {
   const [value, setValue] = useState<string | null>(null);
+  const [options, setOptions] = useState<readonly ListOption[]>([]);
 
-  return <Select async label="Pick a session" options={BIG_OPTIONS} value={value} onValueChange={setValue} />;
+  // Stands in for a backend: the options arrive a beat after the page does.
+  useEffect(() => {
+    const id = setTimeout(() => { setOptions(BIG_OPTIONS); }, 2500);
+
+    return () => { clearTimeout(id); };
+  }, []);
+
+  return (
+    <Select
+      async
+      label="Pick a session"
+      options={options}
+      value={value}
+      onValueChange={setValue}
+      loading={options.length === 0 ? <Loader label="Fetching sessions" /> : undefined}
+    />
+  );
 };
 
 const BigAutocomplete = (): ReactNode => {
