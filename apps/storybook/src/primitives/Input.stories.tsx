@@ -54,7 +54,16 @@ const meta = {
       description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
     },
     clearLabel: { control: 'text' },
-    mark: { table: { disable: true } },
+    mark: {
+      control: 'select',
+      options: ['none', 'search', 'folder'],
+      mapping: {
+        none: undefined,
+        search: <Mark name="search" />,
+        folder: <Mark name="folder" />,
+      },
+      description: 'A leading glyph, inside the ring.',
+    },
     onClear: { table: { disable: true } },
     onEnter: { action: 'enter' },
     onInput: { table: { disable: true } },
@@ -116,6 +125,33 @@ export const Literal: Story = {
 
 export const Clearable: Story = {
   args: { placeholder: 'Filter sessions' },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="bound">
+        <Input
+          {...args}
+          onInput={(value) => {
+            updateArgs({ value });
+          }}
+          onClear={() => {
+            updateArgs({ value: '' });
+          }}
+        />
+      </div>
+    );
+  },
+};
+
+export const MarkAndClear: Story = {
+  args: {
+    label: 'Filter sessions',
+    hideLabel: true,
+    value: 'claude',
+    placeholder: 'Filter sessions',
+    mark: <Mark name="search" />,
+  },
   render: function Render(args) {
     const [, updateArgs] = useArgs();
 
