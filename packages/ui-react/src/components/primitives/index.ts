@@ -79,6 +79,14 @@ export {
 } from './spinner/Spinner.tsx';
 
 export {
+  type StackAlign,
+  type StackDirection,
+  type StackGap,
+  type StackProps,
+  Stack,
+} from './stack/Stack.tsx';
+
+export {
   type StatusProps,
   Status,
 } from './status/Status.tsx';

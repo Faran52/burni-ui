@@ -19,6 +19,7 @@ import {
   Select,
   Slider,
   Spinner,
+  Stack,
   Status,
   Switch,
   Table,
@@ -108,7 +109,7 @@ interface SectionProps {
 const Section = ({ title, children }: SectionProps): ReactNode => {
   return (
     <Card title={title}>
-      <div className="stack">{children}</div>
+      <Stack>{children}</Stack>
     </Card>
   );
 };

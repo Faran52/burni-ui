@@ -78,7 +78,6 @@ export {
 } from './components/primitives/disclosure-card/DisclosureCard.stylex.ts';
 
 export {
-  rootMarker as disclosureRootMarker,
   styles as disclosureStyles,
 } from './components/primitives/disclosure/Disclosure.stylex.ts';
 
@@ -99,6 +98,10 @@ export {
 export {
   styles as spinnerStyles,
 } from './components/primitives/spinner/Spinner.stylex.ts';
+
+export {
+  styles as stackStyles,
+} from './components/primitives/stack/Stack.stylex.ts';
 
 export {
   styles as statusStyles,

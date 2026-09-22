@@ -2,7 +2,6 @@ import {
   collapse,
   cx,
   dataAttr,
-  disclosureRootMarker as rootMarker,
   disclosureStyles as styles,
   part,
   passthrough,
@@ -81,7 +80,7 @@ export const Disclosure: FC<DisclosureProps> = ({
 
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root, rootMarker)}
+      {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root)}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >

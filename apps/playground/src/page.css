@@ -116,11 +116,6 @@ body {
   align-items: start;
 }
 
-.stack {
-  display: grid;
-  gap: 14px;
-}
-
 .caption {
   font-size: var(--text-figure);
   color: var(--faint);

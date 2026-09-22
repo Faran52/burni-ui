@@ -1,17 +1,8 @@
 import * as stylex from '@stylexjs/stylex';
 
-// Carried by the root so a Disclosure can see the one stacked above it.
-export const rootMarker = stylex.defineMarker();
-
 export const styles = stylex.create({
   root: {
     display: 'grid',
-    // The separator belongs to the lower of two stacked instances, and only that instance can see
-    // the pair.
-    boxShadow: {
-      default: null,
-      [stylex.when.siblingBefore('[class]', rootMarker)]: 'inset 0 1px 0 var(--hair)',
-    },
   },
   trigger: {
     'display': 'flex',
