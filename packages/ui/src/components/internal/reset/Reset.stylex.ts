@@ -16,7 +16,6 @@ export const reset = stylex.create({
     borderStyle: 'none',
     appearance: 'none',
   },
-  // The same reset for an element that takes text, where a pointer cursor would be a lie.
   bareInput: {
     padding: 0,
     margin: 0,

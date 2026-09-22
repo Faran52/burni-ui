@@ -55,9 +55,7 @@ export interface AutocompleteProps extends PassthroughProps {
   // Names the row that offers what was typed. The caller translates it.
   readonly createLabel?: ((value: string) => string)
     | undefined;
-  // What to enter. Prints nothing when absent.
   readonly hint?: string | undefined;
-  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
   readonly error?: string | undefined;
   readonly className?: string | undefined;
 }

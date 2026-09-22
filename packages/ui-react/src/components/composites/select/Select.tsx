@@ -37,9 +37,7 @@ export interface SelectProps extends PassthroughProps {
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
-  // What to enter. Prints nothing when absent.
   readonly hint?: string | undefined;
-  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
   readonly error?: string | undefined;
   readonly className?: string | undefined;
 }

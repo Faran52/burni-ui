@@ -38,9 +38,7 @@ export interface InputProps extends PassthroughProps {
     | undefined;
   readonly invalid?: boolean | undefined;
   readonly disabled?: boolean | undefined;
-  // What to type. Prints nothing when absent.
   readonly hint?: string | undefined;
-  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
   readonly error?: string | undefined;
   readonly clearLabel?: string | undefined;
   readonly className?: string | undefined;

@@ -32,7 +32,6 @@ export interface CheckboxProps extends PassthroughProps {
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
-  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
   readonly error?: string | undefined;
   readonly name?: string | undefined;
   readonly value?: string | undefined;
@@ -56,7 +55,7 @@ export const Checkbox: FC<CheckboxProps> = ({
   ...rest
 }) => {
   const id = useId();
-  // `detail` is the description, so it is announced with the control rather than merely near it.
+  // Carries the description id, so dropping it leaves the control pointing at nothing.
   const described = useField({
     hint: detail,
     error,

@@ -11,13 +11,11 @@ import type { PartProps } from '@linteljs/ui';
 import type { ReactNode } from 'react';
 
 export interface FieldOptions {
-  // The caller renders the text; this only decides whether it is seen.
   readonly hideLabel?: boolean | undefined;
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   // Says what is wrong. Its presence is what makes the field invalid.
   readonly error?: ReactNode | undefined;
-  // Says what to type. Not a place for an error, which a reader is told about differently.
   readonly hint?: ReactNode | undefined;
   readonly invalid?: boolean | undefined;
 }
@@ -34,7 +32,6 @@ export interface ShellProps extends PartProps {
   readonly 'data-invalid': '' | undefined;
 }
 
-// The id is the point: it is what the control's aria points at.
 export interface DescriptionProps extends PartProps {
   readonly id: string;
 }
@@ -52,16 +49,9 @@ export interface FieldApi {
   readonly getErrorProps: () => DescriptionProps;
 }
 
-/**
- * The label, the shell and the two kinds of text under a control.
- *
- * Shared because Input and Autocomplete were wiring it twice and had already drifted: the same
- * label style shipped as `lnt-field__label` in one and `lnt-input__label` in the other, so a
- * consumer rule for either missed the other.
- *
- * A hint and an error are not one slot. A hint is `aria-describedby`, read as guidance; an error
- * is `aria-errormessage`, which a screen reader announces as the thing that is wrong and which
- * ARIA only honours while `aria-invalid` is true.
+/*
+ * A hint is `aria-describedby`, read as guidance; an error is `aria-errormessage`, which ARIA only
+ * honours while `aria-invalid` is true. They are two relationships, so they cannot share one slot.
  */
 export const useField = ({
   hideLabel = false,

@@ -23,10 +23,8 @@ const block = (entries: Readonly<Record<string, string>>): string => {
 // The flat tier redefines the role rather than every component redefining itself, so nothing
 // downstream needs to know which surface it is on.
 /*
- * Only the edge changes. The sinks stay the alpha blacks the glass tier uses, because an alpha
- * composites correctly on whatever it is laid over and an opaque one has to guess: `--recess` is
- * darker than the page itself, so a shallow well in flat came out darker than a deep well in
- * glass, and both depths collapsed onto one value.
+ * The sinks stay alpha here too: an opaque one has to guess what it is laid over, and `--recess` is
+ * darker than the page, which collapsed both depths onto one value. Only the edge is flat-specific.
  */
 const FLAT = `
 [data-material="flat"] {

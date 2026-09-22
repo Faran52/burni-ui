@@ -41,12 +41,75 @@ Two places it does not go, both semantic rather than stylistic:
 - A one-sided bound stays `Math.max` or `Math.min`. `clamp` takes two, and inventing an `Infinity`
   for the other end is worse than the line it replaces.
 
+## Reach for the machine before writing the behaviour
+
+If `@zag-js/<name>` exists for what you are building, it owns the contract. Ours does not get to
+be "close enough": the hand-rolled versions in this repo were each missing something a machine
+had, and none of it was visible from the markup.
+
+- **Switch** was a bare `<button role="switch">`, so it could not participate in a form at all.
+- **Disclosure** wrote `hidden` statically and flipped it in an effect, so it rendered wrong with
+  no JavaScript. `@zag-js/collapsible` was already a declared dependency, imported nowhere.
+- **SegmentedControl** hand-rolled roving tabindex, arrow wrapping, a `getComputedStyle` RTL sniff
+  and a thumb animation that `getIndicatorProps()` does for free.
+
+Two habits that go with it:
+
+- **Pass every prop the machine accepts.** Slider took none of `name`, `form`, `invalid`, so it
+  rendered the machine's hidden input and submitted namelessly. Read the machine's `props()` and
+  wire the whole surface, not the three props the current screen happens to need.
+- **`mergeProps` around a Zag getter, never a bare spread.** `{...api.getTriggerProps()}` beside
+  your own `onClick` silently drops one of the two, and which one depends on the order you typed
+  them in. `mergeProps` is exported from `@zag-js/react` for exactly this.
+
+Where a machine is deliberately *not* used, the reason is the version line: every `@zag-js/*` here
+is on 1.44.x, and `@zag-js/field` only exists as `2.0.0-next`, which depends on `core@2.0.0-next`
+and would put two runtimes in one tree. So the field contract is a hook, `useField`, and Ark UI
+does the same thing for the same reason. Check this before assuming a missing machine is an
+oversight.
+
+## What this pass settled
+
+Written down because each one was derived once, expensively, and a fresh session would otherwise
+re-derive it or quietly contradict it.
+
+- **Zag machine props do not need to be referentially stable.** This repo believed the opposite and
+  three comments asserted it. No machine tracks `positioning`; `menu`, `select` and `combobox` each
+  rebuild `{ ...defaults, ...props.positioning }` every render. Hoisting a config object for
+  "stability" buys nothing.
+- **A cast is where a bug hides.** `type as ToastTone` was covering a real mismatch: Zag emits
+  `"warning"`, the kit's vocabulary is `"warn"`, so warn toasts drew no icon. Map at the boundary.
+- **Two tone axes, not five vocabularies.** `Tone` is `neutral | info | success | warn | error`
+  and `Intent` is `default | destructive`. A component picks one axis; it does not invent a third.
+- **`part(name, ...styles)` is the only way a class reaches the DOM.** Never `stylex.props` and
+  `cx` as a pair, which was the shape at 133 sites and is what let the motion helpers' hard-coded
+  BEM selectors drift from the markup that was supposed to emit them. Motion queries
+  `[data-part]`, which the anatomy owns, not a class string.
+- **One entry point per kind.** Shared logic is `./utils/<category>Utils.ts`, sub-components are
+  `./partials/*.tsx`, values are `constants.ts`. Utils are grouped by category, not by consumer.
+- **No `any`, and never a rule turned off to allow one.** Derive the type from the library's own
+  declaration instead: `NonNullable<Parameters<typeof mergeProps>[0]>` is the loose shape Zag
+  already declares, so the looseness stays theirs.
+- **No inline object types.** Name the interface, even for a one-field return.
+- **`packages/ui/src/styles.ts` is generated** by `scripts/buildStyles.ts` from the folder layout.
+  Barrels are not the tree-shaking problem people repeat that they are: measured here, importing
+  `Button` alone pulls 16.8 kB against 376.6 kB for the whole surface. A hand-maintained barrel is
+  a second list of what exists, and that is what drifts.
+- **Every form control goes through `useField`.** A hint is `aria-describedby`, guidance; an error
+  is `aria-errormessage`, which ARIA only honours while `aria-invalid` is true. Passing an error is
+  what makes a field invalid, so the two cannot disagree.
+
 ## Verify by measurement, not by reading the source back
 
 - StyleX silently drops some properties, so confirm a style change by grepping `dist/styles.css`.
 - Confirm an animation with `element.getAnimations()` and per-frame sampling, never an off-frame
-  `setTimeout` grid.
+  `setTimeout` grid and never `getComputedStyle`, which misreports colour mid-transition. The tab
+  does not throttle `requestAnimationFrame`, so a per-frame sample is honest.
 - Some generated files say so on line 1. Edit the source they are generated from.
+- **Wait for the settled state before reading the DOM.** `apps/playground` is the specimen, and
+  three wrong conclusions this pass came from measuring mid-transition, one of which blamed
+  `mergeProps` for a regression that was a wedged dev server. Poll for `hidden`, for the final
+  state, or for `getAnimations()` to empty, then inspect. Bound any rAF loop by wall clock.
 
 ## House rules
 

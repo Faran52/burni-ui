@@ -37,7 +37,6 @@ export interface SwitchProps extends PassthroughProps {
   readonly busy?: boolean | undefined;
   // Why it cannot be changed, in words. Never opacity alone.
   readonly reason?: string | undefined;
-  // What is wrong. Announced as an error rather than as guidance.
   readonly error?: string | undefined;
   readonly showLabel?: boolean | undefined;
   readonly className?: string | undefined;
@@ -62,7 +61,7 @@ export const Switch: FC<SwitchProps> = ({
   const flat = useMaterialTier() === 'flat';
   const previousRef = useRef(checked);
   const disabled = busy || reason !== undefined;
-  // `reason` says why it cannot be changed, so it is the control's description, not loose text.
+  // Carries the description id, so dropping it leaves the control pointing at nothing.
   const described = useField({
     hint: reason,
     error,

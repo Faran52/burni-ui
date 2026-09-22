@@ -37,15 +37,12 @@ export interface SliderProps extends PassthroughProps {
   readonly step?: number | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
-  // Submitted with the form, as an input of type range is.
   readonly name?: string | undefined;
   readonly form?: string | undefined;
   // Renders the figure. Absent prints nothing, because a number nobody asked for is noise.
   readonly formatValue?: ((value: number) => string)
     | undefined;
-  // What to enter. Prints nothing when absent.
   readonly hint?: string | undefined;
-  // What is wrong. Announced as an error rather than as guidance, and it implies invalid.
   readonly error?: string | undefined;
   readonly className?: string | undefined;
 }
