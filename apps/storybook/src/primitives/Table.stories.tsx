@@ -1,6 +1,6 @@
 import {
+  Loader,
   Pagination,
-  Spinner,
   Status,
   Table,
 } from '@linteljs/ui-react';
@@ -506,12 +506,7 @@ export const Busy: Story = {
 export const Loading: Story = {
   args: {
     rows: [],
-    loading: (
-      <>
-        <Spinner size="sm" />
-        Reading session history
-      </>
-    ),
+    loading: <Loader label="Reading session history" />,
   },
 };
 
