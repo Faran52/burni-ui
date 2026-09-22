@@ -279,7 +279,7 @@ export const travel = (element: HTMLElement, {
 
   // Pinned before the animation exists. Motion's first onUpdate is a frame away, and for that
   // frame the property is unset, so the element paints where it is going rather than where it is.
-  element.style.setProperty(property, `${from}`);
+  element.style.setProperty(property, from);
 
   // Handing the custom property to `animate` creates no animation at all.
   const anim = animate(Number(start[1]), Number(landing[1]), {
