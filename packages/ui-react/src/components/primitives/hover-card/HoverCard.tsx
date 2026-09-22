@@ -16,19 +16,22 @@ import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
-import type { Placement } from '@zag-js/hover-card';
+import type { Placement, Props as MachineProps } from '@zag-js/hover-card';
 import type { FC, ReactNode } from 'react';
 
-export interface HoverCardProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'positioning'
+    | 'onOpenChange'
+    | 'triggerValue'
+    | 'defaultTriggerValue'
+    | 'onTriggerValueChange';
+
+export interface HoverCardProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly children: ReactNode;
   // What the card hangs on. Pass something focusable, or the card is pointer-only.
   readonly trigger: ReactNode;
   readonly placement?: Placement | undefined;
-  readonly openDelay?: number | undefined;
-  readonly closeDelay?: number | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly open?: boolean | undefined;
-  readonly defaultOpen?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean) => void)
     | undefined;
   readonly className?: string | undefined;
@@ -41,19 +44,19 @@ export const HoverCard: FC<HoverCardProps> = ({
   openDelay = 600,
   closeDelay = 300,
   disabled = false,
-  open,
-  defaultOpen,
   onOpenChange,
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const [machineProps, elementProps] = hoverCard.splitProps(rest);
 
   const service = useMachine(hoverCard.machine, {
+    ...machineProps,
     id,
-    open,
-    defaultOpen,
     openDelay,
     closeDelay,
     disabled,
@@ -79,7 +82,10 @@ export const HoverCard: FC<HoverCardProps> = ({
   return (
     <>
       <span
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
         {...machinePart(api.getTriggerProps(), 'lnt-hover-card__trigger', styles.trigger)}
       >
         {trigger}

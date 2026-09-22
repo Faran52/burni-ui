@@ -17,25 +17,26 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';
-import type { Placement } from '@zag-js/tooltip';
+import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
 import type { ReactNode } from 'react';
 
-export interface TooltipOptions extends PassthroughProps {
+// Reshaped, not forwarded; aria-label too, because handed it Zag drops role=tooltip and the id.
+type Reshaped
+  = | 'id'
+    | 'positioning'
+    | 'onOpenChange'
+    | 'triggerValue'
+    | 'defaultTriggerValue'
+    | 'onTriggerValueChange'
+    | 'aria-label';
+
+export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly content: ReactNode;
   readonly placement?: Placement | undefined;
-  readonly openDelay?: number | undefined;
-  readonly closeDelay?: number | undefined;
   // Keeps it open while the pointer is over the content, for a tooltip holding a link.
   readonly interactive?: boolean | undefined;
-  readonly disabled?: boolean | undefined;
-  readonly open?: boolean | undefined;
-  readonly defaultOpen?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean) => void)
     | undefined;
-  readonly closeOnClick?: boolean | undefined;
-  readonly closeOnEscape?: boolean | undefined;
-  readonly closeOnPointerDown?: boolean | undefined;
-  readonly closeOnScroll?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -52,23 +53,24 @@ export const useTooltip = ({
   closeDelay = 150,
   interactive = false,
   disabled = false,
-  open,
-  defaultOpen,
   onOpenChange,
   closeOnClick = true,
   closeOnEscape = true,
   closeOnPointerDown = true,
   closeOnScroll = true,
   className,
+  // The element's id and label, which the machine would otherwise take for its own.
+  id: elementId,
+  'aria-label': elementLabel,
   ...rest
 }: TooltipOptions): TooltipParts => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const [machineProps, elementProps] = tooltip.splitProps(rest);
 
   const service = useMachine(tooltip.machine, {
+    ...machineProps,
     id,
-    open,
-    defaultOpen,
     openDelay,
     closeDelay,
     interactive,
@@ -101,7 +103,11 @@ export const useTooltip = ({
     <div {...api.getPositionerProps()}>
       <div
         ref={setNode}
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          'id': elementId,
+          'aria-label': elementLabel,
+        })}
         {...machinePart(
           api.getContentProps(),
           cx('lnt-tooltip', className),

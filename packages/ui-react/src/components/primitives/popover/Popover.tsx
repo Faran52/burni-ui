@@ -22,10 +22,19 @@ import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
-import type { Placement } from '@zag-js/popover';
+import type { Placement, Props as MachineProps } from '@zag-js/popover';
 import type { FC, ReactNode } from 'react';
 
-export interface PopoverProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'positioning'
+    | 'onOpenChange'
+    | 'translations'
+    | 'triggerValue'
+    | 'defaultTriggerValue'
+    | 'onTriggerValueChange';
+
+export interface PopoverProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly children: ReactNode;
   // Content, not the button: the machine props have to land on the control.
   readonly trigger: ReactNode;
@@ -38,20 +47,10 @@ export interface PopoverProps extends PassthroughProps {
   // Required when the trigger has no text of its own.
   readonly label?: string | undefined;
   readonly placement?: Placement | undefined;
-  readonly open?: boolean | undefined;
-  readonly defaultOpen?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean) => void)
     | undefined;
   // Blocks the page behind it, traps focus, and hides everything else from a reader.
   readonly modal?: boolean | undefined;
-  readonly autoFocus?: boolean | undefined;
-  readonly initialFocusEl?: (() => HTMLElement | null)
-    | undefined;
-  readonly finalFocusEl?: (() => HTMLElement | null)
-    | undefined;
-  readonly restoreFocus?: boolean | undefined;
-  readonly closeOnInteractOutside?: boolean | undefined;
-  readonly closeOnEscape?: boolean | undefined;
   readonly closeLabel?: string | undefined;
   readonly className?: string | undefined;
 }
@@ -66,34 +65,32 @@ export const Popover: FC<PopoverProps> = ({
   variant = 'subtle',
   label,
   placement = 'bottom',
-  open,
-  defaultOpen,
   onOpenChange,
   modal = false,
   autoFocus = true,
-  initialFocusEl,
-  finalFocusEl,
   restoreFocus = true,
   closeOnInteractOutside = true,
   closeOnEscape = true,
+  portalled = true,
   closeLabel = 'Close',
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const [machineProps, elementProps] = popover.splitProps(rest);
 
   const service = useMachine(popover.machine, {
+    ...machineProps,
     id,
-    open,
-    defaultOpen,
     modal,
     autoFocus,
-    initialFocusEl,
-    finalFocusEl,
     restoreFocus,
     closeOnInteractOutside,
     closeOnEscape,
+    portalled,
     translations: { closeTriggerLabel: closeLabel },
     positioning: {
       placement,
@@ -121,7 +118,10 @@ export const Popover: FC<PopoverProps> = ({
         size={size}
         variant={variant}
         aria-label={label}
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
       >
         {trigger}
       </Button>
