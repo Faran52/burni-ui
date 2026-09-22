@@ -30,6 +30,11 @@ export type SortDirection = 'ascending' | 'descending';
 
 export type CellVariant = 'figure' | 'literal';
 
+export interface RowRange {
+  readonly start: number;
+  readonly end: number;
+}
+
 export interface SortState {
   readonly key: string;
   readonly direction: SortDirection;
@@ -64,6 +69,10 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly onLoadMore?: (() => void)
     | undefined;
   readonly moreLabel?: string | undefined;
+  // Which rows the window is showing. A caller holding a page fetches this range and hands the
+  // rows back; until it does they draw as placeholders.
+  readonly onRangeChange?: ((range: RowRange) => void)
+    | undefined;
   // Identity, so a re-sort moves rows rather than rewriting them.
   readonly rowKey: (row: Row) => string;
   readonly sort?: SortState | undefined;
@@ -115,6 +124,7 @@ export const Table = <Row,>({
   hasMore = false,
   onLoadMore,
   moreLabel = 'Loading more',
+  onRangeChange,
   rowKey,
   sort,
   onSort,
@@ -173,6 +183,15 @@ export const Table = <Row,>({
   useEffect(() => {
     rowWindow.setScrollNode(scrollRef.current);
   }, [rowWindow]);
+
+  useEffect(() => {
+    if (rowWindow.active) {
+      onRangeChange?.({
+        start: rowWindow.start,
+        end: rowWindow.reach,
+      });
+    }
+  }, [onRangeChange, rowWindow.active, rowWindow.reach, rowWindow.start]);
 
   // Asking for the loader's row is the request: the window only reaches it by being scrolled there.
   useEffect(() => {

@@ -240,12 +240,19 @@ export const TableBody = <Row,>({
                       cell === columns.length - 1 && styles.cellLast,
                       // Without this a bar wider than its column widens the table itself.
                       layout === 'fixed' && styles.fixedCell,
+                      column.align === 'end' && styles.alignEnd,
                       column.frozen === true && styles.frozenCell,
                     )}
+                    data-align={column.align}
+                    data-frozen={dataAttr(column.frozen)}
                   >
                     {/* A percentage, not a measure: an intrinsic width inside a cell is part of
                         what sizes that cell, so a bar wider than its column widens the table. */}
-                    <Skeleton width="62%" className="lnt-table__pending" />
+                    <Skeleton
+                      width="62%"
+                      className="lnt-table__pending"
+                      style={column.align === 'end' ? styles.pendingEnd : undefined}
+                    />
                   </td>
                 );
               })}

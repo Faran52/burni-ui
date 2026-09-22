@@ -28,7 +28,7 @@ import {
   ToastProvider,
   useToast,
 } from '@linteljs/ui-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import type { Column, ListOption, MaterialTier, MenuItem } from '@linteljs/ui-react';
 import type { ReactNode } from 'react';
@@ -130,6 +130,51 @@ interface SectionProps {
   readonly title: string;
   readonly children: ReactNode;
 }
+
+// A window over a source that holds one page at a time: the table says which rows it is showing,
+// those arrive a beat later, and the placeholders resolve into them.
+const PagedSessions = ({ columns }: { readonly columns: readonly Column<Session>[] }): ReactNode => {
+  const [held, setHeld] = useState<Record<number, Session>>({});
+  const asked = useRef(new Set<number>());
+
+  const fetchRange = (start: number, end: number): void => {
+    const page = Math.floor(start / 50);
+    const lastPage = Math.floor(end / 50);
+
+    for (let p = page; p <= lastPage; p += 1) {
+      if (asked.current.has(p)) continue;
+      asked.current.add(p);
+      setTimeout(() => {
+        setHeld((was) => {
+          const next = { ...was };
+          for (let i = p * 50; i < (p + 1) * 50 && i < 5000; i += 1) {
+            const row = BIG_SESSIONS[i];
+            if (row !== undefined) next[i] = row;
+          }
+          return next;
+        });
+      }, 700);
+    }
+  };
+
+  const rows = useMemo(() => {
+    const top = Math.max(0, ...Object.keys(held).map(Number));
+    return Array.from({ length: Object.keys(held).length === 0 ? 0 : top + 1 }, (_, i) => held[i]).filter((r) => r !== undefined);
+  }, [held]);
+
+  return (
+    <Table
+      columns={columns}
+      async
+      rows={rows}
+      count={5000}
+      rowKey={(row) => row.id}
+      onRangeChange={({ start, end }) => { fetchRange(start, end); }}
+      maxHeight="26rem"
+      layout="fixed"
+    />
+  );
+};
 
 const BigSelect = (): ReactNode => {
   const [value, setValue] = useState<string | null>(null);
@@ -375,16 +420,7 @@ export const Page = (): ReactNode => {
           </Card>
 
           <Card title="Every session, virtualized">
-            <Table
-              columns={columns}
-              async
-              rows={BIG_SESSIONS.slice(0, 60)}
-              count={5000}
-              rowKey={(row) => row.id}
-              maxHeight="26rem"
-              layout="fixed"
-              busyLabel="Indexing"
-            />
+            <PagedSessions columns={columns} />
           </Card>
 
           <Card title="Sessions" action={<Button size="sm" variant="ghost" onClick={() => { setOpen(true); }}>Open dialog</Button>}>

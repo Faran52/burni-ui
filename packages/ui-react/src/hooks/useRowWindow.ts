@@ -8,7 +8,8 @@ export interface RowWindow {
   // Spacer heights, because a table row cannot be positioned out of the table's own layout.
   readonly before: number;
   readonly after: number;
-  // The furthest index the window has asked for, which is how a paged table knows to fetch.
+  // The indexes the window is asking for, which is how a paged table knows what to fetch.
+  readonly start: number;
   readonly reach: number;
   readonly measure: (node: Element | null) => void;
   readonly setScrollNode: (node: HTMLElement | null) => void;
@@ -45,6 +46,7 @@ export const useRowWindow = (keys: readonly string[], enabled: boolean): RowWind
     items,
     before: items[0]?.start ?? 0,
     after: last === undefined ? 0 : virtualizer.getTotalSize() - last.end,
+    start: items[0]?.index ?? -1,
     reach: last?.index ?? -1,
     measure: virtualizer.measureElement,
     setScrollNode: setNode,

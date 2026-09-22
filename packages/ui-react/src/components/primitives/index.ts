@@ -116,6 +116,7 @@ export {
 export {
   type CellVariant,
   type Column,
+  type RowRange,
   type SortDirection,
   type SortState,
   type TableProps,

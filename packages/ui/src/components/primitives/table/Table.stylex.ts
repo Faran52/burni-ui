@@ -323,6 +323,11 @@ export const styles = stylex.create({
     paddingBlock: '44px',
     paddingInline: '10px',
   },
+  // A block ignores text-align, so a bar standing in for a figure has to be pushed to the edge
+  // the figure would have sat on.
+  pendingEnd: {
+    marginInlineStart: 'auto',
+  },
   // Holds the height of the rows outside the window. A table row cannot leave the table's layout.
   spacer: {
     padding: 0,
