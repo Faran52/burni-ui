@@ -1,13 +1,10 @@
 import { AspectRatio, Card } from '@linteljs/ui-react';
 
+import THUMB from '../../assets/svgs/thumb.svg';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
-
-const THUMB = 'data:image/svg+xml;utf8,'
-  + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 5">'
-  + '<rect width="8" height="5" fill="%231a6fe0"/>'
-  + '<circle cx="6" cy="1.4" r="1.8" fill="%232aa198"/></svg>';
 
 const Wash = (
   <div

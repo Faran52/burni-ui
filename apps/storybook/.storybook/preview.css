@@ -76,6 +76,11 @@ body::before {
   mask-size: contain;
   mask-repeat: no-repeat;
 }
+
+.mark[data-size="lg"] {
+  width: 40px;
+  height: 40px;
+}
 .mark-search { mask-image: url('../assets/svgs/search.svg'); }
 .mark-folder { mask-image: url('../assets/svgs/folder.svg'); }
 .mark-file { mask-image: url('../assets/svgs/file.svg'); }

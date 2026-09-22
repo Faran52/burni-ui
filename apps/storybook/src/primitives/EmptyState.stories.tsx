@@ -1,25 +1,10 @@
 import { EmptyState } from '@linteljs/ui-react';
 
+import { Mark } from '../partials/Mark.tsx';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
-
-const Mark: FC = () => {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      width="40"
-      height="40"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
-      aria-hidden="true"
-    >
-      <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" />
-    </svg>
-  );
-};
 
 const meta = {
   title: 'Primitives/EmptyState',
@@ -61,7 +46,7 @@ export default meta;
 
 export const Playground: Story = {
   render: (args) => {
-    return <EmptyState {...args} icon={<Mark />} />;
+    return <EmptyState {...args} icon={<Mark name="folder" size="lg" />} />;
   },
 };
 
@@ -74,13 +59,13 @@ export const Failed: Story = {
     tone: 'error',
   },
   render: (args) => {
-    return <EmptyState {...args} icon={<Mark />} />;
+    return <EmptyState {...args} icon={<Mark name="folder" size="lg" />} />;
   },
 };
 
 export const TitleOnly: Story = {
   args: { hint: undefined },
   render: (args) => {
-    return <EmptyState {...args} icon={<Mark />} />;
+    return <EmptyState {...args} icon={<Mark name="folder" size="lg" />} />;
   },
 };

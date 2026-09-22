@@ -1,14 +1,11 @@
 import { Avatar } from '@linteljs/ui-react';
 import { fn } from 'storybook/test';
 
+import FACE from '../../assets/svgs/face.svg';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
-
-const FACE = 'data:image/svg+xml;utf8,'
-  + '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2 2">'
-  + '<rect width="2" height="2" fill="%232aa198"/>'
-  + '<circle cx="1" cy="0.8" r="0.4" fill="%2313171c"/></svg>';
 
 const meta = {
   title: 'Primitives/Avatar',
