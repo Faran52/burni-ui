@@ -8,6 +8,11 @@ export const styles = stylex.create({
     gap: '10px',
     alignItems: 'flex-start',
   },
+  // The strip sits beside the panels rather than above them.
+  rootVertical: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+  },
   panel: {
     alignSelf: 'stretch',
     fontSize: 'var(--text-body)',

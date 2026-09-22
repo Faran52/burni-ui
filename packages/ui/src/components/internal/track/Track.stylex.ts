@@ -20,6 +20,17 @@ export const track = stylex.create({
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--sink-edge)',
   },
+  // The machine places the marker on the axis itself, so a vertical track owes only the cross
+  // inset and the size it reads.
+  rootVertical: {
+    flexDirection: 'column',
+  },
+  markerVertical: {
+    insetBlock: 'auto',
+    insetInline: '2px',
+    width: 'auto',
+    height: 'var(--height)',
+  },
   item: {
     position: 'relative',
     zIndex: 1,

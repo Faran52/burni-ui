@@ -79,14 +79,15 @@ export const Tabs: FC<TabsProps> = ({
     },
   });
   const api = tabs.connect(service, normalizeProps);
+  const vertical = orientation === 'vertical';
 
   return (
     <TabsContext value={api}>
       <div
         {...passthrough(rest)}
-        {...machinePart(api.getRootProps(), cx('lnt-tabs', className), styles.root)}
+        {...machinePart(api.getRootProps(), cx('lnt-tabs', className), styles.root, vertical && styles.rootVertical)}
       >
-        <div {...machinePart(api.getListProps(), 'lnt-tabs__list', track.root)}>
+        <div {...machinePart(api.getListProps(), 'lnt-tabs__list', track.root, vertical && track.rootVertical)}>
           {/*
             * One marker for the strip, so it slides between triggers rather than fading out here
             * and in again there. The machine measures the selected trigger, which is what Motion's
@@ -97,6 +98,7 @@ export const Tabs: FC<TabsProps> = ({
               api.getIndicatorProps(),
               'lnt-tabs__indicator',
               track.marker,
+              vertical && track.markerVertical,
               flat && track.markerFlat,
             )}
           />
