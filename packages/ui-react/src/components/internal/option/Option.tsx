@@ -1,6 +1,5 @@
 import {
   ariaAttr,
-  cx,
   optionRowMarker as rowMarker,
   optionStyles as styles,
   part,
@@ -42,7 +41,6 @@ export interface OptionProps {
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly as?: 'li' | 'div' | undefined;
   readonly style?: StyleProp | undefined;
-  readonly className?: string | undefined;
 }
 
 export const Option: FC<OptionProps> = ({
@@ -59,7 +57,6 @@ export const Option: FC<OptionProps> = ({
   indicatorProps,
   as: Element = 'li',
   style,
-  className,
 }) => {
   return (
     <Element
@@ -67,7 +64,7 @@ export const Option: FC<OptionProps> = ({
       aria-disabled={ariaAttr(disabled)}
       {...rowProps}
       {...part(
-        cx('lnt-option', className),
+        'lnt-option',
         rowMarker,
         styles.row,
         tone === 'destructive' && styles.rowDestructive,

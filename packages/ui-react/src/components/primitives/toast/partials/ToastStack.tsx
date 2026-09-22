@@ -42,8 +42,15 @@ const TONE_ICON = {
   error: styles.iconToneError,
 };
 
+// Zag's vocabulary is not this kit's: it says `warning` where the kit says `warn`.
+const TONE: Readonly<Record<string, ToastTone>> = {
+  success: 'success',
+  warning: 'warn',
+  error: 'error',
+};
+
 const tone = (type: string): ToastTone => {
-  return type === 'success' || type === 'warning' || type === 'error' ? type as ToastTone : 'info';
+  return TONE[type] ?? 'info';
 };
 
 export const ToastStack: FC<ToastStackProps> = ({ service, position }) => {

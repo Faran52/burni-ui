@@ -164,8 +164,8 @@ export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'
 const record = (container: HTMLElement): void => {
   const before = new Map<Element, number>();
 
-  for (const child of container.children) {
-    before.set(child, (child as HTMLElement).offsetTop);
+  for (const child of container.querySelectorAll<HTMLElement>(':scope > *')) {
+    before.set(child, child.offsetTop);
   }
 
   positions.set(container, before);
@@ -189,13 +189,13 @@ export const flipRows = (container: HTMLElement | null): void => {
     return;
   }
 
-  for (const child of container.children) {
+  for (const child of container.querySelectorAll<HTMLElement>(':scope > *')) {
     const was = before.get(child);
-    const dy = was === undefined ? 0 : was - (child as HTMLElement).offsetTop;
+    const dy = was === undefined ? 0 : was - child.offsetTop;
 
     if (dy !== 0) {
       // `y`, not `transform`: Motion composes that string itself and the raw write loses.
-      animate(child as HTMLElement, { y: [dy, 0] }, REORDER);
+      animate(child, { y: [dy, 0] }, REORDER);
     }
   }
 

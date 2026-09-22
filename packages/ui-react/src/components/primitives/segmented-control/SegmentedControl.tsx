@@ -51,7 +51,13 @@ export const SegmentedControl = <T extends string>({
     value,
     orientation: 'horizontal',
     onValueChange: (details) => {
-      onChange(details.value as T);
+      const picked = options.find((option) => {
+        return option.value === details.value;
+      });
+
+      if (picked !== undefined) {
+        onChange(picked.value);
+      }
     },
   });
   const api = radio.connect(service, normalizeProps);

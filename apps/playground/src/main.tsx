@@ -6,4 +6,8 @@ import './page.css';
 
 import { Page } from './Page.tsx';
 
-createRoot(document.getElementById('root')!).render(<Page />);
+const root = document.getElementById('root');
+
+if (root !== null) {
+  createRoot(root).render(<Page />);
+}

@@ -208,7 +208,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           <Option
             label={createLabel(custom.value)}
             style={styles.create}
-            className="lnt-autocomplete__create"
             rowProps={api.getItemProps({ item: custom })}
           />
         )}

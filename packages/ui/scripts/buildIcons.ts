@@ -25,8 +25,8 @@ const OUT = join(
   import.meta.dirname, '..', 'src', 'components', 'internal', 'icons', 'iconRegistry.ts',
 );
 
-const CARRIED: readonly string[] = [
-  'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin',
+const CARRIED: readonly AttrName[] = [
+  'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin',
 ];
 
 const camel = (name: string): string => {
@@ -74,10 +74,10 @@ const parse = (file: string): ParsedIcon => {
   const carried: Partial<Record<AttrName, string>> = {};
 
   for (const name of CARRIED) {
-    const value = openAttrs[camel(name)];
+    const value = openAttrs[name];
 
     if (value !== undefined) {
-      carried[camel(name) as AttrName] = value;
+      carried[name] = value;
     }
   }
 
