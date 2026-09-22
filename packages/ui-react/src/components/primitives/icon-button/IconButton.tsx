@@ -13,7 +13,7 @@ export interface IconButtonProps extends PassthroughProps {
   readonly variant?: ButtonVariant | undefined;
   readonly size?: ButtonSize | undefined;
   readonly intent?: Intent | undefined;
-  // A toggle's on state. Omitted, the control is an action and announces no state at all.
+  // Omitted, this is an action and announces no state at all.
   readonly pressed?: boolean | undefined;
   readonly busy?: boolean | undefined;
   readonly onClick?: (() => void)

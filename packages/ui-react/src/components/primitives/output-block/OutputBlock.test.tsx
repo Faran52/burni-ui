@@ -20,7 +20,9 @@ describe('OutputBlock', () => {
       <OutputBlock
         label="Ausgabe"
         text="bereit"
-        formatLength={(chars) => `${String(chars)} Zeichen`}
+        formatLength={(chars) => {
+          return `${String(chars)} Zeichen`;
+        }}
       />,
     );
 

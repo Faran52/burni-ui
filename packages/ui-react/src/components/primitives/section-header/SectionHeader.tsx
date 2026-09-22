@@ -8,14 +8,12 @@ import {
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
-// eyebrow is the tracked uppercase label a report section wears; plain is the sentence-case name a
-// sidebar column wears.
+// eyebrow is what a report section wears, plain is what a sidebar column wears.
 export type SectionCasing = 'eyebrow' | 'plain';
 
 export interface SectionHeaderProps extends PassthroughProps {
   readonly label: string;
   readonly icon?: ReactNode | undefined;
-  // A running total beside the label, in the mono the kit counts in.
   readonly count?: number | undefined;
   readonly action?: ReactNode | undefined;
   readonly casing?: SectionCasing | undefined;

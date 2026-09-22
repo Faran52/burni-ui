@@ -13,8 +13,7 @@ import type {
 } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
 
-// A label over a group is a heading; one in a definition list is a term; one beside a figure is
-// neither. The element is the caller's, the type is not.
+// The element is the caller's, the type is not.
 export type EyebrowElement = 'h3' | 'h4' | 'p' | 'span' | 'dt';
 
 export type EyebrowSize = 'body' | 'figure';

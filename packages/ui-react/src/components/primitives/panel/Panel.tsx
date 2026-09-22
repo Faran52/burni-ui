@@ -1,7 +1,4 @@
-import {
-  cx,
-  panelStyles as styles,
-} from '@linteljs/ui';
+import { cx, panelStyles as styles } from '@linteljs/ui';
 
 import { Card } from '@primitives/card/Card.tsx';
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
@@ -12,8 +9,7 @@ import type { FC, ReactNode } from 'react';
 
 export interface PanelProps extends PassthroughProps {
   readonly children: ReactNode;
-  // A heading, which is what separates this from a Card: it can be navigated to. Absent prints
-  // nothing.
+  // A heading, which is what separates this from a Card: a reader can jump to it.
   readonly title?: string | undefined;
   // The level the page's outline needs here, which no component can know for itself.
   readonly titleAs?: EyebrowElement | undefined;

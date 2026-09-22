@@ -13,8 +13,7 @@ export const styles = stylex.create({
     height: '1px',
     backgroundColor: 'var(--hair)',
   },
-  // Clamped, because a long label would squeeze both rules out and the break would stop reading
-  // as a break.
+  // Clamped, because a label that squeezes both rules out stops reading as a break.
   label: {
     maxWidth: '70%',
     overflow: 'hidden',

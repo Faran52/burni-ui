@@ -10,8 +10,7 @@ import type { FC } from 'react';
 
 export interface CodeBlockProps extends PassthroughProps {
   readonly code: string;
-  // Named on the block and on the element, so a highlighter has something to attach to. Absent
-  // draws no caption.
+  // Nothing here reads it: it is on the DOM so a highlighter has something to attach to.
   readonly language?: string | undefined;
   // Unbounded by default: a program is read from the top, not scrolled through a window.
   readonly maxHeight?: string | undefined;

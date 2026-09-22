@@ -16,8 +16,7 @@ import type { FC, ReactNode } from 'react';
 
 export interface AlertProps extends PassthroughProps {
   readonly children: ReactNode;
-  // Error is something that failed, warn is something to know before acting. Neutral takes no
-  // colour and draws no mark.
+  // Error is something that failed, warn is something to know before acting.
   readonly tone?: Tone | undefined;
   readonly className?: string | undefined;
 }

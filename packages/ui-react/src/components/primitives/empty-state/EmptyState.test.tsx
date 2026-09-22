@@ -8,10 +8,10 @@ import {
 import { EmptyState } from './EmptyState.tsx';
 
 describe('EmptyState', () => {
-  it('prints the hint only when there is one to print', () => {
-    const { rerender } = render(<EmptyState title="No sessions yet" />);
+  it('prints the hint when there is one, and no empty line when there is not', () => {
+    const { container, rerender } = render(<EmptyState title="No sessions yet" />);
 
-    expect(screen.queryByText('Index a workspace to see them here.')).toBeNull();
+    expect(container.querySelectorAll('p')).toHaveLength(1);
 
     rerender(<EmptyState title="No sessions yet" hint="Index a workspace to see them here." />);
 

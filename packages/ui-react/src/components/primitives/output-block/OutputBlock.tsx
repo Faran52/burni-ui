@@ -16,14 +16,13 @@ export interface OutputBlockProps extends PassthroughProps {
   readonly label: string;
   readonly text: string;
   readonly maxHeight?: string | undefined;
-  // The kit's own wording is English. This is how a caller replaces it.
+  // The kit's own wording is English, and this is how a caller replaces it.
   readonly formatLength?: ((chars: number) => string)
     | undefined;
   readonly className?: string | undefined;
 }
 
-// Past this the tail never reaches the DOM. The label still carries the true length, so a payload
-// nobody can read is still a payload somebody can measure.
+// Past this the tail never reaches the DOM, and the label still counts the whole text.
 const MAX_BODY_CHARS = 20_000;
 
 export const OutputBlock: FC<OutputBlockProps> = ({

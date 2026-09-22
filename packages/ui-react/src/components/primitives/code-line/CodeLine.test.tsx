@@ -9,8 +9,8 @@ import { CodeLine } from './CodeLine.tsx';
 
 describe('CodeLine', () => {
   it('keeps the whitespace it was given, which is the whole point of preformatting it', () => {
-    const { container } = render(<CodeLine text={'first\n  second'} />);
+    const { container } = render(<CodeLine text={'  first\n  second\n'} />);
 
-    expect(container.firstElementChild?.textContent).toBe('first\n  second');
+    expect(container.firstElementChild?.textContent).toBe('  first\n  second\n');
   });
 });

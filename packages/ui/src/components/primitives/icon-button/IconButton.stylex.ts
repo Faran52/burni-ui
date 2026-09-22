@@ -1,7 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
 
-// Square, over the Button geometry it otherwise keeps: same heights, same ramps, no label to make
-// room for.
 export const styles = stylex.create({
   base: {
     flex: 'none',
@@ -13,8 +11,7 @@ export const styles = stylex.create({
   md: {
     width: '36px',
   },
-  // Lit rather than merely darker, because a toggle that is on has to read as on at a glance and
-  // aria-pressed is not visible.
+  // aria-pressed is not visible, so on has to read as on.
   pressed: {
     color: 'var(--foreground)',
     backgroundColor: {

@@ -14,10 +14,9 @@ import type { FC, ReactNode } from 'react';
 
 export interface EmptyStateProps extends PassthroughProps {
   readonly title: string;
-  // Why it is empty, or what would fill it. Absent prints nothing.
+  // Why it is empty, or what would fill it.
   readonly hint?: string | undefined;
-  // Absent draws no medallion. The medallion is 72px and does not resize what it holds, so a mark
-  // drawn around 40 fills it.
+  // The medallion is 72px and does not resize what it holds, so a mark drawn around 40 fills it.
   readonly icon?: ReactNode | undefined;
   readonly tone?: Tone | undefined;
   readonly className?: string | undefined;
