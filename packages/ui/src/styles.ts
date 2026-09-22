@@ -250,5 +250,9 @@ export {
 } from './components/primitives/toast/Toast.stylex.ts';
 
 export {
+  styles as toggleStyles,
+} from './components/primitives/toggle/Toggle.stylex.ts';
+
+export {
   styles as tooltipStyles,
 } from './components/primitives/tooltip/Tooltip.stylex.ts';

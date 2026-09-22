@@ -294,6 +294,11 @@ export {
 } from './toast/ToastProvider.tsx';
 
 export {
+  type ToggleProps,
+  Toggle,
+} from './toggle/Toggle.tsx';
+
+export {
   type TooltipProps,
   Tooltip,
 } from './tooltip/Tooltip.tsx';
