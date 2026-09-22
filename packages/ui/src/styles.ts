@@ -171,6 +171,10 @@ export {
 } from './components/primitives/skeleton/Skeleton.stylex.ts';
 
 export {
+  styles as skipNavStyles,
+} from './components/primitives/skip-nav/SkipNav.stylex.ts';
+
+export {
   draggingMarker as sliderDraggingMarker,
   styles as sliderStyles,
   vars as sliderVars,

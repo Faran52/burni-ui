@@ -170,6 +170,9 @@ export {
   type SectionHeaderProps,
   SectionHeader,
 } from './section-header/SectionHeader.tsx';
+  type SkipNavProps,
+  SkipNav,
+} from './skip-nav/SkipNav.tsx';
 
 export {
   type SliderProps,
