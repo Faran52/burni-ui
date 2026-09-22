@@ -1,8 +1,4 @@
-import {
-  part,
-  popSurface,
-  selectStyles as styles,
-} from '@linteljs/ui';
+import { popSurface, selectStyles as styles } from '@linteljs/ui';
 import { Fragment } from 'react';
 
 import {
@@ -11,6 +7,7 @@ import {
   highlight,
 } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { Option } from '@internal/option/Option.tsx';
 
@@ -59,9 +56,8 @@ export const OptionPanel: FC<OptionPanelProps> = ({
     <div {...api.getPositionerProps()}>
       <ul
         ref={ref}
-        {...api.getContentProps()}
+        {...machinePart(api.getContentProps(), 'lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
         hidden={!mounted}
-        {...part('lnt-listbox', ...popSurface(flat, exiting), styles.listbox)}
       >
         {groupBoundaries(options).map(({
           item,

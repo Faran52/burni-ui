@@ -14,6 +14,8 @@ import {
   useRef,
 } from 'react';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -86,18 +88,18 @@ export const Switch: FC<SwitchProps> = ({
 
   return (
     <label
-      {...api.getRootProps()}
-      {...passthrough(rest)}
-      {...part(
+      {...machinePart(
+        api.getRootProps(),
         cx(showLabel ? 'lnt-switch__label' : 'lnt-switch-root', className),
         showLabel && styles.label,
       )}
+      {...passthrough(rest)}
     >
       <input {...api.getHiddenInputProps()} />
       <span
         ref={trackRef}
-        {...api.getControlProps()}
-        {...part(
+        {...machinePart(
+          api.getControlProps(),
           cx('lnt-switch', showLabel ? undefined : className),
           styles.track,
           styles.checkable,
@@ -105,7 +107,7 @@ export const Switch: FC<SwitchProps> = ({
           disabled && styles.trackDisabled,
         )}
       >
-        <span {...api.getThumbProps()} {...part('lnt-switch__thumb', styles.thumb)} />
+        <span {...machinePart(api.getThumbProps(), 'lnt-switch__thumb', styles.thumb)} />
       </span>
       {showLabel && (
         <span {...api.getLabelProps()}>

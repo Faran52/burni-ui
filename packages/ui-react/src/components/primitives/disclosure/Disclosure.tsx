@@ -16,6 +16,8 @@ import {
   useRef,
 } from 'react';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -79,14 +81,18 @@ export const Disclosure: FC<DisclosureProps> = ({
 
   return (
     <div
-      {...api.getRootProps()}
+      {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root, rootMarker)}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
-      {...part(cx('lnt-disclosure', className), styles.root, rootMarker)}
     >
       <button
-        {...api.getTriggerProps()}
-        {...part('lnt-disclosure__trigger', reset.bareButton, reset.focusRing, styles.trigger)}
+        {...machinePart(
+          api.getTriggerProps(),
+          'lnt-disclosure__trigger',
+          reset.bareButton,
+          reset.focusRing,
+          styles.trigger,
+        )}
       >
         {summary}
         {meta !== undefined && (
@@ -95,26 +101,25 @@ export const Disclosure: FC<DisclosureProps> = ({
           </span>
         )}
         <span
-          {...api.getIndicatorProps()}
-          data-static={dataAttr(markStatic)}
-          aria-hidden="true"
-          {...part(
+          {...machinePart(
+            api.getIndicatorProps(),
             'lnt-disclosure__mark',
             styles.mark,
             meta === undefined && styles.markPushed,
             api.open && styles.markOpen,
             markStatic && styles.markStaticOverride,
           )}
+          data-static={dataAttr(markStatic)}
+          aria-hidden="true"
         >
           {mark ?? <Icon name="chevronDown" size={12} />}
         </span>
       </button>
       <div
-        {...api.getContentProps()}
+        {...machinePart(api.getContentProps(), 'lnt-disclosure__panel', styles.panel)}
         ref={panelRef}
         // In the markup, not an effect: an open disclosure used to render closed until something ran.
         hidden={!api.open}
-        {...part('lnt-disclosure__panel', styles.panel)}
       >
         <div {...part('lnt-disclosure__body', styles.body)}>
           {children}

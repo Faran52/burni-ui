@@ -6,6 +6,8 @@ import {
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { Icon } from '@internal';
@@ -49,8 +51,8 @@ export const ToastStack: FC<ToastStackProps> = ({ service, position }) => {
 
   return (
     <div
-      {...api.getGroupProps()}
-      {...part('lnt-toast-stack', styles.stack)}
+      {...machinePart(api.getGroupProps(), 'lnt-toast-stack', styles.stack)}
+
       data-position={position}
     >
       {api.getToasts().map((item, index) => {
@@ -89,8 +91,14 @@ const ToastRow: FC<ToastRowProps> = ({
 
   return (
     <div
-      {...api.getRootProps()}
-      {...part('lnt-toast', styles.toast, TONE_TINT[api.type as keyof typeof TONE_TINT], flat && styles.toastFlat)}
+      {...machinePart(
+        api.getRootProps(),
+        'lnt-toast',
+        styles.toast,
+        TONE_TINT[api.type as keyof typeof TONE_TINT],
+        flat && styles.toastFlat,
+      )}
+
       data-tone={type}
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
@@ -99,26 +107,36 @@ const ToastRow: FC<ToastRowProps> = ({
         <ToastIcon tone={type} />
       </span>
       <div {...part('lnt-toast__body', styles.body)}>
-        <span {...api.getTitleProps()} {...part('lnt-toast__text', styles.text)}>
+        <span {...machinePart(api.getTitleProps(), 'lnt-toast__text', styles.text)}>
           {api.title}
         </span>
         {api.description !== undefined && (
-          <span {...api.getDescriptionProps()} {...part('lnt-toast__detail', styles.detail)}>
+          <span {...machinePart(api.getDescriptionProps(), 'lnt-toast__detail', styles.detail)}>
             {api.description}
           </span>
         )}
         {item.action !== undefined && (
           <button
-            {...api.getActionTriggerProps()}
-            {...part('lnt-toast__action', reset.bareButton, reset.focusRing, styles.action)}
+            {...machinePart(
+              api.getActionTriggerProps(),
+              'lnt-toast__action',
+              reset.bareButton,
+              reset.focusRing,
+              styles.action,
+            )}
           >
             {item.action.label}
           </button>
         )}
       </div>
       <button
-        {...api.getCloseTriggerProps()}
-        {...part('lnt-toast__close', reset.bareButton, reset.focusRing, styles.close)}
+        {...machinePart(
+          api.getCloseTriggerProps(),
+          'lnt-toast__close',
+          reset.bareButton,
+          reset.focusRing,
+          styles.close,
+        )}
       >
         <Icon name="close" size={13} />
       </button>

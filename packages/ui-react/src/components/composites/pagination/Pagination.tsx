@@ -9,6 +9,8 @@ import * as pagination from '@zag-js/pagination';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { Button } from '@primitives';
 
 import { Select } from '@composites/select/Select.tsx';
@@ -101,10 +103,9 @@ export const Pagination: FC<PaginationProps> = ({
 
   return (
     <nav
-      {...api.getRootProps()}
+      {...machinePart(api.getRootProps(), cx('lnt-pagination', className), styles.root)}
       aria-label={label}
       {...passthrough(rest)}
-      {...part(cx('lnt-pagination', className), styles.root)}
     >
       <div {...part('lnt-pagination__start', styles.start)}>
         {showRange && (
@@ -153,8 +154,8 @@ export const Pagination: FC<PaginationProps> = ({
                 return (
                   <span
                     key={key}
-                    {...api.getEllipsisProps({ index })}
-                    {...part('lnt-pagination__gap', styles.gap)}
+                    {...machinePart(api.getEllipsisProps({ index }), 'lnt-pagination__gap', styles.gap)}
+
                     aria-hidden="true"
                   >
                     &#8230;

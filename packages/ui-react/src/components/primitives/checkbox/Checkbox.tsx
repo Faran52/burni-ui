@@ -11,6 +11,8 @@ import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -65,20 +67,20 @@ export const Checkbox: FC<CheckboxProps> = ({
 
   return (
     <label
-      {...api.getRootProps()}
-      data-size={size}
-      data-invalid={dataAttr(invalid)}
-      {...passthrough(rest)}
-      {...part(
+      {...machinePart(
+        api.getRootProps(),
         cx('lnt-checkbox', className),
         styles.root,
         styles[size],
         disabled && styles.disabled,
       )}
+      data-size={size}
+      data-invalid={dataAttr(invalid)}
+      {...passthrough(rest)}
     >
       <span
-        {...api.getControlProps()}
-        {...part(
+        {...machinePart(
+          api.getControlProps(),
           'lnt-checkbox__box',
           styles.box,
           api.checkedState !== false && styles.boxActive,
@@ -98,7 +100,7 @@ export const Checkbox: FC<CheckboxProps> = ({
           className="lnt-checkbox__mark"
         />
       </span>
-      <span {...api.getLabelProps()} {...part('lnt-checkbox__label', styles.label)}>
+      <span {...machinePart(api.getLabelProps(), 'lnt-checkbox__label', styles.label)}>
         {label}
         {detail !== undefined && (
           <span {...part('lnt-checkbox__detail', styles.detail)}>

@@ -12,6 +12,7 @@ import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -88,24 +89,22 @@ export const Dialog: FC<DialogProps> = ({
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   return portal(
     <div
-      {...api.getBackdropProps()}
-      ref={setNode}
-      hidden={!mounted}
-      {...part(
+      {...machinePart(
+        api.getBackdropProps(),
         'lnt-dialog__scrim',
         styles.scrim,
         mounted && styles.scrimOpen,
         exiting && surface.fadeGone,
         exiting && styles.leaving,
       )}
+      ref={setNode}
+      hidden={!mounted}
     >
       <div {...api.getPositionerProps()}>
         <div
           {...passthrough(rest)}
-          {...api.getContentProps()}
-          hidden={!mounted}
-          data-variant={variant}
-          {...part(
+          {...machinePart(
+            api.getContentProps(),
             cx('lnt-dialog', className),
             surface.glass,
             flat && surface.flat,
@@ -116,14 +115,16 @@ export const Dialog: FC<DialogProps> = ({
             WIDTH[size],
             sheet && styles.sheet,
           )}
+          hidden={!mounted}
+          data-variant={variant}
         >
           <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
-            <h2 {...api.getTitleProps()} {...part('lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
+            <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
               {title}
             </h2>
           </div>
           {note !== undefined && (
-            <p {...api.getDescriptionProps()} {...part('lnt-dialog__note', styles.note)}>
+            <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
               {note}
             </p>
           )}

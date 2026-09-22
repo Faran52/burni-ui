@@ -12,6 +12,7 @@ import { useEffect, useId } from 'react';
 import { groupBoundaries } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { Icon, Option } from '@internal';
 
@@ -145,9 +146,8 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   return (
     <ul
       ref={ref}
-      {...api.getContentProps()}
+      {...machinePart(api.getContentProps(), cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
       hidden={!mounted}
-      {...part(cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
     >
       {groupBoundaries(items).map(({
         item,

@@ -17,6 +17,7 @@ import {
 } from 'react';
 
 import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { Spinner, useMaterialTier } from '@primitives';
 
@@ -149,40 +150,43 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 
   return (
     <div
-      {...api.getRootProps()}
+      {...machinePart(api.getRootProps(), cx('lnt-autocomplete', className), openMarker, field.root, styles.root)}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
-      {...part(cx('lnt-autocomplete', className), openMarker, field.root, styles.root)}
     >
       <label
-        {...api.getLabelProps()}
-        {...part('lnt-input__label', field.label, hideLabel && reset.srOnly)}
+        {...machinePart(api.getLabelProps(), 'lnt-input__label', field.label, hideLabel && reset.srOnly)}
       >
         {label}
       </label>
       <div
-        {...api.getControlProps()}
-        data-size={size}
-        {...part(
+        {...machinePart(
+          api.getControlProps(),
           'lnt-input',
           field.shell,
           field[size],
           invalid && field.invalid,
           disabled && field.disabled,
         )}
+        data-size={size}
       >
         <input
-          {...api.getInputProps()}
+          {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareButton, field.control)}
           placeholder={placeholder}
-          {...part('lnt-input__control', reset.bareButton, field.control)}
+
         />
         {loading
           ? <Spinner size="sm" />
           : (
               <button
-                {...api.getTriggerProps()}
+                {...machinePart(
+                  api.getTriggerProps(),
+                  'lnt-autocomplete__toggle',
+                  reset.bareButton,
+                  reset.focusRing,
+                  styles.toggle,
+                )}
                 aria-label={toggleLabel}
-                {...part('lnt-autocomplete__toggle', reset.bareButton, reset.focusRing, styles.toggle)}
               >
                 <Icon name="chevronDown" size={12} />
               </button>

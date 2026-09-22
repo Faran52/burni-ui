@@ -1,7 +1,6 @@
 import {
   cx,
   morphThumb,
-  part,
   passthrough,
   reset,
   sliderDraggingMarker as draggingMarker,
@@ -15,6 +14,8 @@ import {
   useMemo,
   useRef,
 } from 'react';
+
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -92,25 +93,29 @@ export const Slider: FC<SliderProps> = ({
   }, [api.dragging]);
 
   return (
-    <div {...api.getRootProps()} {...part(cx('lnt-slider-row', className), styles.row)}>
-      <span {...api.getLabelProps()} {...part('lnt-slider__label', reset.srOnly)}>{label}</span>
+    <div {...machinePart(api.getRootProps(), cx('lnt-slider-row', className), styles.row)}>
+      <span {...machinePart(api.getLabelProps(), 'lnt-slider__label', reset.srOnly)}>{label}</span>
       <div
         ref={controlRef}
         {...passthrough(rest)}
-        {...api.getControlProps()}
-        {...part('lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}
+        {...machinePart(api.getControlProps(), 'lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}
       >
-        <div {...api.getTrackProps()} {...part('lnt-slider__rail', styles.rail)} />
-        <div {...api.getRangeProps()} {...part('lnt-slider__fill', styles.fill)} />
+        <div {...machinePart(api.getTrackProps(), 'lnt-slider__rail', styles.rail)} />
+        <div {...machinePart(api.getRangeProps(), 'lnt-slider__fill', styles.fill)} />
         <div
-          {...api.getThumbProps({ index: 0 })}
-          {...part('lnt-slider__thumb', reset.focusRing, styles.thumb, flat && styles.thumbFlat)}
+          {...machinePart(
+            api.getThumbProps({ index: 0 }),
+            'lnt-slider__thumb',
+            reset.focusRing,
+            styles.thumb,
+            flat && styles.thumbFlat,
+          )}
         >
           <input {...api.getHiddenInputProps({ index: 0 })} />
         </div>
       </div>
       {formatValue !== undefined && (
-        <output {...api.getValueTextProps()} {...part('lnt-slider__value', styles.value)}>
+        <output {...machinePart(api.getValueTextProps(), 'lnt-slider__value', styles.value)}>
           {formatValue(value)}
         </output>
       )}

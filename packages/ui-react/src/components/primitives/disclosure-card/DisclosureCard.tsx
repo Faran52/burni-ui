@@ -15,6 +15,8 @@ import {
   useRef,
 } from 'react';
 
+import { machinePart } from '@utils/propsUtils.ts';
+
 import { Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -135,21 +137,22 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
 
   return (
     <div
-      {...api.getRootProps()}
-      {...part(
+      {...machinePart(
+        api.getRootProps(),
         cx('lnt-dcard', className),
         styles.card,
         cardToneVariant(tone),
         horizontal && styles.cardHorizontal,
       )}
+
       data-tone={tone === 'neutral' ? undefined : tone}
       data-orientation={horizontal ? 'horizontal' : undefined}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <button
-        {...api.getTriggerProps()}
-        {...part(
+        {...machinePart(
+          api.getTriggerProps(),
           'lnt-dcard__trigger',
           reset.bareButton,
           reset.focusRing,
@@ -176,12 +179,11 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
         </span>
       </button>
       <div
-        {...api.getContentProps()}
+        {...machinePart(api.getContentProps(), 'lnt-dcard__panel', styles.panel)}
         ref={panelRef}
         // The resting state lives in the markup, not in an effect, so the card is correct with
         // nothing mounted.
         hidden={!api.open}
-        {...part('lnt-dcard__panel', styles.panel)}
       >
         <div {...part('lnt-dcard__body', styles.body)}>{children}</div>
       </div>

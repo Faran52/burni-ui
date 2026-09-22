@@ -11,6 +11,7 @@ import * as select from '@zag-js/select';
 import { useId, useMemo } from 'react';
 
 import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives';
 
@@ -99,21 +100,20 @@ export const Select: FC<SelectProps> = ({
 
   return (
     <span
-      {...api.getRootProps()}
-      {...part(cx('lnt-select', className), styles.select)}
+      {...machinePart(api.getRootProps(), cx('lnt-select', className), styles.select)}
+
       data-size={size}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <span
-        {...api.getLabelProps()}
-        {...part('lnt-select__label', reset.srOnly)}
+        {...machinePart(api.getLabelProps(), 'lnt-select__label', reset.srOnly)}
       >
         {label}
       </span>
       <button
-        {...api.getTriggerProps()}
-        {...part(
+        {...machinePart(
+          api.getTriggerProps(),
           'lnt-select__control',
           reset.bareButton,
           styles.control,
@@ -122,6 +122,7 @@ export const Select: FC<SelectProps> = ({
           api.open && styles.controlExpanded,
           disabled && styles.controlDisabled,
         )}
+
         data-placeholder={dataAttr(chosen === undefined)}
       >
         <span {...part('lnt-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>

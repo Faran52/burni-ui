@@ -1,6 +1,5 @@
 import {
   cx,
-  part,
   passthrough,
   reset,
   segmentedControlStyles as styles,
@@ -8,6 +7,8 @@ import {
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
+
+import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -57,18 +58,17 @@ export const SegmentedControl = <T extends string>({
 
   return (
     <div
-      {...api.getRootProps()}
+      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), styles.root)}
       {...passthrough(rest)}
-      {...part(cx('lnt-segmented', className), styles.root)}
     >
-      <span {...api.getLabelProps()} {...part('lnt-segmented__label', reset.srOnly)}>
+      <span {...machinePart(api.getLabelProps(), 'lnt-segmented__label', reset.srOnly)}>
         {label}
       </span>
 
       {animated && (
         <span
-          {...api.getIndicatorProps()}
-          {...part('lnt-segmented__thumb', styles.thumb, flat && styles.thumbFlat)}
+          {...machinePart(api.getIndicatorProps(), 'lnt-segmented__thumb', styles.thumb, flat && styles.thumbFlat)}
+
         />
       )}
 
@@ -78,8 +78,8 @@ export const SegmentedControl = <T extends string>({
         return (
           <label
             key={option.value}
-            {...api.getItemProps({ value: option.value })}
-            {...part(
+            {...machinePart(
+              api.getItemProps({ value: option.value }),
               'lnt-segmented__option',
               reset.focusRing,
               styles.option,
