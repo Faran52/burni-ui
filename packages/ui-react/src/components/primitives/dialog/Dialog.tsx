@@ -1,11 +1,11 @@
 import {
   cx,
   dialogStyles as styles,
+  part,
   passthrough,
   reset,
   surface,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import { useId } from 'react';
@@ -93,59 +93,51 @@ export const Dialog: FC<DialogProps> = ({
    * so the veil is simply there and the panel is what moves. Leaving it still fades, because by
    * then the panel is going too and the two read as one thing.
    */
-  const scrimProps = stylex.props(
-    styles.scrim,
-    mounted && styles.scrimOpen,
-    exiting && surface.fadeGone,
-    exiting && styles.leaving,
-  );
-  const rootProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    exiting ? surface.slabGone : surface.slab,
-    exiting ? styles.leaving : styles.arriving,
-    exiting && surface.leaving,
-    styles.root,
-    WIDTH[size],
-    sheet && styles.sheet,
-  );
-  const headProps = stylex.props(styles.head, sheet && styles.headSheet);
-  const titleProps = stylex.props(styles.title, hideTitle && reset.srOnly);
-  const noteProps = stylex.props(styles.note);
-  const bodyProps = stylex.props(sheet && styles.bodySheet);
-  const footProps = stylex.props(styles.foot, sheet && styles.footSheet);
-
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   return portal(
     <div
       {...api.getBackdropProps()}
-      {...scrimProps}
       ref={setNode}
       hidden={!mounted}
-      className={cx('lnt-dialog__scrim', scrimProps.className)}
+      {...part(
+        'lnt-dialog__scrim',
+        styles.scrim,
+        mounted && styles.scrimOpen,
+        exiting && surface.fadeGone,
+        exiting && styles.leaving,
+      )}
     >
       <div {...api.getPositionerProps()}>
         <div
           {...passthrough(rest)}
           {...api.getContentProps()}
           hidden={!mounted}
-          {...rootProps}
           data-variant={variant}
-          className={cx('lnt-dialog', rootProps.className, className)}
+          {...part(
+            cx('lnt-dialog', className),
+            surface.glass,
+            flat && surface.flat,
+            exiting ? surface.slabGone : surface.slab,
+            exiting ? styles.leaving : styles.arriving,
+            exiting && surface.leaving,
+            styles.root,
+            WIDTH[size],
+            sheet && styles.sheet,
+          )}
         >
-          <div {...headProps} className={cx('lnt-dialog__head', headProps.className)}>
-            <h2 {...api.getTitleProps()} {...titleProps} className={cx('lnt-dialog__title', titleProps.className)}>
+          <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
+            <h2 {...api.getTitleProps()} {...part('lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
               {title}
             </h2>
           </div>
           {note !== undefined && (
-            <p {...api.getDescriptionProps()} {...noteProps} className={cx('lnt-dialog__note', noteProps.className)}>
+            <p {...api.getDescriptionProps()} {...part('lnt-dialog__note', styles.note)}>
               {note}
             </p>
           )}
-          <div {...bodyProps} className={cx('lnt-dialog__body', bodyProps.className)}>{children}</div>
+          <div {...part('lnt-dialog__body', sheet && styles.bodySheet)}>{children}</div>
           {footer !== undefined && (
-            <div {...footProps} className={cx('lnt-dialog__foot', footProps.className)}>{footer}</div>
+            <div {...part('lnt-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
           )}
         </div>
       </div>

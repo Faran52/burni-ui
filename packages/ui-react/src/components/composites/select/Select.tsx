@@ -1,5 +1,6 @@
 import {
   cx,
+  part,
   passthrough,
   reset,
   selectStyles as styles,
@@ -129,34 +130,15 @@ export const Select: FC<SelectProps> = ({
     return option.value === value;
   });
 
-  const rootProps = stylex.props(styles.select);
-  const controlProps = stylex.props(
-    reset.bareButton,
-    styles.control,
-    size === 'sm' && styles.controlSm,
-    size === 'md' && styles.controlMd,
-    api.open && styles.controlExpanded,
-    disabled && styles.controlDisabled,
-  );
-  const valueProps = stylex.props(styles.value, chosen === undefined && styles.valuePlaceholder);
-  const markProps = stylex.props(styles.mark, api.open && styles.markOpen);
   // The tier arrives through context, not through a marked ancestor: this list portals to
   // document.body, so no Material root is above it in the DOM.
-  const listboxProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    exiting ? surface.popGone : surface.pop,
-    exiting && surface.leaving,
-    styles.listbox,
-  );
 
   const positioner = api.getPositionerProps();
 
   return (
     <span
       {...api.getRootProps()}
-      {...rootProps}
-      className={cx('lnt-select', rootProps.className, className)}
+      {...part(cx('lnt-select', className), styles.select)}
       data-size={size}
       data-open={api.open || undefined}
       {...passthrough(rest)}
@@ -164,16 +146,23 @@ export const Select: FC<SelectProps> = ({
       <span {...api.getLabelProps()} {...stylex.props(reset.srOnly)}>{label}</span>
       <button
         {...api.getTriggerProps()}
-        {...controlProps}
-        className={cx('lnt-select__control', controlProps.className)}
+        {...part(
+          'lnt-select__control',
+          reset.bareButton,
+          styles.control,
+          size === 'sm' && styles.controlSm,
+          size === 'md' && styles.controlMd,
+          api.open && styles.controlExpanded,
+          disabled && styles.controlDisabled,
+        )}
         data-placeholder={chosen === undefined ? '' : undefined}
       >
-        <span {...valueProps} className={cx('lnt-select__value', valueProps.className)}>
+        <span {...part('lnt-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
           {chosen?.label ?? placeholder}
         </span>
       </button>
 
-      <span {...markProps} className={cx('lnt-select__mark', markProps.className)} aria-hidden="true">
+      <span {...part('lnt-select__mark', styles.mark, api.open && styles.markOpen)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>
 
@@ -188,8 +177,14 @@ export const Select: FC<SelectProps> = ({
             ref={setNode}
             {...api.getContentProps()}
             hidden={!mounted}
-            {...listboxProps}
-            className={cx('lnt-listbox', listboxProps.className)}
+            {...part(
+              'lnt-listbox',
+              surface.glass,
+              flat && surface.flat,
+              exiting ? surface.popGone : surface.pop,
+              exiting && surface.leaving,
+              styles.listbox,
+            )}
           >
             {groupBoundaries(options.map((option) => {
               return option.group;

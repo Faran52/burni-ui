@@ -1,9 +1,9 @@
 import {
   cx,
+  part,
   passthrough,
   statusStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import type { PassthroughProps, Tone } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -32,14 +32,11 @@ export const Status: FC<StatusProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = stylex.props(styles.root, TONE[tone]);
-
   return (
     <span
       data-tone={tone === 'default' ? undefined : tone}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-status', rootProps.className, className)}
+      {...part(cx('lnt-status', className), styles.root, TONE[tone])}
     >
       {icon}
       {children}

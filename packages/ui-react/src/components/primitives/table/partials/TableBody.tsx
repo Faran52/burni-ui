@@ -1,6 +1,7 @@
 import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/tokens';
 import {
   cx,
+  part,
   reset,
   tableRowMarker as rowMarker,
   tableStyles as styles,
@@ -54,13 +55,6 @@ const Twisty = ({
   label,
   onToggle,
 }: TwistyProps): ReactNode => {
-  const props = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.twisty,
-    leaf && styles.twistyLeaf,
-  );
-
   return (
     <button
       type="button"
@@ -70,8 +64,13 @@ const Twisty = ({
       tabIndex={leaf ? -1 : undefined}
       data-leaf={leaf ? '' : undefined}
       onClick={leaf ? undefined : onToggle}
-      {...props}
-      className={cx('lnt-table__twisty', props.className)}
+      {...part(
+        'lnt-table__twisty',
+        reset.bareButton,
+        reset.focusRing,
+        styles.twisty,
+        leaf && styles.twistyLeaf,
+      )}
     >
       {/* Rendered for a leaf too, and hidden by `visibility`. An empty inline box takes its
           baseline from its bottom edge rather than from text inside it, so dropping the glyph
@@ -138,14 +137,11 @@ export const TableBody = <Row,>({
   }, [ref, rows]);
 
   if (loading !== undefined) {
-    const firstLoadProps = stylex.props(styles.firstLoad);
-
     return (
       <tbody ref={ref} {...bodyProps}>
         <tr>
           <td
-            {...firstLoadProps}
-            className={cx('lnt-table__first-load', firstLoadProps.className)}
+            {...part('lnt-table__first-load', styles.firstLoad)}
             colSpan={columns.length}
           >
             {loading}
@@ -156,15 +152,12 @@ export const TableBody = <Row,>({
   }
 
   if (rows.length === 0) {
-    const emptyProps = stylex.props(styles.empty);
-
     return (
       <tbody ref={ref} {...bodyProps}>
         <tr>
           {/* The head stays: removing it makes the empty state look like a different component. */}
           <td
-            {...emptyProps}
-            className={cx('lnt-table__empty', emptyProps.className)}
+            {...part('lnt-table__empty', styles.empty)}
             colSpan={columns.length}
           >
             {empty}
@@ -224,7 +217,6 @@ export const TableBody = <Row,>({
                 column.frozen === true && styles.frozenCell,
                 child && styles.childCell,
               );
-              const boxProps = stylex.props(styles.childBox);
 
               return (
                 <td
@@ -239,7 +231,7 @@ export const TableBody = <Row,>({
                       a 16px control left outside holds the row open at 17px when it collapses. */}
                   {child
                     ? (
-                        <span {...boxProps} className={cx('lnt-table__cell', boxProps.className)}>
+                        <span {...part('lnt-table__cell', styles.childBox)}>
                           {subject && nested && twisty(entry)}
                           {column.render(entry.row)}
                         </span>

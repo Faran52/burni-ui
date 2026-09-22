@@ -2,8 +2,8 @@ import {
   cx,
   optionRowMarker as rowMarker,
   optionStyles as styles,
+  part,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { Icon } from '@internal/icons/Icon.tsx';
 
@@ -50,43 +50,36 @@ export const Option: FC<OptionProps> = ({
   style,
   className,
 }) => {
-  const row = stylex.props(
-    rowMarker,
-    styles.row,
-    tone === 'destructive' && styles.rowDestructive,
-    disabled && styles.rowDisabled,
-    style,
-  );
-  const iconProps = stylex.props(styles.icon);
-  const textProps = stylex.props(styles.text);
-  const detailProps = stylex.props(styles.detail);
-  const stateProps = stylex.props(styles.state);
-  const hintProps = stylex.props(styles.hint);
-
   return (
     <Element
       data-tone={tone === 'default' ? undefined : tone}
       aria-disabled={disabled || undefined}
       {...rowProps}
-      {...row}
-      className={cx('lnt-option', row.className, className)}
+      {...part(
+        cx('lnt-option', className),
+        rowMarker,
+        styles.row,
+        tone === 'destructive' && styles.rowDestructive,
+        disabled && styles.rowDisabled,
+        style,
+      )}
     >
       {icon !== undefined && (
-        <span {...iconProps} className={cx('lnt-option__icon', iconProps.className)}>{icon}</span>
+        <span {...part('lnt-option__icon', styles.icon)}>{icon}</span>
       )}
-      <span {...textProps} className={cx('lnt-option__text', textProps.className)}>
+      <span {...part('lnt-option__text', styles.text)}>
         {labelNode ?? label}
         {detail !== undefined && (
-          <span {...detailProps} className={cx('lnt-option__detail', detailProps.className)}>
+          <span {...part('lnt-option__detail', styles.detail)}>
             {detail}
           </span>
         )}
       </span>
       {hint !== undefined && (
-        <span {...hintProps} className={cx('lnt-option__hint', hintProps.className)}>{hint}</span>
+        <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
       )}
       {selectable && (
-        <span {...indicatorProps} {...stateProps} className={cx('lnt-option__state', stateProps.className)}>
+        <span {...indicatorProps} {...part('lnt-option__state', styles.state)}>
           <Icon name="check" size={14} />
         </span>
       )}

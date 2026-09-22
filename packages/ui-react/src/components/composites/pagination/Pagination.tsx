@@ -3,9 +3,9 @@ import {
   GAP,
   pageWindow,
   paginationStyles as styles,
+  part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { Button } from '@primitives';
 
@@ -67,14 +67,6 @@ export const Pagination = ({
   const atStart = page <= 1;
   const atEnd = page >= pages;
 
-  const rootProps = stylex.props(styles.root);
-  const startProps = stylex.props(styles.start);
-  const rangeProps = stylex.props(styles.range);
-  const sizeProps = stylex.props(styles.size);
-  const pagesProps = stylex.props(styles.pages);
-  const gapProps = stylex.props(styles.gap);
-  const countProps = stylex.props(styles.count);
-
   const step = (direction: -1 | 1, spent: boolean, ariaLabel: string): ReactNode => {
     return (
       <Button
@@ -98,19 +90,18 @@ export const Pagination = ({
     <nav
       aria-label={label}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-pagination', rootProps.className, className)}
+      {...part(cx('lnt-pagination', className), styles.root)}
     >
-      <div {...startProps} className={cx('lnt-pagination__start', startProps.className)}>
+      <div {...part('lnt-pagination__start', styles.start)}>
         {showRange && (
-          <span {...rangeProps} className={cx('lnt-pagination__range', rangeProps.className)}>
+          <span {...part('lnt-pagination__range', styles.range)}>
             {formatRange === undefined
               ? `${String(from)}–${String(to)} of ${String(count)}`
               : formatRange(from, to, count)}
           </span>
         )}
         {onPageSizeChange !== undefined && (
-          <div {...sizeProps} className={cx('lnt-pagination__size', sizeProps.className)}>
+          <div {...part('lnt-pagination__size', styles.size)}>
             <Select
               label={sizeLabel}
               size="sm"
@@ -131,11 +122,11 @@ export const Pagination = ({
         )}
       </div>
 
-      <div {...pagesProps} className={cx('lnt-pagination__pages', pagesProps.className)}>
+      <div {...part('lnt-pagination__pages', styles.pages)}>
         {step(-1, atStart, previousLabel)}
         {compact
           ? (
-              <span {...countProps} className={cx('lnt-pagination__count', countProps.className)}>
+              <span {...part('lnt-pagination__count', styles.count)}>
                 {String(page)}
                 {' / '}
                 {String(pages)}
@@ -146,8 +137,7 @@ export const Pagination = ({
                 return (
                   <span
                     key={`slot-${String(index)}`}
-                    {...gapProps}
-                    className={cx('lnt-pagination__gap', gapProps.className)}
+                    {...part('lnt-pagination__gap', styles.gap)}
                     aria-hidden="true"
                   >
                     &#8230;

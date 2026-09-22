@@ -2,6 +2,7 @@ import {
   cx,
   flattenRows,
   flipRows,
+  part,
   passthrough,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
@@ -172,18 +173,17 @@ export const Table = <Row,>({
     }
   }, [rows]);
 
-  const tableProps = stylex.props(
-    styles.table,
-    layout === 'fixed' && styles.fixedLayout,
-    resizing !== undefined && styles.resizing,
-  );
   const footProps = stylex.props(styles.foot);
   const scrollProps = stylex.props(scrollMarker, styles.scroll);
 
   const table = (
     <table
-      {...tableProps}
-      className={cx('lnt-table', tableProps.className, className)}
+      {...part(
+        cx('lnt-table', className),
+        styles.table,
+        layout === 'fixed' && styles.fixedLayout,
+        resizing !== undefined && styles.resizing,
+      )}
       data-busy={busy || undefined}
       data-resizing={resizing === undefined ? undefined : ''}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}

@@ -92,7 +92,11 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'to
   return (
     <ToastContext value={api}>
       {children}
-      <ToastStack toasts={toasts} position={position} onDismiss={dismiss} />
+      <ToastStack
+        toasts={toasts}
+        position={position}
+        onDismiss={dismiss}
+      />
     </ToastContext>
   );
 };

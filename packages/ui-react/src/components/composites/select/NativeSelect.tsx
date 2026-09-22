@@ -1,10 +1,10 @@
 import {
   cx,
+  part,
   passthrough,
   reset,
   selectStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
 import { Icon } from '@internal';
@@ -39,28 +39,14 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   ...rest
 }) => {
   const id = useId();
-  const rootProps = stylex.props(styles.select);
-  const controlProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.control,
-    size === 'sm' ? styles.controlSm : styles.controlMd,
-    styles.native,
-    value === null && styles.valuePlaceholder,
-    disabled && styles.controlDisabled,
-  );
-  const markProps = stylex.props(styles.mark);
-  const optionProps = stylex.props(styles.nativeOption);
-  const labelProps = stylex.props(reset.srOnly);
 
   return (
     <span
       data-size={size}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-select', rootProps.className, className)}
+      {...part(cx('lnt-select', className), styles.select)}
     >
-      <label htmlFor={id} {...labelProps}>{label}</label>
+      <label htmlFor={id} {...part('lnt-select__label', reset.srOnly)}>{label}</label>
       <select
         id={id}
         value={value ?? ''}
@@ -69,11 +55,25 @@ export const NativeSelect: FC<NativeSelectProps> = ({
         onChange={(event) => {
           onValueChange(event.target.value);
         }}
-        {...controlProps}
-        className={cx('lnt-select__control', controlProps.className)}
+        {...part(
+          'lnt-select__control',
+          reset.bareButton,
+          reset.focusRing,
+          styles.control,
+          size === 'sm' ? styles.controlSm : styles.controlMd,
+          styles.native,
+          value === null && styles.valuePlaceholder,
+          disabled && styles.controlDisabled,
+        )}
       >
         {value === null && (
-          <option value="" disabled {...optionProps}>{placeholder}</option>
+          <option
+            value=""
+            disabled
+            {...part('lnt-select__option', styles.nativeOption)}
+          >
+            {placeholder}
+          </option>
         )}
         {options.map((option) => {
           return (
@@ -81,14 +81,14 @@ export const NativeSelect: FC<NativeSelectProps> = ({
               key={option.value}
               value={option.value}
               disabled={option.disabled}
-              {...optionProps}
+              {...part('lnt-select__option', styles.nativeOption)}
             >
               {option.label}
             </option>
           );
         })}
       </select>
-      <span {...markProps} className={cx('lnt-select__mark', markProps.className)} aria-hidden="true">
+      <span {...part('lnt-select__mark', styles.mark)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>
     </span>

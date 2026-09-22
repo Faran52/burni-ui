@@ -1,5 +1,5 @@
 import {
-  cx,
+  part,
   reset,
   tableStyles as styles,
 } from '@linteljs/ui';
@@ -43,12 +43,6 @@ const SortLabel = <Row,>({
     | undefined;
 }): ReactNode => {
   const sort = column.sortable === true ? onSort : undefined;
-  const buttonProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.sortButton,
-    sorted !== undefined && styles.sortButtonActive,
-  );
   const iconClassName = stylex.props(
     styles.sortIcon,
     sorted !== undefined && styles.sortIconActive,
@@ -60,14 +54,23 @@ const SortLabel = <Row,>({
     ? (
         <button
           type="button"
-          {...buttonProps}
-          className={cx('lnt-table__sort', buttonProps.className)}
+          {...part(
+            'lnt-table__sort',
+            reset.bareButton,
+            reset.focusRing,
+            styles.sortButton,
+            sorted !== undefined && styles.sortButtonActive,
+          )}
           onClick={() => {
             sort(column.key);
           }}
         >
           {column.header}
-          <Icon name="sortArrow" size={11} className={iconClassName} />
+          <Icon
+            name="sortArrow"
+            size={11}
+            className={iconClassName}
+          />
         </button>
       )
     : column.header;
@@ -103,12 +106,6 @@ const HeadCell = <Row,>({
     column.frozen === true && styles.frozenCell,
     column.frozen === true && styles.frozenHeadZIndex,
   );
-  const resizeProps = stylex.props(
-    reset.bareButton,
-    styles.resize,
-    resizing === column.key && styles.resizeLit,
-  );
-  const loadingProps = stylex.props(styles.loading);
 
   return (
     <th
@@ -118,7 +115,11 @@ const HeadCell = <Row,>({
       aria-sort={sorted}
       style={column.width === undefined ? undefined : { width: column.width }}
     >
-      <SortLabel column={column} sorted={sorted} onSort={onSort} />
+      <SortLabel
+        column={column}
+        sorted={sorted}
+        onSort={onSort}
+      />
 
       {handle && (
         <button
@@ -128,13 +129,17 @@ const HeadCell = <Row,>({
           onPointerDown={(event) => {
             onResizeStart(column.key, event);
           }}
-          {...resizeProps}
-          className={cx('lnt-table__resize', resizeProps.className)}
+          {...part(
+            'lnt-table__resize',
+            reset.bareButton,
+            styles.resize,
+            resizing === column.key && styles.resizeLit,
+          )}
         />
       )}
 
       {mark && (
-        <span {...loadingProps} className={cx('lnt-table__loading', loadingProps.className)}>
+        <span {...part('lnt-table__loading', styles.loading)}>
           <Spinner size="sm" />
           {busyLabel}
         </span>

@@ -2,10 +2,10 @@ import {
   collapse,
   cx,
   disclosureCardStyles as styles,
+  part,
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import {
   useEffect,
   useId,
@@ -131,24 +131,14 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
     onOpenChange?.(!isOpen);
   };
 
-  const cardProps = stylex.props(styles.card, cardToneVariant(tone), horizontal && styles.cardHorizontal);
-  const triggerProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.trigger,
-    horizontal && styles.triggerHorizontal,
-  );
-  const iconProps = stylex.props(styles.icon, iconToneVariant(tone));
-  const summaryProps = stylex.props(styles.summary, horizontal && styles.summaryHorizontal);
-  const metaProps = stylex.props(styles.meta, horizontal && styles.metaHorizontal);
-  const markProps = stylex.props(styles.mark, markRotation(horizontal, isOpen));
-  const panelProps = stylex.props(styles.panel);
-  const bodyProps = stylex.props(styles.body);
-
   return (
     <div
-      {...cardProps}
-      className={cx('lnt-dcard', cardProps.className, className)}
+      {...part(
+        cx('lnt-dcard', className),
+        styles.card,
+        cardToneVariant(tone),
+        horizontal && styles.cardHorizontal,
+      )}
       data-tone={tone === 'neutral' ? undefined : tone}
       data-orientation={horizontal ? 'horizontal' : undefined}
       data-open={isOpen || undefined}
@@ -156,26 +146,30 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
     >
       <button
         type="button"
-        {...triggerProps}
-        className={cx('lnt-dcard__trigger', triggerProps.className)}
+        {...part(
+          'lnt-dcard__trigger',
+          reset.bareButton,
+          reset.focusRing,
+          styles.trigger,
+          horizontal && styles.triggerHorizontal,
+        )}
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={toggle}
       >
         {icon !== undefined && (
-          <span {...iconProps} className={cx('lnt-dcard__icon', iconProps.className)}>
+          <span {...part('lnt-dcard__icon', styles.icon, iconToneVariant(tone))}>
             {icon}
           </span>
         )}
-        <span {...summaryProps} className={cx('lnt-dcard__summary', summaryProps.className)}>
+        <span {...part('lnt-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
           {summary}
         </span>
         {meta !== undefined && (
-          <span {...metaProps} className={cx('lnt-dcard__meta', metaProps.className)}>{meta}</span>
+          <span {...part('lnt-dcard__meta', styles.meta, horizontal && styles.metaHorizontal)}>{meta}</span>
         )}
         <span
-          {...markProps}
-          className={cx('lnt-dcard__mark', markProps.className)}
+          {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, isOpen))}
           aria-hidden="true"
         >
           <Icon name="chevronDown" size={11} />
@@ -183,12 +177,11 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       </button>
       <div
         ref={panelRef}
-        {...panelProps}
-        className={cx('lnt-dcard__panel', panelProps.className)}
+        {...part('lnt-dcard__panel', styles.panel)}
         id={panelId}
         hidden
       >
-        <div {...bodyProps} className={cx('lnt-dcard__body', bodyProps.className)}>{children}</div>
+        <div {...part('lnt-dcard__body', styles.body)}>{children}</div>
       </div>
     </div>
   );

@@ -1,13 +1,12 @@
 import {
-  cx,
   flipRows,
+  part,
   prefersReducedMotion,
   reset,
   toastIn,
   toastOut,
   toastStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import {
   useCallback,
   useEffect,
@@ -101,22 +100,18 @@ export const ToastStack: FC<ToastStackProps> = ({
     flipRows(stackRef.current);
   }, [toasts]);
 
-  const stackProps = stylex.props(styles.stack, POSITION_EDGE[position], POSITION_SIDE[position]);
-
   /*
    * Newest nearest the edge, so the older ones are pushed away from it. Anchored at the bottom
    * the list already reads that way; anchored at the top it has to be turned around, or a new
    * toast appears below everything that is already there and nothing moves.
    */
   const ordered = position.startsWith('top') ? [...toasts].reverse() : toasts;
-  const srProps = stylex.props(reset.srOnly);
 
   return (
     <>
       <div
         ref={stackRef}
-        {...stackProps}
-        className={cx('lnt-toast-stack', stackProps.className)}
+        {...part('lnt-toast-stack', styles.stack, POSITION_EDGE[position], POSITION_SIDE[position])}
         data-position={position}
       >
         {ordered.map((toast) => {
@@ -132,10 +127,18 @@ export const ToastStack: FC<ToastStackProps> = ({
       </div>
 
       {/* Mounted whether or not they hold anything. See the note in ToastProvider. */}
-      <div role="status" aria-live="polite" {...srProps} className={cx('lnt-sr', srProps.className)}>
+      <div
+        role="status"
+        aria-live="polite"
+        {...part('lnt-sr', reset.srOnly)}
+      >
         {announce(polite.at(-1))}
       </div>
-      <div role="alert" aria-live="assertive" {...srProps} className={cx('lnt-sr', srProps.className)}>
+      <div
+        role="alert"
+        aria-live="assertive"
+        {...part('lnt-sr', reset.srOnly)}
+      >
         {announce(errors.at(-1))}
       </div>
     </>
@@ -191,38 +194,29 @@ const ToastRow: FC<ToastRowProps> = ({
   }, [leave, toast.duration]);
 
   const flat = useMaterialTier() === 'flat';
-  const toastProps = stylex.props(styles.toast, TONE_TINT[toast.tone], flat && styles.toastFlat);
-  const iconWrapProps = stylex.props(styles.icon, TONE_ICON[toast.tone]);
-  const bodyProps = stylex.props(styles.body);
-  const textProps = stylex.props(styles.text);
-  const detailProps = stylex.props(styles.detail);
-  const actionProps = stylex.props(reset.bareButton, reset.focusRing, styles.action);
-  const closeProps = stylex.props(reset.bareButton, reset.focusRing, styles.close);
 
   return (
     <div
       ref={rowRef}
-      {...toastProps}
-      className={cx('lnt-toast', toastProps.className)}
+      {...part('lnt-toast', styles.toast, TONE_TINT[toast.tone], flat && styles.toastFlat)}
       data-tone={toast.tone}
     >
-      <span {...iconWrapProps} className={cx('lnt-toast__icon', iconWrapProps.className)}>
+      <span {...part('lnt-toast__icon', styles.icon, TONE_ICON[toast.tone])}>
         <ToastIcon tone={toast.tone} />
       </span>
-      <div {...bodyProps} className={cx('lnt-toast__body', bodyProps.className)}>
-        <span {...textProps} className={cx('lnt-toast__text', textProps.className)}>
+      <div {...part('lnt-toast__body', styles.body)}>
+        <span {...part('lnt-toast__text', styles.text)}>
           {toast.text}
         </span>
         {toast.detail !== undefined && (
-          <span {...detailProps} className={cx('lnt-toast__detail', detailProps.className)}>
+          <span {...part('lnt-toast__detail', styles.detail)}>
             {toast.detail}
           </span>
         )}
         {toast.action !== undefined && (
           <button
             type="button"
-            {...actionProps}
-            className={cx('lnt-toast__action', actionProps.className)}
+            {...part('lnt-toast__action', reset.bareButton, reset.focusRing, styles.action)}
             onClick={() => {
               toast.onAction?.();
               leave();
@@ -234,8 +228,7 @@ const ToastRow: FC<ToastRowProps> = ({
       </div>
       <button
         type="button"
-        {...closeProps}
-        className={cx('lnt-toast__close', closeProps.className)}
+        {...part('lnt-toast__close', reset.bareButton, reset.focusRing, styles.close)}
         aria-label="Dismiss"
         onClick={leave}
       >

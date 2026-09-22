@@ -8,5 +8,6 @@ export type {
   PassthroughKey,
   PassthroughProps,
   PassthroughValue,
+  StyleArg,
   StyleProp,
 } from './props.ts';

@@ -3,10 +3,10 @@ import {
   cx,
   disclosureRootMarker as rootMarker,
   disclosureStyles as styles,
+  part,
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import {
   useEffect,
   useId,
@@ -77,44 +77,35 @@ export const Disclosure: FC<DisclosureProps> = ({
     onOpenChange?.(!isOpen);
   };
 
-  const rootProps = stylex.props(styles.root, rootMarker);
-  const triggerProps = stylex.props(reset.bareButton, reset.focusRing, styles.trigger);
-  const metaProps = stylex.props(styles.meta);
-  const markProps = stylex.props(
-    styles.mark,
-    meta === undefined && styles.markPushed,
-    isOpen && styles.markOpen,
-    markStatic && styles.markStaticOverride,
-  );
-  const panelProps = stylex.props(styles.panel);
-  const bodyProps = stylex.props(styles.body);
-
   return (
     <div
       data-open={isOpen || undefined}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-disclosure', rootProps.className, className)}
+      {...part(cx('lnt-disclosure', className), styles.root, rootMarker)}
     >
       <button
         type="button"
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={toggle}
-        {...triggerProps}
-        className={cx('lnt-disclosure__trigger', triggerProps.className)}
+        {...part('lnt-disclosure__trigger', reset.bareButton, reset.focusRing, styles.trigger)}
       >
         {summary}
         {meta !== undefined && (
-          <span {...metaProps} className={cx('lnt-disclosure__meta', metaProps.className)}>
+          <span {...part('lnt-disclosure__meta', styles.meta)}>
             {meta}
           </span>
         )}
         <span
           data-static={markStatic || undefined}
           aria-hidden="true"
-          {...markProps}
-          className={cx('lnt-disclosure__mark', markProps.className)}
+          {...part(
+            'lnt-disclosure__mark',
+            styles.mark,
+            meta === undefined && styles.markPushed,
+            isOpen && styles.markOpen,
+            markStatic && styles.markStaticOverride,
+          )}
         >
           {mark ?? <Icon name="chevronDown" size={12} />}
         </span>
@@ -123,10 +114,9 @@ export const Disclosure: FC<DisclosureProps> = ({
         ref={panelRef}
         id={panelId}
         hidden
-        {...panelProps}
-        className={cx('lnt-disclosure__panel', panelProps.className)}
+        {...part('lnt-disclosure__panel', styles.panel)}
       >
-        <div {...bodyProps} className={cx('lnt-disclosure__body', bodyProps.className)}>
+        <div {...part('lnt-disclosure__body', styles.body)}>
           {children}
         </div>
       </div>

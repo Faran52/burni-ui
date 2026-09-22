@@ -1,5 +1,4 @@
-import { cx, optionStyles as styles } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
+import { optionStyles as styles, part } from '@linteljs/ui';
 
 import type { ReactNode } from 'react';
 
@@ -26,10 +25,8 @@ export const groupBoundaries = (
 };
 
 export const GroupLabel = ({ label }: { readonly label: string }): ReactNode => {
-  const props = stylex.props(styles.groupLabel);
-
   return (
-    <li {...props} className={cx('lnt-optgroup__label', props.className)} role="presentation">
+    <li {...part('lnt-optgroup__label', styles.groupLabel)} role="presentation">
       {label}
     </li>
   );
@@ -50,7 +47,7 @@ export const highlight = (label: string, query: string): ReactNode => {
       {at === -1 ? label : label.slice(0, at)}
       {at !== -1 && (
         <>
-          <mark {...stylex.props(styles.match)}>{label.slice(at, at + query.length)}</mark>
+          <mark {...part('lnt-option__match', styles.match)}>{label.slice(at, at + query.length)}</mark>
           {label.slice(at + query.length)}
         </>
       )}

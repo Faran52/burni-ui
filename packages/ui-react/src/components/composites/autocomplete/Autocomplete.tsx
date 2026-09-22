@@ -3,11 +3,11 @@ import {
   autocompleteStyles as styles,
   cx,
   field,
+  part,
   passthrough,
   reset,
   surface,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
@@ -145,24 +145,6 @@ export const Autocomplete = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  const rootProps = stylex.props(openMarker, field.root, styles.root);
-  const fieldProps = stylex.props(
-    field.shell,
-    field[size],
-    invalid && field.invalid,
-    disabled && field.disabled,
-  );
-  const controlProps = stylex.props(reset.bareButton, field.control);
-  const toggleProps = stylex.props(reset.bareButton, reset.focusRing, styles.toggle);
-  const labelProps = stylex.props(field.label, hideLabel && reset.srOnly);
-  const listboxProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    exiting ? surface.popGone : surface.pop,
-    exiting && surface.leaving,
-    styles.listbox,
-  );
-  const emptyProps = stylex.props(styles.empty);
   const groups = groupBoundaries(options.map((entry) => {
     return entry.group;
   }));
@@ -184,21 +166,29 @@ export const Autocomplete = ({
       {...api.getRootProps()}
       data-open={api.open ? '' : undefined}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-autocomplete', rootProps.className, className)}
+      {...part(cx('lnt-autocomplete', className), openMarker, field.root, styles.root)}
     >
-      <label {...api.getLabelProps()} {...labelProps}>{label}</label>
+      <label
+        {...api.getLabelProps()}
+        {...part('lnt-input__label', field.label, hideLabel && reset.srOnly)}
+      >
+        {label}
+      </label>
       <div
         {...api.getControlProps()}
-        {...fieldProps}
         data-size={size}
-        className={cx('lnt-input', fieldProps.className)}
+        {...part(
+          'lnt-input',
+          field.shell,
+          field[size],
+          invalid && field.invalid,
+          disabled && field.disabled,
+        )}
       >
         <input
           {...api.getInputProps()}
           placeholder={placeholder}
-          {...controlProps}
-          className={cx('lnt-input__control', controlProps.className)}
+          {...part('lnt-input__control', reset.bareButton, field.control)}
         />
         {loading
           ? <Spinner size="sm" />
@@ -206,8 +196,7 @@ export const Autocomplete = ({
               <button
                 {...api.getTriggerProps()}
                 aria-label={toggleLabel}
-                {...toggleProps}
-                className={cx('lnt-autocomplete__toggle', toggleProps.className)}
+                {...part('lnt-autocomplete__toggle', reset.bareButton, reset.focusRing, styles.toggle)}
               >
                 <Icon name="chevronDown" size={12} />
               </button>
@@ -220,8 +209,14 @@ export const Autocomplete = ({
             ref={setNode}
             {...api.getContentProps()}
             hidden={!mounted}
-            {...listboxProps}
-            className={cx('lnt-listbox', listboxProps.className)}
+            {...part(
+              'lnt-listbox',
+              surface.glass,
+              flat && surface.flat,
+              exiting ? surface.popGone : surface.pop,
+              exiting && surface.leaving,
+              styles.listbox,
+            )}
           >
             {groups.map(({ group, startsGroup }, index) => {
               const option = options[index];
@@ -259,7 +254,7 @@ export const Autocomplete = ({
             )}
 
             {options.length === 0 && custom === undefined && (
-              <li {...emptyProps} className={cx('lnt-listbox__empty', emptyProps.className)}>
+              <li {...part('lnt-listbox__empty', styles.empty)}>
                 {emptyLabel}
               </li>
             )}

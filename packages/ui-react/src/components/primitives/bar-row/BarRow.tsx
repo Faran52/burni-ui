@@ -2,9 +2,9 @@ import {
   barRowStyles as styles,
   cx,
   fillBars,
+  part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -53,54 +53,43 @@ export const BarRow = ({
     }
   }, [rows]);
 
-  const listProps = stylex.props(styles.list, trailing && styles.listTrailing);
-  const rowProps = stylex.props(styles.row);
-  const labelCellProps = stylex.props(styles.labelCell);
-  const labelProps = stylex.props(styles.label);
-  const qualifierProps = stylex.props(styles.qualifier);
-  const trackProps = stylex.props(styles.track);
-  const fillProps = stylex.props(styles.fill);
-  const figureProps = stylex.props(styles.figure);
-  const trailingProps = stylex.props(styles.figure, styles.trailing);
-
   return (
     <ul
       ref={ref}
       aria-label={label}
       data-trailing={trailing ? '' : undefined}
       {...passthrough(rest)}
-      {...listProps}
-      className={cx('lnt-bars', listProps.className, className)}
+      {...part(cx('lnt-bars', className), styles.list, trailing && styles.listTrailing)}
     >
       {rows.map((row) => {
         const ratio = ceiling === 0 ? 0 : row.value / ceiling;
 
         return (
-          <li key={row.key} {...rowProps} className={cx('lnt-bar', rowProps.className)}>
-            <div {...labelCellProps} className={cx('lnt-bar__label-cell', labelCellProps.className)}>
-              <span {...labelProps} className={cx('lnt-bar__label', labelProps.className)}>
+          <li key={row.key} {...part('lnt-bar', styles.row)}>
+            <div {...part('lnt-bar__label-cell', styles.labelCell)}>
+              <span {...part('lnt-bar__label', styles.label)}>
                 {row.label}
               </span>
               {row.qualifier !== undefined && (
-                <span {...qualifierProps} className={cx('lnt-bar__qualifier', qualifierProps.className)}>
+                <span {...part('lnt-bar__qualifier', styles.qualifier)}>
                   {row.qualifier}
                 </span>
               )}
             </div>
-            <div {...trackProps} className={cx('lnt-bar__track', trackProps.className)}>
+            <div {...part('lnt-bar__track', styles.track)}>
               {/* The resting state is the real width, set here rather than by the animation, so a
                   bar is correct before any script runs and after one is skipped. */}
               <span
-                {...fillProps}
-                className={cx('lnt-bar__fill', fillProps.className)}
+                data-part="fill"
+                {...part('lnt-bar__fill', styles.fill)}
                 style={{ transform: `scaleX(${String(ratio)})` }}
               />
             </div>
-            <span {...figureProps} className={cx('lnt-bar__value', figureProps.className)}>
+            <span {...part('lnt-bar__value', styles.figure)}>
               {formatValue(row.value)}
             </span>
             {trailing && (
-              <span {...trailingProps} className={cx('lnt-bar__trailing', trailingProps.className)}>
+              <span {...part('lnt-bar__trailing', styles.figure, styles.trailing)}>
                 {row.trailing}
               </span>
             )}

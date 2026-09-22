@@ -2,6 +2,7 @@ import {
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
   cx,
+  part,
   passthrough,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
@@ -49,27 +50,29 @@ export const Checkbox: FC<CheckboxProps> = ({
     }
   }, [checked]);
 
-  const rootProps = stylex.props(styles.root, styles[size], disabled && styles.disabled);
-  const boxProps = stylex.props(
-    styles.box,
-    checked !== false && styles.boxActive,
-    checked === true && styles.boxCheckedMark,
-    checked === 'indeterminate' && styles.boxIndeterminateMark,
-    invalid && styles.boxInvalid,
-  );
-  const labelProps = stylex.props(styles.label);
-  const detailProps = stylex.props(styles.detail);
-
   return (
     <label
       data-size={size}
       data-invalid={invalid || undefined}
       aria-disabled={disabled || undefined}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-checkbox', rootProps.className, className)}
+      {...part(
+        cx('lnt-checkbox', className),
+        styles.root,
+        styles[size],
+        disabled && styles.disabled,
+      )}
     >
-      <span {...boxProps} className={cx('lnt-checkbox__box', boxProps.className)}>
+      <span
+        {...part(
+          'lnt-checkbox__box',
+          styles.box,
+          checked !== false && styles.boxActive,
+          checked === true && styles.boxCheckedMark,
+          checked === 'indeterminate' && styles.boxIndeterminateMark,
+          invalid && styles.boxInvalid,
+        )}
+      >
         <input
           ref={inputRef}
           type="checkbox"
@@ -91,10 +94,10 @@ export const Checkbox: FC<CheckboxProps> = ({
           className={cx('lnt-checkbox__mark', stylex.props(styles.mark).className)}
         />
       </span>
-      <span {...labelProps} className={cx('lnt-checkbox__label', labelProps.className)}>
+      <span {...part('lnt-checkbox__label', styles.label)}>
         {label}
         {detail !== undefined && (
-          <span {...detailProps} className={cx('lnt-checkbox__detail', detailProps.className)}>
+          <span {...part('lnt-checkbox__detail', styles.detail)}>
             {detail}
           </span>
         )}

@@ -1,11 +1,11 @@
 import {
   cx,
+  part,
   passthrough,
   reset,
   segmentedControlStyles as styles,
   slideThumb,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -56,9 +56,6 @@ export const SegmentedControl = <T extends string>({
     }
   }, [animated, value]);
 
-  const rootProps = stylex.props(styles.root);
-  const thumbProps = stylex.props(styles.thumb, flat && styles.thumbFlat);
-
   /*
    * The APG radio-group pattern, because that is what this is: one choice out of a small set.
    * Arrows move the selection and wrap, and the group is a single tab stop with the tabindex
@@ -100,26 +97,16 @@ export const SegmentedControl = <T extends string>({
       role="radiogroup"
       aria-label={label}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-segmented', rootProps.className, className)}
+      {...part(cx('lnt-segmented', className), styles.root)}
     >
       {animated && (
         <span
-          {...thumbProps}
-          className={cx('lnt-segmented__thumb', thumbProps.className)}
+          {...part('lnt-segmented__thumb', styles.thumb, flat && styles.thumbFlat)}
           aria-hidden="true"
         />
       )}
       {options.map((option) => {
         const selected = option.value === value;
-        const optionProps = stylex.props(
-          reset.bareButton,
-          reset.focusRing,
-          styles.option,
-          selected && styles.optionSelected,
-          selected && !animated && styles.optionStill,
-          selected && !animated && flat && styles.optionStillFlat,
-        );
 
         return (
           <button
@@ -134,8 +121,15 @@ export const SegmentedControl = <T extends string>({
             onClick={() => {
               onChange(option.value);
             }}
-            {...optionProps}
-            className={cx('lnt-segmented__option', optionProps.className)}
+            {...part(
+              'lnt-segmented__option',
+              reset.bareButton,
+              reset.focusRing,
+              styles.option,
+              selected && styles.optionSelected,
+              selected && !animated && styles.optionStill,
+              selected && !animated && flat && styles.optionStillFlat,
+            )}
           >
             {option.label}
           </button>

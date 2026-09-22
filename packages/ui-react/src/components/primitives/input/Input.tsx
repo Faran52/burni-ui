@@ -2,10 +2,10 @@ import {
   cx,
   field,
   inputStyles as styles,
+  part,
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { useId } from 'react';
 
 import { Icon } from '@internal';
@@ -61,29 +61,12 @@ export const Input: FC<InputProps> = ({
 }) => {
   const id = useId();
   const hintId = `${id}-hint`;
-  const fieldProps = stylex.props(field.root);
-  const labelProps = stylex.props(field.label, hideLabel && reset.srOnly);
-  const rootProps = stylex.props(
-    field.shell,
-    field[size],
-    invalid && field.invalid,
-    disabled && field.disabled,
-  );
-  const controlProps = stylex.props(
-    reset.bareButton,
-    field.control,
-    literal && styles.literal,
-  );
-  const markProps = stylex.props(styles.mark);
-  const clearProps = stylex.props(reset.bareButton, reset.focusRing, styles.clear);
-  const hintProps = stylex.props(field.hint, invalid && field.hintError);
 
   return (
-    <div {...fieldProps} className={cx('lnt-field', fieldProps.className, className)}>
+    <div {...part(cx('lnt-field', className), field.root)}>
       <label
         htmlFor={id}
-        {...labelProps}
-        className={cx('lnt-field__label', labelProps.className)}
+        {...part('lnt-field__label', field.label, hideLabel && reset.srOnly)}
       >
         {label}
       </label>
@@ -92,11 +75,16 @@ export const Input: FC<InputProps> = ({
         data-invalid={invalid || undefined}
         aria-disabled={disabled || undefined}
         {...passthrough(rest)}
-        {...rootProps}
-        className={cx('lnt-input', rootProps.className)}
+        {...part(
+          'lnt-input',
+          field.shell,
+          field[size],
+          invalid && field.invalid,
+          disabled && field.disabled,
+        )}
       >
         {mark !== undefined && (
-          <span {...markProps} className={cx('lnt-input__mark', markProps.className)} aria-hidden="true">
+          <span {...part('lnt-input__mark', styles.mark)} aria-hidden="true">
             {mark}
           </span>
         )}
@@ -116,16 +104,14 @@ export const Input: FC<InputProps> = ({
               onEnter();
             }
           }}
-          {...controlProps}
-          className={cx('lnt-input__control', controlProps.className)}
+          {...part('lnt-input__control', reset.bareButton, field.control, literal && styles.literal)}
         />
         {onClear !== undefined && value !== '' && (
           <button
             type="button"
             aria-label={clearLabel}
             onClick={onClear}
-            {...clearProps}
-            className={cx('lnt-input__clear', clearProps.className)}
+            {...part('lnt-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
           >
             <Icon name="close" size={12} />
           </button>
@@ -135,8 +121,7 @@ export const Input: FC<InputProps> = ({
         <span
           id={hintId}
           data-tone={invalid ? 'error' : undefined}
-          {...hintProps}
-          className={cx('lnt-field__hint', hintProps.className)}
+          {...part('lnt-field__hint', field.hint, invalid && field.hintError)}
         >
           {hint}
         </span>

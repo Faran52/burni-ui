@@ -1,10 +1,10 @@
 import {
   buttonStyles as styles,
   cx,
+  part,
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -61,19 +61,6 @@ export const Button: FC<ButtonProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
-  const stylexProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.base,
-    RAISED.has(variant) && styles.raised,
-    styles[variant],
-    variant === 'ghost' && rest['data-tone'] === 'destructive' && styles.ghostDestructive,
-    styles[size],
-    flat && styles.flatBase,
-    flat && FLAT[variant],
-    busy && styles.disabled,
-    style,
-  );
 
   return (
     <button
@@ -84,8 +71,20 @@ export const Button: FC<ButtonProps> = ({
       onClick={busy ? undefined : onClick}
       {...control}
       {...passthrough(rest)}
-      {...stylexProps}
-      className={cx('lnt-button', stylexProps.className, className)}
+      {...part(
+        cx('lnt-button', className),
+        reset.bareButton,
+        reset.focusRing,
+        styles.base,
+        RAISED.has(variant) && styles.raised,
+        styles[variant],
+        variant === 'ghost' && rest['data-tone'] === 'destructive' && styles.ghostDestructive,
+        styles[size],
+        flat && styles.flatBase,
+        flat && FLAT[variant],
+        busy && styles.disabled,
+        style,
+      )}
     >
       {children}
     </button>

@@ -105,6 +105,29 @@ const config = [
   },
 
   {
+    /*
+     * Three props is where a tag stops being scannable on one line, and a spread counts: the
+     * inherited config only limited props once a tag was already broken, which left the choice
+     * to whoever typed it.
+     */
+    files: ['**/*.tsx'],
+    rules: {
+      '@stylistic/jsx-max-props-per-line': ['error', {
+        maximum: {
+          single: 2,
+          multi: 1,
+        },
+      }],
+      /*
+       * Any broken tag starts its props on a new line, including a one-prop tag broken by a
+       * multiline value. The inherited `multiline-multiprop` left those with the prop on the tag
+       * line and the closing bracket stranded below it.
+       */
+      '@stylistic/jsx-first-prop-new-line': ['error', 'multiline'],
+    },
+  },
+
+  {
     files: ['**/*.stylex.ts', '**/*.tsx'],
     plugins: { '@stylexjs': stylex },
     rules: {

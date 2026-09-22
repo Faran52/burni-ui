@@ -154,7 +154,9 @@ export {
 
 export {
   cx,
+  part,
   passthrough,
+  type PartProps,
 } from './utils/propsUtils.ts';
 
 export {
@@ -165,6 +167,7 @@ export {
 export {
   type Align,
   type Axis,
+  type StyleArg,
   type PassthroughKey,
   type PassthroughProps,
   type PassthroughValue,

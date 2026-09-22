@@ -1,9 +1,9 @@
 import {
   cx,
+  part,
   passthrough,
   spinnerStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -27,12 +27,6 @@ export const Spinner: FC<SpinnerProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = stylex.props(
-    styles.root,
-    size !== undefined && styles[size],
-    children !== undefined && styles.hosting,
-  );
-
   return (
     <span
       data-size={size}
@@ -40,8 +34,12 @@ export const Spinner: FC<SpinnerProps> = ({
       aria-label={label}
       aria-hidden={label === undefined || undefined}
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-spinner', rootProps.className, className)}
+      {...part(
+        cx('lnt-spinner', className),
+        styles.root,
+        size !== undefined && styles[size],
+        children !== undefined && styles.hosting,
+      )}
     >
       {children}
     </span>

@@ -1,12 +1,12 @@
 import {
   cx,
+  part,
   passthrough,
   reset,
   switchStyles as styles,
   switchVars as vars,
   travel,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { useEffect, useRef } from 'react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -54,18 +54,6 @@ export const Switch: FC<SwitchProps> = ({
     previousRef.current = checked;
   }, [checked]);
 
-  const trackProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.track,
-    styles.checkable,
-    flat && styles.trackCheckedFlat,
-    (busy || reason !== undefined) && styles.trackDisabled,
-  );
-  const thumbProps = stylex.props(styles.thumb, checked && styles.thumbChecked);
-  const labelProps = stylex.props(styles.label);
-  const reasonProps = stylex.props(styles.reason);
-
   const control = (
     <button
       ref={ref}
@@ -79,12 +67,18 @@ export const Switch: FC<SwitchProps> = ({
         onChange(!checked);
       }}
       {...passthrough(rest)}
-      {...trackProps}
-      className={cx('lnt-switch', trackProps.className, showLabel ? undefined : className)}
+      {...part(
+        cx('lnt-switch', showLabel ? undefined : className),
+        reset.bareButton,
+        reset.focusRing,
+        styles.track,
+        styles.checkable,
+        flat && styles.trackCheckedFlat,
+        (busy || reason !== undefined) && styles.trackDisabled,
+      )}
     >
       <span
-        {...thumbProps}
-        className={cx('lnt-switch__thumb', thumbProps.className)}
+        {...part('lnt-switch__thumb', styles.thumb, checked && styles.thumbChecked)}
         aria-hidden="true"
       />
     </button>
@@ -95,12 +89,12 @@ export const Switch: FC<SwitchProps> = ({
   }
 
   return (
-    <span {...labelProps} className={cx('lnt-switch__label', labelProps.className, className)}>
+    <span {...part(cx('lnt-switch__label', className), styles.label)}>
       {control}
       <span>
         {label}
         {reason !== undefined && (
-          <span {...reasonProps} className={cx('lnt-switch__reason', reasonProps.className)}>
+          <span {...part('lnt-switch__reason', styles.reason)}>
             {reason}
           </span>
         )}

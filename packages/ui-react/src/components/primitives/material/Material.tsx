@@ -1,9 +1,9 @@
 import {
   cx,
   materialStyles as styles,
+  part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { createContext, use } from 'react';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -34,15 +34,12 @@ export const Material: FC<MaterialProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = stylex.props(styles.root);
-
   return (
     <MaterialContext value={tier}>
       <div
         data-material={tier}
         {...passthrough(rest)}
-        {...rootProps}
-        className={cx('lnt-material-root', rootProps.className, className)}
+        {...part(cx('lnt-material-root', className), styles.root)}
       >
         {children}
       </div>

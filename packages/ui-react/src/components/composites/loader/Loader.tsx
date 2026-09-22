@@ -1,6 +1,7 @@
 import {
   cx,
   loaderStyles as styles,
+  part,
   passthrough,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
@@ -24,27 +25,23 @@ export const Loader: FC<LoaderProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = stylex.props(styles.root);
   const markClass = stylex.props(styles.mark).className;
-  const glyphProps = stylex.props(styles.glyph);
-  const stageProps = stylex.props(styles.stage);
 
   return (
     <div
       role="status"
       aria-live="polite"
       {...passthrough(rest)}
-      {...rootProps}
-      className={cx('lnt-loader', rootProps.className, className)}
+      {...part(cx('lnt-loader', className), styles.root)}
     >
       <Spinner size="xl" className={cx('lnt-loader__mark', markClass)}>
         {icon !== undefined && (
-          <span {...glyphProps} className={cx('lnt-loader__glyph', glyphProps.className)}>
+          <span {...part('lnt-loader__glyph', styles.glyph)}>
             {icon}
           </span>
         )}
       </Spinner>
-      <p {...stageProps} className={cx('lnt-loader__stage', stageProps.className)}>{label}</p>
+      <p {...part('lnt-loader__stage', styles.stage)}>{label}</p>
     </div>
   );
 };

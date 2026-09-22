@@ -1,9 +1,9 @@
 import {
   checkboxStyles as styles,
   cx,
+  part,
   passthrough,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -24,15 +24,16 @@ export const CheckboxGroup: FC<CheckboxGroupProps> = ({
   className,
   ...rest
 }) => {
-  const groupProps = stylex.props(styles.group, nested && styles.groupChildren);
-
   return (
     <div
       role="group"
       aria-label={label}
       {...passthrough(rest)}
-      {...groupProps}
-      className={cx(nested ? 'lnt-checkbox-group__children' : 'lnt-checkbox-group', groupProps.className, className)}
+      {...part(
+        cx(nested ? 'lnt-checkbox-group__children' : 'lnt-checkbox-group', className),
+        styles.group,
+        nested && styles.groupChildren,
+      )}
     >
       {children}
     </div>

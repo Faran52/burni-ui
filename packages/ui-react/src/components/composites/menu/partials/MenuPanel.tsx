@@ -2,6 +2,7 @@ import {
   cx,
   menuPanelPad as panelPad,
   menuStyles as styles,
+  part,
   surface,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
@@ -127,7 +128,13 @@ export const MenuBranch = ({
         tone={item.tone}
         disabled={item.disabled}
         className={api.open ? openClassName : undefined}
-        trailing={<Icon name="chevronRight" size={12} className={cx('lnt-menu__into', intoClassName)} />}
+        trailing={(
+          <Icon
+            name="chevronRight"
+            size={12}
+            className={cx('lnt-menu__into', intoClassName)}
+          />
+        )}
         rowProps={parent.getTriggerItemProps(api)}
       />
 
@@ -197,23 +204,19 @@ export const MenuPanel = ({
   exiting = false,
   className,
 }: MenuPanelProps): ReactNode => {
-  const panelProps = stylex.props(
-    surface.glass,
-    flat && surface.flat,
-    exiting ? surface.popGone : surface.pop,
-    exiting && surface.leaving,
-    styles.panel,
-  );
-  const groupLabelProps = stylex.props(styles.groupLabel);
-  const separatorProps = stylex.props(styles.separator, flat && styles.separatorFlat);
-
   return (
     <ul
       ref={ref}
       {...api.getContentProps()}
       hidden={!mounted}
-      {...panelProps}
-      className={cx('lnt-menu', panelProps.className, className)}
+      {...part(
+        cx('lnt-menu', className),
+        surface.glass,
+        flat && surface.flat,
+        exiting ? surface.popGone : surface.pop,
+        exiting && surface.leaving,
+        styles.panel,
+      )}
     >
       {toRows(items).map(({
         item,
@@ -226,12 +229,11 @@ export const MenuPanel = ({
               <>
                 {needsRule && (
                   <div
-                    {...separatorProps}
-                    className={cx('lnt-menu__separator', separatorProps.className)}
+                    {...part('lnt-menu__separator', styles.separator, flat && styles.separatorFlat)}
                     role="separator"
                   />
                 )}
-                <div {...groupLabelProps} className={cx('lnt-menu__label', groupLabelProps.className)}>
+                <div {...part('lnt-menu__label', styles.groupLabel)}>
                   {item.group}
                 </div>
               </>
@@ -255,7 +257,14 @@ export const MenuPanel = ({
                         })}
                   />
                 )
-              : <MenuBranch parent={api} parentService={service} item={item} flat={flat} />}
+              : (
+                  <MenuBranch
+                    parent={api}
+                    parentService={service}
+                    item={item}
+                    flat={flat}
+                  />
+                )}
           </li>
         );
       })}

@@ -1,12 +1,12 @@
 import {
   cx,
   morphThumb,
+  part,
   passthrough,
   reset,
   sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
 import {
@@ -85,13 +85,6 @@ export const Slider: FC<SliderProps> = ({
   });
 
   const api = slider.connect(service, normalizeProps);
-  const rowProps = stylex.props(styles.row);
-  const rootProps = stylex.props(draggingMarker, styles.root, disabled && styles.disabled);
-  const railProps = stylex.props(styles.rail);
-  const fillProps = stylex.props(styles.fill);
-  const thumbProps = stylex.props(reset.focusRing, styles.thumb, flat && styles.thumbFlat);
-  const valueProps = stylex.props(styles.value);
-  const labelProps = stylex.props(reset.srOnly);
 
   /*
    * The morph follows the machine, not the pointer.
@@ -108,28 +101,26 @@ export const Slider: FC<SliderProps> = ({
   }, [api.dragging]);
 
   return (
-    <div {...api.getRootProps()} {...rowProps} className={cx('lnt-slider-row', rowProps.className, className)}>
-      <span {...api.getLabelProps()} {...labelProps}>{label}</span>
+    <div {...api.getRootProps()} {...part(cx('lnt-slider-row', className), styles.row)}>
+      <span {...api.getLabelProps()} {...part('lnt-slider__label', reset.srOnly)}>{label}</span>
       <div
         ref={controlRef}
         data-dragging={api.dragging ? '' : undefined}
         {...passthrough(rest)}
         {...api.getControlProps()}
-        {...rootProps}
-        className={cx('lnt-slider', rootProps.className)}
+        {...part('lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}
       >
-        <div {...api.getTrackProps()} {...railProps} className={cx('lnt-slider__rail', railProps.className)} />
-        <div {...api.getRangeProps()} {...fillProps} className={cx('lnt-slider__fill', fillProps.className)} />
+        <div {...api.getTrackProps()} {...part('lnt-slider__rail', styles.rail)} />
+        <div {...api.getRangeProps()} {...part('lnt-slider__fill', styles.fill)} />
         <div
           {...api.getThumbProps({ index: 0 })}
-          {...thumbProps}
-          className={cx('lnt-slider__thumb', thumbProps.className)}
+          {...part('lnt-slider__thumb', reset.focusRing, styles.thumb, flat && styles.thumbFlat)}
         >
           <input {...api.getHiddenInputProps({ index: 0 })} />
         </div>
       </div>
       {formatValue !== undefined && (
-        <output {...api.getValueTextProps()} {...valueProps} className={cx('lnt-slider__value', valueProps.className)}>
+        <output {...api.getValueTextProps()} {...part('lnt-slider__value', styles.value)}>
           {formatValue(value)}
         </output>
       )}

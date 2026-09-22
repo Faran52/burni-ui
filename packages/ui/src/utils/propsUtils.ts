@@ -1,8 +1,16 @@
+import * as stylex from '@stylexjs/stylex';
+
 import type {
   PassthroughKey,
   PassthroughProps,
   PassthroughValue,
+  StyleArg,
 } from '@types';
+
+export interface PartProps {
+  readonly className: string;
+  readonly style?: Readonly<Record<string, string | number>> | undefined;
+}
 
 const allowed = (key: string): key is PassthroughKey => {
   return key.startsWith('data-') || key.startsWith('aria-');
@@ -11,6 +19,17 @@ const allowed = (key: string): key is PassthroughKey => {
 // One stylesheet with BEM-ish names has nothing to merge, so this replaces clsx and tailwind-merge.
 export const cx = (...parts: readonly (string | false | null | undefined)[]): string => {
   return parts.filter(Boolean).join(' ');
+};
+
+// Separating the two let one ship without the other, which is how Select once drew rows that no
+// rule matched. A consumer className goes through `cx` in the first argument.
+export const part = (name: string, ...styles: readonly StyleArg[]): PartProps => {
+  const props = stylex.props(...styles);
+
+  return {
+    ...props,
+    className: cx(name, props.className),
+  };
 };
 
 // A runtime filter as well as a type: a JavaScript consumer has no compiler, and a silently

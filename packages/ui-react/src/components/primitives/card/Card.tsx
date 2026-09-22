@@ -1,10 +1,10 @@
 import {
   cardStyles as styles,
   cx,
+  part,
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as stylex from '@stylexjs/stylex';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -36,23 +36,11 @@ export const Card: FC<CardProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
   const interactive = href !== undefined || onClick !== undefined;
-  const rootProps = stylex.props(
-    reset.bareButton,
-    reset.focusRing,
-    styles.root,
-    flat && styles.flat,
-    interactive && styles.interactive,
-    interactive && flat && styles.interactiveFlat,
-    disabled && styles.disabled,
-  );
-  const headProps = stylex.props(styles.head);
-  const titleProps = stylex.props(styles.title);
-
   const body = (
     <>
       {title !== undefined && (
-        <div {...headProps} className={cx('lnt-card__head', headProps.className)}>
-          <div {...titleProps} className={cx('lnt-card__title', titleProps.className)}>{title}</div>
+        <div {...part('lnt-card__head', styles.head)}>
+          <div {...part('lnt-card__title', styles.title)}>{title}</div>
           {action}
         </div>
       )}
@@ -62,8 +50,16 @@ export const Card: FC<CardProps> = ({
 
   const shared = {
     ...passthrough(rest),
-    ...rootProps,
-    'className': cx('lnt-card', rootProps.className, className),
+    ...part(
+      cx('lnt-card', className),
+      reset.bareButton,
+      reset.focusRing,
+      styles.root,
+      flat && styles.flat,
+      interactive && styles.interactive,
+      interactive && flat && styles.interactiveFlat,
+      disabled && styles.disabled,
+    ),
     'data-interactive': interactive ? '' : undefined,
     'aria-disabled': disabled || undefined,
   };
@@ -74,7 +70,15 @@ export const Card: FC<CardProps> = ({
   }
 
   if (onClick !== undefined && !disabled) {
-    return <button {...shared} type="button" onClick={onClick}>{body}</button>;
+    return (
+      <button
+        {...shared}
+        type="button"
+        onClick={onClick}
+      >
+        {body}
+      </button>
+    );
   }
 
   return <div {...shared}>{body}</div>;

@@ -223,7 +223,7 @@ export const fillBars = (list: HTMLElement): void => {
     return;
   }
 
-  const bars = list.querySelectorAll<HTMLElement>('.lnt-bar__fill');
+  const bars = list.querySelectorAll<HTMLElement>('[data-part="fill"]');
 
   bars.forEach((bar, index) => {
     const to = bar.style.transform;
@@ -342,8 +342,8 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
     return;
   }
 
-  const thumb = control.querySelector<HTMLElement>('.lnt-slider__thumb');
-  const bars = control.querySelectorAll<HTMLElement>('.lnt-slider__rail, .lnt-slider__fill');
+  const thumb = control.querySelector<HTMLElement>('[data-part="thumb"]');
+  const bars = control.querySelectorAll<HTMLElement>('[data-part="track"], [data-part="range"]');
   const spec = held ? GRAB : RELEASE;
 
   if (thumb !== null) {
