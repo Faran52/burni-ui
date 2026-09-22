@@ -1,11 +1,12 @@
+import { range } from 'es-toolkit';
+
 export type PageSlot = number | typeof GAP;
 
 export const GAP = 'gap';
 
+// Inclusive of both ends, which `range` is not.
 const run = (from: number, to: number): readonly number[] => {
-  return Array.from({ length: to - from + 1 }, (_, index) => {
-    return from + index;
-  });
+  return range(from, to + 1);
 };
 
 /**

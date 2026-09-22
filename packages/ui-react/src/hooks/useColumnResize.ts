@@ -1,14 +1,21 @@
-import { useRef, useState } from 'react';
+import { throttle } from 'es-toolkit';
+import { useState } from 'react';
 
 import type { PointerEvent } from 'react';
 
 export interface ColumnResize {
   readonly resizing: string | undefined;
   readonly start: (key: string, event: PointerEvent<HTMLElement>) => void;
+  readonly move: (event: PointerEvent<HTMLElement>) => void;
+  readonly end: () => void;
 }
 
 // Below this a column is a sliver with an ellipsis in it, which is worse than a scrollbar.
 const MIN_WIDTH_PX = 48;
+
+// One report per frame at 60Hz. A pointermove fires far more often than that, and every one of
+// them was a setState in the consumer.
+const REPORT_MS = 16;
 
 /**
  * Pointer-driven column resize.
@@ -17,58 +24,64 @@ const MIN_WIDTH_PX = 48;
  * shape sorting already has: the table reports the gesture, the caller owns the state. The handle
  * measures the header cell it sits in rather than tracking a delta from the pointer, because a
  * delta drifts the moment the table reflows mid-drag.
+ *
+ * Pointer capture rather than window listeners: capture retargets every later event to the handle,
+ * so the drag survives the pointer outrunning a 9px target without anything to unsubscribe. The
+ * listener form leaked all three handlers whenever the table unmounted mid-drag.
  */
 export const useColumnResize = (
   onResize: ((key: string, width: number) => void)
     | undefined,
 ): ColumnResize => {
-  const [resizing, setResizing] = useState<string | undefined>(undefined);
-  const fromRef = useRef({
-    x: 0,
-    width: 0,
+  const [drag, setDrag] = useState<{
+    key: string;
+    x: number;
+    width: number;
+  }
+  | undefined>(undefined);
+  const [report] = useState(() => {
+    return throttle((fn: () => void) => {
+      fn();
+    }, REPORT_MS);
   });
 
   const start = (key: string, event: PointerEvent<HTMLElement>): void => {
-    if (onResize === undefined) {
-      return;
-    }
+    const cell = event.currentTarget.closest('th');
 
-    const handle = event.currentTarget;
-    const cell = handle.closest('th');
-
-    if (cell === null) {
+    if (onResize === undefined || cell === null) {
       return;
     }
 
     event.preventDefault();
-    fromRef.current = {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    setDrag({
+      key,
       x: event.clientX,
       width: cell.getBoundingClientRect().width,
-    };
-    setResizing(key);
+    });
+  };
 
-    const move = (moved: globalThis.PointerEvent): void => {
-      const { x, width } = fromRef.current;
+  const move = (event: PointerEvent<HTMLElement>): void => {
+    if (drag === undefined || onResize === undefined) {
+      return;
+    }
 
-      onResize(key, Math.max(MIN_WIDTH_PX, width + (moved.clientX - x)));
-    };
+    const width = Math.max(MIN_WIDTH_PX, drag.width + (event.clientX - drag.x));
 
-    const stop = (): void => {
-      setResizing(undefined);
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', stop);
-      window.removeEventListener('pointercancel', stop);
-    };
+    report(() => {
+      onResize(drag.key, width);
+    });
+  };
 
-    // On the window rather than the handle: a 9px target loses the pointer the first time the
-    // drag outruns the repaint, and the column stops following the hand.
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', stop);
-    window.addEventListener('pointercancel', stop);
+  const end = (): void => {
+    report.cancel();
+    setDrag(undefined);
   };
 
   return {
-    resizing,
+    resizing: drag?.key,
     start,
+    move,
+    end,
   };
 };

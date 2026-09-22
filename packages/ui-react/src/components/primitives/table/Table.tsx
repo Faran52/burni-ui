@@ -102,6 +102,14 @@ export interface TableProps<Row> extends PassthroughProps {
 
 const NONE: ReadonlySet<string> = new Set();
 
+const RESIZE_LABEL = (): string => {
+  return 'Resize column';
+};
+
+const EXPAND_LABEL = (): string => {
+  return 'Show rows';
+};
+
 export const Table = <Row,>({
   columns,
   rows,
@@ -126,7 +134,7 @@ export const Table = <Row,>({
 }: TableProps<Row>): ReactNode => {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const previousRef = useRef<readonly string[]>([]);
+  const previousRef = useRef('');
 
   const nested = getChildren !== undefined;
   const flat = useMemo(() => {
@@ -138,10 +146,17 @@ export const Table = <Row,>({
     });
   }, [expanded, getChildren, rowKey, rows]);
 
-  const keys = flat.map((entry) => {
+  // Joined, so the effect below depends on the order itself rather than on an array whose
+  // identity is new every render and fired it every render.
+  const order = flat.map((entry) => {
     return entry.key;
-  });
-  const { resizing, start } = useColumnResize(onColumnResize);
+  }).join('\u0000');
+  const {
+    resizing,
+    start,
+    move,
+    end,
+  } = useColumnResize(onColumnResize);
 
   /*
    * A layout effect, not an effect. `useEffect` runs after the browser has painted, so the row is
@@ -152,20 +167,23 @@ export const Table = <Row,>({
   useLayoutEffect(() => {
     const before = previousRef.current;
 
-    previousRef.current = keys;
+    previousRef.current = order;
 
-    const reordered = before.length === keys.length
-      && before.every((key) => {
-        return keys.includes(key);
-      })
-      && before.some((key, index) => {
-        return key !== keys[index];
+    // The same rows in a different order. A set membership test, because comparing every key
+    // against every other one is quadratic in the row count.
+    const keys = order.split('\u0000');
+    const seen = new Set(before.split('\u0000'));
+    const reordered = before !== ''
+      && before !== order
+      && seen.size === keys.length
+      && keys.every((key) => {
+        return seen.has(key);
       });
 
     if (reordered && bodyRef.current !== null) {
       flipRows(bodyRef.current);
     }
-  }, [keys]);
+  }, [order]);
 
   useEffect(() => {
     if (scrollRef.current !== null) {
@@ -195,9 +213,9 @@ export const Table = <Row,>({
         resizable={onColumnResize !== undefined}
         resizing={resizing}
         onResizeStart={start}
-        resizeLabel={resizeLabel ?? (() => {
-          return 'Resize column';
-        })}
+        onResizeMove={move}
+        onResizeEnd={end}
+        resizeLabel={resizeLabel ?? RESIZE_LABEL}
         sticky={maxHeight !== undefined}
         busy={busy}
         busyLabel={busyLabel}
@@ -209,9 +227,7 @@ export const Table = <Row,>({
         rows={flat}
         expanded={expanded}
         onToggle={onExpandedChange}
-        expandLabel={expandLabel ?? (() => {
-          return 'Show rows';
-        })}
+        expandLabel={expandLabel ?? EXPAND_LABEL}
         nested={nested}
         loading={loading}
         empty={empty}

@@ -21,6 +21,8 @@ export interface TableHeadProps<Row> {
   readonly resizable: boolean;
   readonly resizing: string | undefined;
   readonly onResizeStart: (key: string, event: PointerEvent<HTMLElement>) => void;
+  readonly onResizeMove: (event: PointerEvent<HTMLElement>) => void;
+  readonly onResizeEnd: () => void;
   readonly resizeLabel: (column: Column<Row>) => string;
   readonly sticky: boolean;
   readonly busy: boolean;
@@ -85,6 +87,8 @@ const HeadCell = <Row,>({
   resizable,
   resizing,
   onResizeStart,
+  onResizeMove,
+  onResizeEnd,
   resizeLabel,
   sticky,
   busy,
@@ -130,6 +134,9 @@ const HeadCell = <Row,>({
           onPointerDown={(event) => {
             onResizeStart(column.key, event);
           }}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeEnd}
+          onPointerCancel={onResizeEnd}
           {...part(
             'lnt-table__resize',
             reset.bareButton,

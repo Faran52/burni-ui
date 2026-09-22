@@ -1,3 +1,4 @@
+import { invariant } from 'es-toolkit';
 import {
   createContext,
   use,
@@ -104,9 +105,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({ children, position = 'to
 export const useToast = (): ToastApi => {
   const api = use(ToastContext);
 
-  if (api === null) {
-    throw new Error('useToast must be called inside a <ToastProvider>.');
-  }
+  invariant(api !== null, 'useToast must be called inside a <ToastProvider>.');
 
   return api;
 };

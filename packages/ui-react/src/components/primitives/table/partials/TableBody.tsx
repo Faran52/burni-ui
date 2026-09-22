@@ -11,6 +11,7 @@ import {
   travel,
 } from '@linteljs/ui';
 import * as stylex from '@stylexjs/stylex';
+import { partition } from 'es-toolkit';
 import { useEffect, useRef } from 'react';
 
 import { Icon } from '@internal';
@@ -112,16 +113,18 @@ export const TableBody = <Row,>({
       return entry.parent !== undefined && seen.get(entry.key) !== entry.open;
     });
 
+    // Rewritten rather than added to, so a row that leaves the table leaves the map with it.
+    seen.clear();
+
     for (const entry of rows) {
       seen.set(entry.key, entry.open);
     }
 
-    const opening = changed.filter((entry) => {
+    const [opening, closing] = partition(changed, (entry) => {
       return entry.open;
     });
-    const closing = changed.filter((entry) => {
-      return !entry.open;
-    }).reverse();
+
+    closing.reverse();
 
     for (const [index, entry] of [...opening, ...closing].entries()) {
       const element = body.querySelector<HTMLTableRowElement>(`[data-key="${entry.key}"]`);

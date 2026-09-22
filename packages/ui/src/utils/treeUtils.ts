@@ -30,6 +30,9 @@ export const flattenRows = <Row>({
   expanded,
 }: Walk<Row>): readonly FlatRow<Row>[] => {
   const out: FlatRow<Row>[] = [];
+  // Keyed rather than scanned: `out.some` inside the walk made flattening quadratic in the row
+  // count, and a parent is always pushed before the child that asks about it.
+  const openByKey = new Map<string, boolean>();
 
   const walk = (level: readonly Row[], depth: number, parent: string | undefined): void => {
     for (const row of level) {
@@ -38,10 +41,10 @@ export const flattenRows = <Row>({
       const hasChildren = children !== undefined && children.length > 0;
       // A subtree only counts as open if every ancestor above it is, so collapsing a parent takes
       // its grandchildren with it without the caller having to prune the set.
-      const open = parent === undefined || (expanded.has(parent) && out.some((seen) => {
-        return seen.key === parent && seen.open;
-      }));
+      const open = parent === undefined
+        || (expanded.has(parent) && openByKey.get(parent) === true);
 
+      openByKey.set(key, open);
       out.push({
         row,
         key,

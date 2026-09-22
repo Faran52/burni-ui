@@ -7,6 +7,7 @@ import {
   toastOut,
   toastStyles as styles,
 } from '@linteljs/ui';
+import { last, partition } from 'es-toolkit';
 import {
   useCallback,
   useEffect,
@@ -77,11 +78,8 @@ export const ToastStack: FC<ToastStackProps> = ({
   position,
   onDismiss,
 }) => {
-  const errors = toasts.filter((toast) => {
+  const [errors, polite] = partition(toasts, (toast) => {
     return toast.tone === 'error';
-  });
-  const polite = toasts.filter((toast) => {
-    return toast.tone !== 'error';
   });
 
   const stackRef = useRef<HTMLDivElement>(null);
@@ -132,14 +130,14 @@ export const ToastStack: FC<ToastStackProps> = ({
         aria-live="polite"
         {...part('lnt-sr', reset.srOnly)}
       >
-        {announce(polite.at(-1))}
+        {announce(last(polite))}
       </div>
       <div
         role="alert"
         aria-live="assertive"
         {...part('lnt-sr', reset.srOnly)}
       >
-        {announce(errors.at(-1))}
+        {announce(last(errors))}
       </div>
     </>
   );

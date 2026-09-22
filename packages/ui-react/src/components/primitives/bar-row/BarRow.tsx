@@ -6,6 +6,7 @@ import {
   part,
   passthrough,
 } from '@linteljs/ui';
+import { maxBy } from 'es-toolkit';
 import { useEffect, useRef } from 'react';
 
 import type { PassthroughProps } from '@linteljs/ui';
@@ -44,9 +45,9 @@ export const BarRow = ({
   const trailing = rows.some((row) => {
     return row.trailing !== undefined;
   });
-  const ceiling = max ?? Math.max(...rows.map((row) => {
+  const ceiling = max ?? maxBy(rows, (row) => {
     return row.value;
-  }), 0);
+  })?.value ?? 0;
 
   useEffect(() => {
     if (ref.current !== null) {
