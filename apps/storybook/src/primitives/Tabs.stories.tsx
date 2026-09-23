@@ -134,18 +134,3 @@ export const IconOnly: Story = {
     ],
   },
 };
-
-export const WithoutPanels: Story = {
-  render: function Render(args) {
-    const [, updateArgs] = useArgs();
-
-    return (
-      <Tabs
-        {...args}
-        onChange={(value) => {
-          updateArgs({ value });
-        }}
-      />
-    );
-  },
-};

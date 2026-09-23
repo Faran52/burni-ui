@@ -3,11 +3,17 @@ import userEvent from '@testing-library/user-event';
 import {
   describe,
   expect,
+  expectTypeOf,
   it,
   vi,
 } from 'vitest';
 
+import { Material } from '@primitives/material/Material.tsx';
+
+import { TabsPanel } from './partials/TabsPanel.tsx';
 import { Tabs } from './Tabs.tsx';
+
+import type { TabsProps } from './Tabs.tsx';
 
 const items = [
   {
@@ -24,7 +30,30 @@ const items = [
   },
 ];
 
+const panels = items.map((item) => {
+  return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
+});
+
 describe('Tabs', () => {
+  it('asks for its panels, so the selected tab controls one that exists', () => {
+    expectTypeOf<TabsProps>().toExtend<Required<Pick<TabsProps, 'children'>>>();
+
+    render(
+      <Tabs
+        items={items}
+        value="all"
+        onChange={vi.fn()}
+        label="Scope"
+      >
+        {panels}
+      </Tabs>,
+    );
+
+    const controls = screen.getByRole('tab', { selected: true }).getAttribute('aria-controls');
+
+    expect(document.getElementById(controls ?? '')).not.toBeNull();
+  });
+
   it('names the strip, so two on one page are told apart', () => {
     render(
       <Tabs
@@ -32,7 +61,9 @@ describe('Tabs', () => {
         value="all"
         onChange={vi.fn()}
         label="Scope"
-      />,
+      >
+        {panels}
+      </Tabs>,
     );
 
     expect(screen.getByRole('tablist', { name: 'Scope' })).not.toBeNull();
@@ -48,7 +79,9 @@ describe('Tabs', () => {
         value="all"
         onChange={onChange}
         label="Scope"
-      />,
+      >
+        {panels}
+      </Tabs>,
     );
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
@@ -67,7 +100,9 @@ describe('Tabs', () => {
         onChange={onChange}
         label="Scope"
         activationMode="manual"
-      />,
+      >
+        {panels}
+      </Tabs>,
     );
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
@@ -77,5 +112,27 @@ describe('Tabs', () => {
     await user.keyboard('{Enter}');
 
     expect(onChange).toHaveBeenCalledWith('mine');
+  });
+
+  it('draws its marker as ink on paper in the flat tier', () => {
+    const strip = (
+      <Tabs
+        items={items}
+        value="all"
+        onChange={vi.fn()}
+        label="Scope"
+      >
+        {panels}
+      </Tabs>
+    );
+    const marker = (): string | undefined => {
+      return document.querySelector('[data-part="indicator"]')?.className;
+    };
+    const { rerender } = render(strip);
+    const chrome = marker();
+
+    rerender(<Material tier="flat">{strip}</Material>);
+
+    expect(marker()).not.toBe(chrome);
   });
 });

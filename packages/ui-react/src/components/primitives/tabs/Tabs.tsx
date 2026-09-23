@@ -42,8 +42,8 @@ export interface TabsProps extends PassthroughProps {
   readonly orientation?: 'horizontal' | 'vertical' | undefined;
   // Arrow keys move focus and selection together. Manual waits for Enter or Space.
   readonly activationMode?: 'automatic' | 'manual' | undefined;
-  // The panels, as `TabsPanel` children.
-  readonly children?: ReactNode | undefined;
+  // The panels, as `TabsPanel` children. Selection without panels is a SegmentedControl.
+  readonly children: ReactNode;
   readonly className?: string | undefined;
 }
 
