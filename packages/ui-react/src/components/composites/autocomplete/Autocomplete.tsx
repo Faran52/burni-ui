@@ -13,8 +13,8 @@ import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
   useEffect,
+  useEffectEvent,
   useId,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -159,7 +159,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     invalid: described.invalid,
     allowCustomValue: allowCustom,
     value: selected,
-    name,
     required,
     onValueChange: (details) => {
       onValueChange(details.value[0] ?? null);
@@ -179,28 +178,21 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   } = usePresence(api.open);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const clearValueRef = useRef(api.clearValue);
-
-  useLayoutEffect(() => {
-    clearValueRef.current = api.clearValue;
+  const clear = useEffectEvent(() => {
+    api.clearValue();
   });
 
+  // Zag 1.44's combobox has no trackFormControl, unlike select: a form reset never reaches it.
   useEffect(() => {
     const form = inputRef.current?.form;
-
-    if (form === null || form === undefined) {
-      return;
-    }
-
-    // Zag 1.44's combobox has no trackFormControl, unlike select: a native reset never reaches it.
     const onReset = (): void => {
-      clearValueRef.current();
+      clear();
     };
 
-    form.addEventListener('reset', onReset);
+    form?.addEventListener('reset', onReset);
 
     return () => {
-      form.removeEventListener('reset', onReset);
+      form?.removeEventListener('reset', onReset);
     };
   }, []);
 
@@ -232,6 +224,14 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           {...described.getDescribedProps()}
           {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
         />
+        {/* Zag's own input would post the label; the form gets the value. */}
+        {value !== null && (
+          <input
+            type="hidden"
+            name={name}
+            value={value}
+          />
+        )}
         {loading
           ? <Spinner size="sm" />
           : (

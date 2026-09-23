@@ -1,6 +1,5 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { useState } from 'react';
 import {
   describe,
   expect,
@@ -10,7 +9,7 @@ import {
 
 import { Select } from './Select.tsx';
 
-import type { FC } from 'react';
+import type { ReactElement } from 'react';
 
 const options = [
   {
@@ -22,25 +21,6 @@ const options = [
     label: 'Codex',
   },
 ];
-
-const Owner: FC<{ readonly onValueChange: (value: string | null) => void }> = ({ onValueChange }) => {
-  const [value, setValue] = useState<string | null>(null);
-
-  return (
-    <form data-testid="form">
-      <Select
-        options={options}
-        value={value}
-        onValueChange={(next) => {
-          setValue(next);
-          onValueChange(next);
-        }}
-        label="Agent"
-        name="agent"
-      />
-    </form>
-  );
-};
 
 describe('Select', () => {
   it('is named and says it is closed before anything opens it', () => {
@@ -107,8 +87,8 @@ describe('Select', () => {
   });
 
   it('posts the chosen value under its name', () => {
-    render(
-      <form data-testid="form">
+    const { container } = render(
+      <form>
         <Select
           options={options}
           value="cc"
@@ -119,22 +99,30 @@ describe('Select', () => {
       </form>,
     );
 
-    const form = screen.getByTestId<HTMLFormElement>('form');
-
-    expect(new FormData(form).get('agent')).toBe('cc');
+    expect(new FormData(container.querySelector('form') ?? undefined).getAll('agent')).toEqual(['cc']);
   });
 
-  it('reports the value moving back to null when the form it lives in resets', async () => {
-    const user = userEvent.setup();
+  it('reports null when the form it sits in resets', async () => {
     const onValueChange = vi.fn();
+    const field = (value: string | null): ReactElement => {
+      return (
+        <form>
+          <Select
+            options={options}
+            value={value}
+            onValueChange={onValueChange}
+            label="Agent"
+            name="agent"
+          />
+        </form>
+      );
+    };
+    const { container, rerender } = render(field(null));
 
-    render(<Owner onValueChange={onValueChange} />);
-    await user.click(screen.getByRole('combobox', { name: 'Agent' }));
-    await user.keyboard('{ArrowDown}{Enter}');
-    onValueChange.mockClear();
-
-    const form = screen.getByTestId<HTMLFormElement>('form');
-    form.reset();
+    rerender(field('cc'));
+    // Zag starts the machine, and its form listener, a microtask after mount.
+    await Promise.resolve();
+    container.querySelector('form')?.reset();
 
     expect(onValueChange).toHaveBeenCalledWith(null);
   });

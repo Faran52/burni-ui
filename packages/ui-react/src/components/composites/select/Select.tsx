@@ -136,14 +136,7 @@ export const Select: FC<SelectProps> = ({
         {label}
       </span>
       <select {...api.getHiddenSelectProps()}>
-        <option value="" />
-        {options.map((option) => {
-          return (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          );
-        })}
+        {chosen !== undefined && <option value={chosen.value}>{chosen.label}</option>}
       </select>
       <button
         {...described.getDescribedProps()}
