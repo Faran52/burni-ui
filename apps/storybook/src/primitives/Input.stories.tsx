@@ -2,6 +2,7 @@ import { Input, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
 import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -43,7 +44,7 @@ const meta = {
       control: 'boolean',
       description: 'Mono, for a value out of a file rather than prose.',
     },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

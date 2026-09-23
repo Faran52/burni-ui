@@ -6,6 +6,8 @@ import {
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -23,6 +25,13 @@ const meta = {
     size: 'md',
     disabled: false,
     onValueChange: fn(),
+    allowOverflow: false,
+    addOnPaste: false,
+    allowDuplicates: false,
+    editable: true,
+    autoFocus: false,
+    required: false,
+    readOnly: false,
   },
 
   argTypes: {
@@ -72,7 +81,7 @@ const meta = {
     form: { control: 'text' },
     required: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

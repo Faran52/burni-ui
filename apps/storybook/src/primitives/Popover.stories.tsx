@@ -28,6 +28,10 @@ const meta = {
     variant: 'subtle',
     size: 'md',
     onOpenChange: fn(),
+    autoFocus: true,
+    restoreFocus: true,
+    closeOnInteractOutside: true,
+    closeOnEscape: true,
   },
 
   argTypes: {
@@ -58,7 +62,7 @@ const meta = {
       description: 'Blocks the page behind it, traps focus, and hides the rest from a reader.',
     },
     open: {
-      control: 'boolean',
+      control: false,
       description: 'Controlled. Leave it off and the machine owns the state.',
     },
     defaultOpen: { table: { disable: true } },
@@ -106,6 +110,7 @@ export const Playground: Story = {};
 
 export const Open: Story = {
   args: { open: true },
+  argTypes: { open: { control: 'boolean' } },
 };
 
 export const Modal: Story = {

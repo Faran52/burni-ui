@@ -6,6 +6,8 @@ import {
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -25,6 +27,12 @@ const meta = {
     mask: false,
     disabled: false,
     onValueChange: fn(),
+    autoFocus: false,
+    autoSubmit: false,
+    blurOnComplete: false,
+    selectOnFocus: false,
+    required: false,
+    readOnly: false,
   },
 
   argTypes: {
@@ -65,7 +73,7 @@ const meta = {
     form: { control: 'text' },
     required: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

@@ -6,6 +6,8 @@ import {
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -22,6 +24,10 @@ const meta = {
     size: 'md',
     disabled: false,
     onInput: fn(),
+    defaultVisible: false,
+    ignorePasswordManagers: false,
+    required: false,
+    readOnly: false,
   },
 
   argTypes: {
@@ -37,7 +43,7 @@ const meta = {
       options: ['sm', 'md'],
     },
     visible: {
-      control: 'boolean',
+      control: false,
       description: 'Controlled reveal, for a form that wants one eye for several fields.',
     },
     defaultVisible: { control: 'boolean' },
@@ -58,7 +64,7 @@ const meta = {
     required: { control: 'boolean' },
     readOnly: { control: 'boolean' },
     maxLength: { control: 'number' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

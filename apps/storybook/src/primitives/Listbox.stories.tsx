@@ -51,6 +51,8 @@ const meta = {
     orientation: 'vertical',
     maxHeight: '17rem',
     onValueChange: fn(),
+    disallowSelectAll: false,
+    selectOnHighlight: false,
   },
 
   argTypes: {

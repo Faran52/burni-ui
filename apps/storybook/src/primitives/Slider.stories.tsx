@@ -6,6 +6,8 @@ import {
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { SliderProps } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
@@ -47,7 +49,7 @@ const meta = {
     max: { control: { type: 'number' } },
     step: { control: { type: 'number' } },
     disabled: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     name: {
       control: 'text',
       description: 'Names the machine hidden input, so the value reaches a form submission.',

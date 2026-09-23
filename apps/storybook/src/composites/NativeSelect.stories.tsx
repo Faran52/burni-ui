@@ -2,7 +2,7 @@ import { NativeSelect } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { AGENTS } from '../constants.ts';
+import { AGENTS, INVALID_CONTROL } from '../constants.ts';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -36,7 +36,7 @@ const meta = {
       options: ['sm', 'md'],
     },
     disabled: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     hint: { control: 'text' },
     error: {
       control: 'text',

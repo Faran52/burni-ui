@@ -2,6 +2,7 @@ import { IconButton } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { unsetOrBoolean } from '../constants.ts';
 import { Mark } from '../partials/Mark.tsx';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -47,7 +48,7 @@ const meta = {
       description: 'Colours a ghost without promoting it to the filled destructive variant.',
     },
     pressed: {
-      control: 'boolean',
+      ...unsetOrBoolean('not a toggle'),
       description: 'A toggle. Omitted, the control is an action and announces no state.',
     },
     busy: { control: 'boolean' },

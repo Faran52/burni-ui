@@ -40,7 +40,7 @@ const meta = {
       description: 'Uncontrolled. Does not animate on first paint.',
     },
     open: {
-      control: 'boolean',
+      control: false,
       description: 'Controlled. Pass onOpenChange with it.',
     },
     children: { table: { disable: true } },
@@ -62,6 +62,7 @@ export const OpenByDefault: Story = {
 
 export const Controlled: Story = {
   args: { open: true },
+  argTypes: { open: { control: 'boolean' } },
   render: function Render(args) {
     const [, updateArgs] = useArgs();
 

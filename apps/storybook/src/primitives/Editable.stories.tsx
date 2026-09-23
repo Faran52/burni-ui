@@ -2,6 +2,8 @@ import { Editable } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -21,6 +23,9 @@ const meta = {
     autoResize: true,
     disabled: false,
     onValueChange: fn(),
+    defaultEdit: false,
+    required: false,
+    readOnly: false,
   },
 
   argTypes: {
@@ -50,7 +55,7 @@ const meta = {
       description: 'Grows the box to the text, so the preview and the input share a width.',
     },
     edit: {
-      control: 'boolean',
+      control: false,
       description: 'Controlled edit mode.',
     },
     defaultEdit: { control: 'boolean' },
@@ -62,7 +67,7 @@ const meta = {
     required: { control: 'boolean' },
     readOnly: { control: 'boolean' },
     maxLength: { control: 'number' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

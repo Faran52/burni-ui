@@ -2,6 +2,8 @@ import { NumberInput, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL, unsetOrBoolean } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -21,6 +23,12 @@ const meta = {
     step: 1,
     disabled: false,
     onValueChange: fn(),
+    allowMouseWheel: false,
+    allowOverflow: false,
+    focusInputOnChange: true,
+    spinOnPress: true,
+    required: false,
+    readOnly: false,
   },
 
   argTypes: {
@@ -51,7 +59,7 @@ const meta = {
       control: 'boolean',
       description: 'Lets typing exceed the range, which the triggers never do.',
     },
-    clampValueOnBlur: { control: 'boolean' },
+    clampValueOnBlur: unsetOrBoolean('from allowOverflow'),
     focusInputOnChange: { control: 'boolean' },
     inputMode: {
       control: 'inline-radio',
@@ -74,7 +82,7 @@ const meta = {
     form: { control: 'text' },
     required: { control: 'boolean' },
     readOnly: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     disabled: { control: 'boolean' },
     hint: {
       control: 'text',

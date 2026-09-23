@@ -1,4 +1,5 @@
 import type { ListOption } from '@linteljs/ui-react';
+import type { ArgTypes } from '@storybook/react-vite';
 
 export const AGENT_NAMES = ['Claude Code', 'Codex', 'Cursor', 'Zed', 'Aider', 'Continue'];
 
@@ -52,3 +53,16 @@ export const MANY_OPTIONS: readonly ListOption[] = Array.from({ length: 5000 }, 
     group: name,
   };
 });
+
+// For a prop whose unset value is a third state, which a boolean switch cannot show.
+export const unsetOrBoolean = (unset: string): ArgTypes[string] => {
+  return {
+    control: {
+      type: 'inline-radio',
+      labels: { undefined: unset },
+    },
+    options: [undefined, true, false],
+  };
+};
+
+export const INVALID_CONTROL = unsetOrBoolean('from error');

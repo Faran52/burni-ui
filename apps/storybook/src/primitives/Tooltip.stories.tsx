@@ -1,4 +1,5 @@
 import { Tooltip } from '@linteljs/ui-react';
+import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -23,6 +24,10 @@ const meta = {
     trigger: 'Delete run',
     variant: 'subtle',
     size: 'md',
+    closeOnClick: true,
+    closeOnEscape: true,
+    closeOnPointerDown: true,
+    closeOnScroll: true,
   },
 
   argTypes: {
@@ -46,7 +51,7 @@ const meta = {
     },
     disabled: { control: 'boolean' },
     open: {
-      control: 'boolean',
+      control: false,
       description: 'Controlled. Leave it off and the machine owns the state.',
     },
     defaultOpen: { table: { disable: true } },
@@ -88,6 +93,21 @@ export const Playground: Story = {};
 
 export const Open: Story = {
   args: { open: true },
+  argTypes: { open: { control: 'boolean' } },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <div className="row">
+        <Tooltip
+          {...args}
+          onOpenChange={(open) => {
+            updateArgs({ open });
+          }}
+        />
+      </div>
+    );
+  },
 };
 
 export const Immediate: Story = {

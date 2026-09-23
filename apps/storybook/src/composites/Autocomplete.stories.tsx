@@ -3,7 +3,11 @@ import { useRef, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { AGENTS, MANY_OPTIONS } from '../constants.ts';
+import {
+  AGENTS,
+  INVALID_CONTROL,
+  MANY_OPTIONS,
+} from '../constants.ts';
 
 import type { AutocompleteProps, ListOption } from '@linteljs/ui-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -80,7 +84,7 @@ const meta = {
       options: ['sm', 'md'],
     },
     disabled: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     allowCustom: {
       control: 'boolean',
       description: 'Offers what was typed as a row rather than as a hint.',

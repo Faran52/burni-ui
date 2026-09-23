@@ -2,6 +2,8 @@ import { Checkbox, Stack } from '@linteljs/ui-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -36,7 +38,7 @@ const meta = {
       options: ['sm', 'md'],
     },
     disabled: { control: 'boolean' },
-    invalid: { control: 'boolean' },
+    invalid: INVALID_CONTROL,
     error: {
       control: 'text',
       description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
