@@ -33,7 +33,7 @@ const meta = {
       control: 'boolean',
       description: 'A disabled link is a span: not greyed and still focusable.',
     },
-    onClick: { action: 'click' },
+    onClick: { table: { disable: true } },
     action: { table: { disable: true } },
     children: { table: { disable: true } },
   },
