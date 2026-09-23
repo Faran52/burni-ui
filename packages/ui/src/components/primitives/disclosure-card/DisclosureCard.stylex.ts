@@ -93,13 +93,6 @@ export const styles = stylex.create({
   metaHorizontal: {
     writingMode: 'vertical-rl',
   },
-  panel: {
-    display: {
-      'default': 'block',
-      ':is([hidden])': 'none',
-    },
-    overflow: 'hidden',
-  },
   body: {
     paddingTop: '10px',
     paddingRight: '12px',

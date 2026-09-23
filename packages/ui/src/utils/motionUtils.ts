@@ -1,5 +1,4 @@
 import {
-  collapse as COLLAPSE,
   fill as FILL,
   grab as GRAB,
   release as RELEASE,
@@ -7,12 +6,10 @@ import {
   stagger as STAGGER,
   state as STATE,
 } from '@linteljs/tokens';
-import { animate, frame } from 'motion';
+import { animate } from 'motion';
 
 import type { MotionSpec } from '@linteljs/tokens';
-import type { Axis } from '@types';
 
-type Dimension = 'width' | 'height';
 type Running = ReturnType<typeof animate>;
 
 export interface Travel {
@@ -28,9 +25,6 @@ export interface Travel {
 }
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
-
-// Motion ignores restDelta alongside visualDuration, so the tail is cut by hand.
-const REST_THRESHOLD_PX = 0.5;
 
 const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
 
@@ -48,114 +42,12 @@ const LENS_HELD = {
 const BAR_REST = { height: '6px' };
 const BAR_HELD = { height: '7px' };
 
-// Keyed per element so a second press takes the first animation over rather than racing it.
-const running = new WeakMap<HTMLElement, Running>();
 const positions = new WeakMap<HTMLElement, Map<Element, number>>();
 
 export const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
     && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-};
-
-const finish = (panel: HTMLElement, open: boolean, dim: Dimension): void => {
-  panel.style[dim] = open ? 'auto' : '';
-  panel.style.overflow = '';
-  panel.style.opacity = '';
-  panel.hidden = !open;
-};
-
-// After Motion's render step: `stop` writes the cut-off value inline, on a scheduled frame, so a
-// synchronous clear loses to it.
-const settle = (panel: HTMLElement, anim: Running, open: boolean, dim: Dimension): void => {
-  if (running.get(panel) !== anim) {
-    return;
-  }
-
-  frame.postRender(() => {
-    if (running.get(panel) !== anim) {
-      return;
-    }
-
-    running.delete(panel);
-    finish(panel, open, dim);
-  });
-};
-
-const watchForRest = (panel: HTMLElement, anim: Running, dim: Dimension): void => {
-  const tick = (): void => {
-    if (running.get(panel) !== anim) {
-      return;
-    }
-
-    if (panel.getBoundingClientRect()[dim] <= REST_THRESHOLD_PX) {
-      anim.stop();
-      settle(panel, anim, false, dim);
-
-      return;
-    }
-
-    requestAnimationFrame(tick);
-  };
-
-  requestAnimationFrame(tick);
-};
-
-const settleWhenDone = async (
-  panel: HTMLElement,
-  anim: Running,
-  open: boolean,
-  dim: Dimension,
-): Promise<void> => {
-  try {
-    await anim.finished;
-  }
-  catch {
-    return; // stopped, and the winner settles it
-  }
-
-  settle(panel, anim, open, dim);
-};
-
-// Height cannot animate to auto, and left at a fixed one the panel clips when its content grows.
-export const collapse = (panel: HTMLElement, open: boolean, axis: Axis = 'block'): void => {
-  const interrupted = running.get(panel);
-
-  interrupted?.stop();
-
-  const dim: Dimension = axis === 'inline' ? 'width' : 'height';
-  // Not measured: the markup carries the resting state, so by the time an effect runs the panel
-  // already reports the height it is supposed to arrive at.
-  const from = open && interrupted === undefined
-    ? 0
-    : panel.getBoundingClientRect()[dim];
-
-  panel.hidden = false;
-  panel.style.overflow = 'hidden';
-  panel.style[dim] = 'auto';
-
-  const to = open ? panel.getBoundingClientRect()[dim] : 0;
-
-  panel.style[dim] = `${String(from)}px`;
-
-  if (prefersReducedMotion()) {
-    finish(panel, open, dim);
-
-    return;
-  }
-
-  const anim = animate(panel, {
-    [dim]: `${String(to)}px`,
-    opacity: open ? 1 : 0,
-  }, COLLAPSE);
-
-  running.set(panel, anim);
-
-  if (!open) {
-    watchForRest(panel, anim, dim);
-  }
-
-  void settleWhenDone(panel, anim, open, dim);
 };
 
 // `offsetTop`, not a rect: a rect includes transforms, so mid-flight it records the paint.

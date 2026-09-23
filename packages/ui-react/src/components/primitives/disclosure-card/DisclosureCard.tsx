@@ -1,5 +1,5 @@
 import {
-  collapse,
+  collapsibleContent,
   contentSurface,
   cx,
   dataAttr,
@@ -8,19 +8,12 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as collapsible from '@zag-js/collapsible';
-import { normalizeProps, useMachine } from '@zag-js/react';
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-} from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { Icon } from '@internal';
+import { Collapsible, Icon } from '@internal';
 
 import type {
   PassthroughProps,
@@ -95,94 +88,77 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
   className,
   ...rest
 }) => {
-  const id = useId();
   const flat = useMaterialTier() === 'flat';
-  const panelRef = useRef<HTMLDivElement>(null);
-  const mountedRef = useRef(false);
   const horizontal = orientation === 'horizontal';
-  const axis = horizontal ? 'inline' : 'block';
-
-  const service = useMachine(collapsible.machine, {
-    id,
-    open,
-    defaultOpen,
-    onOpenChange: (details) => {
-      onOpenChange?.(details.open);
-    },
-  });
-  const api = collapsible.connect(service, normalizeProps);
-
-  // The spring stays ours: the machine's exit tracker ends on the frame it starts when the content
-  // carries no CSS animation, so `api.open` is what a JS collapse follows.
-  useLayoutEffect(() => {
-    if (panelRef.current === null) {
-      return;
-    }
-
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-
-      return;
-    }
-
-    collapse(panelRef.current, api.open, axis);
-  }, [axis, api.open]);
 
   return (
-    <div
-      {...machinePart(
-        api.getRootProps(),
-        cx('lnt-dcard', className),
-        contentSurface.base,
-        flat && contentSurface.flat,
-        CARD_TONE[tone],
-        styles.card,
-        horizontal && styles.cardHorizontal,
-      )}
-      data-tone={tone === 'neutral' ? undefined : tone}
-      data-orientation={horizontal ? 'horizontal' : undefined}
-      data-open={dataAttr(api.open)}
-      {...passthrough(rest)}
+    <Collapsible
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(details) => {
+        onOpenChange?.(details.open);
+      }}
     >
-      <button
-        {...machinePart(
-          api.getTriggerProps(),
-          'lnt-dcard__trigger',
-          reset.bareButton,
-          reset.focusRing,
-          styles.trigger,
-          horizontal && styles.triggerHorizontal,
-        )}
-      >
-        {icon !== undefined && (
-          <span {...part('lnt-dcard__icon', styles.icon, ICON_TONE[tone])}>
-            {icon}
-          </span>
-        )}
-        <span {...part('lnt-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
-          {summary}
-        </span>
-        {meta !== undefined && (
-          <span {...part('lnt-dcard__meta', styles.meta, horizontal && styles.metaHorizontal)}>{meta}</span>
-        )}
-        <span
-          {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
-          aria-hidden="true"
-        >
-          <Icon name="chevronDown" size={11} />
-        </span>
-      </button>
-      <div
-        {...machinePart(api.getContentProps(), 'lnt-dcard__panel', styles.panel)}
-        ref={panelRef}
-        // The resting state lives in the markup, not in an effect, so the card is correct with
-        // nothing mounted.
-        hidden={!api.open}
-      >
-        <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
-          {children}
-        </div>
-      </div>
-    </div>
+      {(api) => {
+        return (
+          <div
+            {...machinePart(
+              api.getRootProps(),
+              cx('lnt-dcard', className),
+              contentSurface.base,
+              flat && contentSurface.flat,
+              CARD_TONE[tone],
+              styles.card,
+              horizontal && styles.cardHorizontal,
+            )}
+            data-tone={tone === 'neutral' ? undefined : tone}
+            data-orientation={horizontal ? 'horizontal' : undefined}
+            data-open={dataAttr(api.open)}
+            {...passthrough(rest)}
+          >
+            <button
+              {...machinePart(
+                api.getTriggerProps(),
+                'lnt-dcard__trigger',
+                reset.bareButton,
+                reset.focusRing,
+                styles.trigger,
+                horizontal && styles.triggerHorizontal,
+              )}
+            >
+              {icon !== undefined && (
+                <span {...part('lnt-dcard__icon', styles.icon, ICON_TONE[tone])}>
+                  {icon}
+                </span>
+              )}
+              <span {...part('lnt-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
+                {summary}
+              </span>
+              {meta !== undefined && (
+                <span {...part('lnt-dcard__meta', styles.meta, horizontal && styles.metaHorizontal)}>{meta}</span>
+              )}
+              <span
+                {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
+                aria-hidden="true"
+              >
+                <Icon name="chevronDown" size={11} />
+              </span>
+            </button>
+            <div
+              {...machinePart(
+                api.getContentProps(),
+                'lnt-dcard__panel',
+                collapsibleContent.block,
+                horizontal && collapsibleContent.inline,
+              )}
+            >
+              <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
+                {children}
+              </div>
+            </div>
+          </div>
+        );
+      }}
+    </Collapsible>
   );
 };

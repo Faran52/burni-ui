@@ -11,7 +11,6 @@ export {
 } from './components/internal/icons/iconRegistry.ts';
 
 export {
-  collapse,
   fillBars,
   flipRows,
   morphThumb,

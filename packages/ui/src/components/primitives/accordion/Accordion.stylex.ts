@@ -78,14 +78,6 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
     rotate: '180deg',
   },
-  // `hidden` is toggled imperatively by the collapse effect, so the rule reads the attribute.
-  panel: {
-    overflow: 'hidden',
-    display: {
-      'default': 'block',
-      ':is([hidden])': 'none',
-    },
-  },
   body: {
     paddingTop: 0,
     paddingRight: '4px',

@@ -1,5 +1,5 @@
 import {
-  collapse,
+  collapsibleContent,
   cx,
   dataAttr,
   disclosureStyles as styles,
@@ -7,17 +7,10 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
-import * as collapsible from '@zag-js/collapsible';
-import { normalizeProps, useMachine } from '@zag-js/react';
-import {
-  useId,
-  useLayoutEffect,
-  useRef,
-} from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
+import { Collapsible, Icon } from '@internal';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';
@@ -49,81 +42,61 @@ export const Disclosure: FC<DisclosureProps> = ({
   className,
   ...rest
 }) => {
-  const id = useId();
-  const panelRef = useRef<HTMLDivElement>(null);
-  const mountedRef = useRef(false);
-
-  const service = useMachine(collapsible.machine, {
-    id,
-    open,
-    defaultOpen,
-    onOpenChange: (details) => {
-      onOpenChange?.(details.open);
-    },
-  });
-  const api = collapsible.connect(service, normalizeProps);
-
-  useLayoutEffect(() => {
-    if (panelRef.current === null) {
-      return;
-    }
-
-    // An animation on mount says something happened when nothing did.
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-
-      return;
-    }
-
-    collapse(panelRef.current, api.open);
-  }, [api.open]);
-
   return (
-    <div
-      {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root)}
-      data-open={dataAttr(api.open)}
-      {...passthrough(rest)}
+    <Collapsible
+      open={open}
+      defaultOpen={defaultOpen}
+      onOpenChange={(details) => {
+        onOpenChange?.(details.open);
+      }}
     >
-      <button
-        {...machinePart(
-          api.getTriggerProps(),
-          'lnt-disclosure__trigger',
-          reset.bareButton,
-          reset.focusRing,
-          styles.trigger,
-        )}
-      >
-        {summary}
-        {meta !== undefined && (
-          <span {...part('lnt-disclosure__meta', styles.meta)}>
-            {meta}
-          </span>
-        )}
-        <span
-          {...machinePart(
-            api.getIndicatorProps(),
-            'lnt-disclosure__mark',
-            styles.mark,
-            meta === undefined && styles.markPushed,
-            api.open && styles.markOpen,
-            markStatic && styles.markStaticOverride,
-          )}
-          data-static={dataAttr(markStatic)}
-          aria-hidden="true"
-        >
-          {mark ?? <Icon name="chevronDown" size={12} />}
-        </span>
-      </button>
-      <div
-        {...machinePart(api.getContentProps(), 'lnt-disclosure__panel', styles.panel)}
-        ref={panelRef}
-        // In the markup, not an effect: an open disclosure used to render closed until something ran.
-        hidden={!api.open}
-      >
-        <div {...part('lnt-disclosure__body', styles.body)}>
-          {children}
-        </div>
-      </div>
-    </div>
+      {(api) => {
+        return (
+          <div
+            {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root)}
+            data-open={dataAttr(api.open)}
+            {...passthrough(rest)}
+          >
+            <button
+              {...machinePart(
+                api.getTriggerProps(),
+                'lnt-disclosure__trigger',
+                reset.bareButton,
+                reset.focusRing,
+                styles.trigger,
+              )}
+            >
+              {summary}
+              {meta !== undefined && (
+                <span {...part('lnt-disclosure__meta', styles.meta)}>
+                  {meta}
+                </span>
+              )}
+              <span
+                {...machinePart(
+                  api.getIndicatorProps(),
+                  'lnt-disclosure__mark',
+                  styles.mark,
+                  meta === undefined && styles.markPushed,
+                  api.open && styles.markOpen,
+                  markStatic && styles.markStaticOverride,
+                )}
+                data-static={dataAttr(markStatic)}
+                aria-hidden="true"
+              >
+                {mark ?? <Icon name="chevronDown" size={12} />}
+              </span>
+            </button>
+            <div
+              {...machinePart(api.getContentProps(), 'lnt-disclosure__panel', collapsibleContent.block)}
+            >
+              <div {...part('lnt-disclosure__body', styles.body)}>
+                {children}
+              </div>
+            </div>
+          </div>
+        );
+      }}
+    </Collapsible>
   );
 };

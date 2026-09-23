@@ -136,4 +136,7 @@ export const motionCss = {
   'motion-rise-ease': 'cubic-bezier(.22,1.12,.3,1)',
   'motion-leave': `${String(leave.duration * 1000)}ms`,
   'motion-leave-ease': 'cubic-bezier(.4,0,1,1)',
+  // `collapse` in CSS, because Zag's collapsible only ends an exit on `animationend`.
+  'motion-collapse': `${String(collapse.visualDuration * 1000)}ms`,
+  'motion-collapse-ease': 'cubic-bezier(.22,1,.36,1)',
 } as const;

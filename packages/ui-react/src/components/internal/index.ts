@@ -6,6 +6,12 @@ export {
 } from './icons/Icon.tsx';
 
 export {
+  type CollapsibleApi,
+  type CollapsibleProps,
+  Collapsible,
+} from './collapsible/Collapsible.tsx';
+
+export {
   type CodeTokensProps,
   CodeTokens,
 } from './code-tokens/CodeTokens.tsx';

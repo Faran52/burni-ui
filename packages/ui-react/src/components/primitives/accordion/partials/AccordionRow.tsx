@@ -1,19 +1,22 @@
 import {
   accordionStyles as styles,
-  collapse,
+  collapsibleContent,
   part,
   reset,
 } from '@linteljs/ui';
-import { useLayoutEffect, useRef } from 'react';
+import { mergeProps } from '@zag-js/react';
+import { omit } from 'es-toolkit';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { Icon } from '@internal';
+import { Collapsible, Icon } from '@internal';
 
 import type { AccordionItem } from '@primitives/accordion/Accordion.tsx';
 import type * as accordion from '@zag-js/accordion';
 import type { PropTypes } from '@zag-js/react';
 import type { FC, ReactNode } from 'react';
+
+type MachineProps = NonNullable<Parameters<typeof mergeProps>[0]>;
 
 export interface AccordionRowProps {
   readonly api: accordion.Api<PropTypes>;
@@ -26,28 +29,15 @@ export const AccordionRow: FC<AccordionRowProps> = ({
   item,
   mark,
 }) => {
-  const panelRef = useRef<HTMLDivElement>(null);
-  const mountedRef = useRef(false);
   const itemProps = {
     value: item.value,
     disabled: item.disabled,
   };
   const { expanded, disabled } = api.getItemState(itemProps);
 
-  useLayoutEffect(() => {
-    if (panelRef.current === null) {
-      return;
-    }
-
-    // An animation on mount says something happened when nothing did.
-    if (!mountedRef.current) {
-      mountedRef.current = true;
-
-      return;
-    }
-
-    collapse(panelRef.current, expanded);
-  }, [expanded]);
+  // The collapsible owns visibility, as in Ark: the accordion's `hidden` has no closing state.
+  const content = api.getItemContentProps(itemProps);
+  const region: MachineProps = content;
 
   return (
     <div {...machinePart(api.getItemProps(itemProps), 'lnt-accordion__item', styles.item)}>
@@ -79,12 +69,24 @@ export const AccordionRow: FC<AccordionRowProps> = ({
           </span>
         </button>
       </h3>
-      <div
-        {...machinePart(api.getItemContentProps(itemProps), 'lnt-accordion__panel', styles.panel)}
-        ref={panelRef}
+      <Collapsible
+        open={expanded}
+        ids={{ content: content.id }}
       >
-        <div {...part('lnt-accordion__body', styles.body)}>{item.content}</div>
-      </div>
+        {(panel) => {
+          return (
+            <div
+              {...machinePart(
+                mergeProps(panel.getContentProps(), omit(region, ['hidden', 'data-state'])),
+                'lnt-accordion__panel',
+                collapsibleContent.block,
+              )}
+            >
+              <div {...part('lnt-accordion__body', styles.body)}>{item.content}</div>
+            </div>
+          );
+        }}
+      </Collapsible>
     </div>
   );
 };

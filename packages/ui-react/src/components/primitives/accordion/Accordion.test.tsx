@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -74,6 +78,24 @@ describe('Accordion', () => {
     await user.click(screen.getByRole('button', { name: 'Scope' }));
 
     expect(onValueChange).toHaveBeenCalledWith([]);
+  });
+
+  it('hides a section once it has finished closing', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Accordion
+        items={items}
+        defaultValue={['scope']}
+      />,
+    );
+    const panel = screen.getByRole('region', { name: 'Scope' });
+
+    await user.click(screen.getByRole('button', { name: 'Scope' }));
+
+    await waitFor(() => {
+      expect(panel.hidden).toBe(true);
+    });
   });
 
   it('holds two open at once when it was told it is a set of many', async () => {
