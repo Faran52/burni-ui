@@ -1,68 +1,65 @@
 import * as stylex from '@stylexjs/stylex';
 
-const expandBlock = stylex.keyframes({
-  from: {
-    height: 0,
-  },
+// Keeps the panel visible for the transition: Zag only waits on a CSS animation. Two, so a reversal restarts it.
+const holdOpen = stylex.keyframes({
   to: {
-    height: 'var(--height)',
+    visibility: 'visible',
   },
 });
 
-const collapseBlock = stylex.keyframes({
+const holdClosed = stylex.keyframes({
   from: {
-    height: 'var(--height)',
-  },
-  to: {
-    height: 0,
+    visibility: 'visible',
   },
 });
 
-const expandInline = stylex.keyframes({
-  from: {
-    width: 0,
-  },
-  to: {
-    width: 'var(--width)',
-  },
-});
-
-const collapseInline = stylex.keyframes({
-  from: {
-    width: 'var(--width)',
-  },
-  to: {
-    width: 0,
-  },
-});
-
-// Zag measures `--height` and `--width`, and hides the content on this animation's `animationend`.
+// Transitions, so a reversal leaves from where the panel is rather than restarting.
 export const collapsibleContent = stylex.create({
   block: {
-    overflow: 'hidden',
-    display: {
-      'default': 'block',
-      ':is([hidden])': 'none',
+    // Hidden without `display: none`, which would leave an opening nothing to transition from.
+    display: 'grid',
+    visibility: {
+      'default': null,
+      ':is([hidden])': 'hidden',
     },
+    overflow: 'hidden',
+    gridTemplateRows: {
+      'default': '1fr',
+      ':is([data-state="closed"])': '0fr',
+      ':is([hidden])': '0fr',
+    },
+    opacity: {
+      'default': 1,
+      ':is([data-state="closed"])': 0,
+      ':is([hidden])': 0,
+    },
+    transitionProperty: 'grid-template-rows, grid-template-columns, opacity',
+    transitionDuration: {
+      'default': 'var(--motion-collapse)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-collapse-ease)',
     animationDuration: 'var(--motion-collapse)',
-    animationTimingFunction: 'var(--motion-collapse-ease)',
     animationName: {
       'default': null,
       '@media (prefers-reduced-motion: no-preference)': {
         'default': null,
-        ':is([data-state="open"])': expandBlock,
-        ':is([data-state="closed"])': collapseBlock,
+        ':is([data-state="open"])': holdOpen,
+        ':is([data-state="closed"])': holdClosed,
       },
     },
   },
   inline: {
-    animationName: {
-      'default': null,
-      '@media (prefers-reduced-motion: no-preference)': {
-        'default': null,
-        ':is([data-state="open"])': expandInline,
-        ':is([data-state="closed"])': collapseInline,
-      },
+    gridTemplateRows: null,
+    gridTemplateColumns: {
+      'default': '1fr',
+      ':is([data-state="closed"])': '0fr',
+      ':is([hidden])': '0fr',
     },
+  },
+  // The grid item, unpadded: a track cannot shrink below its item's padding.
+  item: {
+    minHeight: 0,
+    minWidth: 0,
   },
 });

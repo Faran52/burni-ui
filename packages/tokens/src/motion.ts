@@ -109,8 +109,8 @@ export const springs = {
 } as const;
 
 const COLLAPSE_STOPS = [
-  0, 0.1061, 0.3018, 0.4922, 0.6466, 0.7613, 0.8422, 0.8975, 0.9342, 0.9582,
-  0.9737, 0.9836, 0.9898, 0.9937, 0.9961, 0.9976, 0.9985, 0.9991, 1, 1,
+  0, 0.1103, 0.3114, 0.5046, 0.6592, 0.7726, 0.8516, 0.9047,
+  0.9396, 0.9621, 0.9765, 0.9855, 0.9911, 0.9946, 0.9967, 1,
 ] as const;
 
 /* The CSS half. No stylesheet writes its own milliseconds. */
@@ -141,7 +141,7 @@ export const motionCss = {
   'motion-rise-ease': 'cubic-bezier(.22,1.12,.3,1)',
   'motion-leave': `${String(leave.duration * 1000)}ms`,
   'motion-leave-ease': 'cubic-bezier(.4,0,1,1)',
-  // Motion's own CSS for `collapse`, which a test in @linteljs/ui holds to the spec above.
-  'motion-collapse': '600ms',
+  // `collapse` as CSS, cut where it is within 0.2% of rest; a test in @linteljs/ui derives the same.
+  'motion-collapse': '485ms',
   'motion-collapse-ease': `linear(${COLLAPSE_STOPS.join(', ')})`,
 } as const;

@@ -152,8 +152,10 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
                 horizontal && collapsibleContent.inline,
               )}
             >
-              <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
-                {children}
+              <div {...part('lnt-dcard__fold', collapsibleContent.item)}>
+                <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
+                  {children}
+                </div>
               </div>
             </div>
           </div>

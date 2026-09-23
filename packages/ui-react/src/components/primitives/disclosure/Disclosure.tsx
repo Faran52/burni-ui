@@ -90,8 +90,10 @@ export const Disclosure: FC<DisclosureProps> = ({
             <div
               {...machinePart(api.getContentProps(), 'lnt-disclosure__panel', collapsibleContent.block)}
             >
-              <div {...part('lnt-disclosure__body', styles.body)}>
-                {children}
+              <div {...part('lnt-disclosure__fold', collapsibleContent.item)}>
+                <div {...part('lnt-disclosure__body', styles.body)}>
+                  {children}
+                </div>
               </div>
             </div>
           </div>

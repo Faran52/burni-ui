@@ -82,7 +82,9 @@ export const AccordionRow: FC<AccordionRowProps> = ({
                 collapsibleContent.block,
               )}
             >
-              <div {...part('lnt-accordion__body', styles.body)}>{item.content}</div>
+              <div {...part('lnt-accordion__fold', collapsibleContent.item)}>
+                <div {...part('lnt-accordion__body', styles.body)}>{item.content}</div>
+              </div>
             </div>
           );
         }}
