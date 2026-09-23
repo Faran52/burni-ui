@@ -99,8 +99,9 @@ export const styles = stylex.create({
     top: '50%',
     translate: '-50% -50%',
   },
+  // Not `visibility`, which would take the button's accessible name with it.
   busyHidden: {
-    visibility: 'hidden',
+    opacity: 0,
   },
   sm: {
     'height': '28px',
