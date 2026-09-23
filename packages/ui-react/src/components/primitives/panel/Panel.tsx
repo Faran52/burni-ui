@@ -11,12 +11,14 @@ import type { PassthroughProps } from '@linteljs/ui';
 import type { EyebrowElement } from '@primitives/eyebrow/Eyebrow.tsx';
 import type { FC, ReactNode } from 'react';
 
+export type PanelTitleElement = 'h2' | EyebrowElement;
+
 export interface PanelProps extends PassthroughProps {
   readonly children: ReactNode;
   // A heading, which is what separates this from a Card: a reader can jump to it.
   readonly title?: string | undefined;
   // The level the page's outline needs here, which no component can know for itself.
-  readonly titleAs?: EyebrowElement | undefined;
+  readonly titleAs?: PanelTitleElement | undefined;
   readonly className?: string | undefined;
 }
 
@@ -29,10 +31,13 @@ export const Panel: FC<PanelProps> = ({
 }) => {
   return (
     <Card className={cx('lnt-panel', className)} {...rest}>
+      {title !== undefined && titleAs === 'h2' && (
+        <h2 {...part('lnt-panel__title', styles.heading, styles.h2, styles.title)}>{title}</h2>
+      )}
       {title !== undefined && titleAs === 'h3' && (
         <h3 {...part('lnt-panel__title', styles.heading, styles.title)}>{title}</h3>
       )}
-      {title !== undefined && titleAs !== 'h3' && (
+      {title !== undefined && titleAs !== 'h2' && titleAs !== 'h3' && (
         <Eyebrow
           as={titleAs}
           className="lnt-panel__title"

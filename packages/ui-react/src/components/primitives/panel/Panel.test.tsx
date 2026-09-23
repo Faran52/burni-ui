@@ -28,4 +28,13 @@ describe('Panel', () => {
 
     expect(screen.getByRole('heading', { level: 3 }).className).not.toBe(eyebrow);
   });
+
+  it('draws an h2 a step above an h3', () => {
+    const { rerender } = render(<Panel title="Usage" titleAs="h3"><p>Body</p></Panel>);
+    const h3 = screen.getByRole('heading', { level: 3 }).className;
+
+    rerender(<Panel title="Usage" titleAs="h2"><p>Body</p></Panel>);
+
+    expect(screen.getByRole('heading', { level: 2 }).className).not.toBe(h3);
+  });
 });

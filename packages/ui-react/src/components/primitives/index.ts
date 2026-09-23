@@ -161,6 +161,7 @@ export {
 
 export {
   type PanelProps,
+  type PanelTitleElement,
   Panel,
 } from './panel/Panel.tsx';
 
