@@ -1,4 +1,8 @@
-import { cx, panelStyles as styles } from '@linteljs/ui';
+import {
+  cx,
+  panelStyles as styles,
+  part,
+} from '@linteljs/ui';
 
 import { Card } from '@primitives/card/Card.tsx';
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
@@ -25,7 +29,10 @@ export const Panel: FC<PanelProps> = ({
 }) => {
   return (
     <Card className={cx('lnt-panel', className)} {...rest}>
-      {title !== undefined && (
+      {title !== undefined && titleAs === 'h3' && (
+        <h3 {...part('lnt-panel__title', styles.heading, styles.title)}>{title}</h3>
+      )}
+      {title !== undefined && titleAs !== 'h3' && (
         <Eyebrow
           as={titleAs}
           className="lnt-panel__title"

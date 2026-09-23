@@ -19,4 +19,13 @@ describe('Panel', () => {
 
     expect(screen.queryByRole('heading')).toBeNull();
   });
+
+  it('draws a higher heading as a title rather than an eyebrow', () => {
+    const { rerender } = render(<Panel title="Usage"><p>Body</p></Panel>);
+    const eyebrow = screen.getByRole('heading', { level: 4 }).className;
+
+    rerender(<Panel title="Usage" titleAs="h3"><p>Body</p></Panel>);
+
+    expect(screen.getByRole('heading', { level: 3 }).className).not.toBe(eyebrow);
+  });
 });
