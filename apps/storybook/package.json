@@ -15,10 +15,12 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
+    "@storybook/addon-a11y": "^10.6.0",
     "@storybook/addon-docs": "^10.6.0",
     "@storybook/react-vite": "^10.6.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "axe-core": "^4.13.0",
     "storybook": "^10.6.0",
     "typescript": "catalog:",
     "vite": "^7.2.0"
