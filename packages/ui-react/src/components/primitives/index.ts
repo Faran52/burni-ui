@@ -136,9 +136,11 @@ export {
 } from './listbox/Listbox.tsx';
 
 export {
+  type Direction,
   type MaterialProps,
   type MaterialTier,
   Material,
+  useDirection,
   useMaterialTier,
 } from './material/Material.tsx';
 

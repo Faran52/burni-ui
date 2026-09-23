@@ -6,7 +6,7 @@ import {
   reset,
   selectStyles as styles,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as select from '@zag-js/select';
 import { useId, useMemo } from 'react';
 
@@ -14,6 +14,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 

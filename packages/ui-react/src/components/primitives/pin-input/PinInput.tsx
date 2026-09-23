@@ -6,12 +6,13 @@ import {
   reset,
 } from '@linteljs/ui';
 import * as pinInput from '@zag-js/pin-input';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC } from 'react';

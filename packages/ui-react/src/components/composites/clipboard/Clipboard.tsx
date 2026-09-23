@@ -4,12 +4,13 @@ import {
   cx,
 } from '@linteljs/ui';
 import * as clipboard from '@zag-js/clipboard';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
 

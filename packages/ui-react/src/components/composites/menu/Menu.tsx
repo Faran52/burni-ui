@@ -1,11 +1,12 @@
 import { passthrough } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { Button, useMaterialTier } from '@primitives';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';

@@ -7,11 +7,7 @@ import {
   popSurface,
 } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
   Fragment,
   useEffect,
@@ -23,6 +19,7 @@ import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 
 import { Icon, Option } from '@internal';

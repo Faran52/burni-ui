@@ -4,12 +4,14 @@ import {
   passthrough,
   reset,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as splitter from '@zag-js/splitter';
 import { omit } from 'es-toolkit';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { FC, ReactNode } from 'react';

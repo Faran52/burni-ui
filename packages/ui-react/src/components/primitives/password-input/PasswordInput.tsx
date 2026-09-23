@@ -6,16 +6,13 @@ import {
   reset,
 } from '@linteljs/ui';
 import * as passwordInput from '@zag-js/password-input';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 

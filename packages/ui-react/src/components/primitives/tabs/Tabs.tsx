@@ -6,7 +6,7 @@ import {
   tabsStyles as styles,
   track,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as tabs from '@zag-js/tabs';
 import {
   createContext,
@@ -16,6 +16,7 @@ import {
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';

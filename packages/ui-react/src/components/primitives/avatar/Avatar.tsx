@@ -4,11 +4,13 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as avatar from '@zag-js/avatar';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { last } from 'es-toolkit';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { LoadStatus } from '@zag-js/avatar';

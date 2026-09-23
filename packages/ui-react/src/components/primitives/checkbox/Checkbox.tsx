@@ -7,12 +7,13 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as checkbox from '@zag-js/checkbox';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 

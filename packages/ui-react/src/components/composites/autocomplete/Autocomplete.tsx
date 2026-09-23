@@ -10,7 +10,7 @@ import {
   selectStyles as listbox,
 } from '@linteljs/ui';
 import * as combobox from '@zag-js/combobox';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import {
   useEffect,
   useEffectEvent,
@@ -24,6 +24,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import { Spinner, useMaterialTier } from '@primitives';
 

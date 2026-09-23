@@ -7,13 +7,14 @@ import {
   surface,
 } from '@linteljs/ui';
 import * as dialog from '@zag-js/dialog';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId, useState } from 'react';
 
 import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 

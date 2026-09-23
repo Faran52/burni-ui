@@ -6,11 +6,12 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as pagination from '@zag-js/pagination';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { Button } from '@primitives/button/Button.tsx';
 
 import { Select } from '@composites/select/Select.tsx';

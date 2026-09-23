@@ -8,11 +8,7 @@ import {
   reset,
 } from '@linteljs/ui';
 import * as listbox from '@zag-js/listbox';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
   Fragment,
   useId,
@@ -20,6 +16,8 @@ import {
 } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import { Option } from '@internal';
 

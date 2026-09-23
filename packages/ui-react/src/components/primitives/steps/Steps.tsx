@@ -5,17 +5,14 @@ import {
   reset,
   stepsStyles as styles,
 } from '@linteljs/ui';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as steps from '@zag-js/steps';
 import { omit } from 'es-toolkit';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { Button } from '@primitives/button/Button.tsx';
 
 import { Icon } from '@internal';

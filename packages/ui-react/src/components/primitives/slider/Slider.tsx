@@ -6,7 +6,7 @@ import {
   sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
 import {
   useEffect,
@@ -18,6 +18,7 @@ import {
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';

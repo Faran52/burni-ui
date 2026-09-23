@@ -6,17 +6,14 @@ import {
   reset,
   tagsInputStyles as styles,
 } from '@linteljs/ui';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 

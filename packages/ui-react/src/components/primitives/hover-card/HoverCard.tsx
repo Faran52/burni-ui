@@ -5,13 +5,14 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as hoverCard from '@zag-js/hover-card';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 

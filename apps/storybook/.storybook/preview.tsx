@@ -3,13 +3,11 @@ import { useEffect } from 'react';
 
 import { installMotionTools } from '../src/utils/measureUtils.ts';
 
-import type { MaterialTier } from '@linteljs/ui-react';
+import type { Direction, MaterialTier } from '@linteljs/ui-react';
 import type { Preview } from '@storybook/react-vite';
 import type { FC, ReactNode } from 'react';
 
 import './preview.css';
-
-type Direction = 'ltr' | 'rtl';
 
 interface FrameProps {
   readonly tier: MaterialTier;
@@ -37,7 +35,7 @@ const Frame: FC<FrameProps> = ({
     document.documentElement.dir = direction;
   }, [direction]);
 
-  return <Material tier={tier}>{children}</Material>;
+  return <Material tier={tier} dir={direction}>{children}</Material>;
 };
 
 const preview: Preview = {

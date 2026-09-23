@@ -4,15 +4,13 @@ import {
   reset,
   scrollAreaStyles as styles,
 } from '@linteljs/ui';
-import {
-  mergeProps,
-  normalizeProps,
-  useMachine,
-} from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as scrollArea from '@zag-js/scroll-area';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';

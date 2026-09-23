@@ -1,6 +1,8 @@
 import * as progress from '@zag-js/progress';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';

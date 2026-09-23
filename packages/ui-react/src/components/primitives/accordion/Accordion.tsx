@@ -4,10 +4,12 @@ import {
   passthrough,
 } from '@linteljs/ui';
 import * as accordion from '@zag-js/accordion';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import { AccordionRow } from './partials/AccordionRow.tsx';
 

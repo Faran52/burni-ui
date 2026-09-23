@@ -1,5 +1,7 @@
 import * as presence from '@zag-js/presence';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 export interface Presence {
   // Keep it in the DOM. False once the exit has finished.

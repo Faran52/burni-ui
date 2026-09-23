@@ -1,6 +1,8 @@
 import * as collapsible from '@zag-js/collapsible';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
+
+import { useMachine } from '@hooks/useMachine.ts';
 
 import type { Props as MachineProps } from '@zag-js/collapsible';
 import type { PropTypes } from '@zag-js/react';

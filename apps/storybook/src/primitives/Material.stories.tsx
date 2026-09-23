@@ -29,6 +29,11 @@ const meta = {
       options: ['chrome', 'flat'],
       description: 'Read by every component below through useMaterialTier.',
     },
+    dir: {
+      control: 'inline-radio',
+      options: ['ltr', 'rtl'],
+      description: 'Handed to every Zag machine below, which flips its arrow keys and parts.',
+    },
     children: { table: { disable: true } },
   },
 
