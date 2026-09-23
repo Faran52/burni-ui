@@ -9,7 +9,11 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './Select.stories.tsx';
 
-const { Grouped, WithHint } = composeStories(stories);
+const {
+  Grouped,
+  Virtualised,
+  WithHint,
+} = composeStories(stories);
 
 // Not a rect: the list opens with a scale, and a rect would read it mid-flight.
 const layoutWidth = (element: Element): number => {
@@ -28,7 +32,7 @@ const widths = async (): Promise<[number, number]> => {
   return [layoutWidth(trigger.element()), layoutWidth(list)];
 };
 
-describe('Select list width', () => {
+describe('Select list', () => {
   it('grows past a short trigger to fit its options', async () => {
     await Grouped.run();
 
@@ -43,5 +47,20 @@ describe('Select list width', () => {
     const [trigger, list] = await widths();
 
     expect(list).toBeGreaterThanOrEqual(trigger);
+  });
+
+  it('draws a window of five thousand options, not all of them', async () => {
+    await Virtualised.run();
+    await userEvent.click(page.getByRole('combobox'));
+
+    const drawn = await vi.waitFor(() => {
+      const rows = page.getByRole('option').all().length;
+
+      expect(rows).toBeGreaterThan(0);
+
+      return rows;
+    });
+
+    expect(drawn).toBeLessThan(100);
   });
 });
