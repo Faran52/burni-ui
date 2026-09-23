@@ -21,6 +21,6 @@ export const styles = stylex.create({
     letterSpacing: '.04em',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
   },
 });

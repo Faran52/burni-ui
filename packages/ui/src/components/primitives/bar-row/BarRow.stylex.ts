@@ -38,7 +38,7 @@ export const styles = stylex.create({
     flex: 'none',
     fontFamily: 'var(--font-sans)',
     fontSize: 'var(--text-eyebrow)',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
     textTransform: 'uppercase',
     letterSpacing: '.06em',
   },
@@ -68,6 +68,6 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
   },
   trailing: {
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
 });

@@ -24,6 +24,7 @@ export const lines = {
 
 export const text = {
   /* Five steps, each a role rather than a shade. */
+  // `--faint` and `--dim` are for marks, icons and disabled text: neither clears 4.5:1 as text.
   'foreground': '#e9edf2',
   'foreground-2': '#c5cbd2',
   'muted-foreground': '#949aa1',
@@ -36,16 +37,20 @@ export const text = {
 export const accents = {
   'primary': '#1a6fe0',
   'primary-foreground': '#ffffff',
+  // The accent as text: the fill itself is 3.8:1 on the page.
+  'primary-text': 'color-mix(in oklab, var(--primary) 70%, #fff)',
   'ring': 'var(--primary)',
 } as const;
 
 export const status = {
-  ok: '#2aa198',
-  warn: '#d9a441',
-  destructive: '#d9614c',
+  'ok': '#2aa198',
+  'warn': '#d9a441',
+  'destructive': '#d9614c',
+  // As text: the fill is 4.2:1 on its own tint.
+  'destructive-text': 'color-mix(in oklab, var(--destructive) 80%, #fff)',
 } as const;
 
-// Each clears 4.5:1 on a code well. Comment is its own grey because `--faint` falls to 4.0 there.
+// Each clears 4.5:1 on an opaque code well and its tinted lines. Comment is its own grey: `--faint` does not.
 export const syntax = {
   'syntax-keyword': '#c4a1ff',
   'syntax-class': '#7cb4ff',
@@ -53,7 +58,7 @@ export const syntax = {
   'syntax-entity': '#4fd1bd',
   'syntax-string': '#a3d977',
   'syntax-sign': 'var(--muted-foreground)',
-  'syntax-comment': '#80858b',
+  'syntax-comment': '#83888e',
 } as const;
 
 // The well.

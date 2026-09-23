@@ -85,7 +85,7 @@ export const styles = stylex.create({
     paddingInline: '10px',
     fontSize: 'var(--text-figure)',
     fontWeight: 500,
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textAlign: 'start',
     textTransform: 'uppercase',
     letterSpacing: '.06em',
@@ -117,7 +117,7 @@ export const styles = stylex.create({
     display: 'inline-flex',
     gap: '7px',
     alignItems: 'center',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textTransform: 'none',
     letterSpacing: 'normal',
   },
@@ -334,7 +334,7 @@ export const styles = stylex.create({
     paddingBlock: '26px',
     paddingInline: '10px',
     fontSize: 'var(--text-body)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textAlign: 'center',
   },
   firstLoad: {
@@ -347,7 +347,7 @@ export const styles = stylex.create({
     gap: '7px',
     justifyContent: 'center',
     alignItems: 'center',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   // A block ignores text-align, so a bar standing in for a figure has to be pushed to the edge
   // the figure would have sat on.

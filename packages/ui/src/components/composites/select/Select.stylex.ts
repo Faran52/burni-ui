@@ -86,7 +86,7 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
   },
   valuePlaceholder: {
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
   },
   mark: {
     position: 'absolute',
@@ -105,7 +105,7 @@ export const styles = stylex.create({
   label: {
     marginInlineEnd: '8px',
     fontSize: 'var(--text-figure)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     whiteSpace: 'nowrap',
   },
   // One element now: Zag puts hidden and data-side on whatever takes getContentProps, so the
@@ -158,13 +158,13 @@ export const styles = stylex.create({
     paddingBlock: '18px',
     paddingInline: '9px',
     fontSize: 'var(--text-body)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   listboxEmpty: {
     paddingBlock: '16px',
     paddingInline: '9px',
     fontSize: 'var(--text-body)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textAlign: 'center',
   },
 });

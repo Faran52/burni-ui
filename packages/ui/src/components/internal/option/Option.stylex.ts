@@ -31,8 +31,8 @@ export const styles = stylex.create({
   },
   rowDestructive: {
     color: {
-      default: 'var(--destructive)',
-      [LIT]: 'color-mix(in oklab, var(--destructive) 82%, #fff)',
+      default: 'var(--destructive-text)',
+      [LIT]: 'color-mix(in oklab, var(--destructive-text) 82%, #fff)',
     },
     backgroundColor: {
       default: 'transparent',
@@ -57,7 +57,7 @@ export const styles = stylex.create({
     overflow: 'hidden',
     fontSize: 'var(--text-figure)',
     color: {
-      default: 'var(--faint)',
+      default: 'var(--muted-foreground)',
       [stylex.when.ancestor('[data-highlighted]', rowMarker)]: 'var(--muted-foreground)',
     },
     textOverflow: 'ellipsis',
@@ -77,14 +77,14 @@ export const styles = stylex.create({
     flex: 'none',
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
   },
   // The part of a label that matched what was typed. No fill: a highlight that paints a block
   // behind the text is a selection, and nothing here is selected.
   match: {
     fontWeight: 500,
     color: {
-      default: 'var(--primary)',
+      default: 'var(--primary-text)',
       [stylex.when.ancestor('[data-highlighted]', rowMarker)]: 'color-mix(in oklab, var(--primary) 55%, #fff)',
     },
     backgroundColor: 'transparent',
@@ -95,7 +95,7 @@ export const styles = stylex.create({
     paddingBottom: '5px',
     paddingLeft: '9px',
     fontSize: 'var(--text-eyebrow)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textTransform: 'uppercase',
     letterSpacing: '.07em',
   },

@@ -9,7 +9,7 @@ export const field = stylex.create({
   },
   label: {
     fontSize: 'var(--text-eyebrow)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textTransform: 'uppercase',
     letterSpacing: '.07em',
   },
@@ -54,14 +54,14 @@ export const field = stylex.create({
     'outlineWidth': 0,
     'outlineStyle': 'none',
     '::placeholder': {
-      color: 'var(--dim)',
+      color: 'var(--muted-foreground)',
     },
   },
   hint: {
     fontSize: 'var(--text-figure)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   hintError: {
-    color: 'var(--destructive)',
+    color: 'var(--destructive-text)',
   },
 });

@@ -78,7 +78,7 @@ export const styles = stylex.create({
   title: {
     marginBottom: '13px',
     fontSize: 'var(--text-eyebrow)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
     textTransform: 'uppercase',
     letterSpacing: '.07em',
   },

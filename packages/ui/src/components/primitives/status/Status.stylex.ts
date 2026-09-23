@@ -16,6 +16,6 @@ export const styles = stylex.create({
     color: 'var(--warn)',
   },
   error: {
-    color: 'var(--destructive)',
+    color: 'var(--destructive-text)',
   },
 });

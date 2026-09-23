@@ -81,7 +81,7 @@ export const styles = stylex.create({
   },
   note: {
     fontSize: 'var(--text-eyebrow)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   separator: {
     flex: '1',

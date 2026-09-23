@@ -111,7 +111,7 @@ export const styles = stylex.create({
     display: 'block',
     marginBlockStart: '2px',
     fontSize: 'var(--text-figure)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   // The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed to
   // it rather than a rule written about its insides.

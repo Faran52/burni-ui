@@ -33,6 +33,6 @@ export const styles = stylex.create({
     margin: 0,
     fontSize: 'var(--text-body)',
     lineHeight: 1.55,
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
 });

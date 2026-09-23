@@ -80,6 +80,6 @@ export const styles = stylex.create({
   },
   reason: {
     fontSize: 'var(--text-figure)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
 });

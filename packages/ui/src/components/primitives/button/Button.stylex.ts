@@ -190,8 +190,8 @@ export const styles = stylex.create({
   // data-tone is an untyped passthrough attribute, not a ButtonProps field.
   ghostDestructive: {
     color: {
-      'default': 'var(--destructive)',
-      ':hover': 'color-mix(in oklab, var(--destructive) 80%, #fff)',
+      'default': 'var(--destructive-text)',
+      ':hover': 'color-mix(in oklab, var(--destructive-text) 80%, #fff)',
     },
     backgroundColor: {
       'default': 'transparent',
@@ -219,7 +219,7 @@ export const styles = stylex.create({
     color: 'var(--primary-foreground)',
     backgroundColor: {
       'default': 'var(--primary)',
-      ':hover': 'color-mix(in oklab, var(--primary) 86%, #fff)',
+      ':hover': 'color-mix(in oklab, var(--primary) 94%, #000)',
       ':active': 'color-mix(in oklab, var(--primary) 86%, #000)',
     },
     backgroundImage: 'none',
@@ -228,9 +228,9 @@ export const styles = stylex.create({
   flatDestructive: {
     color: '#fff',
     backgroundColor: {
-      'default': 'var(--destructive)',
-      ':hover': 'color-mix(in oklab, var(--destructive) 86%, #fff)',
-      ':active': 'color-mix(in oklab, var(--destructive) 86%, #000)',
+      'default': 'color-mix(in oklab, var(--destructive) 90%, #000)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 84%, #000)',
+      ':active': 'color-mix(in oklab, var(--destructive) 78%, #000)',
     },
     backgroundImage: 'none',
     boxShadow: 'inset 0 0 0 1px color-mix(in oklab, var(--destructive) 70%, #fff)',

@@ -95,7 +95,7 @@ export const styles = stylex.create({
     marginBlockStart: '4px',
     font: 'inherit',
     fontSize: 'var(--text-figure)',
-    color: 'var(--primary)',
+    color: 'var(--primary-text)',
     cursor: 'pointer',
     borderRadius: 'var(--radius-xs)',
     textDecoration: {

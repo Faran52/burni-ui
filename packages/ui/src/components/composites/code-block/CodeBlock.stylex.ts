@@ -19,7 +19,7 @@ export const styles = stylex.create({
     fontWeight: 500,
     letterSpacing: '.07em',
     textTransform: 'uppercase',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
   },
   body: {
     overflow: 'auto',
@@ -45,7 +45,7 @@ export const styles = stylex.create({
   number: {
     gridColumn: '1',
     paddingInlineEnd: '14px',
-    color: 'var(--dim)',
+    color: 'var(--syntax-comment)',
     textAlign: 'end',
     fontVariantNumeric: 'tabular-nums',
     userSelect: 'none',
@@ -74,6 +74,6 @@ export const styles = stylex.create({
     color: 'var(--ok)',
   },
   removedSign: {
-    color: 'var(--destructive)',
+    color: 'var(--destructive-text)',
   },
 });

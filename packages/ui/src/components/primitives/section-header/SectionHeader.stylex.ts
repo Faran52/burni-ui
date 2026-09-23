@@ -32,7 +32,7 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 400,
     fontVariantNumeric: 'tabular-nums',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
   },
   action: {
     marginInlineStart: 'auto',

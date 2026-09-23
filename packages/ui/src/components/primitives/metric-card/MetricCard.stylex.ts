@@ -20,6 +20,6 @@ export const styles = stylex.create({
     marginTop: '3px',
     marginBottom: 0,
     fontSize: 'var(--text-body)',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
 });

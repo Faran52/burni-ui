@@ -135,7 +135,16 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
                 {summary}
               </span>
               {meta !== undefined && (
-                <span {...part('lnt-dcard__meta', styles.meta, horizontal && styles.metaHorizontal)}>{meta}</span>
+                <span
+                  {...part(
+                    'lnt-dcard__meta',
+                    styles.meta,
+                    tone !== 'neutral' && styles.metaToned,
+                    horizontal && styles.metaHorizontal,
+                  )}
+                >
+                  {meta}
+                </span>
               )}
               <span
                 {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, api.open))}

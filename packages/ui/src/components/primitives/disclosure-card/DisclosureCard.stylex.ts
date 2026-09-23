@@ -88,7 +88,10 @@ export const styles = stylex.create({
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     fontVariantNumeric: 'tabular-nums',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
+  },
+  metaToned: {
+    color: 'var(--foreground-2)',
   },
   metaHorizontal: {
     writingMode: 'vertical-rl',

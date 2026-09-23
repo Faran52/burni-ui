@@ -22,7 +22,7 @@ export const styles = stylex.create({
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     fontVariantNumeric: 'tabular-nums',
-    color: 'var(--faint)',
+    color: 'var(--muted-foreground)',
   },
   size: {
     flex: 'none',
@@ -59,7 +59,7 @@ export const styles = stylex.create({
   gap: {
     minWidth: '28px',
     fontSize: 'var(--text-figure)',
-    color: 'var(--dim)',
+    color: 'var(--muted-foreground)',
     textAlign: 'center',
     userSelect: 'none',
   },

@@ -21,7 +21,7 @@ export const styles = stylex.create({
   preview: {
     color: {
       'default': 'var(--foreground)',
-      ':is([data-placeholder-shown])': 'var(--dim)',
+      ':is([data-placeholder-shown])': 'var(--muted-foreground)',
     },
     backgroundColor: {
       'default': 'transparent',

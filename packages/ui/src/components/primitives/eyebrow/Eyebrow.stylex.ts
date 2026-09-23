@@ -16,7 +16,7 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
   },
   info: {
-    '--lnt-eyebrow-ink': 'var(--primary)',
+    '--lnt-eyebrow-ink': 'var(--primary-text)',
   },
   success: {
     '--lnt-eyebrow-ink': 'var(--ok)',
@@ -25,6 +25,6 @@ export const styles = stylex.create({
     '--lnt-eyebrow-ink': 'var(--warn)',
   },
   error: {
-    '--lnt-eyebrow-ink': 'var(--destructive)',
+    '--lnt-eyebrow-ink': 'var(--destructive-text)',
   },
 });
