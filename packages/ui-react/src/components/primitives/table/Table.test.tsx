@@ -232,4 +232,45 @@ describe('Table', () => {
     expect(table.getAttribute('aria-rowcount')).toBe('11');
     expect(first.getAttribute('aria-rowindex')).toBe('6');
   });
+
+  it('counts the rows it holds when a paged table is not told the total', () => {
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        paging="pages"
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('3');
+  });
+
+  it('names a resize handle, and says it is resizing while one is held', async () => {
+    const user = userEvent.setup();
+    const resizable = columns.map((column) => {
+      return {
+        ...column,
+        width: '10rem',
+        resizable: true,
+      };
+    });
+
+    render(
+      <Table
+        columns={resizable}
+        rows={rows}
+        rowKey={rowKey}
+        layout="fixed"
+        onColumnResize={vi.fn()}
+      />,
+    );
+    await user.pointer({
+      keys: '[MouseLeft>]',
+      target: screen.getByRole('button', { name: 'Resize column' }),
+    });
+
+    expect(screen.getByRole('table').getAttribute('data-resizing')).toBe('');
+  });
 });

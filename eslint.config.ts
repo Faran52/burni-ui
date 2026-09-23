@@ -103,6 +103,22 @@ const config = [
   },
 
   {
+    // A scroller Safari will not focus takes tabIndex itself while it overflows: the rule's own docs.
+    files: [
+      '**/code-block/CodeBlock.tsx',
+      '**/code-line/CodeLine.tsx',
+      '**/table/Table.tsx',
+    ],
+    rules: {
+      'jsx-a11y/no-noninteractive-tabindex': ['error', {
+        tags: ['pre', 'div'],
+        roles: ['tabpanel'],
+        allowExpressionValues: true,
+      }],
+    },
+  },
+
+  {
     /*
      * Barrels are written in file order and one export per component, so they are already sorted
      * by construction and the rule has nothing to do here. It is off because it also treats a

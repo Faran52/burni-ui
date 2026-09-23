@@ -6,7 +6,13 @@ import {
   part,
   passthrough,
 } from '@linteljs/ui';
-import { Fragment, useMemo } from 'react';
+import {
+  Fragment,
+  useMemo,
+  useRef,
+} from 'react';
+
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
 
 import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
 import { CodeTokens } from '@internal';
@@ -35,6 +41,8 @@ export const CodeLine: FC<CodeLineProps> = ({
   className,
   ...rest
 }) => {
+  const textRef = useRef<HTMLPreElement>(null);
+  const scrollTabIndex = useScrollTabIndex(textRef);
   const lines = useMemo(() => {
     return codeLines(text, language);
   }, [language, text]);
@@ -46,6 +54,8 @@ export const CodeLine: FC<CodeLineProps> = ({
       {...part(cx('lnt-code-line', className), codeStyles.well, styles.root)}
     >
       <pre
+        ref={textRef}
+        tabIndex={scrollTabIndex}
         {...part(
           'lnt-code-line__text',
           codeStyles.text,

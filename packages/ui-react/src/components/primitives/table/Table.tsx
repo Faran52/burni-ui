@@ -18,6 +18,7 @@ import {
 } from 'react';
 
 import { useColumnResize } from '@hooks/useColumnResize.ts';
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
 import { useWindow } from '@hooks/useWindow.ts';
 
 import { Loader } from '@composites/loader/Loader.tsx';
@@ -167,6 +168,7 @@ export const Table = <Row,>({
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef('');
+  const scrollTabIndex = useScrollTabIndex(scrollRef);
 
   const nested = getChildren !== undefined;
   const flat = useMemo(() => {
@@ -312,6 +314,7 @@ export const Table = <Row,>({
           : (
               <div
                 ref={scrollRef}
+                tabIndex={scrollTabIndex}
                 {...part(
                   'lnt-table__scroll',
                   scrollMarker,
