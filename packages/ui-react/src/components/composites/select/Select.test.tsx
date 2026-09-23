@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import {
   describe,
   expect,
@@ -8,6 +9,8 @@ import {
 } from 'vitest';
 
 import { Select } from './Select.tsx';
+
+import type { FC } from 'react';
 
 const options = [
   {
@@ -19,6 +22,25 @@ const options = [
     label: 'Codex',
   },
 ];
+
+const Owner: FC<{ readonly onValueChange: (value: string | null) => void }> = ({ onValueChange }) => {
+  const [value, setValue] = useState<string | null>(null);
+
+  return (
+    <form data-testid="form">
+      <Select
+        options={options}
+        value={value}
+        onValueChange={(next) => {
+          setValue(next);
+          onValueChange(next);
+        }}
+        label="Agent"
+        name="agent"
+      />
+    </form>
+  );
+};
 
 describe('Select', () => {
   it('is named and says it is closed before anything opens it', () => {
@@ -82,5 +104,38 @@ describe('Select', () => {
 
     expect(screen.getByRole('combobox', { name: 'Agent' }).getAttribute('aria-invalid'))
       .toBe('true');
+  });
+
+  it('posts the chosen value under its name', () => {
+    render(
+      <form data-testid="form">
+        <Select
+          options={options}
+          value="cc"
+          onValueChange={vi.fn()}
+          label="Agent"
+          name="agent"
+        />
+      </form>,
+    );
+
+    const form = screen.getByTestId<HTMLFormElement>('form');
+
+    expect(new FormData(form).get('agent')).toBe('cc');
+  });
+
+  it('reports the value moving back to null when the form it lives in resets', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(<Owner onValueChange={onValueChange} />);
+    await user.click(screen.getByRole('combobox', { name: 'Agent' }));
+    await user.keyboard('{ArrowDown}{Enter}');
+    onValueChange.mockClear();
+
+    const form = screen.getByTestId<HTMLFormElement>('form');
+    form.reset();
+
+    expect(onValueChange).toHaveBeenCalledWith(null);
   });
 });

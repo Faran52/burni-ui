@@ -12,8 +12,11 @@ import {
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps, useMachine } from '@zag-js/react';
 import {
+  useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 
@@ -38,11 +41,13 @@ import type { FC } from 'react';
 export interface AutocompleteProps extends PassthroughProps {
   readonly options: readonly ListOption[];
   readonly value: string | null;
-  readonly onValueChange: (value: string) => void;
+  readonly onValueChange: (value: string | null) => void;
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
   readonly placeholder?: string | undefined;
   readonly size?: 'sm' | 'md' | undefined;
+  readonly name?: string | undefined;
+  readonly required?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
   // Pass it and filtering is yours, so the list can be remote.
@@ -74,6 +79,8 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   hideLabel = false,
   placeholder,
   size = 'md',
+  name,
+  required,
   disabled = false,
   invalid,
   onInputChange,
@@ -152,12 +159,10 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     invalid: described.invalid,
     allowCustomValue: allowCustom,
     value: selected,
+    name,
+    required,
     onValueChange: (details) => {
-      const next = details.value[0];
-
-      if (next !== undefined) {
-        onValueChange(next);
-      }
+      onValueChange(details.value[0] ?? null);
     },
     placeholder,
     onInputValueChange: (details) => {
@@ -172,6 +177,32 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  const clearValueRef = useRef(api.clearValue);
+
+  useLayoutEffect(() => {
+    clearValueRef.current = api.clearValue;
+  });
+
+  useEffect(() => {
+    const form = inputRef.current?.form;
+
+    if (form === null || form === undefined) {
+      return;
+    }
+
+    // Zag 1.44's combobox has no trackFormControl, unlike select: a native reset never reaches it.
+    const onReset = (): void => {
+      clearValueRef.current();
+    };
+
+    form.addEventListener('reset', onReset);
+
+    return () => {
+      form.removeEventListener('reset', onReset);
+    };
+  }, []);
 
   return (
     <div
@@ -197,6 +228,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         data-invalid={dataAttr(described.invalid)}
       >
         <input
+          ref={inputRef}
           {...described.getDescribedProps()}
           {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
         />

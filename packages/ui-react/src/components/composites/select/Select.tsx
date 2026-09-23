@@ -32,10 +32,12 @@ export type SelectOption = ListOption;
 export interface SelectProps extends PassthroughProps {
   readonly options: readonly SelectOption[];
   readonly value: string | null;
-  readonly onValueChange: (value: string) => void;
+  readonly onValueChange: (value: string | null) => void;
   readonly label: string;
   readonly placeholder?: string | undefined;
   readonly size?: 'sm' | 'md' | undefined;
+  readonly name?: string | undefined;
+  readonly required?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
@@ -55,6 +57,8 @@ export const Select: FC<SelectProps> = ({
   label,
   placeholder = 'Choose',
   size = 'md',
+  name,
+  required,
   disabled = false,
   invalid,
   hint,
@@ -99,14 +103,12 @@ export const Select: FC<SelectProps> = ({
     positioning: LIST_POSITIONING,
     scrollToIndexFn: list.scrollToIndex,
     value: selected,
+    name,
+    required,
     disabled,
     invalid: described.invalid,
     onValueChange: (details) => {
-      const next = details.value[0];
-
-      if (next !== undefined) {
-        onValueChange(next);
-      }
+      onValueChange(details.value[0] ?? null);
     },
   });
 
@@ -133,6 +135,16 @@ export const Select: FC<SelectProps> = ({
       >
         {label}
       </span>
+      <select {...api.getHiddenSelectProps()}>
+        <option value="" />
+        {options.map((option) => {
+          return (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          );
+        })}
+      </select>
       <button
         {...described.getDescribedProps()}
         {...machinePart(
