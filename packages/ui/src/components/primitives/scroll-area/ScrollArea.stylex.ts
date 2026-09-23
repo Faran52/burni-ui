@@ -13,6 +13,8 @@ export const styles = stylex.create({
     height: '100%',
     scrollbarWidth: 'none',
     borderRadius: 'inherit',
+    // Inside the edge: the root clips anything drawn outside it.
+    outlineOffset: '-2px',
   },
   bound: (maxHeight: string) => ({
     maxHeight,

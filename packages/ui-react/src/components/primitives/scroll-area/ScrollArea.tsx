@@ -1,6 +1,7 @@
 import {
   cx,
   passthrough,
+  reset,
   scrollAreaStyles as styles,
 } from '@linteljs/ui';
 import {
@@ -43,6 +44,7 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
           // Zag 1.44 gives the viewport a tab stop only when both axes overflow.
           mergeProps(api.getViewportProps(), { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined }),
           'lnt-scroll-area__viewport',
+          reset.focusRing,
           styles.viewport,
           styles.bound(maxHeight),
         )}
