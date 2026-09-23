@@ -271,6 +271,45 @@ export const Submenus: Story = {
   },
 };
 
+export const WithDetail: Story = {
+  args: {
+    trigger: 'Open with',
+    items: [
+      {
+        value: 'cc',
+        label: 'Claude Code',
+        detail: 'Anthropic',
+      },
+      {
+        value: 'codex',
+        label: 'Codex',
+        detail: 'OpenAI',
+      },
+      {
+        value: 'zed',
+        label: 'Zed',
+        detail: 'Zed Industries',
+      },
+      {
+        value: 'terminal',
+        label: 'Terminal',
+      },
+    ],
+  },
+};
+
+export const Scrolling: Story = {
+  args: {
+    trigger: 'Move to',
+    items: Array.from({ length: 24 }, (_, index) => {
+      return {
+        value: `project-${String(index + 1)}`,
+        label: `Project ${String(index + 1)}`,
+      };
+    }),
+  },
+};
+
 export const AlignedToEnd: Story = {
   args: { align: 'end' },
   render: (args) => {

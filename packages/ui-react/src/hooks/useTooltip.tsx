@@ -16,7 +16,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import { useReposition } from '@hooks/useReposition.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import { PopupArrow } from '@internal';
+import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
 
 import type { PassthroughProps } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';

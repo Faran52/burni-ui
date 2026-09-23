@@ -23,8 +23,12 @@ export type OptionRow = GroupRow | ItemRow;
 
 export interface OptionList {
   readonly rows: readonly OptionRow[];
+  // One option with a detail line gives every row one, so the rows keep one height.
+  readonly twoLine: boolean;
   readonly window: Windowed;
-  readonly scrollToIndex: (details: ScrollToIndexDetails) => void;
+  // Only for a windowed list; a whole one is the machine's own content, which Zag scrolls itself.
+  readonly scrollToIndex: ((details: ScrollToIndexDetails) => void)
+    | undefined;
 }
 
 // A row with an icon and a detail line is taller, and measureElement corrects it on first paint.
@@ -56,6 +60,12 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
       };
 
       return [label, row];
+    });
+  }, [options]);
+
+  const twoLine = useMemo(() => {
+    return options.some((option) => {
+      return option.detail !== undefined;
     });
   }, [options]);
 
@@ -96,7 +106,8 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
 
   return {
     rows,
+    twoLine,
     window,
-    scrollToIndex,
+    scrollToIndex: enabled ? scrollToIndex : undefined,
   };
 };

@@ -72,6 +72,13 @@ export const styles = stylex.create({
     flexGrow: 1,
     minWidth: 0,
   },
+  // Clamped, not nowrap: nowrap text cannot be narrower than itself, so it would hold the list open.
+  label: {
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 1,
+  },
   detail: {
     display: 'block',
     overflow: 'hidden',

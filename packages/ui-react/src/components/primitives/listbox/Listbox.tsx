@@ -94,6 +94,12 @@ export const Listbox: FC<ListboxProps> = ({
     });
   }, [options]);
 
+  const twoLine = useMemo(() => {
+    return options.some((option) => {
+      return option.detail !== undefined;
+    });
+  }, [options]);
+
   const service = useMachine(listbox.machine, {
     id,
     collection,
@@ -128,6 +134,7 @@ export const Listbox: FC<ListboxProps> = ({
         as="div"
         label={item.label}
         detail={item.detail}
+        detailLine={twoLine}
         icon={item.icon}
         disabled={item.disabled}
         rowProps={api.getItemProps({

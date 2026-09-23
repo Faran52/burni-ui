@@ -3,10 +3,10 @@ import {
   popSurface,
   selectStyles as styles,
 } from '@linteljs/ui';
+import { mergeProps } from '@zag-js/react';
 import { invariant } from 'es-toolkit';
 import {
   Fragment,
-  useCallback,
   useEffect,
   useRef,
 } from 'react';
@@ -14,6 +14,8 @@ import {
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 
 import { Option } from '@internal/option/Option.tsx';
 
@@ -61,7 +63,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   children,
 }) => {
   const lowered = query?.toLowerCase();
-  const nodeRef = useRef<HTMLElement | null>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null);
 
   const { setScrollNode } = list.window;
 
@@ -72,7 +74,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
    * state on every render of a component it re-renders does not terminate.
    */
   useEffect(() => {
-    setScrollNode(mounted ? nodeRef.current : null);
+    setScrollNode(mounted ? scrollerRef.current : null);
   }, [mounted, setScrollNode]);
 
   // One renderer for both paths, so a plain list and a windowed one cannot drift apart.
@@ -85,6 +87,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
             label={row.item.label}
             labelNode={lowered === undefined ? undefined : highlight(row.item.label, lowered)}
             detail={row.item.detail}
+            detailLine={list.twoLine}
             icon={row.item.icon}
             disabled={row.item.disabled}
             rowProps={api.getItemProps({ item: row.item })}
@@ -93,20 +96,13 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         );
   };
 
-  // Stable, or React detaches and reattaches the node on every commit.
-  const attach = useCallback((node: HTMLElement | null): void => {
-    nodeRef.current = node;
-    ref(node);
-  }, [ref]);
-
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
   return portal(
     <div {...api.getPositionerProps()}>
       <div
-        ref={attach}
-        {...machinePart(
-          api.getContentProps(),
+        ref={ref}
+        {...part(
           'lnt-listbox',
           ...popSurface(flat, exiting),
           styles.listbox,
@@ -114,36 +110,47 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         )}
         hidden={!mounted}
       >
-        {loading !== undefined && (
-          <div {...part('lnt-listbox__loading', styles.listboxBusy)}>{loading}</div>
-        )}
-        {loading === undefined && (list.window.active
-          ? (
-              <div
-                {...part('lnt-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
-              >
-                {list.window.items.map((virtual) => {
-                  const row = list.rows[virtual.index];
+        <ScrollArea
+          maxHeight="var(--lnt-listbox-max, 15.5rem)"
+          viewportRef={scrollerRef}
+          viewportProps={machinePart(
+            // Zag hides its content the moment it closes; the rows stay while the panel leaves.
+            mergeProps(api.getContentProps(), { hidden: !mounted }),
+            'lnt-listbox__scroller',
+            styles.listboxScroller,
+          )}
+        >
+          {loading !== undefined && (
+            <div {...part('lnt-listbox__loading', styles.listboxBusy)}>{loading}</div>
+          )}
+          {loading === undefined && (list.window.active
+            ? (
+                <div
+                  {...part('lnt-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
+                >
+                  {list.window.items.map((virtual) => {
+                    const row = list.rows[virtual.index];
 
-                  invariant(row !== undefined, 'The window only indexes rows it was given.');
+                    invariant(row !== undefined, 'The window only indexes rows it was given.');
 
-                  return (
-                    <div
-                      key={virtual.key}
-                      data-index={virtual.index}
-                      ref={list.window.measure}
-                      {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
-                    >
-                      {renderRow(row)}
-                    </div>
-                  );
-                })}
-              </div>
-            )
-          : list.rows.map((row) => {
-              return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
-            }))}
-        {children}
+                    return (
+                      <div
+                        key={virtual.key}
+                        data-index={virtual.index}
+                        ref={list.window.measure}
+                        {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
+                      >
+                        {renderRow(row)}
+                      </div>
+                    );
+                  })}
+                </div>
+              )
+            : list.rows.map((row) => {
+                return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
+              }))}
+          {children}
+        </ScrollArea>
       </div>
     </div>,
   );

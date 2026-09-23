@@ -114,12 +114,12 @@ export const surface = stylex.create({
     },
     animationDuration: 'var(--motion-pop)',
     animationTimingFunction: 'var(--motion-pop-ease)',
-    // Popper writes the origin; a dialog has no popper, and the fallback is its own centre.
+    // Popper marks this panel or the list inside it; a dialog has none and falls back to its centre.
     transformOrigin: {
       'default': 'center top',
-      ':is([data-placement^="top"])': 'center bottom',
-      ':is([data-placement^="left"])': 'right center',
-      ':is([data-placement^="right"])': 'left center',
+      ':is([data-placement^="top"], :has([data-placement^="top"]))': 'center bottom',
+      ':is([data-placement^="left"], :has([data-placement^="left"]))': 'right center',
+      ':is([data-placement^="right"], :has([data-placement^="right"]))': 'left center',
     },
   },
   slab: {
@@ -194,9 +194,9 @@ export const surface = stylex.create({
     animationFillMode: 'forwards',
     transformOrigin: {
       'default': 'center top',
-      ':is([data-placement^="top"])': 'center bottom',
-      ':is([data-placement^="left"])': 'right center',
-      ':is([data-placement^="right"])': 'left center',
+      ':is([data-placement^="top"], :has([data-placement^="top"]))': 'center bottom',
+      ':is([data-placement^="left"], :has([data-placement^="left"]))': 'right center',
+      ':is([data-placement^="right"], :has([data-placement^="right"]))': 'left center',
     },
   },
   fadeGone: {

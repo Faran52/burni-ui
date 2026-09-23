@@ -7,8 +7,13 @@ import {
   popSurface,
 } from '@linteljs/ui';
 import * as menu from '@zag-js/menu';
-import { normalizeProps, useMachine } from '@zag-js/react';
 import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+} from '@zag-js/react';
+import {
+  Fragment,
   useEffect,
   useId,
   useMemo,
@@ -17,6 +22,8 @@ import {
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 
 import { Icon, Option } from '@internal';
 
@@ -33,11 +40,12 @@ export interface MenuBranchProps {
   readonly item: MenuItem;
   readonly items: readonly MenuItem[];
   readonly flat: boolean;
+  readonly detailLine: boolean;
 }
 
 export interface MenuPanelProps {
   // A callback ref, because presence hands the node over rather than holding a box for it.
-  readonly ref?: Ref<HTMLUListElement> | undefined;
+  readonly ref?: Ref<HTMLDivElement> | undefined;
   readonly api: MenuApi;
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
@@ -62,6 +70,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   item,
   items,
   flat,
+  detailLine,
 }) => {
   const id = useId();
   const service = useMachine(menu.machine, {
@@ -86,6 +95,8 @@ export const MenuBranch: FC<MenuBranchProps> = ({
       <Option
         as="div"
         label={item.label}
+        detail={item.detail}
+        detailLine={detailLine}
         icon={item.icon}
         intent={item.intent}
         disabled={item.disabled}
@@ -153,60 +164,79 @@ export const MenuPanel: FC<MenuPanelProps> = ({
     return groupBoundaries(items);
   }, [items]);
 
+  const twoLine = useMemo(() => {
+    return items.some((item) => {
+      return item.detail !== undefined;
+    });
+  }, [items]);
+
   return (
-    <ul
+    <div
       ref={ref}
-      {...machinePart(api.getContentProps(), cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
+      {...part(cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
       hidden={!mounted}
     >
-      {grouped.map(({
-        item,
-        group,
-        startsGroup,
-      }, index) => {
-        return (
-          <li key={item.value} role="presentation">
-            {startsGroup && (
-              <>
-                {index > 0 && (
-                  <div
-                    {...part('lnt-menu__separator', styles.separator, flat && styles.separatorFlat)}
-                    role="separator"
-                  />
-                )}
-                <div {...part('lnt-menu__label', styles.groupLabel)}>{group}</div>
-              </>
-            )}
-            {item.items === undefined
-              ? (
-                  <Option
-                    as="div"
-                    label={item.label}
-                    icon={item.icon}
-                    hint={item.hint}
-                    intent={item.intent}
-                    disabled={item.disabled}
-                    rowProps={rowProps(api, item)}
-                    indicatorProps={item.checked === undefined
-                      ? undefined
-                      : api.getItemIndicatorProps({
-                          value: item.value,
-                          checked: item.checked,
-                        })}
-                  />
-                )
-              : (
-                  <MenuBranch
-                    parent={api}
-                    parentService={service}
-                    item={item}
-                    items={item.items}
-                    flat={flat}
-                  />
-                )}
-          </li>
-        );
-      })}
-    </ul>
+      <ScrollArea
+        maxHeight="min(24rem, var(--available-height, 24rem))"
+        viewportProps={machinePart(
+          // Zag hides its content the moment it closes; the rows stay while the panel leaves.
+          mergeProps(api.getContentProps(), { hidden: !mounted }),
+          'lnt-menu__scroller',
+          styles.scroller,
+        )}
+      >
+        {grouped.map(({
+          item,
+          group,
+          startsGroup,
+        }, index) => {
+          return (
+            <Fragment key={item.value}>
+              {startsGroup && (
+                <>
+                  {index > 0 && (
+                    <div
+                      {...part('lnt-menu__separator', styles.separator, flat && styles.separatorFlat)}
+                      role="separator"
+                    />
+                  )}
+                  <div {...part('lnt-menu__label', styles.groupLabel)}>{group}</div>
+                </>
+              )}
+              {item.items === undefined
+                ? (
+                    <Option
+                      as="div"
+                      label={item.label}
+                      detail={item.detail}
+                      detailLine={twoLine}
+                      icon={item.icon}
+                      hint={item.hint}
+                      intent={item.intent}
+                      disabled={item.disabled}
+                      rowProps={rowProps(api, item)}
+                      indicatorProps={item.checked === undefined
+                        ? undefined
+                        : api.getItemIndicatorProps({
+                            value: item.value,
+                            checked: item.checked,
+                          })}
+                    />
+                  )
+                : (
+                    <MenuBranch
+                      parent={api}
+                      parentService={service}
+                      item={item}
+                      items={item.items}
+                      flat={flat}
+                      detailLine={twoLine}
+                    />
+                  )}
+            </Fragment>
+          );
+        })}
+      </ScrollArea>
+    </div>
   );
 };

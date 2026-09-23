@@ -276,6 +276,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           <Option
             as="div"
             label={createLabel(custom.value)}
+            detailLine={list.twoLine}
             style={styles.create}
             rowProps={api.getItemProps({ item: custom })}
           />

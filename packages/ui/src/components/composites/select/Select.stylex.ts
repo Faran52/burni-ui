@@ -13,7 +13,7 @@ export const styles = stylex.create({
       ':is([data-block])': '100%',
     },
     maxWidth: {
-      'default': '16rem',
+      'default': '14rem',
       ':is([data-block])': 'none',
     },
     position: 'relative',
@@ -122,26 +122,23 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
     whiteSpace: 'nowrap',
   },
-  // One element now: Zag puts hidden and data-side on whatever takes getContentProps, so the
-  // panel and the list are the same node. Both attributes are read off it directly.
+  // The glass box. The listbox inside it scrolls, so the rim stays put while the rows move.
   listbox: {
     width: '100%',
     // Never narrower than the trigger, and wider when an option needs it. Zag writes the variable.
     minWidth: 'var(--reference-width)',
-    padding: '5px',
-    margin: '0',
+    maxWidth: 'max(20rem, var(--reference-width))',
+    overflow: 'hidden',
     borderRadius: 'var(--radius-xl)',
-    listStyle: 'none',
-    transformOrigin: {
-      'default': 'top center',
-      ':is([data-side="top"])': 'bottom center',
-    },
     display: {
       'default': 'block',
       ':is([hidden])': 'none',
     },
-    maxHeight: 'var(--lnt-listbox-max, 15.5rem)',
-    overflowY: 'auto',
+  },
+  // The highlighted row is where focus is; a ring round the whole list would be a second mark.
+  listboxScroller: {
+    padding: '5px',
+    outlineStyle: 'none',
     overscrollBehavior: 'contain',
   },
   // Absolutely-positioned rows cannot push the panel wider, so a windowed panel carries a floor.

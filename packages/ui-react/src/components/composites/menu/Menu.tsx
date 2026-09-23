@@ -21,6 +21,7 @@ export type MenuService = menu.Service;
 export interface MenuItem {
   readonly value: string;
   readonly label: string;
+  readonly detail?: string | undefined;
   readonly icon?: ReactNode | undefined;
   // The menu never binds it: the app already did.
   readonly hint?: string | undefined;

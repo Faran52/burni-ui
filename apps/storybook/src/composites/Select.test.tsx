@@ -22,6 +22,10 @@ const layoutWidth = (element: Element): number => {
   return element instanceof HTMLElement ? element.offsetWidth : 0;
 };
 
+const layoutHeight = (element: Element): number => {
+  return element instanceof HTMLElement ? element.offsetHeight : 0;
+};
+
 const widths = async (): Promise<[number, number]> => {
   const trigger = page.getByRole('combobox');
 
@@ -78,12 +82,72 @@ describe('Select trigger', () => {
     expect(withShortest).toBe(withLongest);
   });
 
-  it('stops at 16rem and cuts a longer label short', async () => {
+  it('stops at 14rem and cuts a longer label short', async () => {
     await LongLabel.run();
 
     const value = document.querySelector('.lnt-select__value');
 
-    expect(layoutWidth(page.getByRole('combobox').element())).toBe(256);
+    expect(layoutWidth(page.getByRole('combobox').element())).toBe(224);
     expect(value?.scrollWidth).toBeGreaterThan(value?.clientWidth ?? Infinity);
+  });
+});
+
+describe('Select list rows', () => {
+  const open = async (): Promise<Element> => {
+    await LongLabel.run();
+    await userEvent.click(page.getByRole('combobox'));
+
+    return vi.waitFor(() => {
+      return page.getByRole('listbox').element();
+    });
+  };
+
+  // Layout offsets, not rects: the panel opens with a scale.
+  const inView = (list: Element, row: Element): boolean => {
+    return list instanceof HTMLElement && row instanceof HTMLElement
+      && row.offsetTop >= list.scrollTop && row.offsetTop + row.offsetHeight <= list.scrollTop + list.clientHeight;
+  };
+
+  it('opens on the chosen row', async () => {
+    const list = await open();
+    const chosen = page.getByRole('option', { selected: true }).element();
+
+    await vi.waitFor(() => {
+      expect(inView(list, chosen)).toBe(true);
+    });
+  });
+
+  it('keeps one height for rows with a detail line and rows without one', async () => {
+    await open();
+
+    const heights = page.getByRole('option').elements().map(layoutHeight);
+
+    expect(new Set(heights).size).toBe(1);
+  });
+
+  it('cuts a long label to one line and shows the whole of it beside the row', async () => {
+    await open();
+
+    const tooltip = await vi.waitFor(() => {
+      return page.getByRole('tooltip').element();
+    });
+
+    expect(tooltip.textContent).toBe('A self-hosted agent behind the corporate proxy in the Frankfurt region');
+  });
+
+  it('stops at 20rem', async () => {
+    const list = await open();
+
+    expect(layoutWidth(list.closest('.lnt-listbox') ?? list)).toBe(320);
+  });
+
+  it('scrolls its rows inside the panel, so the rim stays where the panel is', async () => {
+    const list = await open();
+    const panel = list.closest('.lnt-listbox');
+
+    await vi.waitFor(() => {
+      expect(list.scrollTop).toBeGreaterThan(0);
+    });
+    expect(panel?.scrollTop).toBe(0);
   });
 });

@@ -88,6 +88,30 @@ describe('Autocomplete', () => {
     expect(screen.getByText('Add Zed')).not.toBeNull();
   });
 
+  it('scrolls a windowed list to the row offering what was typed', async () => {
+    const user = userEvent.setup();
+    const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
+
+    render(
+      <Autocomplete
+        options={options}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Find"
+        allowCustom
+        async
+      />,
+    );
+    await user.type(screen.getByRole('combobox', { name: 'Find' }), 'Zed');
+    // Up from nothing lands on the last row, which is the one offering what was typed.
+    await user.keyboard('{ArrowUp}');
+
+    await vi.waitFor(() => {
+      expect(scroll).toHaveBeenCalled();
+    });
+    scroll.mockRestore();
+  });
+
   it('is invalid because it holds an error', () => {
     render(
       <Autocomplete

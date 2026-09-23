@@ -5,21 +5,20 @@ import * as stylex from '@stylexjs/stylex';
 export const panelPad = 5;
 
 export const styles = stylex.create({
-  // Chrome, so it takes the material. The row comes from Option.
+  // Chrome, so it takes the material. The menu inside it scrolls; the row comes from Option.
   panel: {
     minWidth: '190px',
-    padding: panelPad,
+    overflow: 'hidden',
     borderRadius: 'var(--radius-xl)',
-    listStyle: 'none',
-    margin: 0,
-    transformOrigin: {
-      'default': 'top center',
-      ':is([data-placement^="top"])': 'bottom center',
-    },
     display: {
       'default': 'block',
       ':is([hidden])': 'none',
     },
+  },
+  scroller: {
+    padding: panelPad,
+    outlineStyle: 'none',
+    overscrollBehavior: 'contain',
   },
   groupLabel: {
     paddingTop: '7px',

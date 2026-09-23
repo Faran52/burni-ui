@@ -4,10 +4,17 @@ import {
   optionStyles as styles,
   part,
 } from '@linteljs/ui';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { Icon } from '@internal/icons/Icon.tsx';
+
+import { FullLabel } from './partials/FullLabel.tsx';
 
 import type { Intent, StyleProp } from '@linteljs/ui';
 import type { PropTypes } from '@zag-js/react';
@@ -41,6 +48,8 @@ export interface OptionProps {
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly as?: 'li' | 'div' | undefined;
   readonly style?: StyleProp | undefined;
+  // Keeps a detail line on a row without one, so a list of mixed rows keeps one height.
+  readonly detailLine?: boolean | undefined;
 }
 
 export const Option: FC<OptionProps> = ({
@@ -56,42 +65,77 @@ export const Option: FC<OptionProps> = ({
   indicatorProps,
   as: Element = 'li',
   style,
+  detailLine = false,
 }) => {
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const highlighted = 'data-highlighted' in rowProps && rowProps['data-highlighted'] !== undefined;
+  const [clamped, setClamped] = useState(false);
+
+  // Observed, not read once: a list highlights its chosen row before the panel shows.
+  useEffect(() => {
+    const element = labelRef.current;
+
+    if (!highlighted || element === null) {
+      return undefined;
+    }
+
+    const resize = new ResizeObserver(() => {
+      setClamped(element.scrollHeight > element.clientHeight);
+    });
+
+    resize.observe(element);
+
+    return () => {
+      resize.disconnect();
+    };
+  }, [highlighted]);
+
   return (
-    <Element
-      data-intent={intent === 'default' ? undefined : intent}
-      aria-disabled={ariaAttr(disabled)}
-      {...machinePart(
-        rowProps,
-        'lnt-option',
-        rowMarker,
-        styles.row,
-        styles.bar,
-        intent === 'destructive' && styles.rowDestructive,
-        disabled && styles.rowDisabled,
-        style,
-      )}
-    >
-      {icon !== undefined && (
-        <span {...part('lnt-option__icon', styles.icon)}>{icon}</span>
-      )}
-      <span {...part('lnt-option__text', styles.text)}>
-        {labelNode ?? label}
-        {detail !== undefined && (
-          <span {...part('lnt-option__detail', styles.detail)}>
-            {detail}
+    <>
+      <Element
+        data-intent={intent === 'default' ? undefined : intent}
+        aria-disabled={ariaAttr(disabled)}
+        {...machinePart(
+          rowProps,
+          'lnt-option',
+          rowMarker,
+          styles.row,
+          styles.bar,
+          intent === 'destructive' && styles.rowDestructive,
+          disabled && styles.rowDisabled,
+          style,
+        )}
+      >
+        {icon !== undefined && (
+          <span {...part('lnt-option__icon', styles.icon)}>{icon}</span>
+        )}
+        <span {...part('lnt-option__text', styles.text)}>
+          <span ref={labelRef} {...part('lnt-option__label', styles.label)}>
+            {labelNode ?? label}
+          </span>
+          {(detail !== undefined || detailLine) && (
+            <span {...part('lnt-option__detail', styles.detail)} aria-hidden={ariaAttr(detail === undefined)}>
+              {detail ?? '\u00a0'}
+            </span>
+          )}
+        </span>
+        {hint !== undefined && (
+          <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
+        )}
+        {indicatorProps !== undefined && (
+          <span {...machinePart(indicatorProps, 'lnt-option__state', styles.state)}>
+            <Icon name="check" size={14} />
           </span>
         )}
-      </span>
-      {hint !== undefined && (
-        <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
+        {trailing}
+      </Element>
+      {clamped && (
+        <FullLabel
+          label={label}
+          rowId={rowProps.id}
+          open={highlighted}
+        />
       )}
-      {indicatorProps !== undefined && (
-        <span {...machinePart(indicatorProps, 'lnt-option__state', styles.state)}>
-          <Icon name="check" size={14} />
-        </span>
-      )}
-      {trailing}
-    </Element>
+    </>
   );
 };
