@@ -42,6 +42,25 @@ describe('Listbox', () => {
     expect(screen.getByRole('listbox', { name: 'Models' })).not.toBeNull();
   });
 
+  it('lists options that belong to no group', () => {
+    render(
+      <Listbox
+        options={[{
+          value: 'opus',
+          label: 'Opus',
+        }, {
+          value: 'sonnet',
+          label: 'Sonnet',
+        }]}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+      />,
+    );
+
+    expect(screen.getAllByRole('option')).toHaveLength(2);
+  });
+
   it('says the whole list is disabled, not only each option', () => {
     render(
       <Listbox

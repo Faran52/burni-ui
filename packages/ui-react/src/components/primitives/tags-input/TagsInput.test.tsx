@@ -52,6 +52,28 @@ describe('TagsInput', () => {
     expect(onValueChange).toHaveBeenCalledWith(['react', 'zag']);
   });
 
+  it('says so when its validator refuses a tag', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const onValueInvalid = vi.fn();
+
+    render(
+      <TagsInput
+        value={['react']}
+        onValueChange={onValueChange}
+        onValueInvalid={onValueInvalid}
+        label="Topics"
+        validate={() => {
+          return false;
+        }}
+      />,
+    );
+    await user.type(screen.getByLabelText('Topics'), 'zag{Enter}');
+
+    expect(onValueInvalid).toHaveBeenCalledOnce();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it('removes the tag whose trigger was pressed', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
