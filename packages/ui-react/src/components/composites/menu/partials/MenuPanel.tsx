@@ -31,6 +31,7 @@ export interface MenuBranchProps {
   readonly parent: MenuApi;
   readonly parentService: MenuService;
   readonly item: MenuItem;
+  readonly items: readonly MenuItem[];
   readonly flat: boolean;
 }
 
@@ -59,6 +60,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   parent,
   parentService,
   item,
+  items,
   flat,
 }) => {
   const id = useId();
@@ -105,7 +107,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             ref={setNode}
             api={api}
             service={service}
-            items={item.items ?? []}
+            items={items}
             flat={flat}
             mounted={mounted}
             exiting={exiting}
@@ -184,7 +186,6 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                     hint={item.hint}
                     intent={item.intent}
                     disabled={item.disabled}
-                    selectable={item.checked !== undefined}
                     rowProps={rowProps(api, item)}
                     indicatorProps={item.checked === undefined
                       ? undefined
@@ -199,6 +200,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                     parent={api}
                     parentService={service}
                     item={item}
+                    items={item.items}
                     flat={flat}
                   />
                 )}

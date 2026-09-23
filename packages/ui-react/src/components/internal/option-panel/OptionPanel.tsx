@@ -3,6 +3,7 @@ import {
   popSurface,
   selectStyles as styles,
 } from '@linteljs/ui';
+import { invariant } from 'es-toolkit';
 import {
   Fragment,
   useCallback,
@@ -19,11 +20,7 @@ import { Option } from '@internal/option/Option.tsx';
 import type { OptionList, OptionRow } from '@hooks/useOptionList.ts';
 import type { ListOption } from '@internal/option/Option.tsx';
 import type { PropTypes } from '@zag-js/react';
-import type {
-  FC,
-  ReactNode,
-  Ref,
-} from 'react';
+import type { FC, ReactNode } from 'react';
 
 // The slice of a select or combobox api this needs, so one panel serves both machines.
 interface ItemProps {
@@ -40,7 +37,7 @@ export interface OptionPanelApi {
 export interface OptionPanelProps {
   readonly api: OptionPanelApi;
   readonly list: OptionList;
-  readonly ref: Ref<HTMLElement>;
+  readonly ref: (node: HTMLElement | null) => void;
   readonly mounted: boolean;
   readonly exiting: boolean;
   readonly flat: boolean;
@@ -90,7 +87,6 @@ export const OptionPanel: FC<OptionPanelProps> = ({
             detail={row.item.detail}
             icon={row.item.icon}
             disabled={row.item.disabled}
-            selectable
             rowProps={api.getItemProps({ item: row.item })}
             indicatorProps={api.getItemIndicatorProps({ item: row.item })}
           />
@@ -100,13 +96,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   // Stable, or React detaches and reattaches the node on every commit.
   const attach = useCallback((node: HTMLElement | null): void => {
     nodeRef.current = node;
-
-    if (typeof ref === 'function') {
-      ref(node);
-    }
-    else if (ref !== null) {
-      ref.current = node;
-    }
+    ref(node);
   }, [ref]);
 
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
@@ -135,18 +125,18 @@ export const OptionPanel: FC<OptionPanelProps> = ({
                 {list.window.items.map((virtual) => {
                   const row = list.rows[virtual.index];
 
-                  return row === undefined
-                    ? null
-                    : (
-                        <div
-                          key={virtual.key}
-                          data-index={virtual.index}
-                          ref={list.window.measure}
-                          {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
-                        >
-                          {renderRow(row)}
-                        </div>
-                      );
+                  invariant(row !== undefined, 'The window only indexes rows it was given.');
+
+                  return (
+                    <div
+                      key={virtual.key}
+                      data-index={virtual.index}
+                      ref={list.window.measure}
+                      {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
+                    >
+                      {renderRow(row)}
+                    </div>
+                  );
                 })}
               </div>
             )

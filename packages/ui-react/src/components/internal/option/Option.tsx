@@ -31,13 +31,13 @@ export interface OptionProps {
   readonly hint?: string | undefined;
   readonly intent?: Intent | undefined;
   readonly disabled?: boolean | undefined;
-  readonly selectable?: boolean | undefined;
   // A mark after everything else: the chevron on a row that owns a submenu.
   readonly trailing?: ReactNode | undefined;
   // A match highlight, for a row Autocomplete drew from typed text.
   readonly labelNode?: ReactNode | undefined;
   // Everything the owning machine puts on the row: role, id, aria-selected, data-highlighted.
-  readonly rowProps?: PropTypes['element'] | undefined;
+  readonly rowProps: PropTypes['element'];
+  // Only for a row that can be chosen: it draws the tick.
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly as?: 'li' | 'div' | undefined;
   readonly style?: StyleProp | undefined;
@@ -50,7 +50,6 @@ export const Option: FC<OptionProps> = ({
   hint,
   intent = 'default',
   disabled = false,
-  selectable = false,
   trailing,
   labelNode,
   rowProps,
@@ -63,7 +62,7 @@ export const Option: FC<OptionProps> = ({
       data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(disabled)}
       {...machinePart(
-        rowProps ?? {},
+        rowProps,
         'lnt-option',
         rowMarker,
         styles.row,
@@ -87,8 +86,8 @@ export const Option: FC<OptionProps> = ({
       {hint !== undefined && (
         <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
       )}
-      {selectable && (
-        <span {...machinePart(indicatorProps ?? {}, 'lnt-option__state', styles.state)}>
+      {indicatorProps !== undefined && (
+        <span {...machinePart(indicatorProps, 'lnt-option__state', styles.state)}>
           <Icon name="check" size={14} />
         </span>
       )}

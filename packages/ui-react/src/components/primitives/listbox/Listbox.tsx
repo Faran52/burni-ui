@@ -130,7 +130,6 @@ export const Listbox: FC<ListboxProps> = ({
         detail={item.detail}
         icon={item.icon}
         disabled={item.disabled}
-        selectable
         rowProps={api.getItemProps({
           item,
           highlightOnHover: true,
