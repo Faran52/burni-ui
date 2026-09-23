@@ -12,6 +12,7 @@ export const styles = stylex.create({
   },
   listVertical: {
     flexDirection: 'column',
+    gap: 0,
     alignItems: 'stretch',
   },
   item: {
@@ -20,8 +21,16 @@ export const styles = stylex.create({
     alignItems: 'center',
     minWidth: 0,
   },
+  // Grows from its content, not from zero, so every bar takes the same share of the room left.
   itemStretched: {
-    flex: '1',
+    flexGrow: '1',
+    flexShrink: '1',
+    flexBasis: 'auto',
+  },
+  itemVertical: {
+    flexDirection: 'column',
+    gap: 0,
+    alignItems: 'flex-start',
   },
   trigger: {
     display: 'flex',
@@ -80,8 +89,11 @@ export const styles = stylex.create({
     color: 'var(--foreground)',
   },
   note: {
+    overflow: 'hidden',
     fontSize: 'var(--text-eyebrow)',
     color: 'var(--muted-foreground)',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   separator: {
     flex: '1',
@@ -94,7 +106,9 @@ export const styles = stylex.create({
     minWidth: 0,
     width: '1px',
     height: '12px',
-    marginInlineStart: '15px',
+    marginBlock: '2px',
+    // Centred under the mark: the trigger's 4px padding and half the 22px mark, less half the line.
+    marginInlineStart: '14.5px',
   },
   separatorComplete: {
     backgroundColor: 'var(--primary)',

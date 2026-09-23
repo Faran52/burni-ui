@@ -114,6 +114,7 @@ export const Steps: FC<StepsProps> = ({
                 omit(api.getItemProps({ index }), ['aria-current']),
                 'lnt-steps__item',
                 styles.item,
+                vertical && styles.itemVertical,
                 !vertical && !state.last && styles.itemStretched,
               )}
             >
