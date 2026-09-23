@@ -30,7 +30,7 @@ export const styles = stylex.create({
       ':is([data-state="on"])': 'inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .35)',
     },
     transition: {
-      'default': 'color 140ms var(--motion-ease), background-color 140ms var(--motion-ease)',
+      'default': 'color var(--motion-state), background-color var(--motion-state), box-shadow var(--motion-state)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     outlineOffset: '1px',

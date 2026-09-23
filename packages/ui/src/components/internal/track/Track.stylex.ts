@@ -54,7 +54,7 @@ export const track = stylex.create({
     },
     borderRadius: 'var(--radius-sm)',
     transition: {
-      'default': 'color 140ms var(--motion-ease)',
+      'default': 'color var(--motion-state), background-color var(--motion-state), box-shadow var(--motion-state)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     cursor: 'default',

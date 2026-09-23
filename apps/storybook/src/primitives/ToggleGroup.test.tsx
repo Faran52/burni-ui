@@ -1,0 +1,73 @@
+import { ToggleGroup } from '@linteljs/ui-react';
+import { useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { page, userEvent } from 'vitest/browser';
+
+import type { FC } from 'react';
+
+const ITEMS = [
+  {
+    value: 'bold',
+    label: 'Bold',
+  },
+  {
+    value: 'italic',
+    label: 'Italic',
+  },
+];
+
+// The story's `updateArgs` has no store to reach outside Storybook, so the value lives here.
+const Owner: FC = () => {
+  const [value, setValue] = useState(['bold']);
+
+  return (
+    <ToggleGroup
+      items={ITEMS}
+      value={value}
+      onValueChange={setValue}
+      label="Emphasis"
+    />
+  );
+};
+
+const transitionsWhenOn = (element: Element): Promise<string[]> => {
+  return new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (element.getAttribute('data-state') === 'on') {
+        observer.disconnect();
+        resolve(element.getAnimations().flatMap((animation) => {
+          return animation instanceof CSSTransition ? [animation.transitionProperty] : [];
+        }));
+      }
+    });
+
+    observer.observe(element, {
+      attributes: true,
+      attributeFilter: ['data-state'],
+    });
+  });
+};
+
+describe('ToggleGroup motion', () => {
+  it('fades a pressed item in rather than snapping it on', async () => {
+    const root = createRoot(document.body.appendChild(document.createElement('div')));
+
+    root.render(<Owner />);
+
+    const item = page.getByRole('radio', { name: 'Italic' });
+    const pressed = transitionsWhenOn(await vi.waitFor(() => {
+      return item.element();
+    }));
+
+    await userEvent.click(item);
+
+    expect(await pressed).toContain('background-color');
+    root.unmount();
+  });
+});
