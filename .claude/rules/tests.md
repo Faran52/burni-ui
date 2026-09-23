@@ -20,6 +20,9 @@ Vitest: `vitest.dev/llms-full.txt`. Stories as tests (portable stories, browser 
   `@linteljs/ui`'s `dist`. Rebuild `@linteljs/ui` after a style change before running motion tests.
 - Many identical failures point at the harness first. Never clear `document.body` between stories:
   it breaks React's unmount. Portable stories clean up on the next `run()`.
+- Under `story.run()`, `updateArgs` reaches no store, so a story whose controlled value goes through
+  it never changes (a ToggleGroup item stays `off`). Render the component with a `useState` owner
+  and `createRoot` instead. Only an uncontrolled machine (Accordion) updates inside a story.
 - `userEvent` for every interaction; no `fireEvent`, no `.click()`.
 - No jest-dom matchers: `expect(el.getAttribute('aria-expanded')).toBe('true')`.
 - Test a behaviour a user can observe, once. Do not test React, Zag or StyleX themselves.
