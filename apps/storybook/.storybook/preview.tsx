@@ -1,6 +1,8 @@
 import { Material } from '@linteljs/ui-react';
 import { useEffect } from 'react';
 
+import { installMotionTools } from '../src/utils/measureUtils.ts';
+
 import type { MaterialTier } from '@linteljs/ui-react';
 import type { Preview } from '@storybook/react-vite';
 import type { FC, ReactNode } from 'react';
@@ -14,6 +16,8 @@ interface FrameProps {
   readonly direction: Direction;
   readonly children: ReactNode;
 }
+
+installMotionTools();
 
 const toTier = (value: unknown): MaterialTier => {
   return value === 'flat' ? 'flat' : 'chrome';

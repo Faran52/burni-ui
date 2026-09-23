@@ -1,0 +1,246 @@
+export type Axis = 'height' | 'width';
+
+export interface MeasureOptions {
+  readonly target: string;
+  readonly axis?: Axis | undefined;
+  readonly props?: readonly string[] | undefined;
+  readonly ms?: number | undefined;
+}
+
+export interface MeasureFrame {
+  readonly t: number;
+  readonly size: number;
+  readonly state: string | null;
+  readonly hidden: boolean;
+  readonly values: Readonly<Record<string, string>>;
+  readonly running: readonly string[];
+}
+
+export interface MeasureEvent {
+  readonly t: number;
+  readonly kind: string;
+  readonly detail: string;
+}
+
+export interface MeasureReport {
+  readonly startMs: number | null;
+  readonly settleMs: number | null;
+  readonly from: number;
+  readonly to: number;
+  readonly maxStep: number;
+  readonly reversals: number;
+  readonly frames: readonly MeasureFrame[];
+  readonly events: readonly MeasureEvent[];
+  readonly trace: string;
+}
+
+export interface Measurement {
+  readonly done: Promise<MeasureReport>;
+  readonly stop: () => void;
+}
+
+export interface FrameRate {
+  readonly visible: boolean;
+  readonly fps: number;
+}
+
+export interface MotionTools {
+  readonly measure: typeof measure;
+  readonly frameRate: typeof frameRate;
+}
+
+const EVENTS = [
+  'transitionrun',
+  'transitionend',
+  'transitioncancel',
+  'animationstart',
+  'animationend',
+  'animationcancel',
+] as const;
+
+const round = (value: number): number => {
+  return Math.round(value * 10) / 10;
+};
+
+const HIDDEN_TAB = 'The tab is hidden, so requestAnimationFrame is paused. Restart Storybook, '
+  + 'close the tab session and open a new one.';
+
+// Painted state, not layout mid-frame: a sample read inside rAF runs before other rAF work lands.
+const afterPaint = (): Promise<void> => {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      setTimeout(resolve, 0);
+    });
+  });
+};
+
+export const frameRate = async (ms = 300): Promise<FrameRate> => {
+  let frames = 0;
+  const start = performance.now();
+
+  while (performance.now() - start < ms) {
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+      setTimeout(resolve, ms);
+    });
+    frames += 1;
+  }
+
+  return {
+    visible: document.visibilityState === 'visible',
+    fps: Math.round((frames * 1000) / ms),
+  };
+};
+
+const sample = (element: Element, start: number, axis: Axis, props: readonly string[]): MeasureFrame => {
+  const style = getComputedStyle(element);
+
+  return {
+    t: Math.round(performance.now() - start),
+    size: round(element.getBoundingClientRect()[axis]),
+    state: element.getAttribute('data-state'),
+    hidden: element.hasAttribute('hidden'),
+    values: Object.fromEntries(props.map((prop) => {
+      return [prop, style.getPropertyValue(prop)];
+    })),
+    running: element.getAnimations().map((animation) => {
+      if (animation instanceof CSSTransition) {
+        return animation.transitionProperty;
+      }
+
+      return animation instanceof CSSAnimation ? animation.animationName : animation.id;
+    }),
+  };
+};
+
+const summarise = (frames: readonly MeasureFrame[], events: readonly MeasureEvent[]): MeasureReport => {
+  const first = frames[0];
+  const key = (frame: MeasureFrame): string => {
+    return `${String(frame.size)}|${String(frame.hidden)}|${JSON.stringify(frame.values)}`;
+  };
+  const start = frames.findIndex((frame) => {
+    return first !== undefined && key(frame) !== key(first);
+  });
+  const settle = frames.findLastIndex((frame, index) => {
+    const previous = frames[index - 1];
+
+    return previous !== undefined && key(frame) !== key(previous);
+  });
+  let maxStep = 0;
+  let reversals = 0;
+  let direction = 0;
+
+  frames.forEach((frame, index) => {
+    const previous = frames[index - 1];
+
+    if (previous === undefined) {
+      return;
+    }
+
+    const step = frame.size - previous.size;
+
+    maxStep = Math.max(maxStep, Math.abs(step));
+
+    if (step !== 0 && direction !== 0 && Math.sign(step) !== direction) {
+      reversals += 1;
+    }
+
+    direction = step === 0 ? direction : Math.sign(step);
+  });
+
+  return {
+    startMs: start === -1 ? null : frames[start]?.t ?? null,
+    settleMs: settle === -1 ? null : frames[settle]?.t ?? null,
+    from: first?.size ?? 0,
+    to: frames.at(-1)?.size ?? 0,
+    maxStep: round(maxStep),
+    reversals,
+    frames,
+    events,
+    trace: frames.slice(Math.max(start - 1, 0), settle + 2).map((frame) => {
+      return `${String(frame.t)}:${String(frame.size)}${frame.hidden ? 'H' : ''}`;
+    }).join(' '),
+  };
+};
+
+export const measure = ({
+  target,
+  axis = 'height',
+  props = ['opacity', 'visibility'],
+  ms = 1500,
+}: MeasureOptions): Measurement => {
+  const element = document.querySelector(target);
+
+  if (document.visibilityState !== 'visible') {
+    throw new Error(HIDDEN_TAB);
+  }
+
+  if (element === null) {
+    throw new Error(`Nothing matches ${target}.`);
+  }
+
+  const start = performance.now();
+  const frames: MeasureFrame[] = [];
+  const events: MeasureEvent[] = [];
+  const stopper = new AbortController();
+  const log = (kind: string, detail: string): void => {
+    events.push({
+      t: Math.round(performance.now() - start),
+      kind,
+      detail,
+    });
+  };
+  const onEvent = (event: Event): void => {
+    const detail = event instanceof TransitionEvent ? event.propertyName : '';
+    const name = event instanceof AnimationEvent ? event.animationName : detail;
+
+    log(event.type, name);
+  };
+  const observer = new MutationObserver((records) => {
+    records.forEach((record) => {
+      log('attribute', `${record.attributeName ?? ''}=${element.getAttribute(record.attributeName ?? '') ?? 'null'}`);
+    });
+  });
+
+  EVENTS.forEach((type) => {
+    element.addEventListener(type, onEvent);
+  });
+  observer.observe(element, {
+    attributes: true,
+    attributeFilter: ['hidden', 'data-state'],
+  });
+
+  const done = (async (): Promise<MeasureReport> => {
+    while (!stopper.signal.aborted && performance.now() - start < ms) {
+      frames.push(sample(element, start, axis, props));
+      await afterPaint();
+    }
+
+    observer.disconnect();
+    EVENTS.forEach((type) => {
+      element.removeEventListener(type, onEvent);
+    });
+
+    return summarise(frames, events);
+  })();
+
+  return {
+    done,
+    stop: () => {
+      stopper.abort();
+    },
+  };
+};
+
+declare global {
+  interface Window {
+    __motion?: MotionTools;
+  }
+}
+
+export const installMotionTools = (): void => {
+  window.__motion = {
+    measure,
+    frameRate,
+  };
+};
