@@ -154,8 +154,21 @@ export const Select: FC<SelectProps> = ({
 
         data-placeholder={dataAttr(chosen === undefined)}
       >
-        <span {...part('lnt-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
-          {chosen?.label ?? placeholder}
+        <span {...part('lnt-select__values', styles.valueStack)}>
+          <span {...part('lnt-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
+            {chosen?.label ?? placeholder}
+          </span>
+          {!async && options.map((option) => {
+            return (
+              <span
+                key={option.value}
+                aria-hidden="true"
+                {...part('lnt-select__ghost', styles.value, styles.valueGhost)}
+              >
+                {option.label}
+              </span>
+            );
+          })}
         </span>
       </button>
 

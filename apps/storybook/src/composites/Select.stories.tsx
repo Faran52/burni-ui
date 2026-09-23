@@ -83,6 +83,19 @@ export const Small: Story = {
   args: { size: 'sm' },
 };
 
+export const LongLabel: Story = {
+  args: {
+    options: [
+      ...AGENTS,
+      {
+        value: 'long',
+        label: 'A self-hosted agent behind the corporate proxy in the Frankfurt region',
+      },
+    ],
+    value: 'long',
+  },
+};
+
 export const Grouped: Story = {
   args: {
     options: AGENTS,

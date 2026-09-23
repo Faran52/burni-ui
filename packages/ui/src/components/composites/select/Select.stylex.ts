@@ -12,6 +12,10 @@ export const styles = stylex.create({
       'default': 'auto',
       ':is([data-block])': '100%',
     },
+    maxWidth: {
+      'default': '16rem',
+      ':is([data-block])': 'none',
+    },
     position: 'relative',
     alignItems: 'center',
   },
@@ -78,12 +82,22 @@ export const styles = stylex.create({
     color: 'var(--foreground)',
     backgroundColor: 'var(--popover)',
   },
-  value: {
+  // Every label shares one cell, so the trigger holds the widest and never moves on a choice.
+  valueStack: {
+    display: 'grid',
     flex: '1',
+    gridTemplateColumns: 'minmax(0, 1fr)',
     minWidth: '0',
+  },
+  value: {
+    gridColumnStart: '1',
+    gridRowStart: '1',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+  },
+  valueGhost: {
+    visibility: 'hidden',
   },
   valuePlaceholder: {
     color: 'var(--muted-foreground)',

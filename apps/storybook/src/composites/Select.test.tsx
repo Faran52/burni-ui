@@ -11,6 +11,8 @@ import * as stories from './Select.stories.tsx';
 
 const {
   Grouped,
+  LongLabel,
+  Playground,
   Virtualised,
   WithHint,
 } = composeStories(stories);
@@ -62,5 +64,26 @@ describe('Select list', () => {
     });
 
     expect(drawn).toBeLessThan(100);
+  });
+});
+
+describe('Select trigger', () => {
+  it('holds the width of its widest option whichever one is chosen', async () => {
+    await Playground.run();
+    const withLongest = layoutWidth(page.getByRole('combobox').element());
+
+    await Grouped.run();
+    const withShortest = layoutWidth(page.getByRole('combobox').element());
+
+    expect(withShortest).toBe(withLongest);
+  });
+
+  it('stops at 16rem and cuts a longer label short', async () => {
+    await LongLabel.run();
+
+    const value = document.querySelector('.lnt-select__value');
+
+    expect(layoutWidth(page.getByRole('combobox').element())).toBe(256);
+    expect(value?.scrollWidth).toBeGreaterThan(value?.clientWidth ?? Infinity);
   });
 });
