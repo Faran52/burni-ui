@@ -2,12 +2,17 @@ import {
   Button,
   Dialog,
   Input,
+  Menu,
+  Popover,
+  Select,
   Stack,
   Switch,
 } from '@linteljs/ui-react';
 import { useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
+
+import { AGENTS } from '../constants.ts';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
@@ -45,6 +50,40 @@ const Settings: FC = () => {
         variant exists. Tab through: focus cycles inside this surface and never reaches the page
         behind it.
       </p>
+    </Stack>
+  );
+};
+
+const Popups: FC = () => {
+  const [agent, setAgent] = useState<string | null>('cc');
+
+  return (
+    <Stack gap="md">
+      <Select
+        label="Agent"
+        options={AGENTS}
+        value={agent}
+        onValueChange={setAgent}
+      />
+      <Stack direction="row" gap="sm">
+        <Popover trigger="Filters" title="Filter runs">
+          Each popup opens inside the dialog, so a reader can reach it and focus stays in.
+        </Popover>
+        <Menu
+          trigger="Actions"
+          items={[
+            {
+              value: 'rename',
+              label: 'Rename',
+            },
+            {
+              value: 'archive',
+              label: 'Archive',
+            },
+          ]}
+          onSelect={fn()}
+        />
+      </Stack>
     </Stack>
   );
 };
@@ -229,5 +268,14 @@ export const HiddenTitle: Story = {
         <p>The title prop stays the accessible name.</p>
       </Stack>
     ),
+  },
+};
+
+export const WithPopups: Story = {
+  args: {
+    open: true,
+    title: 'Run settings',
+    note: 'A select, a popover and a menu, each opened from inside the dialog.',
+    children: <Popups />,
   },
 };
