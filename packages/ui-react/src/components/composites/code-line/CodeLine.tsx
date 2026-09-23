@@ -5,6 +5,7 @@ import {
   cx,
   part,
   passthrough,
+  reset,
 } from '@linteljs/ui';
 import {
   Fragment,
@@ -58,6 +59,7 @@ export const CodeLine: FC<CodeLineProps> = ({
         tabIndex={scrollTabIndex}
         {...part(
           'lnt-code-line__text',
+          reset.focusRing,
           codeStyles.text,
           styles.text,
           maxHeight !== undefined && styles.bound(maxHeight),

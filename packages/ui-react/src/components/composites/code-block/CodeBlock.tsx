@@ -5,6 +5,7 @@ import {
   cx,
   part,
   passthrough,
+  reset,
 } from '@linteljs/ui';
 import { useMemo, useRef } from 'react';
 
@@ -83,6 +84,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
         tabIndex={scrollTabIndex}
         {...part(
           'lnt-code-block__body',
+          reset.focusRing,
           codeStyles.text,
           styles.body,
           maxHeight !== undefined && styles.bound(maxHeight),

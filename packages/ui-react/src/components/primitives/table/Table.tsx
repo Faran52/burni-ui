@@ -6,6 +6,7 @@ import {
   part,
   passthrough,
   recordRows,
+  reset,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
 } from '@linteljs/ui';
@@ -317,6 +318,7 @@ export const Table = <Row,>({
                 tabIndex={scrollTabIndex}
                 {...part(
                   'lnt-table__scroll',
+                  reset.focusRing,
                   scrollMarker,
                   styles.scroll,
                   styles.tableMax(maxHeight),
