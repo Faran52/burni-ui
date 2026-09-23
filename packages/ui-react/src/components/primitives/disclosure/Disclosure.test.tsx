@@ -17,6 +17,35 @@ describe('Disclosure', () => {
       .toBe('false');
   });
 
+  it('prints the figure that decides whether it is worth opening', () => {
+    render(
+      <Disclosure
+        summary="What it reads"
+        meta="4 paths"
+      >
+        Body
+      </Disclosure>,
+    );
+
+    expect(screen.getByRole('button', { name: 'What it reads 4 paths' })).not.toBeNull();
+  });
+
+  it('holds a mark still when it means two things rather than one turned', () => {
+    const { container } = render(
+      <Disclosure
+        summary="What it reads"
+        mark="+"
+        markStatic
+      >
+        Body
+      </Disclosure>,
+    );
+    const mark = container.querySelector('[data-part="indicator"]');
+
+    expect(mark?.textContent).toBe('+');
+    expect(mark?.hasAttribute('data-static')).toBe(true);
+  });
+
   it('opens on a press and says so', async () => {
     const user = userEvent.setup();
 

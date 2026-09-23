@@ -26,6 +26,7 @@ export default defineConfig({
   },
   resolve: {
     alias: {
+      '@linteljs/tokens': new URL('packages/tokens/src/index.ts', import.meta.url).pathname,
       '@types': new URL('packages/ui/src/types/index.ts', import.meta.url).pathname,
       '@hooks': new URL('packages/ui-react/src/hooks', import.meta.url).pathname,
       '@utils': new URL('packages/ui-react/src/utils', import.meta.url).pathname,

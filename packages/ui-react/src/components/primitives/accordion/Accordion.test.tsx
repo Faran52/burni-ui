@@ -129,6 +129,53 @@ describe('Accordion', () => {
       .toBe(trigger.getAttribute('aria-controls'));
   });
 
+  it('opens the sections its caller holds, and leaves the change to them', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Accordion
+        items={items}
+        value={['schedule']}
+        onValueChange={onValueChange}
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Scope' }));
+
+    expect(onValueChange).toHaveBeenCalledWith(['scope']);
+    expect(screen.getByRole('button', { name: 'Scope' }).getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('walks a horizontal set with the side arrows', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Accordion
+        items={items}
+        orientation="horizontal"
+      />,
+    );
+    await user.click(screen.getByRole('button', { name: 'Scope' }));
+    await user.keyboard('{ArrowRight}');
+
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Schedule' }));
+  });
+
+  it('prints the figure that decides whether a section is worth opening', () => {
+    render(
+      <Accordion
+        items={[{
+          value: 'scope',
+          summary: 'Scope',
+          meta: '3 filters',
+          content: 'Which sessions the run covers.',
+        }]}
+      />,
+    );
+
+    expect(screen.getByRole('button', { name: 'Scope 3 filters' })).not.toBeNull();
+  });
+
   it('moves focus down the set with an arrow, which the role promises', async () => {
     const user = userEvent.setup();
 
