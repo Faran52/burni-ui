@@ -27,6 +27,9 @@ anything the docs leave open.
   strips it). Keep a conditional spread only where the machine derives a default from another prop.
 - Prop getters go on the element itself. Compose handlers with `mergeProps` (`machinePart` does),
   never beside a bare spread. A `style` prop beside a getter's spread replaces the machine's.
+- Where Zag leaves out or misplaces an attribute, fix it in the component (`mergeProps` it in,
+  `omit` it out) with a one-line `Zag 1.44 …` comment. Never `pnpm patch` Zag: a patch applies
+  only inside this repo, and an app that installs the kit gets the unpatched machine.
 - Machine props need not be referentially stable: machines track by value, and `positioning` is
   rebuilt every render regardless.
 - Follow state (`api.dragging`, `data-state`) rather than pointer handlers on the control.
