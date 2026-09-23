@@ -108,6 +108,11 @@ export const springs = {
   fill,
 } as const;
 
+const COLLAPSE_STOPS = [
+  0, 0.1061, 0.3018, 0.4922, 0.6466, 0.7613, 0.8422, 0.8975, 0.9342, 0.9582,
+  0.9737, 0.9836, 0.9898, 0.9937, 0.9961, 0.9976, 0.9985, 0.9991, 1, 1,
+] as const;
+
 /* The CSS half. No stylesheet writes its own milliseconds. */
 export const motionCss = {
   'motion-fast': `${String(state.duration * 1000)}ms`,
@@ -136,7 +141,7 @@ export const motionCss = {
   'motion-rise-ease': 'cubic-bezier(.22,1.12,.3,1)',
   'motion-leave': `${String(leave.duration * 1000)}ms`,
   'motion-leave-ease': 'cubic-bezier(.4,0,1,1)',
-  // `collapse` in CSS, because Zag's collapsible only ends an exit on `animationend`.
-  'motion-collapse': `${String(collapse.visualDuration * 1000)}ms`,
-  'motion-collapse-ease': 'cubic-bezier(.22,1,.36,1)',
+  // Motion's own CSS for `collapse`, which a test in @linteljs/ui holds to the spec above.
+  'motion-collapse': '600ms',
+  'motion-collapse-ease': `linear(${COLLAPSE_STOPS.join(', ')})`,
 } as const;
