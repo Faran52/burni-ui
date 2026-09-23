@@ -154,4 +154,46 @@ describe('TagsInput', () => {
     expect(control.getAttribute('aria-invalid')).toBe('true');
     expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
   });
+
+  it('adds a tag as its sanitizer rewrites it', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <TagsInput
+        value={[]}
+        onValueChange={onValueChange}
+        label="Topics"
+        sanitizeValue={(value) => {
+          return value.toLowerCase();
+        }}
+      />,
+    );
+    await user.type(screen.getByLabelText('Topics'), 'React{Enter}');
+
+    expect(onValueChange).toHaveBeenCalledWith(['react']);
+  });
+
+  it('hides its label from sight but keeps it as the name', () => {
+    const { rerender } = render(
+      <TagsInput
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Topics"
+      />,
+    );
+    const shown = screen.getByText('Topics').className;
+
+    rerender(
+      <TagsInput
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Topics"
+        hideLabel
+      />,
+    );
+
+    expect(screen.getByText('Topics').className).not.toBe(shown);
+    expect(screen.getByLabelText('Topics')).not.toBeNull();
+  });
 });

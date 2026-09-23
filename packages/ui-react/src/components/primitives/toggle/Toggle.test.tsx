@@ -7,6 +7,8 @@ import {
   vi,
 } from 'vitest';
 
+import { Material } from '@primitives/material/Material.tsx';
+
 import { Toggle } from './Toggle.tsx';
 
 describe('Toggle', () => {
@@ -123,5 +125,21 @@ describe('Toggle', () => {
     const form = screen.getByTestId('form');
 
     expect([...new FormData(form as HTMLFormElement).entries()]).toEqual([]);
+  });
+
+  it('draws differently in the flat tier', () => {
+    const toggle = (
+      <Toggle
+        pressed
+        onPressedChange={vi.fn()}
+        label="Wrap lines"
+      />
+    );
+    const { rerender } = render(toggle);
+    const chrome = screen.getByRole('button', { name: 'Wrap lines' }).className;
+
+    rerender(<Material tier="flat">{toggle}</Material>);
+
+    expect(screen.getByRole('button', { name: 'Wrap lines' }).className).not.toBe(chrome);
   });
 });

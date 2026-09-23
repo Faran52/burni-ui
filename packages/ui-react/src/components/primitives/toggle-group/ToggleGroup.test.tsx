@@ -7,6 +7,8 @@ import {
   vi,
 } from 'vitest';
 
+import { Material } from '@primitives/material/Material.tsx';
+
 import { ToggleGroup } from './ToggleGroup.tsx';
 
 const ITEMS = [
@@ -142,5 +144,22 @@ describe('ToggleGroup', () => {
       ['style', 'bold'],
       ['style', 'italic'],
     ]);
+  });
+
+  it('draws its pressed item differently in the flat tier', () => {
+    const group = (
+      <ToggleGroup
+        items={ITEMS}
+        value={['bold']}
+        onValueChange={vi.fn()}
+        label="Emphasis"
+      />
+    );
+    const { rerender } = render(group);
+    const chrome = screen.getByRole('radio', { name: 'Bold' }).className;
+
+    rerender(<Material tier="flat">{group}</Material>);
+
+    expect(screen.getByRole('radio', { name: 'Bold' }).className).not.toBe(chrome);
   });
 });
