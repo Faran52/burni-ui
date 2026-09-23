@@ -4,7 +4,11 @@ import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './Table.stories.tsx';
 
-const { FrozenColumn, Sorting } = composeStories(stories);
+const {
+  FrozenColumn,
+  NestedRows,
+  Sorting,
+} = composeStories(stories);
 
 it('carries its rows to their new places when it is sorted', async () => {
   await Sorting.run();
@@ -31,4 +35,18 @@ it('says it has scrolled, which lifts the head off the rows', async () => {
   await expect.poll(() => {
     return scroller.hasAttribute('data-scrolled-y');
   }).toBe(true);
+});
+
+it('turns its twisty with the reading order, and still points down when open', async () => {
+  await NestedRows.run({ globals: { direction: 'rtl' } });
+
+  const open = document.querySelector('.lnt-table__twisty[aria-expanded="true"]');
+  const glyph = open?.querySelector('svg');
+
+  if (!open || !glyph) {
+    throw new Error('The nested table drew no open twisty.');
+  }
+
+  expect(getComputedStyle(glyph).scale).toBe('-1 1');
+  expect(getComputedStyle(open).rotate).toBe('-90deg');
 });

@@ -7,6 +7,9 @@ export const styles = stylex.create({
   },
   // A concise body, because the compiler evaluates the returned object literal and cannot follow
   // a block with a return statement in it. StyleX gives a bare number on a length its px.
+  mirrored: {
+    scale: '-1 1',
+  },
   size: (px: number) => ({
     width: px,
     height: px,

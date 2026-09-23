@@ -5,6 +5,8 @@ import {
 } from '@linteljs/ui';
 import { createElement } from 'react';
 
+import { useDirection } from '@primitives/material/Material.tsx';
+
 import type { IconName, StyleProp } from '@linteljs/ui';
 import type { FC } from 'react';
 
@@ -19,6 +21,9 @@ export interface IconProps {
   readonly className?: string | undefined;
 }
 
+// A chevron across the line points along the reading order.
+const ALONG_LINE: ReadonlySet<IconName> = new Set(['chevronLeft', 'chevronRight']);
+
 // Decorative by default: an icon in this kit sits beside a word that already says what it is, and
 // two announcements of one thing is one too many.
 export const Icon: FC<IconProps> = ({
@@ -29,13 +34,20 @@ export const Icon: FC<IconProps> = ({
   className,
 }) => {
   const icon = iconRegistry[name];
+  const mirrored = useDirection() === 'rtl' && ALONG_LINE.has(name);
 
   return (
     <svg
       viewBox={icon.viewBox}
       aria-hidden="true"
       {...icon.attrs}
-      {...part(className ?? '', styles.base, styles.size(size), style)}
+      {...part(
+        className ?? '',
+        styles.base,
+        mirrored && styles.mirrored,
+        styles.size(size),
+        style,
+      )}
     >
       {icon.shapes.map((shape, index) => {
         return createElement(shape.tag, {

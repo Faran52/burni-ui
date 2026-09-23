@@ -8,6 +8,8 @@ import {
   tableStyles as styles,
 } from '@linteljs/ui';
 
+import { useDirection } from '@primitives/material/Material.tsx';
+
 import { Icon } from '@internal';
 
 import type { FlatRow } from '@linteljs/ui';
@@ -55,6 +57,8 @@ const Twisty: FC<TwistyProps> = ({
   label,
   onToggle,
 }) => {
+  const rtl = useDirection() === 'rtl';
+
   return (
     <button
       type="button"
@@ -69,6 +73,7 @@ const Twisty: FC<TwistyProps> = ({
         reset.bareButton,
         reset.focusRing,
         styles.twisty,
+        rtl && styles.twistyRtl,
         leaf && styles.twistyLeaf,
       )}
     >

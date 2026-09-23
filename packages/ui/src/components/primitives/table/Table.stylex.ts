@@ -274,6 +274,13 @@ export const styles = stylex.create({
     },
     outlineOffset: '2px',
   },
+  // The chevron inside is mirrored, so down is the other way round.
+  twistyRtl: {
+    rotate: {
+      'default': '0deg',
+      ':is([aria-expanded="true"])': '-90deg',
+    },
+  },
   // A leaf still reserves the space, so a child label lines up under its parent rather than
   // shifting left by the width of a control that is not there.
   twistyLeaf: {
