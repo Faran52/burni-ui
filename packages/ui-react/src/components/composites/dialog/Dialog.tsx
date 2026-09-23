@@ -8,9 +8,9 @@ import {
 } from '@linteljs/ui';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps, useMachine } from '@zag-js/react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 
-import { portal } from '@utils/portalUtils.tsx';
+import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -75,6 +75,7 @@ export const Dialog: FC<DialogProps> = ({
   const id = useId();
   const flat = useMaterialTier() === 'flat';
   const sheet = variant === 'sheet';
+  const [layer, setLayer] = useState<HTMLElement | null>(null);
 
   const service = useMachine(dialog.machine, {
     id,
@@ -99,7 +100,7 @@ export const Dialog: FC<DialogProps> = ({
   } = usePresence(api.open);
   // The scrim does not fade in, and that is deliberate.
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
-  return portal(
+  return portalToBody(
     <div
       {...machinePart(
         api.getBackdropProps(),
@@ -114,6 +115,7 @@ export const Dialog: FC<DialogProps> = ({
     >
       <div {...machinePart(api.getPositionerProps(), 'lnt-dialog__positioner', styles.positioner)}>
         <div
+          ref={setLayer}
           {...passthrough(rest)}
           {...machinePart(
             api.getContentProps(),
@@ -130,32 +132,34 @@ export const Dialog: FC<DialogProps> = ({
           hidden={!mounted}
           data-variant={variant}
         >
-          <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
-            <div {...part('lnt-dialog__heading', styles.heading)}>
-              <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
-                {title}
-              </h2>
-              {note !== undefined && (
-                <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
-                  {note}
-                </p>
+          <LayerContext value={layer}>
+            <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
+              <div {...part('lnt-dialog__heading', styles.heading)}>
+                <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
+                  {title}
+                </h2>
+                {note !== undefined && (
+                  <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
+                    {note}
+                  </p>
+                )}
+              </div>
+              {sheet && dismissable && (
+                <IconButton
+                  label={closeLabel}
+                  size="sm"
+                  control={api.getCloseTriggerProps()}
+                  hideTooltip
+                >
+                  <Icon name="close" />
+                </IconButton>
               )}
             </div>
-            {sheet && dismissable && (
-              <IconButton
-                label={closeLabel}
-                size="sm"
-                control={api.getCloseTriggerProps()}
-                hideTooltip
-              >
-                <Icon name="close" />
-              </IconButton>
+            <div {...part('lnt-dialog__body', sheet && styles.bodySheet)}>{children}</div>
+            {footer !== undefined && (
+              <div {...part('lnt-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
             )}
-          </div>
-          <div {...part('lnt-dialog__body', sheet && styles.bodySheet)}>{children}</div>
-          {footer !== undefined && (
-            <div {...part('lnt-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
-          )}
+          </LayerContext>
         </div>
       </div>
     </div>,

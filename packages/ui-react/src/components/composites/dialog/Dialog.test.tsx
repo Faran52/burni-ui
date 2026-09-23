@@ -7,6 +7,8 @@ import {
   vi,
 } from 'vitest';
 
+import { Popover } from '@primitives/popover/Popover.tsx';
+
 import { Dialog } from './Dialog.tsx';
 
 describe('Dialog', () => {
@@ -94,5 +96,29 @@ describe('Dialog', () => {
     );
 
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+  });
+
+  it('keeps a popup opened inside it within its content, where its modal effects cannot hide it', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Settings"
+      >
+        <Popover
+          trigger="Filters"
+          title="Filter runs"
+        >
+          Body
+        </Popover>
+      </Dialog>,
+    );
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
+
+    const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
+
+    expect(screen.getByRole('dialog', { name: 'Settings' }).contains(panel)).toBe(true);
   });
 });
