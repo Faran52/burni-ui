@@ -112,6 +112,8 @@ export const styles = stylex.create({
   // panel and the list are the same node. Both attributes are read off it directly.
   listbox: {
     width: '100%',
+    // Never narrower than the trigger, and wider when an option needs it. Zag writes the variable.
+    minWidth: 'var(--reference-width)',
     padding: '5px',
     margin: '0',
     borderRadius: 'var(--radius-xl)',
@@ -128,10 +130,9 @@ export const styles = stylex.create({
     overflowY: 'auto',
     overscrollBehavior: 'contain',
   },
-  // Absolutely-positioned rows cannot push the panel wider, and sameWidth ties it to a trigger
-  // that may be a short word, so a windowed panel carries a floor of its own.
+  // Absolutely-positioned rows cannot push the panel wider, so a windowed panel carries a floor.
   listboxVirtual: {
-    minWidth: '14rem',
+    minWidth: 'max(14rem, var(--reference-width))',
   },
   // The scroller cannot also be the sized content, so the total height lives on a box inside it.
   sizerHeight: (total: number) => ({
