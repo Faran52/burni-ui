@@ -36,6 +36,11 @@ const meta = {
       },
     ],
     onChange: fn(),
+    children: [
+      <TabsPanel key="turns" value="turns">1,284 turns across 12 sessions.</TabsPanel>,
+      <TabsPanel key="files" value="files">42 files read, 8 written.</TabsPanel>,
+      <TabsPanel key="cost" value="cost">$412.90 this month.</TabsPanel>,
+    ],
   },
 
   argTypes: {
@@ -74,11 +79,7 @@ const meta = {
         onChange={(value) => {
           updateArgs({ value });
         }}
-      >
-        <TabsPanel value="turns">1,284 turns across 12 sessions.</TabsPanel>
-        <TabsPanel value="files">42 files read, 8 written.</TabsPanel>
-        <TabsPanel value="cost">$412.90 this month.</TabsPanel>
-      </Tabs>
+      />
     );
   },
 } satisfies Meta<typeof Tabs>;
