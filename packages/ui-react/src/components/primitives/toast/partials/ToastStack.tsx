@@ -4,12 +4,13 @@ import {
   toastStyles as styles,
   toastTone,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { Icon } from '@internal';
@@ -61,6 +62,8 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
     <div
       {...machinePart(api.getGroupProps(), 'lnt-toast-stack', styles.stack)}
       data-position={position}
+      // Zag 1.44 turns start and end into a side itself, then writes insets that assume ltr here.
+      dir="ltr"
     >
       {api.getToasts().map((item, index) => {
         return (
