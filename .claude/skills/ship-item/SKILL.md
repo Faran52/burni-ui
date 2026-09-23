@@ -3,7 +3,7 @@ name: ship-item
 description: Finishes a LintelJS UI queue item or bug fix, with checks, coverage, commits and the Notion write-back. Use when implementation is done, or the user says to commit or wrap up.
 ---
 
-1. **Visual work waits:** see CLAUDE.md, item 6.
+1. **Visual work goes on the review list:** see CLAUDE.md, item 6.
 2. **Clean.** `pnpm lint:fix`. Drop leftovers from abandoned attempts. Count added comments with
    `git diff -U0 | grep -cE '^\+\s*(//|/\*|\*)'` and cut any that fail the CLAUDE.md tests.
 3. **Cover.** Every file the work touched reaches 100%, branches included

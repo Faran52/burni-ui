@@ -47,8 +47,10 @@ The plan is `~/Desktop/linteljs-ui-plan.md`; the queue is the Notion page "Linte
    call: give the facts and a recommendation, then ask. The mocks (`~/Projects/_refs/mocks`) and
    the plan are the design authority, not ai-manager. Before proposing a dependency, check its peer
    ranges against the repo's pins (`npm view <pkg> peerDependencies`).
-6. **Visual work waits for the user's eye.** For anything the user judges by looking (look, motion,
-   feel), build and measure it, then stop. Write tests and commit only after they confirm.
+6. **Visual work is reviewed in one pass, not per item.** For anything the user judges by looking
+   (look, motion, feel), build and measure it, test and commit it, and add it to "For the full
+   review" on Notion: what changed, which stories show it, what was measured. Do not stop for a
+   look per item; the user reviews every component in one go once the queue is fixed.
 7. **A check you have not seen fail is not a check.** Before trusting any new test, probe, lint
    rule, a11y run or harness, feed it a known failure and watch it go red.
 
