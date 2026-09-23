@@ -23,6 +23,19 @@ describe('TagsInput', () => {
     expect(screen.getByText('zag')).not.toBeNull();
   });
 
+  it('says its tags are disabled along with it', () => {
+    render(
+      <TagsInput
+        value={['react']}
+        onValueChange={vi.fn()}
+        label="Topics"
+        disabled
+      />,
+    );
+
+    expect(screen.getByText('react').closest('[data-part="item"]')?.getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('adds a tag on the delimiter, and hands back the whole list', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

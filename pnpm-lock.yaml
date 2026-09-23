@@ -214,7 +214,9 @@ catalogs:
       version: 5.0.1
 
 patchedDependencies:
+  '@zag-js/listbox@1.44.0': 065bfda45648ffc9a3d1bf691876b66836daff4d173c828acb81f68d797a998e
   '@zag-js/steps@1.44.0': 6b480a491305a68d86a7f438e9f7ac22f8e10c4152cc1bcfbd6a8a39894692a3
+  '@zag-js/tags-input@1.44.0': 10455d9fe3c36aeab4417c549ea854b74b287fb749e441918f979d4bcebdf9d1
 
 importers:
 
@@ -434,7 +436,7 @@ importers:
         version: 1.44.0
       '@zag-js/listbox':
         specifier: ^1.44.0
-        version: 1.44.0
+        version: 1.44.0(patch_hash=065bfda45648ffc9a3d1bf691876b66836daff4d173c828acb81f68d797a998e)
       '@zag-js/menu':
         specifier: ^1.44.0
         version: 1.44.0
@@ -488,7 +490,7 @@ importers:
         version: 1.44.0
       '@zag-js/tags-input':
         specifier: ^1.44.0
-        version: 1.44.0
+        version: 1.44.0(patch_hash=10455d9fe3c36aeab4417c549ea854b74b287fb749e441918f979d4bcebdf9d1)
       '@zag-js/toast':
         specifier: ^1.44.0
         version: 1.44.0
@@ -6275,7 +6277,7 @@ snapshots:
       '@zag-js/dom-query': 1.44.0
       '@zag-js/utils': 1.44.0
 
-  '@zag-js/listbox@1.44.0':
+  '@zag-js/listbox@1.44.0(patch_hash=065bfda45648ffc9a3d1bf691876b66836daff4d173c828acb81f68d797a998e)':
     dependencies:
       '@zag-js/anatomy': 1.44.0
       '@zag-js/collection': 1.44.0
@@ -6454,7 +6456,7 @@ snapshots:
       '@zag-js/types': 1.44.0
       '@zag-js/utils': 1.44.0
 
-  '@zag-js/tags-input@1.44.0':
+  '@zag-js/tags-input@1.44.0(patch_hash=10455d9fe3c36aeab4417c549ea854b74b287fb749e441918f979d4bcebdf9d1)':
     dependencies:
       '@zag-js/anatomy': 1.44.0
       '@zag-js/auto-resize': 1.44.0

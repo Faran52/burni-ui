@@ -42,6 +42,20 @@ describe('Listbox', () => {
     expect(screen.getByRole('listbox', { name: 'Models' })).not.toBeNull();
   });
 
+  it('says the whole list is disabled, not only each option', () => {
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Models"
+        disabled
+      />,
+    );
+
+    expect(screen.getByRole('listbox').getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('reports the option a reader chose', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
