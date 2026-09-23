@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   field,
   passthrough,
@@ -28,7 +29,7 @@ export interface TagsInputProps extends PassthroughProps {
   readonly onValueChange: (value: string[]) => void;
   readonly onInputValueChange?: ((inputValue: string) => void)
     | undefined;
-  // Fires when a tag is refused, either past `max` or by `validate`.
+  // Fires when `validate` refuses a tag, or `allowOverflow` keeps one past `max`. At `max` alone, Zag refuses silently.
   readonly onValueInvalid?: (() => void)
     | undefined;
   readonly label: string;
@@ -175,7 +176,12 @@ export const TagsInput: FC<TagsInputProps> = ({
           return (
             <span
               key={`${tag}-${String(index)}`}
-              {...machinePart(api.getItemProps(item), 'lnt-tags-input__tag', styles.tag)}
+              {...machinePart(
+                // Zag 1.44 says a tag is disabled with `data-disabled` only.
+                mergeProps(api.getItemProps(item), { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) }),
+                'lnt-tags-input__tag',
+                styles.tag,
+              )}
             >
               <span
                 {...machinePart(

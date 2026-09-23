@@ -5,8 +5,13 @@ import {
   reset,
   stepsStyles as styles,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+} from '@zag-js/react';
 import * as steps from '@zag-js/steps';
+import { omit } from 'es-toolkit';
 import { useId } from 'react';
 
 import { machinePart } from '@utils/propsUtils.ts';
@@ -105,7 +110,8 @@ export const Steps: FC<StepsProps> = ({
             <div
               key={item.title}
               {...machinePart(
-                api.getItemProps({ index }),
+                // Zag 1.44 puts `aria-current` here, exposing a child of the tablist that is not a tab.
+                omit(api.getItemProps({ index }), ['aria-current']),
                 'lnt-steps__item',
                 styles.item,
                 !vertical && !state.last && styles.itemStretched,
@@ -113,7 +119,7 @@ export const Steps: FC<StepsProps> = ({
             >
               <button
                 {...machinePart(
-                  api.getTriggerProps({ index }),
+                  mergeProps(api.getTriggerProps({ index }), { 'aria-current': state.current ? 'step' : undefined }),
                   'lnt-steps__trigger',
                   reset.bareButton,
                   reset.focusRing,

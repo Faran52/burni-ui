@@ -3,7 +3,11 @@ import {
   passthrough,
   scrollAreaStyles as styles,
 } from '@linteljs/ui';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+} from '@zag-js/react';
 import * as scrollArea from '@zag-js/scroll-area';
 import { useId } from 'react';
 
@@ -36,7 +40,8 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
     >
       <div
         {...machinePart(
-          api.getViewportProps(),
+          // Zag 1.44 gives the viewport a tab stop only when both axes overflow.
+          mergeProps(api.getViewportProps(), { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined }),
           'lnt-scroll-area__viewport',
           styles.viewport,
           styles.bound(maxHeight),

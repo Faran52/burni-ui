@@ -23,9 +23,3 @@ catalog:
 packages:
   - 'packages/*'
   - 'apps/*'
-
-patchedDependencies:
-  '@zag-js/listbox@1.44.0': patches/@zag-js__listbox@1.44.0.patch
-  '@zag-js/scroll-area@1.44.0': patches/@zag-js__scroll-area@1.44.0.patch
-  '@zag-js/steps@1.44.0': patches/@zag-js__steps@1.44.0.patch
-  '@zag-js/tags-input@1.44.0': patches/@zag-js__tags-input@1.44.0.patch

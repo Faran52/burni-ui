@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   groupRuns,
   listboxStyles as styles,
@@ -7,7 +8,11 @@ import {
   reset,
 } from '@linteljs/ui';
 import * as listbox from '@zag-js/listbox';
-import { normalizeProps, useMachine } from '@zag-js/react';
+import {
+  mergeProps,
+  normalizeProps,
+  useMachine,
+} from '@zag-js/react';
 import {
   Fragment,
   useId,
@@ -152,7 +157,8 @@ export const Listbox: FC<ListboxProps> = ({
       </span>
       <div
         {...machinePart(
-          api.getContentProps(),
+          // Zag 1.44 marks only the options disabled, not the listbox.
+          mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) }),
           'lnt-listbox__content',
           reset.focusRing,
           styles.content,
