@@ -2,12 +2,15 @@ import * as stylex from '@stylexjs/stylex';
 
 // The row Menu, Select and Autocomplete all draw.
 const LIT = ':is(:hover, [data-highlighted])';
+const CHOSEN = ':is([aria-selected="true"], [aria-checked="true"])';
+const LIT_ONLY = ':is(:hover, [data-highlighted]):not([aria-selected="true"], [aria-checked="true"])';
 
 // On the row, so the detail and the state mark can see which row they are in.
 export const rowMarker = stylex.defineMarker();
 
 export const styles = stylex.create({
   row: {
+    position: 'relative',
     display: 'flex',
     gap: '9px',
     alignItems: 'center',
@@ -28,6 +31,23 @@ export const styles = stylex.create({
       [LIT]: 'var(--accent)',
     },
     borderRadius: 'var(--radius-sm)',
+  },
+  // The design language's "where you are" bar: primary on the chosen row, quieter on the lit one.
+  bar: {
+    '::before': {
+      content: '""',
+      position: 'absolute',
+      insetBlock: '7px',
+      insetInlineStart: 0,
+      width: '3px',
+      borderStartEndRadius: '3px',
+      borderEndEndRadius: '3px',
+      backgroundColor: {
+        default: null,
+        [LIT_ONLY]: 'var(--muted-foreground)',
+        [CHOSEN]: 'var(--primary)',
+      },
+    },
   },
   rowDestructive: {
     color: {
@@ -70,7 +90,7 @@ export const styles = stylex.create({
     color: 'var(--primary)',
     visibility: {
       default: 'hidden',
-      [stylex.when.ancestor(':is([aria-selected="true"], [aria-checked="true"])', rowMarker)]: 'visible',
+      [stylex.when.ancestor(CHOSEN, rowMarker)]: 'visible',
     },
   },
   hint: {

@@ -67,6 +67,7 @@ export const Option: FC<OptionProps> = ({
         'lnt-option',
         rowMarker,
         styles.row,
+        styles.bar,
         intent === 'destructive' && styles.rowDestructive,
         disabled && styles.rowDisabled,
         style,
