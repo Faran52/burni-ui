@@ -23,3 +23,6 @@ catalog:
 packages:
   - 'packages/*'
   - 'apps/*'
+
+patchedDependencies:
+  '@zag-js/steps@1.44.0': patches/@zag-js__steps@1.44.0.patch

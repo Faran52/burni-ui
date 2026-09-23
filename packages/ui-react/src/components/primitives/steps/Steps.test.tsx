@@ -32,6 +32,13 @@ describe('Steps', () => {
     expect(screen.getByRole('tabpanel').textContent).toBe('When it runs.');
   });
 
+  it('says which step is current on its tab, the one child a tablist allows', () => {
+    const { container } = render(<Steps steps={steps} defaultStep={1} />);
+
+    expect(screen.getByRole('tab', { name: 'Schedule' }).getAttribute('aria-current')).toBe('step');
+    expect(container.querySelectorAll('[aria-current]')).toHaveLength(1);
+  });
+
   it('moves on when the reader asks for the next one', async () => {
     const user = userEvent.setup();
     const onStepChange = vi.fn();

@@ -213,6 +213,9 @@ catalogs:
       specifier: ^5.0.1
       version: 5.0.1
 
+patchedDependencies:
+  '@zag-js/steps@1.44.0': 6b480a491305a68d86a7f438e9f7ac22f8e10c4152cc1bcfbd6a8a39894692a3
+
 importers:
 
   .:
@@ -476,7 +479,7 @@ importers:
         version: 1.44.0
       '@zag-js/steps':
         specifier: ^1.44.0
-        version: 1.44.0
+        version: 1.44.0(patch_hash=6b480a491305a68d86a7f438e9f7ac22f8e10c4152cc1bcfbd6a8a39894692a3)
       '@zag-js/switch':
         specifier: ^1.44.0
         version: 1.44.0
@@ -6422,7 +6425,7 @@ snapshots:
       '@zag-js/types': 1.44.0
       '@zag-js/utils': 1.44.0
 
-  '@zag-js/steps@1.44.0':
+  '@zag-js/steps@1.44.0(patch_hash=6b480a491305a68d86a7f438e9f7ac22f8e10c4152cc1bcfbd6a8a39894692a3)':
     dependencies:
       '@zag-js/anatomy': 1.44.0
       '@zag-js/core': 1.44.0
