@@ -18,5 +18,5 @@ Reproduce with real input (the `computer` tool), not synthetic events: they diff
 hover and typing. Judge jank in the full UI (`/?path=/story/…`), not only the bare iframe.
 Measure motion with the `measure-motion` skill.
 
-When it is done, the item on the "6. Storybook bugs" sub-page is ticked with the finding written beside it: what
+When it is done, the item on the "Bugs" sub-page is ticked with the finding written beside it: what
 was wrong, what it actually was, the commit, and what was measured. See the `ship-item` skill.

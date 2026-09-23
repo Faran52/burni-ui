@@ -4,7 +4,7 @@ A design system in three packages: `@linteljs/tokens` (values and CSS custom pro
 `@linteljs/ui` (framework-free: compiled StyleX styles, icons, motion, types) and
 `@linteljs/ui-react` (markup and Zag machines over it). `apps/storybook` is the specimen.
 The plan is `~/Desktop/linteljs-ui-plan.md`; the queue is the Notion page "LintelJS UI",
-one sub-page per section (ids in the `ship-item` skill).
+one sub-page per category (ids in the `ship-item` skill).
 
 ## Commands
 
