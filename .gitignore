@@ -8,3 +8,4 @@ dist
 coverage
 storybook-static
 .claude/worktrees
+.vitest
