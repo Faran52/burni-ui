@@ -6,13 +6,22 @@ icons, springs, types) and `@linteljs/ui-react` (markup and Zag machines over it
 
 ## Read the documentation before editing, not after a guess fails
 
-- **Zag** — `zagjs.com`, and the `.mdx` sources at
-  `raw.githubusercontent.com/chakra-ui/zag/main/website/data/{guides,components}/<name>.mdx`.
-  The machine source under `node_modules/.pnpm/@zag-js+<pkg>@<v>/…/dist/*.mjs` is the real contract
+Before designing any behaviour, motion or style, read the LLM text for the library that owns it.
+Designing first and reading second is how the kit ended up animating a collapse against Zag's
+contract instead of with it.
+
+- **Zag** — `zagjs.com/llms-react.txt` (every component's React docs as text; `llms.txt` is the
+  index, `llms-full.txt` every framework). Read the component's section, including its animation
+  and styling notes, before wiring its machine. The `.mdx` sources are at
+  `raw.githubusercontent.com/chakra-ui/zag/main/website/data/{guides,components}/<name>.mdx`, and
+  the machine source under `node_modules/.pnpm/@zag-js+<pkg>@<v>/…/dist/*.mjs` is the real contract
   and settles anything the docs leave open.
-- **StyleX** — `stylexjs.com/docs/llm-resources` states the whole rule set on one page.
+- **StyleX** — `stylexjs.com/llms-full.txt` is the whole documentation as text; read it, not a
+  memory of it. `stylexjs.com/docs/llm-resources` is the one-page rule summary. What the docs do
+  not list (an at-rule, a selector) is not supported until a compiled `dist/styles.css` shows it.
 - **Motion** — `motion.dev/docs`.
-- **MDN** for anything CSS or DOM, and the spec it links when the behaviour is subtle.
+- **MDN** for anything CSS or DOM, and the spec it links when the behaviour is subtle. Check a
+  feature's Baseline line before relying on it, and compare it with what the kit already ships.
 
 A claim about what a library or the platform does needs a quote or a compiled artefact behind it.
 Every constraint asserted from memory in this project so far has turned out to be wrong.
