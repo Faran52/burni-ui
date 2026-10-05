@@ -40,3 +40,10 @@ test('reads the open to-dos of a queue page by their bold title', () => {
   const page = '- [ ] **`pnpm check`**** is red on the Accordion test.** It ends at 8.1px.\n- [x] **Done one.** gone\n- [ ] **A menu shortcut reads backwards in RTL**: J draws first.\n- [ ] Plain item'
   expect(openItems(page)).toEqual(['pnpm check is red on the Accordion test.', 'A menu shortcut reads backwards in RTL', 'Plain item'])
 })
+
+test('says a queue page was refused instead of counting it empty', async ($, on) => {
+  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('tool.call', { tool: 'mcp__plugin_Notion_notion__notion-fetch' }, () => ({ deny: 'denied by auto mode' }))
+  const run = await $.command.run({ command: 'queue', args: '' })
+  expect(run.text).toMatch(/reading Bugs was refused: denied by auto mode/)
+})

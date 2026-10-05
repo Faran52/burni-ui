@@ -93,6 +93,7 @@ export const register: Register = on => {
     const pages: QueuePage[] = []
     for (const [name, id] of PAGES) {
       const fetched = await $.tool.call({ tool: 'mcp__plugin_Notion_notion__notion-fetch', id })
+      if (fetched.deny !== undefined) return { text: `Queue: reading ${name} was refused: ${fetched.deny}` }
       const text = typeof fetched.result === 'string' ? fetched.result : JSON.stringify(fetched.result ?? fetched.text ?? '')
       pages.push({ name, items: openItems(text.replace(/\\n/g, '\n')) })
     }
