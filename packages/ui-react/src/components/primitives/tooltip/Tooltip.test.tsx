@@ -1,4 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -61,6 +66,72 @@ describe('Tooltip', () => {
     await user.hover(screen.getByRole('button', { name: 'Delete' }));
 
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['its trigger is clicked', (trigger: HTMLElement) => {
+      fireEvent.click(trigger);
+    }],
+    ['its trigger is pressed', (trigger: HTMLElement) => {
+      fireEvent.pointerDown(trigger);
+    }],
+    ['Escape is pressed', (trigger: HTMLElement) => {
+      fireEvent.keyDown(trigger, { key: 'Escape' });
+    }],
+    ['the page scrolls', () => {
+      fireEvent.scroll(window);
+    }],
+  ])('closes when %s, and says so', async (_, dismiss) => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <Tooltip
+        content="Removes the index too"
+        trigger="Delete"
+        openDelay={0}
+        closeDelay={0}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    const trigger = screen.getByRole('button', { name: 'Delete' });
+
+    await user.hover(trigger);
+    await screen.findByRole('tooltip');
+
+    expect(onOpenChange).toHaveBeenLastCalledWith(true);
+
+    dismiss(trigger);
+
+    await waitFor(() => {
+      expect(onOpenChange).toHaveBeenLastCalledWith(false);
+    });
+  });
+
+  it('lets the pointer through its content unless it is interactive', () => {
+    const { rerender } = render(
+      <Tooltip
+        content="Removes the index too"
+        trigger="Delete"
+        open
+      />,
+    );
+
+    const { style } = screen.getByRole('tooltip');
+
+    expect(style.pointerEvents).toBe('none');
+
+    rerender(
+      <Tooltip
+        content="Removes the index too"
+        trigger="Delete"
+        open
+        interactive
+      />,
+    );
+
+    expect(style.pointerEvents).not.toBe('none');
   });
 
   it('names a trigger that is only a mark', () => {
