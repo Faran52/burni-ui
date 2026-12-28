@@ -28,7 +28,7 @@ export const useProgress = ({
   min = 0,
   max = 100,
   orientation = 'horizontal',
-  formatOptions,
+  formatOptions = {},
   locale,
   translations,
 }: ProgressOptions): progress.Api<PropTypes> => {
@@ -39,10 +39,9 @@ export const useProgress = ({
     min,
     max,
     orientation,
+    formatOptions,
     locale,
     translations,
-    // Absent, not undefined: the machine only falls back to its own format when the key is missing.
-    ...formatOptions === undefined ? {} : { formatOptions },
   });
 
   return progress.connect(service, normalizeProps);
