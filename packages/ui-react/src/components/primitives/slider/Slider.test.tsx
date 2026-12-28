@@ -112,4 +112,25 @@ describe('Slider', () => {
 
     expect(onChange).toHaveBeenLastCalledWith(90);
   });
+
+  it('reports one figure per move, and commits the one it lands on', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+
+    render(
+      <Slider
+        value={40}
+        onChange={onChange}
+        onCommit={onCommit}
+        label="Density"
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(41);
+    expect(onCommit).toHaveBeenCalledOnce();
+  });
 });

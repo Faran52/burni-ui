@@ -76,4 +76,46 @@ describe('the toast vocabulary', () => {
     expect(created?.action).toBeUndefined();
     expect(created?.type).toBe('info');
   });
+
+  it('has every default filled in by the store, which is what the binding relies on', () => {
+    const store = toastStore('top-end', 3);
+
+    pushToast(store, { text: 'Archived' });
+
+    const [created] = store.getVisibleToasts();
+
+    expect(created?.id).toBeTruthy();
+
+    expect(created).toMatchObject({
+      type: 'info',
+      duration: 4000,
+      removeDelay: 300,
+    });
+  });
+
+  it('keeps a duration of nought, which is a choice and not a missing value', () => {
+    const store = toastStore('top-end', 3);
+
+    pushToast(store, {
+      text: 'Archived',
+      duration: 0,
+    });
+
+    const [created] = store.getVisibleToasts();
+
+    expect(created?.duration).toBe(0);
+  });
+
+  it('takes a press on an action nobody listens for', () => {
+    const store = toastStore('top-end', 3);
+
+    pushToast(store, {
+      text: 'Archived',
+      action: 'Undo',
+    });
+
+    const [created] = store.getVisibleToasts();
+
+    expect(created?.action?.onClick).not.toThrow();
+  });
 });

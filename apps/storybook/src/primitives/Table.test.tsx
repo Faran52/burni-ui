@@ -1,4 +1,6 @@
+import { type Column, Table } from '@linteljs/design-react';
 import { composeStories } from '@storybook/react-vite';
+import { createRoot } from 'react-dom/client';
 import { expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
@@ -10,6 +12,14 @@ const {
   NestedRows,
   Sorting,
 } = composeStories(stories);
+
+const ID_COLUMN: readonly Column<string>[] = [
+  {
+    key: 'id',
+    header: 'Id',
+    render: String,
+  },
+];
 
 // Past what a row's own entrance moves it.
 const ROW_RISE_PX = 10;
@@ -102,4 +112,48 @@ it('keeps a frozen column in place in the rows still on their way', async () => 
 
     return cell === null ? undefined : getComputedStyle(cell).position;
   }).toBe('sticky');
+});
+
+it('survives losing most of its rows while it is scrolled to the last of them', async () => {
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+
+  const draw = (count: number): void => {
+    const rows = Array.from({ length: count }, (_, index) => {
+      return String(index);
+    });
+
+    root.render(
+      <Table
+        columns={ID_COLUMN}
+        rows={rows}
+        rowKey={String}
+        async
+        maxHeight="12rem"
+      />,
+    );
+  };
+
+  draw(400);
+
+  const table = page.getByRole('table');
+
+  await expect.element(table).toBeInTheDocument();
+
+  const scroller = scrollerOf();
+
+  scroller.scrollTop = scroller.scrollHeight;
+
+  const last = page.getByText('399', { exact: true });
+
+  await expect.element(last).toBeInTheDocument();
+
+  draw(3);
+
+  const kept = page.getByText('2', { exact: true });
+
+  await expect.element(kept).toBeInTheDocument();
+
+  root.unmount();
+  host.remove();
 });

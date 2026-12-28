@@ -27,4 +27,33 @@ describe('Avatar', () => {
 
     expect(imgs).toHaveLength(1);
   });
+
+  it.each([
+    [
+      'one word, one letter',
+      'Prince',
+      'P',
+    ],
+    [
+      'the first and last of many',
+      'Ada King Lovelace',
+      'AL',
+    ],
+    [
+      'the words, not the space around them',
+      '  Ada   Lovelace ',
+      'AL',
+    ],
+    [
+      'nothing at all from a blank name',
+      '   ',
+      '',
+    ],
+  ])('reads its initials off %s', (_, name, expected) => {
+    render(<Avatar name={name} />);
+
+    const drawn = document.querySelector('[data-part="fallback"]')?.textContent;
+
+    expect(drawn).toBe(expected);
+  });
 });

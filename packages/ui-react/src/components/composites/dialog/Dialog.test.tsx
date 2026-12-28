@@ -202,4 +202,27 @@ describe('Dialog', () => {
       expect(document.activeElement).toBe(close);
     });
   });
+
+  it('reports no close while its caller opens and closes it', () => {
+    const onClose = vi.fn();
+
+    const dialog = (open: boolean) => {
+      return (
+        <Dialog
+          open={open}
+          onClose={onClose}
+          title="Rename"
+        >
+          Body
+        </Dialog>
+      );
+    };
+
+    const { rerender } = render(dialog(false));
+
+    rerender(dialog(true));
+    rerender(dialog(false));
+
+    expect(onClose).not.toHaveBeenCalled();
+  });
 });

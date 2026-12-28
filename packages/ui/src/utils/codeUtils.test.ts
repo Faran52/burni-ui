@@ -10,6 +10,14 @@ import {
   type TokenLine,
 } from './codeUtils.ts';
 
+const LANGUAGES = [
+  'ts',
+  'sh',
+  'yaml',
+  'css',
+  'json',
+];
+
 const kinds = (line: TokenLine | undefined): string[] => {
   return (line?.tokens ?? [])
     .filter((token: CodeToken) => {
@@ -165,5 +173,27 @@ describe('codeLines', () => {
 
     expect(lineKinds).toContain('property:name');
     expect(lineKinds).not.toContain('property:build');
+  });
+
+  it.each([
+    ['nothing', ''],
+    ['a number and its point', '3.'],
+    ['a word', 'const'],
+    ['a dollar', '$'],
+    ['a blank', 'x '],
+    ['an escape', '"\\\\'],
+  ])('reads code that stops at %s without losing any of it', (_, source) => {
+    for (const language of LANGUAGES) {
+      const text = codeLines(source, language)
+        .flatMap((line) => {
+          return line.tokens;
+        })
+        .map((token) => {
+          return token.text;
+        })
+        .join('');
+
+      expect(text, language).toBe(source);
+    }
   });
 });

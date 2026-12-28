@@ -336,6 +336,21 @@ describe('Table', () => {
       expect(isResizing).toBe(false);
     });
 
+    it('draws no handle for a caller that takes no width', () => {
+      render(
+        <Table
+          columns={resizable}
+          rows={rows}
+          rowKey={rowKey}
+          layout="fixed"
+        />,
+      );
+
+      const handle = screen.queryByRole('button', { name: 'Resize column' });
+
+      expect(handle).toBeNull();
+    });
+
     it('reports nothing while the pointer only passes over the handle', () => {
       const onColumnResize = vi.fn();
       const handle = renderResizable(onColumnResize);
