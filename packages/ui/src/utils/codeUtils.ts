@@ -1,3 +1,5 @@
+import { zip } from 'es-toolkit';
+
 export type CodeTokenKind
   = | 'keyword' | 'class' | 'property' | 'entity' | 'string' | 'sign' | 'comment' | 'plain';
 
@@ -173,6 +175,20 @@ const ALIASES: Readonly<Record<string, GrammarName>> = {
 
 const WORD = /[\p{L}\p{N}_$]/u;
 const BLANK = /\s/;
+const DIGIT = /\d/;
+
+// `charAt` is empty past either end, and nothing matches that.
+const tests = (pattern: RegExp) => {
+  return (code: string, index: number): boolean => {
+    const char = code.charAt(index);
+
+    return pattern.test(char);
+  };
+};
+
+const isWord = tests(WORD);
+const isBlank = tests(BLANK);
+const isDigit = tests(DIGIT);
 const DIFF_META = /^(?:@@|diff |index |--- |\+\+\+ )/;
 const COMMAND_AFTER = new Set([
   '&',
@@ -191,7 +207,7 @@ const COMMAND_AFTER = new Set([
 const lineStart = (code: string, before: number): boolean => {
   let index = before - 1;
 
-  while (index >= 0 && code[index] !== '\n' && BLANK.test(code[index] ?? '')) {
+  while (code[index] !== '\n' && isBlank(code, index)) {
     index -= 1;
   }
 
@@ -201,22 +217,22 @@ const lineStart = (code: string, before: number): boolean => {
 const nextSignificant = (code: string, from: number): string => {
   let index = from;
 
-  while (index < code.length && code[index] !== '\n' && BLANK.test(code[index] ?? '')) {
+  while (code[index] !== '\n' && isBlank(code, index)) {
     index += 1;
   }
 
-  return code[index] ?? '';
+  return code.charAt(index);
 };
 
 const wordEnd = (code: string, from: number): number => {
   let end = from + 1;
 
-  while (end < code.length && WORD.test(code[end] ?? '')) {
+  while (isWord(code, end)) {
     end += 1;
   }
 
   // A decimal point inside a number, so `3.14` is one figure rather than a property access.
-  if (/\d/.test(code[from] ?? '') && code[end] === '.' && /\d/.test(code[end + 1] ?? '')) {
+  if (isDigit(code, from) && code[end] === '.' && isDigit(code, end + 1)) {
     return wordEnd(code, end + 1);
   }
 
@@ -302,7 +318,7 @@ const commentEnd = (code: string, index: number, grammar: Grammar): number | und
 const blankEnd = (code: string, from: number): number => {
   let end = from + 1;
 
-  while (end < code.length && BLANK.test(code[end] ?? '')) {
+  while (isBlank(code, end)) {
     end += 1;
   }
 
@@ -315,7 +331,7 @@ const scan = (
   grammar: Grammar,
   previous: string,
 ): Scanned => {
-  const char = code[index] ?? '';
+  const char = code.charAt(index);
   const comment = commentEnd(code, index, grammar);
 
   if (comment !== undefined) {
@@ -347,7 +363,7 @@ const scan = (
     return blank;
   }
 
-  if (grammar.variables === true && char === '$' && WORD.test(code[index + 1] ?? '')) {
+  if (grammar.variables === true && char === '$' && isWord(code, index + 1)) {
     const property: Scanned = {
       kind: 'property',
       end: wordEnd(code, index + 1),
@@ -483,11 +499,13 @@ export const codeLines = (
   const source = code.endsWith('\n') ? code.slice(0, -1) : code;
   const texts = source.split('\n');
 
-  return linesOf(source, texts, name)
-    .map((tokens, index) => {
+  const lines = linesOf(source, texts, name);
+
+  return zip(lines, texts)
+    .map(([tokens, text], index) => {
       const codeLine = {
         tokens,
-        mark: markOf(index + 1, texts[index] ?? '', marks, name === 'diff'),
+        mark: markOf(index + 1, text, marks, name === 'diff'),
       };
 
       return codeLine;

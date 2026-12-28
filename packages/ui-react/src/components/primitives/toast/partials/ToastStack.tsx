@@ -23,8 +23,16 @@ export interface ToastStackProps {
   readonly position: ToastPosition;
 }
 
+// What the store has already filled in, which Zag's own `getToasts` types as optional.
+interface HeldToast extends toast.Props {
+  readonly id: string;
+  readonly type: toast.Type;
+  readonly duration: number;
+  readonly removeDelay: number;
+}
+
 interface ToastRowProps {
-  readonly toast: toast.Props;
+  readonly toast: HeldToast;
   readonly index: number;
   readonly parent: toast.GroupService;
 }
@@ -61,8 +69,8 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
       // Zag 1.49 turns start and end into a side itself, then writes insets that assume ltr here.
       dir="ltr"
     >
-      {api
-        .getToasts()
+      {service.context
+        .get('toasts')
         .map((item, index) => {
           return (
             <ToastRow
@@ -82,14 +90,8 @@ const ToastRow: FC<ToastRowProps> = ({
   index,
   parent,
 }) => {
-  // The store sets both on create, and the published Options type makes them optional, so under
-  // exactOptionalPropertyTypes they have to be stated rather than spread.
   const service = useMachine(toast.machine, {
     ...item,
-    id: item.id ?? String(index),
-    type: item.type ?? 'info',
-    duration: item.duration ?? parent.prop('store').attrs.duration,
-    removeDelay: item.removeDelay ?? parent.prop('store').attrs.removeDelay,
     index,
     parent,
   });

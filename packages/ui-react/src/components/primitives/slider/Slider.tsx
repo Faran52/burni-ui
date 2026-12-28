@@ -91,17 +91,13 @@ export const Slider: FC<SliderProps> = ({
     form,
     value: sliderValue,
     onValueChange: (details) => {
-      const next = details.value[0];
-
-      if (next !== undefined) {
+      for (const next of details.value) {
         onChange(next);
       }
     },
     onValueChangeEnd: (details) => {
-      const next = details.value[0];
-
-      if (next !== undefined && onCommit !== undefined) {
-        onCommit(next);
+      for (const next of details.value) {
+        onCommit?.(next);
       }
     },
   });

@@ -244,4 +244,30 @@ describe('PinInput', () => {
 
     expect(groupErrormessage).toBe(alert.id);
   });
+
+  it('says what it turned away when a paste is not digits', async () => {
+    const user = userEvent.setup();
+    const onValueInvalid = vi.fn();
+    const empty = [
+      '',
+      '',
+      '',
+      '',
+    ];
+
+    render(
+      <PinInput
+        value={empty}
+        onValueChange={vi.fn()}
+        onValueInvalid={onValueInvalid}
+        count={4}
+        label="Verification code"
+      />,
+    );
+
+    await user.tab();
+    await user.paste('x');
+
+    expect(onValueInvalid).toHaveBeenCalledWith('x');
+  });
 });

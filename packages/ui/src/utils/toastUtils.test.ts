@@ -2,6 +2,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import {
@@ -57,5 +58,33 @@ describe('the toast vocabulary', () => {
     expect(created?.description).toBe('~/Projects/ai-manager');
     expect(created?.type).toBe('warning');
     expect(created?.action?.label).toBe('Undo');
+  });
+
+  it('runs the request action when the button is pressed', () => {
+    const store = toastStore('top-end', 3);
+    const onAction = vi.fn();
+
+    pushToast(store, {
+      text: 'Archived',
+      action: 'Undo',
+      onAction,
+    });
+
+    const [created] = store.getVisibleToasts();
+
+    created?.action?.onClick();
+
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+
+  it('gives a toast with no action no button', () => {
+    const store = toastStore('top-end', 3);
+
+    pushToast(store, { text: 'Archived' });
+
+    const [created] = store.getVisibleToasts();
+
+    expect(created?.action).toBeUndefined();
+    expect(created?.type).toBe('info');
   });
 });

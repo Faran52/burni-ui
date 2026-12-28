@@ -122,4 +122,48 @@ describe('codeLines', () => {
 
     expect(lineKinds).toEqual([]);
   });
+
+  it('keeps an escaped quote inside its string', () => {
+    const [line] = codeLines(String.raw`say('it\'s') + 1`, 'ts');
+    const lineKinds = kinds(line);
+
+    expect(lineKinds).toContain(String.raw`string:'it\'s'`);
+    expect(lineKinds).toContain('class:1');
+  });
+
+  it('ends an unclosed quote with its line, and carries an unclosed backtick to the end', () => {
+    const quoted = codeLines("a = 'open\nconst b", 'ts');
+    const quotedKinds = quoted.map(kinds);
+
+    expect(quotedKinds[0]).toContain("string:'open");
+    expect(quotedKinds[1]).toEqual(['keyword:const']);
+
+    const template = codeLines('a = `open\nconst b', 'ts');
+    const templateKinds = template.map(kinds);
+
+    expect(templateKinds[1]).toEqual(['string:const b']);
+  });
+
+  it('carries an unclosed block comment to the end', () => {
+    const lines = codeLines('/* one\nconst two', 'ts');
+    const lineKinds = lines.map(kinds);
+
+    expect(lineKinds[1]).toEqual(['comment:const two']);
+  });
+
+  it('knows an SQL keyword in either case', () => {
+    const [line] = codeLines('SELECT id from runs', 'sql');
+    const lineKinds = kinds(line);
+
+    expect(lineKinds).toContain('keyword:SELECT');
+    expect(lineKinds).toContain('keyword:from');
+  });
+
+  it('reads a bare YAML key as a property and its value as plain', () => {
+    const [line] = codeLines('name: build', 'yaml');
+    const lineKinds = kinds(line);
+
+    expect(lineKinds).toContain('property:name');
+    expect(lineKinds).not.toContain('property:build');
+  });
 });

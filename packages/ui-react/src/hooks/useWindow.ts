@@ -1,4 +1,5 @@
 import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
+import { invariant } from 'es-toolkit';
 import { useState } from 'react';
 
 export interface Windowed {
@@ -37,7 +38,11 @@ export const useWindow = (
       return estimate;
     },
     getItemKey: (index) => {
-      return keys[index] ?? index;
+      const key = keys[index];
+
+      invariant(key !== undefined, 'The window asked for a row past the last one.');
+
+      return key;
     },
     overscan: OVERSCAN,
     enabled,

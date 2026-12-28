@@ -1,5 +1,6 @@
 import { leave } from '@linteljs/design-tokens';
 import * as toast from '@zag-js/toast';
+import { noop } from 'es-toolkit';
 
 import type { Tone } from '@types';
 
@@ -88,14 +89,12 @@ export const pushToast = (store: toast.Store, request: ToastRequest): string => 
     title: request.text,
     description: request.detail,
     type: toastType(request.tone ?? 'info'),
-    duration: request.duration,
+    duration: request.duration ?? DISMISS_MS,
     action: request.action === undefined
       ? undefined
       : {
           label: request.action,
-          onClick: request.onAction ?? (() => {
-            return undefined;
-          }),
+          onClick: request.onAction ?? noop,
         },
   });
 };

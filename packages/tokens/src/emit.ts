@@ -63,7 +63,3 @@ export const writeCss = (outFile: string): void => {
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, emitCss(), 'utf8');
 };
-
-if (import.meta.url === `file://${process.argv[1] ?? ''}`) {
-  writeCss('dist/tokens.css');
-}

@@ -1,4 +1,4 @@
-import { throttle } from 'es-toolkit';
+import { invariant, throttle } from 'es-toolkit';
 import {
   type PointerEvent,
   useEffect,
@@ -47,9 +47,7 @@ export const useColumnResize = (
   const start = (key: string, event: PointerEvent<HTMLElement>): void => {
     const cell = event.currentTarget.closest('th');
 
-    if (onResize === undefined || cell === null) {
-      return;
-    }
+    invariant(cell !== null, 'A resize handle belongs inside a column head.');
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
@@ -62,14 +60,14 @@ export const useColumnResize = (
   };
 
   const move = (event: PointerEvent<HTMLElement>): void => {
-    if (drag === undefined || onResize === undefined) {
+    if (drag === undefined) {
       return;
     }
 
     const width = Math.max(MIN_WIDTH_PX, drag.width + (event.clientX - drag.x));
 
     report(() => {
-      onResize(drag.key, width);
+      onResize?.(drag.key, width);
     });
   };
 

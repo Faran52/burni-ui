@@ -57,4 +57,30 @@ describe('Pagination', () => {
 
     expect(onPageChange).toHaveBeenCalledWith(2);
   });
+
+  it('reports the page size a reader picked, as a number', async () => {
+    const user = userEvent.setup();
+    const onPageSizeChange = vi.fn();
+    const pageSizeOptions = [25, 50];
+
+    render(
+      <Pagination
+        page={1}
+        onPageChange={vi.fn()}
+        pageSize={25}
+        pageSizeOptions={pageSizeOptions}
+        onPageSizeChange={onPageSizeChange}
+        count={100}
+        label="Rows"
+      />,
+    );
+
+    await user.click(screen.getByRole('combobox'));
+
+    const fifty = await screen.findByRole('option', { name: '50' });
+
+    await user.click(fifty);
+
+    expect(onPageSizeChange).toHaveBeenCalledWith(50);
+  });
 });

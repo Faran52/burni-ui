@@ -190,4 +190,48 @@ describe('NumberInput', () => {
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  it('leaves a value past its range alone on blur when told not to clamp', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <NumberInput
+        value="50"
+        onValueChange={onValueChange}
+        label="Concurrency"
+        max={40}
+        clampValueOnBlur={false}
+      />,
+    );
+
+    await user.click(screen.getByRole('spinbutton'));
+    await user.tab();
+
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('moves by the large and small steps it was given', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <NumberInput
+        value="50"
+        onValueChange={onValueChange}
+        label="Concurrency"
+        largeStep={20}
+        smallStep={0.5}
+      />,
+    );
+
+    await user.click(screen.getByRole('spinbutton'));
+    await user.keyboard('{Shift>}{ArrowUp}{/Shift}');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '70' }));
+
+    await user.keyboard('{Alt>}{ArrowUp}{/Alt}');
+
+    expect(onValueChange).toHaveBeenLastCalledWith(expect.objectContaining({ value: '50.5' }));
+  });
 });

@@ -70,12 +70,6 @@ export const TableBody = <Row,>({
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
   // so a list peels away from the row that owns it rather than all of it landing at once.
   useLayoutEffect(() => {
-    const body = ref.current;
-
-    if (body === null) {
-      return;
-    }
-
     const seen = openRef.current;
     const changed = rows
       .filter((entry) => {
@@ -98,17 +92,15 @@ export const TableBody = <Row,>({
     const moving = [...opening, ...closing];
 
     for (const [index, entry] of moving.entries()) {
-      const element = body.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
+      const element = ref.current?.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
-      if (element !== null) {
-        travel(element, {
-          reference: vars['--ljd-row-open'],
-          attribute: 'data-open',
-          open: entry.open,
-          spring: COLLAPSE,
-          delay: index * STAGGER,
-        });
-      }
+      travel(element, {
+        reference: vars['--ljd-row-open'],
+        attribute: 'data-open',
+        open: entry.open,
+        spring: COLLAPSE,
+        delay: index * STAGGER,
+      });
     }
   }, [ref, rows]);
 

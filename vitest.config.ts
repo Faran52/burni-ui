@@ -7,16 +7,13 @@ const at = (relative: string): string => {
   return new URL(relative, import.meta.url).pathname;
 };
 
-/*
- * StyleX compiles in @linteljs/design and nowhere else, so a test importing that package's build needs
- * no compiler. A test importing its source does, because `stylex.create` is a stub that throws.
- */
+// Tests run the source of @linteljs/design, and `stylex.create` is a stub that throws until compiled.
 export default defineConfig({
   plugins: [
     react(),
     styleX({
       fileName: 'test-styles.css',
-      // StyleX resolves a marker's module itself, before the aliases below apply.
+      // StyleX resolves a marker's module itself, before Vite's paths apply.
       aliases: { '@internal/*': at('packages/ui/src/components/internal/*') },
     }),
   ],
@@ -24,6 +21,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.{ts,tsx}'],
+      thresholds: { 100: true },
       exclude: [
         '**/*.test.*',
         '**/*.stylex.ts',
@@ -60,43 +58,21 @@ export default defineConfig({
     ],
   },
   resolve: {
+    // `ui` and `ui-react` both own an `@utils` and an `@internal`, so each file reads its own tsconfig.
+    tsconfigPaths: true,
+    // Source, not the build, so coverage counts what a story or a component runs.
     alias: [
       {
         find: /^@linteljs\/design-tokens$/,
         replacement: at('packages/tokens/src/index.ts'),
       },
       {
+        find: /^@linteljs\/design$/,
+        replacement: at('packages/ui/src/index.ts'),
+      },
+      {
         find: /^@linteljs\/design-react$/,
         replacement: at('packages/ui-react/src/index.ts'),
-      },
-      {
-        // Both packages have an `@internal`; only the one that compiles StyleX has style modules.
-        find: /^@internal\/(.+\.stylex\.ts)$/,
-        replacement: at('packages/ui/src/components/internal/$1'),
-      },
-      {
-        find: '@types',
-        replacement: at('packages/ui/src/types/index.ts'),
-      },
-      {
-        find: '@hooks',
-        replacement: at('packages/ui-react/src/hooks'),
-      },
-      {
-        find: '@utils',
-        replacement: at('packages/ui-react/src/utils'),
-      },
-      {
-        find: '@internal',
-        replacement: at('packages/ui-react/src/components/internal'),
-      },
-      {
-        find: '@primitives',
-        replacement: at('packages/ui-react/src/components/primitives'),
-      },
-      {
-        find: '@composites',
-        replacement: at('packages/ui-react/src/components/composites'),
       },
     ],
   },

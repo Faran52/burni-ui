@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -285,8 +289,7 @@ describe('Table', () => {
     expect(tableRowcount).toBe('3');
   });
 
-  it('names a resize handle, and says it is resizing while one is held', async () => {
-    const user = userEvent.setup();
+  describe('a resizable column', () => {
     const resizable = columns
       .map((column) => {
         const resizableColumn = {
@@ -298,23 +301,71 @@ describe('Table', () => {
         return resizableColumn;
       });
 
-    render(
-      <Table
-        columns={resizable}
-        rows={rows}
-        rowKey={rowKey}
-        layout="fixed"
-        onColumnResize={vi.fn()}
-      />,
-    );
+    const renderResizable = (onColumnResize: (key: string, width: number) => void): HTMLElement => {
+      render(
+        <Table
+          columns={resizable}
+          rows={rows}
+          rowKey={rowKey}
+          layout="fixed"
+          onColumnResize={onColumnResize}
+        />,
+      );
 
-    await user.pointer({
-      keys: '[MouseLeft>]',
-      target: screen.getByRole('button', { name: 'Resize column' }),
+      return screen.getByRole('button', { name: 'Resize column' });
+    };
+
+    it('names its handle, and says it is resizing only while one is held', async () => {
+      const user = userEvent.setup();
+      const target = renderResizable(vi.fn());
+      const table = screen.getByRole('table');
+
+      await user.pointer({
+        keys: '[MouseLeft>]',
+        target,
+      });
+
+      const held = table.getAttribute('data-resizing');
+
+      expect(held).toBe('');
+
+      await user.pointer({ keys: '[/MouseLeft]' });
+
+      const isResizing = table.hasAttribute('data-resizing');
+
+      expect(isResizing).toBe(false);
     });
 
-    const tableResizing = screen.getByRole('table').getAttribute('data-resizing');
+    it('reports nothing while the pointer only passes over the handle', () => {
+      const onColumnResize = vi.fn();
+      const handle = renderResizable(onColumnResize);
 
-    expect(tableResizing).toBe('');
+      fireEvent.pointerMove(handle, { clientX: 200 });
+
+      expect(onColumnResize).not.toHaveBeenCalled();
+    });
+
+    // happy-dom lays nothing out, so the column starts at 0 and the width is the distance alone.
+    it('settles on the width at release, not on the last one a frame let through', () => {
+      const onColumnResize = vi.fn();
+      const handle = renderResizable(onColumnResize);
+
+      fireEvent.pointerDown(handle, { clientX: 100 });
+      fireEvent.pointerMove(handle, { clientX: 200 });
+      fireEvent.pointerMove(handle, { clientX: 260 });
+      fireEvent.pointerUp(handle);
+
+      expect(onColumnResize).toHaveBeenLastCalledWith('agent', 160);
+    });
+
+    it('stops at a width that can still be read', () => {
+      const onColumnResize = vi.fn();
+      const handle = renderResizable(onColumnResize);
+
+      fireEvent.pointerDown(handle, { clientX: 100 });
+      fireEvent.pointerMove(handle, { clientX: 10 });
+
+      expect(onColumnResize).toHaveBeenLastCalledWith('agent', 48);
+    });
   });
 });

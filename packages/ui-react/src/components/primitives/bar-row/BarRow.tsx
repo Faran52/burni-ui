@@ -7,7 +7,6 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@linteljs/design';
-import { maxBy } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -49,14 +48,14 @@ export const BarRow: FC<BarRowProps> = ({
     .some((row) => {
       return row.trailing !== undefined;
     });
-  const ceiling = max ?? maxBy(rows, (row) => {
-    return row.value;
-  })?.value ?? 0;
+  const values = rows
+    .map((row) => {
+      return row.value;
+    });
+  const ceiling = max ?? Math.max(0, ...values);
 
   useLayoutEffect(() => {
-    if (ref.current !== null) {
-      fillBars(ref.current);
-    }
+    fillBars(ref.current);
   }, [rows]);
 
   const rootProps = part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing);

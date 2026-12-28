@@ -80,4 +80,32 @@ describe('Input', () => {
 
     expect(onEnter).toHaveBeenCalledOnce();
   });
+
+  it('hands over what was typed, and leaves Enter to the form when nobody listens for it', async () => {
+    const user = userEvent.setup();
+    const onInput = vi.fn();
+    const onSubmit = vi.fn((event: SubmitEvent) => {
+      event.preventDefault();
+    });
+
+    render(
+      <form
+        onSubmit={(event) => {
+          onSubmit(event.nativeEvent);
+        }}
+      >
+        <Input
+          value=""
+          onInput={onInput}
+          label="Name"
+        />
+        <button type="submit">Save</button>
+      </form>,
+    );
+
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'a{Enter}');
+
+    expect(onInput).toHaveBeenCalledExactlyOnceWith('a');
+    expect(onSubmit).toHaveBeenCalledOnce();
+  });
 });

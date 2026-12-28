@@ -52,13 +52,11 @@ export const SegmentedControl = <T extends string>({
     value,
     orientation: 'horizontal',
     onValueChange: (details) => {
-      const picked = options
-        .find((option) => {
-          return option.value === details.value;
-        });
-
-      if (picked !== undefined) {
-        onChange(picked.value);
+      // The machine speaks strings; the caller's own option keeps its type.
+      for (const option of options) {
+        if (option.value === details.value) {
+          onChange(option.value);
+        }
       }
     },
   });

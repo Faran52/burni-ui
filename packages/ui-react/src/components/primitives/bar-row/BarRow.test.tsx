@@ -5,7 +5,7 @@ import {
   it,
 } from 'vitest';
 
-import { BarRow } from './BarRow.tsx';
+import { BarRow, type BarRowItem } from './BarRow.tsx';
 
 const rows = [
   {
@@ -19,6 +19,8 @@ const rows = [
     value: 337,
   },
 ];
+
+const NO_ROWS: readonly BarRowItem[] = [];
 
 describe('BarRow', () => {
   it('names the list, and never formats a figure it did not measure', () => {
@@ -55,5 +57,19 @@ describe('BarRow', () => {
     const listitems = screen.getAllByRole('listitem');
 
     expect(listitems).toHaveLength(2);
+  });
+
+  it('draws an empty list rather than failing when there is nothing to rank', () => {
+    render(
+      <BarRow
+        rows={NO_ROWS}
+        label="Tokens by agent"
+        formatValue={String}
+      />,
+    );
+
+    const listitems = screen.queryAllByRole('listitem');
+
+    expect(listitems).toHaveLength(0);
   });
 });

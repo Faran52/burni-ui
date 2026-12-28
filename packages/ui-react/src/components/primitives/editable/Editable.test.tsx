@@ -149,4 +149,22 @@ describe('Editable', () => {
 
     expect(controlErrormessage).toBe(alert.id);
   });
+
+  it('reports the text while it is being typed, before anything commits it', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    render(
+      <Editable
+        value=""
+        onValueChange={onValueChange}
+        label="Run name"
+        defaultEdit
+      />,
+    );
+
+    await user.type(screen.getByRole('textbox', { name: 'Run name' }), 'n');
+
+    expect(onValueChange).toHaveBeenCalledWith('n');
+  });
 });

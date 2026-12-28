@@ -25,7 +25,8 @@ export interface Travel {
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
-const NUMBER = /^(-?\d+(?:\.\d+)?|-?\.\d+)([a-z%]*)$/;
+const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)[a-z%]*$/;
+const FIGURE = /^[-\d.]+/;
 
 // Size only. The fill alpha rides `data-dragging`, so the thumb is right with no script.
 const LENS_REST = {
@@ -66,11 +67,7 @@ export const recordRows = (container: HTMLElement | null): void => {
 
 // Motion's `layout` prop is React-only; every adapter uses this instead.
 export const flipRows = (container: HTMLElement | null): void => {
-  if (container === null) {
-    return;
-  }
-
-  if (prefersReducedMotion()) {
+  if (container === null || prefersReducedMotion()) {
     return;
   }
 
@@ -98,8 +95,8 @@ export const flipRows = (container: HTMLElement | null): void => {
 // Past about a dozen the last bar waits on nothing the reader is still watching.
 const MAX_STAGGERED = 12;
 
-export const fillBars = (list: HTMLElement): void => {
-  if (prefersReducedMotion()) {
+export const fillBars = (list: HTMLElement | null): void => {
+  if (list === null || prefersReducedMotion()) {
     return;
   }
 
@@ -117,19 +114,14 @@ export const fillBars = (list: HTMLElement): void => {
 };
 
 const release = async (element: HTMLElement, property: string, anim: Running): Promise<void> => {
-  try {
-    await anim.finished;
-  }
-  catch {
-    return;
-  }
+  await anim.finished;
 
   element.style.removeProperty(property);
 };
 
 // Both ends come off the stylesheet by flipping the attribute: React has already applied the new
 // state, so the element reports the target twice.
-export const travel = (element: HTMLElement, {
+export const travel = (element: HTMLElement | null | undefined, {
   reference,
   attribute,
   open,
@@ -138,6 +130,10 @@ export const travel = (element: HTMLElement, {
   spring = STATE,
   delay = 0,
 }: Travel): void => {
+  if (element === null || element === undefined) {
+    return;
+  }
+
   // StyleX hands back `var(--name)`, and both getComputedStyle and animate want the bare name.
   const property = reference.replace(/^var\(|\)$/g, '');
 
@@ -167,21 +163,22 @@ export const travel = (element: HTMLElement, {
 
   const to = read();
 
-  const start = NUMBER.exec(from);
-  const landing = NUMBER.exec(to);
+  const measurable = NUMBER.test(from) && NUMBER.test(to);
 
-  if (start === null || landing === null || from === to || prefersReducedMotion()) {
+  if (!measurable || from === to || prefersReducedMotion()) {
     return;
   }
 
-  const unit = start[2] ?? '';
+  const start = Number.parseFloat(from);
+  const landing = Number.parseFloat(to);
+  const unit = from.replace(FIGURE, '');
 
   // Pinned before the animation exists. Motion's first onUpdate is a frame away, and for that
   // frame the property is unset, so the element paints where it is going rather than where it is.
   element.style.setProperty(property, from);
 
   // Handing the custom property to `animate` creates no animation at all.
-  const anim = animate(Number(start[1]), Number(landing[1]), {
+  const anim = animate(start, landing, {
     ...spring,
     delay,
     onUpdate: (value: number) => {

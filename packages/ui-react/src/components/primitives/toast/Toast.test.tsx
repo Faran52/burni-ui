@@ -1,30 +1,49 @@
-import { render, screen } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { ToastProvider, useToast } from './ToastProvider.tsx';
 
+import type { ToastRequest } from '@linteljs/design';
 import type { FC } from 'react';
 
-const Pusher: FC = () => {
+type PusherProps = Pick<ToastRequest, 'detail' | 'action' | 'onAction'>;
+
+const Pusher: FC<PusherProps> = (request) => {
   const toast = useToast();
 
   return (
-    <button
-      type="button"
-      onClick={() => {
-        toast.push({
-          text: 'Indexed',
-          tone: 'warn',
-        });
-      }}
-    >
-      Push
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          toast.push({
+            ...request,
+            text: 'Indexed',
+            tone: 'warn',
+          });
+        }}
+      >
+        Push
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          toast.dismiss();
+        }}
+      >
+        Dismiss all
+      </button>
+    </>
   );
 };
 
@@ -46,5 +65,44 @@ describe('Toast', () => {
     const indexedText = screen.getByText('Indexed');
 
     expect(indexedText).not.toBeNull();
+  });
+
+  it('draws the detail and an action that runs when pressed', async () => {
+    const user = userEvent.setup();
+    const onAction = vi.fn();
+
+    render(
+      <ToastProvider>
+        <Pusher
+          detail="1,284 sessions"
+          action="Undo"
+          onAction={onAction}
+        />
+      </ToastProvider>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Push' }));
+
+    const detail = screen.getByText('1,284 sessions');
+
+    expect(detail).not.toBeNull();
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }));
+
+    expect(onAction).toHaveBeenCalledOnce();
+  });
+
+  it('takes a toast down when its caller dismisses it', async () => {
+    const user = userEvent.setup();
+
+    render(<ToastProvider><Pusher /></ToastProvider>);
+    await user.click(screen.getByRole('button', { name: 'Push' }));
+    await user.click(screen.getByRole('button', { name: 'Dismiss all' }));
+
+    await waitFor(() => {
+      const indexedText = screen.queryByText('Indexed');
+
+      expect(indexedText).toBeNull();
+    });
   });
 });

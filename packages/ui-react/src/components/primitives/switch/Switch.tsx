@@ -83,7 +83,7 @@ export const Switch: FC<SwitchProps> = ({
   const api = zagSwitch.connect(service, normalizeProps);
 
   useLayoutEffect(() => {
-    if (trackRef.current !== null && previousRef.current !== checked) {
+    if (previousRef.current !== checked) {
       travel(trackRef.current, {
         reference: vars['--ljd-switch-x'],
         attribute: 'data-state',

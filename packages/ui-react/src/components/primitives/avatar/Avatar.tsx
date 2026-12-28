@@ -8,7 +8,6 @@ import {
 import { machinePart } from '@utils/propsUtils.ts';
 import * as avatar from '@zag-js/avatar';
 import { normalizeProps } from '@zag-js/react';
-import { last } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -34,10 +33,15 @@ const initials = (name: string): string => {
   const words = name
     .trim()
     .split(/\s+/u);
-  const first = words[0]?.[0] ?? '';
-  const surname = words.length > 1 ? last(words)?.[0] ?? '' : '';
 
-  return `${first}${surname}`;
+  return words
+    .filter((_, index) => {
+      return index === 0 || index === words.length - 1;
+    })
+    .map((word) => {
+      return word.charAt(0);
+    })
+    .join('');
 };
 
 export const Avatar: FC<AvatarProps> = ({

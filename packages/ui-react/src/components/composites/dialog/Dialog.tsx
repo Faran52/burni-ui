@@ -84,10 +84,9 @@ export const Dialog: FC<DialogProps> = ({
     role,
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
-    onOpenChange: (details) => {
-      if (!details.open) {
-        onClose();
-      }
+    // The caller opens it, so the only change the machine reports is a close.
+    onOpenChange: () => {
+      onClose();
     },
   });
 
