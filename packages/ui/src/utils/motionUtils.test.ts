@@ -160,6 +160,55 @@ describe('travel', () => {
     }, { timeout: 3000 });
   });
 
+  it('drops the first travel when it is turned round part way', async () => {
+    const element = elementReading('0px', '20px');
+
+    const lengthOf = (): number => {
+      const length = element.style.getPropertyValue('--gap');
+
+      return Number.parseFloat(length);
+    };
+
+    openIt(element);
+
+    await vi.waitFor(() => {
+      const opening = lengthOf();
+
+      expect(opening).toBeGreaterThan(0);
+    });
+
+    travel(element, {
+      reference: REFERENCE,
+      attribute: 'data-open',
+      open: false,
+    });
+
+    const write = vi.spyOn(element.style, 'setProperty');
+
+    await vi.waitFor(() => {
+      const landed = element.style.getPropertyValue('--gap');
+
+      expect(landed).toBe('');
+    }, { timeout: 3000 });
+
+    const lengths = write.mock.calls
+      .map(([, value]) => {
+        const length = String(value);
+
+        return Number.parseFloat(length);
+      });
+    const falling = lengths
+      .toSorted((left, right) => {
+        return right - left;
+      });
+
+    expect(lengths.length).toBeGreaterThan(2);
+    expect(lengths).toEqual(falling);
+    const last = lengths.at(-1);
+
+    expect(last).toBeCloseTo(0, 0);
+  });
+
   it.each([
     [
       'two ends that read the same',

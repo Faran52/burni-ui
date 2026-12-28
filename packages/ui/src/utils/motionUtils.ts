@@ -43,6 +43,7 @@ const BAR_REST = { height: '6px' };
 const BAR_HELD = { height: '7px' };
 
 const positions = new WeakMap<HTMLElement, Map<Element, number>>();
+const travelling = new WeakMap<HTMLElement, Running>();
 
 export const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined'
@@ -154,6 +155,11 @@ export const travel = (element: HTMLElement | null | undefined, {
     }
   };
 
+  // Two at once write the same length by turns.
+  travelling
+    .get(element)
+    ?.stop();
+
   element.style.removeProperty(property);
   wear(!open);
 
@@ -186,6 +192,7 @@ export const travel = (element: HTMLElement | null | undefined, {
     },
   });
 
+  travelling.set(element, anim);
   void release(element, property, anim);
 };
 
