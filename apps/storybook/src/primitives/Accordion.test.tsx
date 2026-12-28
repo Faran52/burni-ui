@@ -10,12 +10,14 @@ import { measure } from '../utils/measureUtils.ts';
 
 import * as stories from './Accordion.stories.tsx';
 
-import type { MeasureReport } from '../utils/measureUtils.ts';
+import type { Measurement, MeasureReport } from '../utils/measureUtils.ts';
 
 const { Playground } = composeStories(stories);
 
 const SCOPE = '[id$=":content:scope"]';
 const SCHEDULE = '[id$=":content:schedule"]';
+const LIMIT_MS = 10_000;
+const SETTLE_MS = 900;
 
 const between = (report: MeasureReport): number => {
   const full = Math.max(report.from, report.to);
@@ -41,6 +43,14 @@ const wait = (ms: number): Promise<void> => {
   });
 };
 
+// Timed from the last click: under load a click can land half a second after the measuring starts.
+const settled = async (measurement: Measurement): Promise<MeasureReport> => {
+  await wait(SETTLE_MS);
+  measurement.stop();
+
+  return measurement.done;
+};
+
 describe('Accordion motion', () => {
   it('does not animate a section that starts open', async () => {
     await Playground.run();
@@ -58,12 +68,12 @@ describe('Accordion motion', () => {
 
     const measurement = measure({
       target: SCOPE,
-      ms: 900,
+      ms: LIMIT_MS,
     });
 
     await userEvent.click(page.getByRole('button', { name: /Scope/ }));
 
-    const report = await measurement.done;
+    const report = await settled(measurement);
 
     expect(report.to).toBe(0);
     expect(between(report)).toBeGreaterThanOrEqual(5);
@@ -76,12 +86,12 @@ describe('Accordion motion', () => {
 
     const measurement = measure({
       target: SCHEDULE,
-      ms: 900,
+      ms: LIMIT_MS,
     });
 
     await userEvent.click(page.getByRole('button', { name: /Schedule/ }));
 
-    const report = await measurement.done;
+    const report = await settled(measurement);
 
     expect(report.from).toBe(0);
     expect(report.to).toBeGreaterThan(0);
@@ -93,7 +103,7 @@ describe('Accordion motion', () => {
 
     const measurement = measure({
       target: SCOPE,
-      ms: 1200,
+      ms: LIMIT_MS,
     });
     const trigger = page.getByRole('button', { name: /Scope/ });
 
@@ -101,7 +111,7 @@ describe('Accordion motion', () => {
     await wait(120);
     await userEvent.click(trigger);
 
-    const report = await measurement.done;
+    const report = await settled(measurement);
 
     expect(report.reversals).toBe(1);
     expect(report.to).toBe(report.from);
