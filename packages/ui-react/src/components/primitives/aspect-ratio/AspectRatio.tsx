@@ -14,7 +14,7 @@ export interface AspectRatioProps extends PassthroughProps {
   readonly ratio?: number | undefined;
   readonly className?: string | undefined;
   // The composition escape hatch, for a shape this does not name: a radius, a border, a width.
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
 }
 
 export const AspectRatio: FC<AspectRatioProps> = ({

@@ -53,7 +53,7 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
       <div
         ref={viewportRef}
         {...machinePart(
-          // Zag 1.44 gives the viewport a tab stop only when both axes overflow.
+          // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
           mergeProps(
             api.getViewportProps(),
             { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },

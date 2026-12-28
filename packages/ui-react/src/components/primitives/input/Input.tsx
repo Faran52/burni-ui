@@ -30,7 +30,7 @@ export interface InputProps extends PassthroughProps {
   readonly size?: InputSize | undefined;
   readonly literal?: boolean | undefined;
   // A leading mark, inside the ring.
-  readonly mark?: ReactNode | undefined;
+  readonly mark?: ReactNode;
   // Renders the clear button when present, and only then.
   readonly onClear?: (() => void)
     | undefined;

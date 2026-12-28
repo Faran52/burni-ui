@@ -15,7 +15,7 @@ export interface SkeletonProps extends PassthroughProps {
   readonly round?: boolean | undefined;
   readonly className?: string | undefined;
   // The composition escape hatch, for a shape this does not name: a radius, a mask, an aspect.
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
 }
 
 // Decorative: what is loading is announced by whatever owns the region, and a row of bars

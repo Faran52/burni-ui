@@ -21,7 +21,7 @@ type MachineProps = NonNullable<Parameters<typeof mergeProps>[0]>;
 export interface AccordionRowProps {
   readonly api: accordion.Api<PropTypes>;
   readonly item: AccordionItem;
-  readonly mark?: ReactNode | undefined;
+  readonly mark?: ReactNode;
 }
 
 export const AccordionRow: FC<AccordionRowProps> = ({

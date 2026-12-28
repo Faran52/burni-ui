@@ -23,7 +23,7 @@ export interface EmptyStateProps extends PassthroughProps {
   // Why it is empty, or what would fill it.
   readonly hint?: string | undefined;
   // The tile is 72px and does not resize what it holds, so a mark drawn around 40 fills it.
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly tone?: EmptyTone | undefined;
   readonly className?: string | undefined;
 }

@@ -24,7 +24,7 @@ export interface ListOption {
   readonly value: string;
   readonly label: string;
   readonly detail?: string | undefined;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly disabled?: boolean | undefined;
   // Starts a new group. The label prints above the first option that carries it.
   readonly group?: string | undefined;
@@ -33,21 +33,21 @@ export interface ListOption {
 export interface OptionProps {
   readonly label: string;
   readonly detail?: string | undefined;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   // A keyboard shortcut, in mono. Menu rows carry one; list rows do not.
   readonly hint?: string | undefined;
   readonly intent?: Intent | undefined;
   readonly disabled?: boolean | undefined;
   // A mark after everything else: the chevron on a row that owns a submenu.
-  readonly trailing?: ReactNode | undefined;
+  readonly trailing?: ReactNode;
   // A match highlight, for a row Autocomplete drew from typed text.
-  readonly labelNode?: ReactNode | undefined;
+  readonly labelNode?: ReactNode;
   // Everything the owning machine puts on the row: role, id, aria-selected, data-highlighted.
   readonly rowProps: PropTypes['element'];
   // Only for a row that can be chosen: it draws the tick.
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly as?: 'li' | 'div' | undefined;
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
   // Keeps a detail line on a row without one, so a list of mixed rows keeps one height.
   readonly detailLine?: boolean | undefined;
 }

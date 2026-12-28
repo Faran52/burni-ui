@@ -44,7 +44,7 @@ export interface SelectProps extends PassthroughProps {
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
   // A first load: replaces the list rather than showing an empty one, which says the wrong thing.
-  readonly loading?: ReactNode | undefined;
+  readonly loading?: ReactNode;
   // Windows the list instead of drawing it whole. For a list that arrives from somewhere and can
   // be long; a list you can count is cheaper drawn.
   readonly async?: boolean | undefined;

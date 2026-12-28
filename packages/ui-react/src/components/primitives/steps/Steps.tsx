@@ -24,7 +24,7 @@ import type { FC, ReactNode } from 'react';
 export interface Step {
   readonly title: string;
   readonly note?: string | undefined;
-  readonly content?: ReactNode | undefined;
+  readonly content?: ReactNode;
 }
 
 export interface StepsProps extends PassthroughProps {
@@ -107,7 +107,7 @@ export const Steps: FC<StepsProps> = ({
             <div
               key={item.title}
               {...machinePart(
-                // Zag 1.44 puts `aria-current` here, exposing a child of the tablist that is not a tab.
+                // Zag 1.49 puts `aria-current` here, exposing a child of the tablist that is not a tab.
                 omit(api.getItemProps({ index }), ['aria-current']),
                 'ljd-steps__item',
                 styles.item,

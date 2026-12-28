@@ -183,7 +183,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     api.clearValue();
   });
 
-  // Zag 1.44's combobox has no trackFormControl, unlike select: a form reset never reaches it.
+  // Zag 1.49's combobox has no trackFormControl, unlike select: a form reset never reaches it.
   useEffect(() => {
     const form = inputRef.current?.form;
     const onReset = (): void => {

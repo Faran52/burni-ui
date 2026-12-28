@@ -23,7 +23,7 @@ export interface AvatarProps extends PassthroughProps {
   readonly name: string;
   readonly src?: string | undefined;
   readonly size?: AvatarSize | undefined;
-  readonly fallback?: ReactNode | undefined;
+  readonly fallback?: ReactNode;
   readonly onStatusChange?: ((status: LoadStatus) => void)
     | undefined;
   readonly className?: string | undefined;

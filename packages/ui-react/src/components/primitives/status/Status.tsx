@@ -14,7 +14,7 @@ export interface StatusProps extends PassthroughProps {
   // interface has to say something is wrong.
   readonly tone?: Tone | undefined;
   // A leading mark. Absent prints nothing, which is the usual case.
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly className?: string | undefined;
 }
 

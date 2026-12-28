@@ -12,7 +12,7 @@ export default defineConfig({
   dts: true,
   clean: true,
   fixedExtension: false,
-  external: ['react', 'react-dom'],
+  deps: { neverBundle: ['react', 'react-dom'] },
   alias: {
     '@components': './src/components/index.ts',
     '@composites': './src/components/composites',

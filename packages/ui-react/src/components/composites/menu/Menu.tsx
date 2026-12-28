@@ -23,7 +23,7 @@ export interface MenuItem {
   readonly value: string;
   readonly label: string;
   readonly detail?: string | undefined;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   // The menu never binds it: the app already did.
   readonly hint?: string | undefined;
   readonly intent?: Intent | undefined;

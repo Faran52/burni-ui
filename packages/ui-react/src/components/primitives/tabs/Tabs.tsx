@@ -27,7 +27,7 @@ export type TabsApi = tabs.Api;
 export interface TabItem {
   readonly value: string;
   readonly label: string;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly disabled?: boolean | undefined;
 }
 

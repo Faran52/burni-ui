@@ -24,7 +24,7 @@ export interface EyebrowProps extends PassthroughProps {
   readonly size?: EyebrowSize | undefined;
   readonly tone?: Tone | undefined;
   readonly className?: string | undefined;
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
 }
 
 const TONE: Readonly<Record<Tone, StyleArg>> = {

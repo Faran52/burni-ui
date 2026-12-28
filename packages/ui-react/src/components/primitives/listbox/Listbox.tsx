@@ -161,7 +161,7 @@ export const Listbox: FC<ListboxProps> = ({
       </span>
       <div
         {...machinePart(
-          // Zag 1.44 marks only the options disabled, not the listbox.
+          // Zag 1.49 marks only the options disabled, not the listbox.
           mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) }),
           'ljd-listbox__content',
           reset.focusRing,

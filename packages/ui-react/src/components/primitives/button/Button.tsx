@@ -35,13 +35,13 @@ export interface ButtonProps extends PassthroughProps {
   // Momentary and awaiting a response. An impossible action is absent, never greyed, so there is
   // no general disabled prop.
   readonly busy?: boolean | undefined;
-  readonly type?: ButtonHTMLAttributes<HTMLButtonElement>['type'] | undefined;
+  readonly type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
   readonly onClick?: (() => void)
     | undefined;
   // The one escape from the no-spreading rule: a machine's trigger props must land on the control.
   readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
   readonly className?: string | undefined;
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
 }
 
 const RAISED = new Set<ButtonVariant>(['subtle', 'primary', 'destructive']);

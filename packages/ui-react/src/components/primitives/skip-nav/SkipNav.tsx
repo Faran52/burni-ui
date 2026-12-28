@@ -12,7 +12,7 @@ import type { FC, ReactNode } from 'react';
 export interface SkipNavProps extends PassthroughProps {
   // The id of whatever the reader is trying to reach. The app owns putting it on the element.
   readonly targetId: string;
-  readonly children?: ReactNode | undefined;
+  readonly children?: ReactNode;
   readonly className?: string | undefined;
 }
 

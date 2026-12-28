@@ -17,7 +17,7 @@ export interface IconProps {
   // declarations. Checkbox animates its tick and its dash through this.
   readonly shapeStyle?: ((tag: string) => StyleProp | undefined)
     | undefined;
-  readonly style?: StyleProp | undefined;
+  readonly style?: StyleProp;
   readonly className?: string | undefined;
 }
 

@@ -13,9 +13,9 @@ export type SectionCasing = 'eyebrow' | 'plain';
 
 export interface SectionHeaderProps extends PassthroughProps {
   readonly label: string;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly count?: number | undefined;
-  readonly action?: ReactNode | undefined;
+  readonly action?: ReactNode;
   readonly casing?: SectionCasing | undefined;
   readonly className?: string | undefined;
 }

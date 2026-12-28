@@ -16,7 +16,7 @@ export interface CardProps extends PassthroughProps {
   // The eyebrow. Absent prints nothing.
   readonly title?: string | undefined;
   // Trailing the title: scope reads left, actions read right.
-  readonly action?: ReactNode | undefined;
+  readonly action?: ReactNode;
   readonly href?: string | undefined;
   readonly onClick?: (() => void)
     | undefined;

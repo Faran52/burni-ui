@@ -19,8 +19,8 @@ export interface DisclosureProps extends PassthroughProps {
   // Has to be worth reading closed, because most of them never get opened.
   readonly summary: ReactNode;
   readonly children: ReactNode;
-  readonly meta?: ReactNode | undefined;
-  readonly mark?: ReactNode | undefined;
+  readonly meta?: ReactNode;
+  readonly mark?: ReactNode;
   // For a mark that means two things rather than one turned: a plus against a minus.
   readonly markStatic?: boolean | undefined;
   readonly open?: boolean | undefined;

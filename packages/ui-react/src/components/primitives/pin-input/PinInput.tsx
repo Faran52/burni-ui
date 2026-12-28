@@ -127,19 +127,15 @@ export const PinInput: FC<PinInputProps> = ({
     placeholder,
   });
   const api = pinInput.connect(service, normalizeProps);
-  const labelProps = api.getLabelProps();
 
   return (
     <div
-      role="group"
-      aria-labelledby={labelProps.id}
-      {...described.getDescribedProps()}
       {...passthrough(rest)}
       {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}
     >
       <label
         {...machinePart(
-          labelProps,
+          api.getLabelProps(),
           'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
@@ -147,7 +143,10 @@ export const PinInput: FC<PinInputProps> = ({
       >
         {label}
       </label>
-      <div {...machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells)}>
+      <div
+        {...described.getDescribedProps()}
+        {...machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells)}
+      >
         {api.items.map((index) => {
           return (
             <input

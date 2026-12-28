@@ -46,9 +46,9 @@ export interface OptionPanelProps {
   // Marks the matched run in each label, already lowered. Only a component owning an input passes one.
   readonly query?: string | undefined;
   // A first load: there is nothing to window yet, so this replaces the list. Same shape as Table.
-  readonly loading?: ReactNode | undefined;
+  readonly loading?: ReactNode;
   // Rows the panel does not own: what was typed, or why the list is empty. Never virtualised.
-  readonly children?: ReactNode | undefined;
+  readonly children?: ReactNode;
 }
 
 export const OptionPanel: FC<OptionPanelProps> = ({

@@ -18,9 +18,9 @@ export interface BarRowItem {
   readonly label: string;
   readonly value: number;
   // A mark inside the label cell. Not a figure, so not a column of its own.
-  readonly qualifier?: ReactNode | undefined;
+  readonly qualifier?: ReactNode;
   // A second figure in its own column. Absent prints nothing.
-  readonly trailing?: ReactNode | undefined;
+  readonly trailing?: ReactNode;
 }
 
 export interface BarRowProps extends PassthroughProps {

@@ -28,7 +28,7 @@ export interface CheckboxProps extends PassthroughProps {
   // Takes the whole state, so a caller can be handed back to indeterminate. A boolean here made
   // mixed a state the control could leave and never return to.
   readonly onCheckedChange: (checked: CheckedState) => void;
-  readonly detail?: ReactNode | undefined;
+  readonly detail?: ReactNode;
   readonly size?: 'sm' | 'md' | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;

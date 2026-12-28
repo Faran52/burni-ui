@@ -23,7 +23,7 @@ export interface ToggleProps extends PassthroughProps {
   readonly onPressedChange: (pressed: boolean) => void;
   // The accessible name, and the text, unless `children` draws something else.
   readonly label: string;
-  readonly children?: ReactNode | undefined;
+  readonly children?: ReactNode;
   readonly disabled?: boolean | undefined;
   // The machine has no form surface at all, so the kit posts this itself.
   readonly name?: string | undefined;

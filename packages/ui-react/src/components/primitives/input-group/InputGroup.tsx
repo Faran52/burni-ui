@@ -13,8 +13,8 @@ export interface InputGroupProps extends PassthroughProps {
   readonly children: ReactNode;
   // Required: the group is what a reader lands on, and the field's own label names only the field.
   readonly label: string;
-  readonly before?: ReactNode | undefined;
-  readonly after?: ReactNode | undefined;
+  readonly before?: ReactNode;
+  readonly after?: ReactNode;
   // Matches the field it sits beside, so a bare addon lines up with the control and not its label.
   readonly size?: 'sm' | 'md' | undefined;
   readonly className?: string | undefined;

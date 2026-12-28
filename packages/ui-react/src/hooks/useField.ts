@@ -6,8 +6,8 @@ import type { ReactNode } from 'react';
 
 export interface FieldOptions extends Omit<FieldState, 'hasHint' | 'hasError'> {
   // Says what is wrong. Its presence is what makes the field invalid.
-  readonly error?: ReactNode | undefined;
-  readonly hint?: ReactNode | undefined;
+  readonly error?: ReactNode;
+  readonly hint?: ReactNode;
 }
 
 // React supplies the id; every rule about which aria relationship is which lives in the kit.

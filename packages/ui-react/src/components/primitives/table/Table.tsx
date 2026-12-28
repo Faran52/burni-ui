@@ -101,9 +101,9 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly busy?: boolean | undefined;
   readonly busyLabel?: string | undefined;
   // A first load: there is nothing to show yet, so this replaces the body with a Loader.
-  readonly loading?: ReactNode | undefined;
+  readonly loading?: ReactNode;
   // Shown in place of rows. Says what was looked for, never "no data".
-  readonly empty?: ReactNode | undefined;
+  readonly empty?: ReactNode;
   readonly layout?: 'auto' | 'fixed' | undefined;
   readonly maxHeight?: string | undefined;
   // Infinite windows the rows and loads more at the end; pages draws a Pagination in the footer.
@@ -116,7 +116,7 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly onPageSizeChange?: ((size: number) => void)
     | undefined;
   readonly pagingLabel?: string | undefined;
-  readonly footer?: ReactNode | undefined;
+  readonly footer?: ReactNode;
   readonly className?: string | undefined;
 }
 

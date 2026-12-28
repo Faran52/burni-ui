@@ -62,7 +62,7 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
     <div
       {...machinePart(api.getGroupProps(), 'ljd-toast-stack', styles.stack)}
       data-position={position}
-      // Zag 1.44 turns start and end into a side itself, then writes insets that assume ltr here.
+      // Zag 1.49 turns start and end into a side itself, then writes insets that assume ltr here.
       dir="ltr"
     >
       {api.getToasts().map((item, index) => {

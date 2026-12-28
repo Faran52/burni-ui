@@ -28,16 +28,16 @@
   },
   "dependencies": {
     "@linteljs/design-tokens": "workspace:*",
-    "@stylexjs/stylex": "^0.19.1",
-    "@zag-js/toast": "^1.44.0",
+    "@stylexjs/stylex": "^0.19.2",
+    "@zag-js/toast": "^1.49.5",
     "es-toolkit": "catalog:",
     "motion": "catalog:"
   },
   "devDependencies": {
-    "@stylexjs/babel-plugin": "^0.19.1",
-    "@stylexjs/cli": "^0.19.1",
-    "@stylexjs/rollup-plugin": "^0.19.1",
-    "@tsdown/css": "^0.23.0",
+    "@stylexjs/babel-plugin": "^0.19.2",
+    "@stylexjs/cli": "^0.19.2",
+    "@stylexjs/rollup-plugin": "^0.19.2",
+    "@tsdown/css": "^0.23.13",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -38,7 +38,7 @@ export interface DialogProps extends PassthroughProps {
   readonly title: string;
   readonly hideTitle?: boolean | undefined;
   readonly note?: string | undefined;
-  readonly footer?: ReactNode | undefined;
+  readonly footer?: ReactNode;
   readonly variant?: DialogVariant | undefined;
   // A width off the scale, not a class from the caller.
   readonly size?: DialogSize | undefined;

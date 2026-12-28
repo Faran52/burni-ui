@@ -22,7 +22,7 @@ export interface AlertDialogProps extends PassthroughProps {
   readonly intent?: Intent | undefined;
   readonly size?: DialogSize | undefined;
   // Anything the description alone cannot say: a list of what is about to go.
-  readonly children?: ReactNode | undefined;
+  readonly children?: ReactNode;
   readonly className?: string | undefined;
 }
 

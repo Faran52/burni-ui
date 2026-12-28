@@ -22,7 +22,7 @@ export interface BreadcrumbProps extends PassthroughProps {
   // In order, root first. The last one is where you are, so it is never a link.
   readonly items: readonly Crumb[];
   readonly label?: string | undefined;
-  readonly separator?: ReactNode | undefined;
+  readonly separator?: ReactNode;
   readonly className?: string | undefined;
 }
 

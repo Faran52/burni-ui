@@ -15,7 +15,7 @@ export interface MetricCardProps extends PassthroughProps {
   // Formatted by the caller: this kit has no opinion about thousands separators.
   readonly value: string;
   readonly hint?: string | undefined;
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly className?: string | undefined;
 }
 

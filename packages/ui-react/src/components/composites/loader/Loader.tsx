@@ -14,7 +14,7 @@ export interface LoaderProps extends PassthroughProps {
   // Required, and the accessible name as well as the stage text. The caller translates it.
   readonly label: string;
   // The glyph inside the ring. Optional: the ring reads as a spinner without one.
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   readonly className?: string | undefined;
 }
 

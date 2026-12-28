@@ -15,7 +15,7 @@ anything the docs leave open.
 - Each machine is wrapped once, as its own kit component, and everything that needs it composes
   that component. `@zag-js/collapsible` is the internal `Collapsible`, used by Disclosure,
   DisclosureCard and every Accordion row. Never call a machine inline in a second component.
-- Every `@zag-js/*` here is 1.44.x. `@zag-js/field` exists only as `2.0.0-next` (a second `core`),
+- Every `@zag-js/*` here is 1.49.x. `@zag-js/field` exists only as `2.0.0-next` (a second `core`),
   so the field contract is the `useField` hook by design.
 
 ## Wiring
@@ -28,7 +28,7 @@ anything the docs leave open.
 - Prop getters go on the element itself. Compose handlers with `mergeProps` (`machinePart` does),
   never beside a bare spread. A `style` prop beside a getter's spread replaces the machine's.
 - Where Zag leaves out or misplaces an attribute, fix it in the component (`mergeProps` it in,
-  `omit` it out) with a one-line `Zag 1.44 …` comment. Never `pnpm patch` Zag: a patch applies
+  `omit` it out) with a one-line `Zag 1.49 …` comment. Never `pnpm patch` Zag: a patch applies
   only inside this repo, and an app that installs the kit gets the unpatched machine.
 - Machine props need not be referentially stable: machines track by value, and `positioning` is
   rebuilt every render regardless.

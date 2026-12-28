@@ -32,9 +32,9 @@ export interface DisclosureCardProps extends PassthroughProps {
   // Neutral takes no colour. There is deliberately no success tone.
   readonly tone?: CardTone | undefined;
   // What kind of record this is, on the leading edge. Takes the tone colour.
-  readonly icon?: ReactNode | undefined;
+  readonly icon?: ReactNode;
   // The one figure that decides whether to open it: a duration, a count, an error code.
-  readonly meta?: ReactNode | undefined;
+  readonly meta?: ReactNode;
   // Decided by what it sits in, not by taste. See the note in disclosure-card.css.
   readonly orientation?: CardOrientation | undefined;
   readonly open?: boolean | undefined;

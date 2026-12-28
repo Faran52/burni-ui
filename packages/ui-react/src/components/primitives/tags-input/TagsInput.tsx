@@ -174,7 +174,7 @@ export const TagsInput: FC<TagsInputProps> = ({
             <span
               key={`${tag}-${String(index)}`}
               {...machinePart(
-                // Zag 1.44 says a tag is disabled with `data-disabled` only.
+                // Zag 1.49 says a tag is disabled with `data-disabled` only.
                 mergeProps(api.getItemProps(item), { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) }),
                 'ljd-tags-input__tag',
                 styles.tag,

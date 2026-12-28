@@ -20,7 +20,7 @@ export interface AccordionItem {
   readonly value: string;
   readonly summary: ReactNode;
   readonly content: ReactNode;
-  readonly meta?: ReactNode | undefined;
+  readonly meta?: ReactNode;
   readonly disabled?: boolean | undefined;
 }
 
@@ -38,7 +38,7 @@ export interface AccordionProps extends PassthroughProps {
   readonly orientation?: 'horizontal' | 'vertical' | undefined;
   readonly onFocusChange?: ((value: string | null) => void)
     | undefined;
-  readonly mark?: ReactNode | undefined;
+  readonly mark?: ReactNode;
   readonly className?: string | undefined;
 }
 
