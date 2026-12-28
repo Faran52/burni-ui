@@ -83,4 +83,64 @@ describe('flattenRows', () => {
 
     expect(openA1x).toBe(true);
   });
+
+  it('counts how deep each row sits, and says which rows have rows of their own', () => {
+    const childless: Node = {
+      id: 'c',
+      children: [],
+    };
+    const withChildless = [...tree, childless];
+    const rows = flattenRows<Node>({
+      rows: withChildless,
+      rowKey: (row) => {
+        return row.id;
+      },
+      getChildren: (row) => {
+        return row.children;
+      },
+      expanded: new Set(),
+    });
+    const placed = rows
+      .map(({
+        key,
+        depth,
+        hasChildren,
+      }) => {
+        const place = [
+          key,
+          depth,
+          hasChildren,
+        ];
+
+        return place;
+      });
+
+    expect(placed).toEqual([
+      [
+        'a',
+        0,
+        true,
+      ],
+      [
+        'a1',
+        1,
+        true,
+      ],
+      [
+        'a1x',
+        2,
+        false,
+      ],
+      [
+        'b',
+        0,
+        false,
+      ],
+      [
+        'c',
+        0,
+        false,
+      ],
+    ]);
+  });
 });

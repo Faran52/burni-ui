@@ -70,4 +70,44 @@ describe('fieldProps', () => {
     expect(shell['data-invalid']).toBe('');
     expect(shell['data-size']).toBe('md');
   });
+
+  it('names no error it does not hold, even when it is told it is invalid', () => {
+    const described = fieldProps('f', { invalid: true }).getDescribedProps();
+
+    expect(described['aria-invalid']).toBe('true');
+    expect(described['aria-errormessage']).toBeUndefined();
+  });
+
+  it('shows its label and is enabled unless it is told otherwise', () => {
+    const unsaid = fieldProps('f', {});
+    const said = fieldProps('f', {
+      hideLabel: false,
+      disabled: false,
+    });
+
+    const [label, saidLabel] = [unsaid, said]
+      .map((parts) => {
+        return parts.getLabelProps();
+      });
+    const [shell, saidShell] = [unsaid, said]
+      .map((parts) => {
+        return parts.getShellProps();
+      });
+
+    expect(label).toEqual(saidLabel);
+    expect(shell).toEqual(saidShell);
+  });
+
+  it('draws an invalid shell and a disabled one each in its own way', () => {
+    const plain = fieldProps('f', {}).getShellProps().className;
+    const invalid = fieldProps('f', { invalid: true }).getShellProps().className;
+    const disabled = fieldProps('f', { disabled: true }).getShellProps().className;
+    const looks = new Set([
+      plain,
+      invalid,
+      disabled,
+    ]);
+
+    expect(looks.size).toBe(3);
+  });
 });
