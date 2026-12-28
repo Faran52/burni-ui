@@ -3,7 +3,7 @@ import {
   Material,
   ToastProvider,
   useToast,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { createRoot } from 'react-dom/client';
 import {
   describe,

@@ -2,12 +2,12 @@ import {
   cx,
   metricCardStyles as styles,
   part,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Card } from '@primitives/card/Card.tsx';
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface MetricCardProps extends PassthroughProps {
@@ -28,18 +28,18 @@ export const MetricCard: FC<MetricCardProps> = ({
   ...rest
 }) => {
   return (
-    <Card className={cx('lnt-metric-card', className)} {...rest}>
+    <Card className={cx('ljd-metric-card', className)} {...rest}>
       <Eyebrow
         size="figure"
-        className="lnt-metric-card__label"
+        className="ljd-metric-card__label"
         style={styles.label}
       >
         {icon}
         {label}
       </Eyebrow>
-      <p {...part('lnt-metric-card__value', styles.value)}>{value}</p>
+      <p {...part('ljd-metric-card__value', styles.value)}>{value}</p>
       {hint !== undefined && (
-        <p {...part('lnt-metric-card__hint', styles.hint)}>{hint}</p>
+        <p {...part('ljd-metric-card__hint', styles.hint)}>{hint}</p>
       )}
     </Card>
   );

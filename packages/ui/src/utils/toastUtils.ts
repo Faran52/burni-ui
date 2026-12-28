@@ -1,4 +1,4 @@
-import { leave } from '@linteljs/tokens';
+import { leave } from '@linteljs/design-tokens';
 import * as toast from '@zag-js/toast';
 
 import type { Tone } from '@types';

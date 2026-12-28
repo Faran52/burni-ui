@@ -34,7 +34,7 @@ export const styles = stylex.create({
     'cursor': 'pointer',
     'borderRadius': 'var(--radius-sm)',
     'transition': 'color var(--motion-fast)',
-    '--lnt-accordion-mark-color': {
+    '--ljd-accordion-mark-color': {
       'default': 'initial',
       ':hover': 'var(--muted-foreground)',
     },
@@ -47,7 +47,7 @@ export const styles = stylex.create({
   triggerDisabled: {
     'color': 'var(--dim)',
     'cursor': 'not-allowed',
-    '--lnt-accordion-mark-color': 'var(--dim)',
+    '--ljd-accordion-mark-color': 'var(--dim)',
   },
   meta: {
     marginInlineStart: 'auto',
@@ -64,7 +64,7 @@ export const styles = stylex.create({
     order: 1,
     width: '16px',
     height: '16px',
-    color: 'var(--lnt-accordion-mark-color, var(--faint))',
+    color: 'var(--ljd-accordion-mark-color, var(--faint))',
     rotate: '0deg',
     transition: {
       'default': 'rotate var(--motion-fast) var(--motion-ease), color var(--motion-fast)',

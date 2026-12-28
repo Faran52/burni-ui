@@ -1,6 +1,6 @@
-import { part, syntax } from '@linteljs/ui';
+import { part, syntax } from '@linteljs/design';
 
-import type { CodeToken } from '@linteljs/ui';
+import type { CodeToken } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface CodeTokensProps {
@@ -17,7 +17,7 @@ export const CodeTokens: FC<CodeTokensProps> = ({ tokens }) => {
               <span
                 key={`token:${String(position)}`}
                 data-token={token.kind}
-                {...part('lnt-code-token', syntax[token.kind])}
+                {...part('ljd-code-token', syntax[token.kind])}
               >
                 {token.text}
               </span>

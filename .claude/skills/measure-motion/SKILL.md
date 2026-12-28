@@ -1,6 +1,6 @@
 ---
 name: measure-motion
-description: Measures an animation, transition or layout change in the LintelJS UI Storybook frame by frame in Chrome. Use whenever a change affects motion, size, visibility or timing, or the user reports that something animates wrong, snaps, jumps or lingers. Run it before handing any visual change to the user.
+description: Measures an animation, transition or layout change in the LjD Storybook frame by frame in Chrome. Use whenever a change affects motion, size, visibility or timing, or the user reports that something animates wrong, snaps, jumps or lingers. Run it before handing any visual change to the user.
 ---
 
 Motion is judged by numbers from real painted frames, never by reading the code back or by one

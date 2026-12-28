@@ -3,7 +3,7 @@ import {
   optionRowMarker as rowMarker,
   optionStyles as styles,
   part,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import {
   useEffect,
   useRef,
@@ -16,7 +16,7 @@ import { Icon } from '@internal/icons/Icon.tsx';
 
 import { FullLabel } from './partials/FullLabel.tsx';
 
-import type { Intent, StyleProp } from '@linteljs/ui';
+import type { Intent, StyleProp } from '@linteljs/design';
 import type { PropTypes } from '@zag-js/react';
 import type { FC, ReactNode } from 'react';
 
@@ -97,7 +97,7 @@ export const Option: FC<OptionProps> = ({
         aria-disabled={ariaAttr(disabled)}
         {...machinePart(
           rowProps,
-          'lnt-option',
+          'ljd-option',
           rowMarker,
           styles.row,
           styles.bar,
@@ -107,23 +107,23 @@ export const Option: FC<OptionProps> = ({
         )}
       >
         {icon !== undefined && (
-          <span {...part('lnt-option__icon', styles.icon)}>{icon}</span>
+          <span {...part('ljd-option__icon', styles.icon)}>{icon}</span>
         )}
-        <span {...part('lnt-option__text', styles.text)}>
-          <span ref={labelRef} {...part('lnt-option__label', styles.label)}>
+        <span {...part('ljd-option__text', styles.text)}>
+          <span ref={labelRef} {...part('ljd-option__label', styles.label)}>
             {labelNode ?? label}
           </span>
           {(detail !== undefined || detailLine) && (
-            <span {...part('lnt-option__detail', styles.detail)} aria-hidden={ariaAttr(detail === undefined)}>
+            <span {...part('ljd-option__detail', styles.detail)} aria-hidden={ariaAttr(detail === undefined)}>
               {detail ?? '\u00a0'}
             </span>
           )}
         </span>
         {hint !== undefined && (
-          <span {...part('lnt-option__hint', styles.hint)}>{hint}</span>
+          <span {...part('ljd-option__hint', styles.hint)}>{hint}</span>
         )}
         {indicatorProps !== undefined && (
-          <span {...machinePart(indicatorProps, 'lnt-option__state', styles.state)}>
+          <span {...machinePart(indicatorProps, 'ljd-option__state', styles.state)}>
             <Icon name="check" size={14} />
           </span>
         )}

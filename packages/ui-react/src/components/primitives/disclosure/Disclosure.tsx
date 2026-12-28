@@ -6,13 +6,13 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { Collapsible, Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface DisclosureProps extends PassthroughProps {
@@ -53,14 +53,14 @@ export const Disclosure: FC<DisclosureProps> = ({
       {(api) => {
         return (
           <div
-            {...machinePart(api.getRootProps(), cx('lnt-disclosure', className), styles.root)}
+            {...machinePart(api.getRootProps(), cx('ljd-disclosure', className), styles.root)}
             data-open={dataAttr(api.open)}
             {...passthrough(rest)}
           >
             <button
               {...machinePart(
                 api.getTriggerProps(),
-                'lnt-disclosure__trigger',
+                'ljd-disclosure__trigger',
                 reset.bareButton,
                 reset.focusRing,
                 styles.trigger,
@@ -68,14 +68,14 @@ export const Disclosure: FC<DisclosureProps> = ({
             >
               {summary}
               {meta !== undefined && (
-                <span {...part('lnt-disclosure__meta', styles.meta)}>
+                <span {...part('ljd-disclosure__meta', styles.meta)}>
                   {meta}
                 </span>
               )}
               <span
                 {...machinePart(
                   api.getIndicatorProps(),
-                  'lnt-disclosure__mark',
+                  'ljd-disclosure__mark',
                   styles.mark,
                   meta === undefined && styles.markPushed,
                   api.open && styles.markOpen,
@@ -88,10 +88,10 @@ export const Disclosure: FC<DisclosureProps> = ({
               </span>
             </button>
             <div
-              {...machinePart(api.getContentProps(), 'lnt-disclosure__panel', collapsibleContent.block)}
+              {...machinePart(api.getContentProps(), 'ljd-disclosure__panel', collapsibleContent.block)}
             >
-              <div {...part('lnt-disclosure__fold', collapsibleContent.item)}>
-                <div {...part('lnt-disclosure__body', styles.body)}>
+              <div {...part('ljd-disclosure__fold', collapsibleContent.item)}>
+                <div {...part('ljd-disclosure__body', styles.body)}>
                   {children}
                 </div>
               </div>

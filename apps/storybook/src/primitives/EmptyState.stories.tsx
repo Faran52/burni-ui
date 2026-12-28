@@ -1,4 +1,4 @@
-import { EmptyState } from '@linteljs/ui-react';
+import { EmptyState } from '@linteljs/design-react';
 
 import { Mark } from '../partials/Mark.tsx';
 

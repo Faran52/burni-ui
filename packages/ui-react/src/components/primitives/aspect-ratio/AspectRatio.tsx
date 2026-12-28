@@ -3,9 +3,9 @@ import {
   cx,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps, StyleProp } from '@linteljs/ui';
+import type { PassthroughProps, StyleProp } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AspectRatioProps extends PassthroughProps {
@@ -27,7 +27,7 @@ export const AspectRatio: FC<AspectRatioProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...part(cx('lnt-aspect', className), styles.root, styles.ratio(ratio), style)}
+      {...part(cx('ljd-aspect', className), styles.root, styles.ratio(ratio), style)}
     >
       {children}
     </div>

@@ -3,9 +3,9 @@ import {
   part,
   passthrough,
   stackStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type StackDirection = 'column' | 'row';
@@ -42,7 +42,7 @@ export const Stack: FC<StackProps> = ({
       data-gap={gap}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-stack', className),
+        cx('ljd-stack', className),
         styles.root,
         row && styles.row,
         row && wrap && styles.wrap,

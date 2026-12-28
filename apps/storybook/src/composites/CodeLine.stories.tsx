@@ -1,4 +1,4 @@
-import { CodeLine, ToastProvider } from '@linteljs/ui-react';
+import { CodeLine, ToastProvider } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -47,7 +47,7 @@ export const Multiline: Story = {
 };
 
 export const Wide: Story = {
-  args: { text: 'pnpm --filter @linteljs/ui build && node scripts/buildStyles.ts && echo done' },
+  args: { text: 'pnpm --filter @linteljs/design build && node scripts/buildStyles.ts && echo done' },
   render: (args) => {
     return <div className="bound"><CodeLine {...args} /></div>;
   },
@@ -55,7 +55,7 @@ export const Wide: Story = {
 
 export const Command: Story = {
   args: {
-    text: 'pnpm add @linteljs/ui && echo "installed"',
+    text: 'pnpm add @linteljs/design && echo "installed"',
     language: 'sh',
   },
   render: (args) => {

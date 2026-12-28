@@ -2,7 +2,7 @@ import {
   accordionStyles as styles,
   cx,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as accordion from '@zag-js/accordion';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -13,7 +13,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { AccordionRow } from './partials/AccordionRow.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AccordionItem {
@@ -81,7 +81,7 @@ export const Accordion: FC<AccordionProps> = ({
       {...passthrough(rest)}
       {...machinePart(
         api.getRootProps(),
-        cx('lnt-accordion', className),
+        cx('ljd-accordion', className),
         styles.root,
         orientation === 'horizontal' && styles.rootHorizontal,
       )}

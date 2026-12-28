@@ -5,7 +5,7 @@ import {
   passthrough,
   reset,
   surface,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps } from '@zag-js/react';
 import { useId, useState } from 'react';
@@ -20,7 +20,7 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type DialogVariant = 'dialog' | 'sheet';
@@ -105,7 +105,7 @@ export const Dialog: FC<DialogProps> = ({
     <div
       {...machinePart(
         api.getBackdropProps(),
-        'lnt-dialog__scrim',
+        'ljd-dialog__scrim',
         styles.scrim,
         mounted && styles.scrimOpen,
         exiting && surface.fadeGone,
@@ -114,13 +114,13 @@ export const Dialog: FC<DialogProps> = ({
       ref={setNode}
       hidden={!mounted}
     >
-      <div {...machinePart(api.getPositionerProps(), 'lnt-dialog__positioner', styles.positioner)}>
+      <div {...machinePart(api.getPositionerProps(), 'ljd-dialog__positioner', styles.positioner)}>
         <div
           ref={setLayer}
           {...passthrough(rest)}
           {...machinePart(
             api.getContentProps(),
-            cx('lnt-dialog', className),
+            cx('ljd-dialog', className),
             surface.glass,
             flat && surface.flat,
             exiting ? surface.slabGone : surface.slab,
@@ -134,13 +134,13 @@ export const Dialog: FC<DialogProps> = ({
           data-variant={variant}
         >
           <LayerContext value={layer}>
-            <div {...part('lnt-dialog__head', styles.head, sheet && styles.headSheet)}>
-              <div {...part('lnt-dialog__heading', styles.heading)}>
-                <h2 {...machinePart(api.getTitleProps(), 'lnt-dialog__title', styles.title, hideTitle && reset.srOnly)}>
+            <div {...part('ljd-dialog__head', styles.head, sheet && styles.headSheet)}>
+              <div {...part('ljd-dialog__heading', styles.heading)}>
+                <h2 {...machinePart(api.getTitleProps(), 'ljd-dialog__title', styles.title, hideTitle && reset.srOnly)}>
                   {title}
                 </h2>
                 {note !== undefined && (
-                  <p {...machinePart(api.getDescriptionProps(), 'lnt-dialog__note', styles.note)}>
+                  <p {...machinePart(api.getDescriptionProps(), 'ljd-dialog__note', styles.note)}>
                     {note}
                   </p>
                 )}
@@ -156,9 +156,9 @@ export const Dialog: FC<DialogProps> = ({
                 </IconButton>
               )}
             </div>
-            <div {...part('lnt-dialog__body', sheet && styles.bodySheet)}>{children}</div>
+            <div {...part('ljd-dialog__body', sheet && styles.bodySheet)}>{children}</div>
             {footer !== undefined && (
-              <div {...part('lnt-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
+              <div {...part('ljd-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
             )}
           </LayerContext>
         </div>

@@ -1,4 +1,4 @@
-import { Pagination } from '@linteljs/ui-react';
+import { Pagination } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

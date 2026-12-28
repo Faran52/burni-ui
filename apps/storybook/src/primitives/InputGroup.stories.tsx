@@ -2,7 +2,7 @@ import {
   Button,
   Input,
   InputGroup,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

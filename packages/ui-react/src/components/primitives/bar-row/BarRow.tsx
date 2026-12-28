@@ -5,11 +5,11 @@ import {
   fillBars,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { maxBy } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface BarRowItem {
@@ -61,36 +61,36 @@ export const BarRow: FC<BarRowProps> = ({
       aria-label={label}
       data-trailing={dataAttr(trailing)}
       {...passthrough(rest)}
-      {...part(cx('lnt-bars', className), styles.list, trailing && styles.listTrailing)}
+      {...part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing)}
     >
       {rows.map((row) => {
         const ratio = ceiling === 0 ? 0 : row.value / ceiling;
 
         return (
-          <li key={row.key} {...part('lnt-bar', styles.row)}>
-            <div {...part('lnt-bar__label-cell', styles.labelCell)}>
-              <span {...part('lnt-bar__label', styles.label)}>
+          <li key={row.key} {...part('ljd-bar', styles.row)}>
+            <div {...part('ljd-bar__label-cell', styles.labelCell)}>
+              <span {...part('ljd-bar__label', styles.label)}>
                 {row.label}
               </span>
               {row.qualifier !== undefined && (
-                <span {...part('lnt-bar__qualifier', styles.qualifier)}>
+                <span {...part('ljd-bar__qualifier', styles.qualifier)}>
                   {row.qualifier}
                 </span>
               )}
             </div>
-            <div {...part('lnt-bar__track', styles.track)}>
+            <div {...part('ljd-bar__track', styles.track)}>
               {/* The resting state is the real width, set here rather than by the animation, so a
                   bar is correct before any script runs and after one is skipped. */}
               <span
                 data-part="fill"
-                {...part('lnt-bar__fill', styles.fill, styles.extent(ratio))}
+                {...part('ljd-bar__fill', styles.fill, styles.extent(ratio))}
               />
             </div>
-            <span {...part('lnt-bar__value', styles.figure)}>
+            <span {...part('ljd-bar__value', styles.figure)}>
               {formatValue(row.value)}
             </span>
             {trailing && (
-              <span {...part('lnt-bar__trailing', styles.figure, styles.trailing)}>
+              <span {...part('ljd-bar__trailing', styles.figure, styles.trailing)}>
                 {row.trailing}
               </span>
             )}

@@ -3,7 +3,7 @@ import {
   paneDividerStyles as styles,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as splitter from '@zag-js/splitter';
 import { omit } from 'es-toolkit';
@@ -13,7 +13,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface Pane {
@@ -107,14 +107,14 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('lnt-panes', className))}
+      {...machinePart(api.getRootProps(), cx('ljd-panes', className))}
     >
       {api.getItems().map((item) => {
         if (item.type === 'panel') {
           return (
             <div
               key={item.id}
-              {...machinePart(api.getPanelProps({ id: item.id }), 'lnt-panes__pane', styles.pane)}
+              {...machinePart(api.getPanelProps({ id: item.id }), 'ljd-panes__pane', styles.pane)}
             >
               {panes.find((pane) => {
                 return pane.id === item.id;
@@ -131,7 +131,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
                 id: item.id,
                 disabled,
               }),
-              'lnt-panes__handle',
+              'ljd-panes__handle',
               reset.focusRing,
               styles.handle,
               horizontal ? styles.handleHorizontal : styles.handleVertical,
@@ -144,7 +144,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
                   id: item.id,
                   disabled,
                 }),
-                'lnt-panes__grip',
+                'ljd-panes__grip',
                 styles.grip,
                 horizontal ? styles.gripHorizontal : styles.gripVertical,
               )}

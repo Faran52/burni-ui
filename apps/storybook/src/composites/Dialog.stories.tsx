@@ -7,7 +7,7 @@ import {
   Select,
   Stack,
   Switch,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';

@@ -3,9 +3,9 @@ import {
   part,
   passthrough,
   skeletonStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps, StyleProp } from '@linteljs/ui';
+import type { PassthroughProps, StyleProp } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface SkeletonProps extends PassthroughProps {
@@ -33,7 +33,7 @@ export const Skeleton: FC<SkeletonProps> = ({
       aria-hidden="true"
       {...passthrough(rest)}
       {...part(
-        cx('lnt-skeleton', className),
+        cx('ljd-skeleton', className),
         styles.base,
         styles.size(width, height),
         round && styles.round,

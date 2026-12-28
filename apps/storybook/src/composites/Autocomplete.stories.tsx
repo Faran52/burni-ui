@@ -1,4 +1,4 @@
-import { Autocomplete } from '@linteljs/ui-react';
+import { Autocomplete } from '@linteljs/design-react';
 import { useRef, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
@@ -9,7 +9,7 @@ import {
   MANY_OPTIONS,
 } from '../constants.ts';
 
-import type { AutocompleteProps, ListOption } from '@linteljs/ui-react';
+import type { AutocompleteProps, ListOption } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

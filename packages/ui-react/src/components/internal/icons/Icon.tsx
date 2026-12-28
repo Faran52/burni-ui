@@ -2,12 +2,12 @@ import {
   iconRegistry,
   iconStyles as styles,
   part,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { createElement } from 'react';
 
 import { useDirection } from '@primitives/material/Material.tsx';
 
-import type { IconName, StyleProp } from '@linteljs/ui';
+import type { IconName, StyleProp } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface IconProps {
@@ -53,7 +53,7 @@ export const Icon: FC<IconProps> = ({
         return createElement(shape.tag, {
           key: `${shape.tag}-${String(index)}`,
           ...shape.attrs,
-          ...part('lnt-icon__shape', shapeStyle?.(shape.tag)),
+          ...part('ljd-icon__shape', shapeStyle?.(shape.tag)),
         });
       })}
     </svg>

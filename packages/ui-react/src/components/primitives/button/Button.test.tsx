@@ -46,13 +46,13 @@ describe('Button', () => {
     const { container, rerender } = render(<Button busy>Archive</Button>);
     const button = screen.getByRole('button', { name: 'Archive' });
 
-    expect(container.querySelector('.lnt-spinner')).not.toBeNull();
+    expect(container.querySelector('.ljd-spinner')).not.toBeNull();
     expect(button.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-disabled')).toBe('true');
 
     rerender(<Button>Archive</Button>);
 
-    expect(container.querySelector('.lnt-spinner')).toBeNull();
+    expect(container.querySelector('.ljd-spinner')).toBeNull();
   });
 
   it('stands the spinner over the label at any size, so the width holds', () => {
@@ -60,14 +60,14 @@ describe('Button', () => {
 
     // The label is still there holding the width, it is only not drawn.
     expect(screen.getByRole('button', { name: 'Archive' })).not.toBeNull();
-    expect(container.querySelector('.lnt-button__label')).not.toBeNull();
+    expect(container.querySelector('.ljd-button__label')).not.toBeNull();
 
     rerender(<Button busy size="md">Archive</Button>);
 
-    expect(container.querySelector('.lnt-button__label')).not.toBeNull();
+    expect(container.querySelector('.ljd-button__label')).not.toBeNull();
 
     rerender(<Button size="md">Archive</Button>);
 
-    expect(container.querySelector('.lnt-button__label')).toBeNull();
+    expect(container.querySelector('.ljd-button__label')).toBeNull();
   });
 });

@@ -1,4 +1,4 @@
-import { optionStyles as styles, part } from '@linteljs/ui';
+import { optionStyles as styles, part } from '@linteljs/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -8,7 +8,7 @@ export interface GroupLabelProps {
 
 export const GroupLabel: FC<GroupLabelProps> = ({ label }) => {
   return (
-    <div {...part('lnt-optgroup__label', styles.groupLabel)} role="presentation">
+    <div {...part('ljd-optgroup__label', styles.groupLabel)} role="presentation">
       {label}
     </div>
   );
@@ -26,7 +26,7 @@ export const highlight = (label: string, query: string): ReactNode => {
   return (
     <>
       {label.slice(0, at)}
-      <mark {...part('lnt-option__match', styles.match)}>{label.slice(at, at + query.length)}</mark>
+      <mark {...part('ljd-option__match', styles.match)}>{label.slice(at, at + query.length)}</mark>
       {label.slice(at + query.length)}
     </>
   );

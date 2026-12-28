@@ -1,4 +1,4 @@
-import { Card, Loader } from '@linteljs/ui-react';
+import { Card, Loader } from '@linteljs/design-react';
 
 import { Mark } from '../partials/Mark.tsx';
 

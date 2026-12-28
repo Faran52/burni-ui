@@ -2,7 +2,7 @@ import {
   ariaAttr,
   clipboardStyles as styles,
   cx,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as clipboard from '@zag-js/clipboard';
 import { normalizeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
@@ -16,7 +16,7 @@ import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { FC } from 'react';
 
@@ -74,13 +74,13 @@ export const Clipboard: FC<ClipboardProps> = ({
       size={size}
       control={api.copied ? omit(trigger, ['onClick']) : trigger}
       aria-disabled={ariaAttr(api.copied)}
-      className={cx('lnt-clipboard', className)}
+      className={cx('ljd-clipboard', className)}
       {...rest}
     >
-      <span {...machinePart(api.getIndicatorProps({ copied: false }), 'lnt-clipboard__copy', styles.indicator)}>
+      <span {...machinePart(api.getIndicatorProps({ copied: false }), 'ljd-clipboard__copy', styles.indicator)}>
         <Icon name="copy" />
       </span>
-      <span {...machinePart(api.getIndicatorProps({ copied: true }), 'lnt-clipboard__copied', styles.indicator)}>
+      <span {...machinePart(api.getIndicatorProps({ copied: true }), 'ljd-clipboard__copied', styles.indicator)}>
         <Icon name="check" />
       </span>
     </IconButton>

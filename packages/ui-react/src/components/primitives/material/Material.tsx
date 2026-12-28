@@ -3,10 +3,10 @@ import {
   materialStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { createContext, use } from 'react';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type MaterialTier = 'chrome' | 'flat';
@@ -50,7 +50,7 @@ export const Material: FC<MaterialProps> = ({
           data-material={tier}
           dir={dir}
           {...passthrough(rest)}
-          {...part(cx('lnt-material-root', className), styles.root)}
+          {...part(cx('ljd-material-root', className), styles.root)}
         >
           {children}
         </div>

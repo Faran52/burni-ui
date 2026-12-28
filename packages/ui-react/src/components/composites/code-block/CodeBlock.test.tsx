@@ -25,10 +25,10 @@ describe('CodeBlock', () => {
         lineNumbers
       />,
     );
-    const texts = [...container.querySelectorAll('.lnt-code-block__text')].map((text) => {
+    const texts = [...container.querySelectorAll('.ljd-code-block__text')].map((text) => {
       return text.textContent;
     });
-    const numbers = container.querySelectorAll('.lnt-code-block__number');
+    const numbers = container.querySelectorAll('.ljd-code-block__number');
 
     expect(texts.join('\n')).toBe(SOURCE);
     expect(numbers).toHaveLength(3);

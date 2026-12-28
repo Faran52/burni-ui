@@ -7,7 +7,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -19,7 +19,7 @@ import type {
   PassthroughProps,
   StyleArg,
   Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type CardTone = Extract<Tone, 'neutral' | 'warn' | 'error'>;
@@ -104,7 +104,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           <div
             {...machinePart(
               api.getRootProps(),
-              cx('lnt-dcard', className),
+              cx('ljd-dcard', className),
               contentSurface.base,
               flat && contentSurface.flat,
               CARD_TONE[tone],
@@ -119,7 +119,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
             <button
               {...machinePart(
                 api.getTriggerProps(),
-                'lnt-dcard__trigger',
+                'ljd-dcard__trigger',
                 reset.bareButton,
                 reset.focusRing,
                 styles.trigger,
@@ -127,17 +127,17 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
               )}
             >
               {icon !== undefined && (
-                <span {...part('lnt-dcard__icon', styles.icon, ICON_TONE[tone])}>
+                <span {...part('ljd-dcard__icon', styles.icon, ICON_TONE[tone])}>
                   {icon}
                 </span>
               )}
-              <span {...part('lnt-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
+              <span {...part('ljd-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
                 {summary}
               </span>
               {meta !== undefined && (
                 <span
                   {...part(
-                    'lnt-dcard__meta',
+                    'ljd-dcard__meta',
                     styles.meta,
                     tone !== 'neutral' && styles.metaToned,
                     horizontal && styles.metaHorizontal,
@@ -147,7 +147,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
                 </span>
               )}
               <span
-                {...part('lnt-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
+                {...part('ljd-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
                 aria-hidden="true"
               >
                 <Icon name="chevronDown" size={11} />
@@ -156,13 +156,13 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
             <div
               {...machinePart(
                 api.getContentProps(),
-                'lnt-dcard__panel',
+                'ljd-dcard__panel',
                 collapsibleContent.block,
                 horizontal && collapsibleContent.inline,
               )}
             >
-              <div {...part('lnt-dcard__fold', collapsibleContent.item)}>
-                <div {...part('lnt-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
+              <div {...part('ljd-dcard__fold', collapsibleContent.item)}>
+                <div {...part('ljd-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
                   {children}
                 </div>
               </div>

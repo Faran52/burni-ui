@@ -1,4 +1,4 @@
-import { collapse, motionCss } from '@linteljs/tokens';
+import { collapse, motionCss } from '@linteljs/design-tokens';
 import { spring } from 'motion';
 import {
   describe,

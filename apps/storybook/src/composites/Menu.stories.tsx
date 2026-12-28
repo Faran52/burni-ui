@@ -1,10 +1,10 @@
-import { Menu } from '@linteljs/ui-react';
+import { Menu } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { Mark } from '../partials/Mark.tsx';
 
-import type { MenuItem } from '@linteljs/ui-react';
+import type { MenuItem } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;

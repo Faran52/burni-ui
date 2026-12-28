@@ -3,7 +3,7 @@ import {
   Pagination,
   Status,
   Table,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import {
   useCallback,
   useMemo,
@@ -19,7 +19,7 @@ import type {
   SortState,
   TableProps,
   Tone,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

@@ -6,7 +6,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { useMemo, useRef } from 'react';
 
 import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
@@ -14,7 +14,7 @@ import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
 import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
 import { CodeTokens } from '@internal';
 
-import type { CodeLineMark, PassthroughProps } from '@linteljs/ui';
+import type { CodeLineMark, PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface CodeBlockProps extends PassthroughProps {
@@ -67,11 +67,11 @@ export const CodeBlock: FC<CodeBlockProps> = ({
     <div
       data-language={language}
       {...passthrough(rest)}
-      {...part(cx('lnt-code-block', className), codeStyles.well, styles.root)}
+      {...part(cx('ljd-code-block', className), codeStyles.well, styles.root)}
     >
-      <div {...part('lnt-code-block__head', styles.head)}>
+      <div {...part('ljd-code-block__head', styles.head)}>
         {language !== undefined && (
-          <span {...part('lnt-code-block__language', styles.language)}>{language}</span>
+          <span {...part('ljd-code-block__language', styles.language)}>{language}</span>
         )}
         <Clipboard
           value={code}
@@ -83,23 +83,23 @@ export const CodeBlock: FC<CodeBlockProps> = ({
         ref={bodyRef}
         tabIndex={scrollTabIndex}
         {...part(
-          'lnt-code-block__body',
+          'ljd-code-block__body',
           reset.focusRing,
           codeStyles.text,
           styles.body,
           maxHeight !== undefined && styles.bound(maxHeight),
         )}
       >
-        <code {...part('lnt-code-block__code', styles.code)}>
+        <code {...part('ljd-code-block__code', styles.code)}>
           {lines.map((line, index) => {
             return (
               <span
                 key={`line:${String(index)}`}
                 data-mark={line.mark}
-                {...part('lnt-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
+                {...part('ljd-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
               >
                 {lineNumbers && (
-                  <span aria-hidden="true" {...part('lnt-code-block__number', styles.number)}>
+                  <span aria-hidden="true" {...part('ljd-code-block__number', styles.number)}>
                     {index + 1}
                   </span>
                 )}
@@ -107,7 +107,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                   <span
                     aria-hidden="true"
                     {...part(
-                      'lnt-code-block__diff-sign',
+                      'ljd-code-block__diff-sign',
                       styles.diffSign,
                       line.mark === 'added' && styles.addedSign,
                       line.mark === 'removed' && styles.removedSign,
@@ -116,7 +116,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                     {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}
                   </span>
                 )}
-                <span {...part('lnt-code-block__text', styles.text)}>
+                <span {...part('ljd-code-block__text', styles.text)}>
                   <CodeTokens tokens={line.tokens} />
                 </span>
               </span>

@@ -1,4 +1,4 @@
-import { CodeBlock, ToastProvider } from '@linteljs/ui-react';
+import { CodeBlock, ToastProvider } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -22,7 +22,7 @@ else
 fi`;
 
 const JSON_SOURCE = `{
-  "name": "@linteljs/ui",
+  "name": "@linteljs/design",
   "private": false,
   "sideEffects": ["*.css"],
   "version": 1

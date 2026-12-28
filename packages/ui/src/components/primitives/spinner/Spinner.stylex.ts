@@ -11,19 +11,19 @@ export const styles = stylex.create({
     'position': 'relative',
     'display': 'inline-block',
     'flex': 'none',
-    'width': 'var(--lnt-spinner-size, 16px)',
-    'height': 'var(--lnt-spinner-size, 16px)',
+    'width': 'var(--ljd-spinner-size, 16px)',
+    'height': 'var(--ljd-spinner-size, 16px)',
     'color': 'currentColor',
     // Named so the gradient and the mask below fit on one line each, which is what the lint rule
     // asking for literals is really asking for.
-    '--lnt-arc': 'color-mix(in oklab, currentColor 85%, transparent)',
-    '--lnt-ring-edge': 'calc(100% - var(--lnt-spinner-stroke, 2px))',
+    '--ljd-arc': 'color-mix(in oklab, currentColor 85%, transparent)',
+    '--ljd-ring-edge': 'calc(100% - var(--ljd-spinner-stroke, 2px))',
     // The track. Without it the arc has nothing to measure against.
     '::before': {
       borderColor: 'color-mix(in oklab, currentColor 16%, transparent)',
       borderRadius: '50%',
       borderStyle: 'solid',
-      borderWidth: 'var(--lnt-spinner-stroke, 2px)',
+      borderWidth: 'var(--ljd-spinner-stroke, 2px)',
       content: '""',
       inset: 0,
       position: 'absolute',
@@ -36,31 +36,31 @@ export const styles = stylex.create({
       animationIterationCount: 'infinite',
       animationName: turn,
       animationTimingFunction: 'linear',
-      backgroundImage: 'conic-gradient(from 0deg, transparent 0deg, var(--lnt-arc) 90deg, transparent 150deg)',
+      backgroundImage: 'conic-gradient(from 0deg, transparent 0deg, var(--ljd-arc) 90deg, transparent 150deg)',
       borderRadius: '50%',
       content: '""',
       inset: 0,
-      mask: 'radial-gradient(farthest-side, #0000 var(--lnt-ring-edge), #000 var(--lnt-ring-edge))',
+      mask: 'radial-gradient(farthest-side, #0000 var(--ljd-ring-edge), #000 var(--ljd-ring-edge))',
       position: 'absolute',
     },
   },
   // The ring is a frame as well as a mark: Loader puts a glyph in the middle of it, and one
   // centred child is cheaper than a second positioned element over the top.
   sm: {
-    '--lnt-spinner-size': '13px',
-    '--lnt-spinner-stroke': '1.5px',
+    '--ljd-spinner-size': '13px',
+    '--ljd-spinner-stroke': '1.5px',
   },
   md: {
-    '--lnt-spinner-size': '16px',
-    '--lnt-spinner-stroke': '2px',
+    '--ljd-spinner-size': '16px',
+    '--ljd-spinner-stroke': '2px',
   },
   lg: {
-    '--lnt-spinner-size': '26px',
-    '--lnt-spinner-stroke': '2.5px',
+    '--ljd-spinner-size': '26px',
+    '--ljd-spinner-stroke': '2.5px',
   },
   xl: {
-    '--lnt-spinner-size': '64px',
-    '--lnt-spinner-stroke': '2px',
+    '--ljd-spinner-size': '64px',
+    '--ljd-spinner-stroke': '2px',
   },
   hosting: {
     display: 'grid',

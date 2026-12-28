@@ -4,7 +4,7 @@ import {
   paginationStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as pagination from '@zag-js/pagination';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -17,7 +17,7 @@ import { Button } from '@primitives/button/Button.tsx';
 import { Select } from '@composites/select/Select.tsx';
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { ButtonProps } from '@primitives/button/Button.tsx';
 import type { FC, ReactNode } from 'react';
 
@@ -105,20 +105,20 @@ export const Pagination: FC<PaginationProps> = ({
 
   return (
     <nav
-      {...machinePart(api.getRootProps(), cx('lnt-pagination', className), styles.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-pagination', className), styles.root)}
       aria-label={label}
       {...passthrough(rest)}
     >
-      <div {...part('lnt-pagination__start', styles.start)}>
+      <div {...part('ljd-pagination__start', styles.start)}>
         {showRange && (
-          <span {...part('lnt-pagination__range', styles.range)}>
+          <span {...part('ljd-pagination__range', styles.range)}>
             {formatRange === undefined
               ? `${String(from)}–${String(to)} of ${String(count)}`
               : formatRange(from, to, count)}
           </span>
         )}
         {onPageSizeChange !== undefined && (
-          <div {...part('lnt-pagination__size', styles.size)}>
+          <div {...part('ljd-pagination__size', styles.size)}>
             <Select
               label={sizeLabel}
               size="sm"
@@ -137,11 +137,11 @@ export const Pagination: FC<PaginationProps> = ({
         )}
       </div>
 
-      <div {...part('lnt-pagination__pages', styles.pages)}>
+      <div {...part('ljd-pagination__pages', styles.pages)}>
         {step(api.getPrevTriggerProps(), true, previousLabel)}
         {compact
           ? (
-              <span {...part('lnt-pagination__count', styles.count)}>
+              <span {...part('ljd-pagination__count', styles.count)}>
                 {String(page)}
                 {' / '}
                 {String(api.totalPages)}
@@ -156,7 +156,7 @@ export const Pagination: FC<PaginationProps> = ({
                 return (
                   <span
                     key={key}
-                    {...machinePart(api.getEllipsisProps({ index }), 'lnt-pagination__gap', styles.gap)}
+                    {...machinePart(api.getEllipsisProps({ index }), 'ljd-pagination__gap', styles.gap)}
                     aria-hidden="true"
                   >
                     &#8230;

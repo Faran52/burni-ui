@@ -1,4 +1,4 @@
-import { Breadcrumb } from '@linteljs/ui-react';
+import { Breadcrumb } from '@linteljs/design-react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

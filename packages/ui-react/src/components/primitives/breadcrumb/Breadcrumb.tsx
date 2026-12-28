@@ -4,11 +4,11 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface Crumb {
@@ -37,21 +37,21 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
     <nav
       aria-label={label}
       {...passthrough(rest)}
-      {...part(cx('lnt-breadcrumb', className))}
+      {...part(cx('ljd-breadcrumb', className))}
     >
-      <ol {...part('lnt-breadcrumb__list', styles.list)}>
+      <ol {...part('ljd-breadcrumb__list', styles.list)}>
         {items.map((item, index) => {
           const last = index === items.length - 1;
 
           return (
             <li
               key={`${item.href ?? ''}${item.label}`}
-              {...part('lnt-breadcrumb__crumb', styles.crumb)}
+              {...part('ljd-breadcrumb__crumb', styles.crumb)}
             >
               {last && (
                 <span
                   aria-current="page"
-                  {...part('lnt-breadcrumb__here', styles.current, styles.truncate)}
+                  {...part('ljd-breadcrumb__here', styles.current, styles.truncate)}
                 >
                   {item.label}
                 </span>
@@ -60,7 +60,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                 <a
                   href={item.href}
                   onClick={item.onClick}
-                  {...part('lnt-breadcrumb__link', reset.focusRing, styles.link, styles.truncate)}
+                  {...part('ljd-breadcrumb__link', reset.focusRing, styles.link, styles.truncate)}
                 >
                   {item.label}
                 </a>
@@ -70,7 +70,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                   type="button"
                   onClick={item.onClick}
                   {...part(
-                    'lnt-breadcrumb__link',
+                    'ljd-breadcrumb__link',
                     reset.bareButton,
                     reset.focusRing,
                     styles.link,
@@ -83,7 +83,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
               {!last && (
                 <span
                   aria-hidden="true"
-                  {...part('lnt-breadcrumb__separator', styles.separator)}
+                  {...part('ljd-breadcrumb__separator', styles.separator)}
                 >
                   {separator ?? <Icon name="chevronRight" size={11} />}
                 </span>

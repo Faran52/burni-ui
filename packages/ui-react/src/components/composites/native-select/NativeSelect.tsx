@@ -6,7 +6,7 @@ import {
   passthrough,
   reset,
   selectStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { Fragment, useId } from 'react';
 
 import { useField } from '@hooks/useField.ts';
@@ -14,7 +14,7 @@ import { useField } from '@hooks/useField.ts';
 import { Icon } from '@internal';
 
 import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface NativeSelectProps extends PassthroughProps {
@@ -60,9 +60,9 @@ export const NativeSelect: FC<NativeSelectProps> = ({
       data-size={size}
       data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
-      {...part(cx('lnt-select', className), styles.select)}
+      {...part(cx('ljd-select', className), styles.select)}
     >
-      <label htmlFor={id} {...part('lnt-select__label', reset.srOnly)}>{label}</label>
+      <label htmlFor={id} {...part('ljd-select__label', reset.srOnly)}>{label}</label>
       <select
         id={id}
         value={value ?? ''}
@@ -72,7 +72,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           onValueChange(event.target.value);
         }}
         {...part(
-          'lnt-select__control',
+          'ljd-select__control',
           reset.bareInput,
           reset.focusRing,
           styles.control,
@@ -87,7 +87,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           <option
             value=""
             disabled
-            {...part('lnt-select__option', styles.nativeOption)}
+            {...part('ljd-select__option', styles.nativeOption)}
           >
             {placeholder}
           </option>
@@ -99,7 +99,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
                 key={option.value}
                 value={option.value}
                 disabled={option.disabled}
-                {...part('lnt-select__option', styles.nativeOption)}
+                {...part('ljd-select__option', styles.nativeOption)}
               >
                 {option.label}
               </option>
@@ -113,7 +113,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
       </select>
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
-      <span {...part('lnt-select__mark', styles.mark)} aria-hidden="true">
+      <span {...part('ljd-select__mark', styles.mark)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>
     </span>

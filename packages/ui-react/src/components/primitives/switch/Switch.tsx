@@ -1,4 +1,3 @@
-import { toggle as TOGGLE } from '@linteljs/tokens';
 import {
   cx,
   part,
@@ -7,7 +6,8 @@ import {
   switchStyles as styles,
   switchVars as vars,
   travel,
-} from '@linteljs/ui';
+} from '@linteljs/design';
+import { toggle as TOGGLE } from '@linteljs/design-tokens';
 import { normalizeProps } from '@zag-js/react';
 import * as zagSwitch from '@zag-js/switch';
 import {
@@ -22,7 +22,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface SwitchProps extends PassthroughProps {
@@ -87,7 +87,7 @@ export const Switch: FC<SwitchProps> = ({
   useLayoutEffect(() => {
     if (trackRef.current !== null && previousRef.current !== checked) {
       travel(trackRef.current, {
-        reference: vars['--lnt-switch-x'],
+        reference: vars['--ljd-switch-x'],
         attribute: 'data-state',
         on: 'checked',
         off: 'unchecked',
@@ -103,7 +103,7 @@ export const Switch: FC<SwitchProps> = ({
     <label
       {...machinePart(
         api.getRootProps(),
-        cx(showLabel ? 'lnt-switch__label' : 'lnt-switch-root', className),
+        cx(showLabel ? 'ljd-switch__label' : 'ljd-switch-root', className),
         styles.root,
         showLabel && styles.label,
       )}
@@ -121,18 +121,18 @@ export const Switch: FC<SwitchProps> = ({
         ref={trackRef}
         {...machinePart(
           api.getControlProps(),
-          cx('lnt-switch', showLabel ? undefined : className),
+          cx('ljd-switch', showLabel ? undefined : className),
           styles.track,
           styles.checkable,
           flat && styles.trackCheckedFlat,
           disabled && styles.trackDisabled,
         )}
       >
-        <span {...machinePart(api.getThumbProps(), 'lnt-switch__thumb', styles.thumb)} />
+        <span {...machinePart(api.getThumbProps(), 'ljd-switch__thumb', styles.thumb)} />
       </span>
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
-      <span {...part('lnt-switch__text', !showLabel && reset.srOnly)}>
-        <span {...machinePart(api.getLabelProps(), 'lnt-switch__name')}>{label}</span>
+      <span {...part('ljd-switch__text', !showLabel && reset.srOnly)}>
+        <span {...machinePart(api.getLabelProps(), 'ljd-switch__name')}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.reason)}>{reason}</span>
         )}

@@ -68,7 +68,7 @@ const config = [
    *
    * It also refuses a value read from a module constant, which the compiler resolves perfectly
    * well. That is a good accident: a shadow shared by four variants is a role, and a role belongs
-   * in `@linteljs/tokens` as a custom property the consumer can retheme.
+   * in `@linteljs/design-tokens` as a custom property the consumer can retheme.
    */
   {
     /*

@@ -40,7 +40,7 @@ it('says it has scrolled, which lifts the head off the rows', async () => {
 it('turns its twisty with the reading order, and still points down when open', async () => {
   await NestedRows.run({ globals: { direction: 'rtl' } });
 
-  const open = document.querySelector('.lnt-table__twisty[aria-expanded="true"]');
+  const open = document.querySelector('.ljd-table__twisty[aria-expanded="true"]');
   const glyph = open?.querySelector('svg');
 
   if (!open || !glyph) {

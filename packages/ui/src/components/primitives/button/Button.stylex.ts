@@ -65,7 +65,7 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
     // The two ramp stops by name, not `background`.
-    transitionProperty: '--lnt-lit, --lnt-shade, background-color, box-shadow, color, translate',
+    transitionProperty: '--ljd-lit, --ljd-shade, background-color, box-shadow, color, translate',
 
     // Positional, against the list above. Everything hover touches shares one clock so the wash,
     // the rim and the label read as a single move; the press keeps its own, quicker one.
@@ -107,20 +107,20 @@ export const styles = stylex.create({
     'height': '28px',
     'paddingInline': '10px',
     'fontSize': 'var(--text-body)',
-    '--lnt-spinner-size': '12px',
-    '--lnt-spinner-stroke': '1.5px',
+    '--ljd-spinner-size': '12px',
+    '--ljd-spinner-stroke': '1.5px',
   },
   md: {
     'height': '36px',
     'paddingInline': '14px',
     'fontSize': 'var(--text-ui)',
-    '--lnt-spinner-size': '14px',
-    '--lnt-spinner-stroke': '2px',
+    '--ljd-spinner-size': '14px',
+    '--ljd-spinner-stroke': '2px',
   },
   // One gradient shape, three ramps. The stops move on hover rather than the whole declaration,
   // which is what keeps each variant to two readable lines.
   raised: {
-    backgroundImage: `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
+    backgroundImage: `linear-gradient(${ramp['--ljd-lit']}, ${ramp['--ljd-shade']})`,
     // Both stops are mixed toward transparent by the variants, so the page reads through the
     // ramp rather than behind it, and the bevel survives because the two stops thin together.
     backdropFilter: {
@@ -135,33 +135,33 @@ export const styles = stylex.create({
   },
   subtle: {
     'color': 'var(--foreground)',
-    '--lnt-lit': {
+    '--ljd-lit': {
       'default': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
       ':hover': 'color-mix(in oklab, color-mix(in oklab, var(--accent) 80%, #fff) var(--button-frost), transparent)',
     },
-    '--lnt-shade': {
+    '--ljd-shade': {
       'default': 'color-mix(in oklab, var(--muted) var(--button-frost), transparent)',
       ':hover': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
     },
   },
   primary: {
     'color': 'var(--foreground)',
-    '--lnt-lit': {
+    '--ljd-lit': {
       'default': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
       ':hover': 'color-mix(in oklab, var(--primary) 88%, var(--accent))',
     },
-    '--lnt-shade': {
+    '--ljd-shade': {
       'default': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
       ':hover': 'color-mix(in oklab, var(--primary) 80%, var(--recess))',
     },
   },
   destructive: {
     'color': 'var(--foreground)',
-    '--lnt-lit': {
+    '--ljd-lit': {
       'default': 'color-mix(in oklab, var(--destructive) 74%, var(--accent))',
       ':hover': 'color-mix(in oklab, var(--destructive) 84%, var(--accent))',
     },
-    '--lnt-shade': {
+    '--ljd-shade': {
       'default': 'color-mix(in oklab, var(--destructive) 68%, var(--recess))',
       ':hover': 'color-mix(in oklab, var(--destructive) 76%, var(--recess))',
     },
@@ -171,15 +171,15 @@ export const styles = stylex.create({
       'default': 'var(--muted-foreground)',
       ':hover': 'var(--foreground)',
     },
-    '--lnt-lit': 'var(--accent)',
-    '--lnt-shade': 'var(--muted)',
+    '--ljd-lit': 'var(--accent)',
+    '--ljd-shade': 'var(--muted)',
     'backgroundColor': {
       'default': 'transparent',
       ':active': 'var(--muted)',
     },
     'backgroundImage': {
       'default': 'none',
-      ':hover': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
+      ':hover': `linear-gradient(${ramp['--ljd-lit']}, ${ramp['--ljd-shade']})`,
     },
     'boxShadow': {
       'default': null,

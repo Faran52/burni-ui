@@ -1,4 +1,4 @@
-import { Clipboard, ToastProvider } from '@linteljs/ui-react';
+import { Clipboard, ToastProvider } from '@linteljs/design-react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -16,7 +16,7 @@ const meta = {
   ],
 
   args: {
-    value: 'pnpm add @linteljs/ui',
+    value: 'pnpm add @linteljs/design',
     copyLabel: 'Copy to clipboard',
     copiedLabel: 'Copied to clipboard',
     timeout: 3000,

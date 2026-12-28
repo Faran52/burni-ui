@@ -3,14 +3,14 @@ import {
   eyebrowStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import type {
   PassthroughProps,
   StyleArg,
   StyleProp,
   Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // The element is the caller's, the type is not.
@@ -49,7 +49,7 @@ export const Eyebrow: FC<EyebrowProps> = ({
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-eyebrow', className),
+        cx('ljd-eyebrow', className),
         styles.base,
         styles[size],
         TONE[tone],

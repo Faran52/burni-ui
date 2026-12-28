@@ -27,11 +27,11 @@ export const styles = stylex.create({
     'cursor': 'pointer',
     'userSelect': 'none',
     'WebkitTapHighlightColor': 'transparent',
-    '--lnt-checkbox-box-shadow': {
+    '--ljd-checkbox-box-shadow': {
       'default': 'initial',
       ':hover': 'var(--sink-edge), inset 0 0 0 1px rgb(255 255 255 / .12)',
     },
-    '--lnt-checkbox-label-color': {
+    '--ljd-checkbox-label-color': {
       'default': 'initial',
       ':hover': 'var(--foreground)',
     },
@@ -41,33 +41,33 @@ export const styles = stylex.create({
     opacity: 0.5,
   },
   sm: {
-    '--lnt-check-size': '14px',
+    '--ljd-check-size': '14px',
   },
   md: {
-    '--lnt-check-size': '16px',
+    '--ljd-check-size': '16px',
   },
   box: {
     'position': 'relative',
     'display': 'grid',
     'flex': 'none',
     'placeItems': 'center',
-    'width': 'var(--lnt-check-size, 16px)',
-    'height': 'var(--lnt-check-size, 16px)',
+    'width': 'var(--ljd-check-size, 16px)',
+    'height': 'var(--ljd-check-size, 16px)',
     'marginBlockStart': '1px',
     'backgroundColor': 'var(--sink)',
     // Declared here rather than only when ticked, and transparent until then: the registered stops
     // start at `#0000`.
-    'backgroundImage': `linear-gradient(${ramp['--lnt-lit']}, ${ramp['--lnt-shade']})`,
+    'backgroundImage': `linear-gradient(${ramp['--ljd-lit']}, ${ramp['--ljd-shade']})`,
     'borderRadius': 'var(--radius-xs)',
-    'boxShadow': 'var(--lnt-checkbox-box-shadow, var(--sink-edge))',
-    'transitionProperty': '--lnt-lit, --lnt-shade, background-color, box-shadow',
+    'boxShadow': 'var(--ljd-checkbox-box-shadow, var(--sink-edge))',
+    'transitionProperty': '--ljd-lit, --ljd-shade, background-color, box-shadow',
     'transitionDuration': {
       'default': 'var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
     'transitionTimingFunction': 'var(--motion-ease)',
-    '--lnt-check-dash-offset': 1,
-    '--lnt-check-rect-scale': 0,
+    '--ljd-check-dash-offset': 1,
+    '--ljd-check-rect-scale': 0,
     'outline': {
       default: 'none',
       [stylex.when.siblingBefore(':focus-visible', inputMarker)]: '2px solid var(--ring)',
@@ -76,15 +76,15 @@ export const styles = stylex.create({
   },
   // Only the stops move. The gradient itself is on the box and is transparent until this runs.
   boxActive: {
-    '--lnt-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
-    '--lnt-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
+    '--ljd-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
+    '--ljd-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
     'boxShadow': 'var(--shadow-mark)',
   },
   boxCheckedMark: {
-    '--lnt-check-dash-offset': '0',
+    '--ljd-check-dash-offset': '0',
   },
   boxIndeterminateMark: {
-    '--lnt-check-rect-scale': '1',
+    '--ljd-check-rect-scale': '1',
   },
   boxInvalid: {
     boxShadow: 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
@@ -105,7 +105,7 @@ export const styles = stylex.create({
   label: {
     fontSize: 'var(--text-body)',
     lineHeight: 1.45,
-    color: 'var(--lnt-checkbox-label-color, var(--foreground-2))',
+    color: 'var(--ljd-checkbox-label-color, var(--foreground-2))',
   },
   detail: {
     display: 'block',
@@ -124,7 +124,7 @@ export const styles = stylex.create({
     // The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
     // drawn and these numbers cannot be a guess at its real length, which is what they were.
     strokeDasharray: '1 2',
-    strokeDashoffset: 'var(--lnt-check-dash-offset, 1)',
+    strokeDashoffset: 'var(--ljd-check-dash-offset, 1)',
     transition: {
       'default': 'stroke-dashoffset 180ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
@@ -133,7 +133,7 @@ export const styles = stylex.create({
   markDash: {
     fill: 'currentColor',
     transformOrigin: 'center',
-    scale: 'var(--lnt-check-rect-scale, 0) 1',
+    scale: 'var(--ljd-check-rect-scale, 0) 1',
     transition: {
       'default': 'scale 180ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',

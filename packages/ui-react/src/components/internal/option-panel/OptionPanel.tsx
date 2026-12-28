@@ -2,7 +2,7 @@ import {
   part,
   popSurface,
   selectStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 import { invariant } from 'es-toolkit';
 import {
@@ -103,7 +103,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
       <div
         ref={ref}
         {...part(
-          'lnt-listbox',
+          'ljd-listbox',
           ...popSurface(flat, exiting),
           styles.listbox,
           list.window.active && styles.listboxVirtual,
@@ -111,22 +111,22 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         hidden={!mounted}
       >
         <ScrollArea
-          maxHeight="var(--lnt-listbox-max, 15.5rem)"
+          maxHeight="var(--ljd-listbox-max, 15.5rem)"
           viewportRef={scrollerRef}
           viewportProps={machinePart(
             // Zag hides its content the moment it closes; the rows stay while the panel leaves.
             mergeProps(api.getContentProps(), { hidden: !mounted }),
-            'lnt-listbox__scroller',
+            'ljd-listbox__scroller',
             styles.listboxScroller,
           )}
         >
           {loading !== undefined && (
-            <div {...part('lnt-listbox__loading', styles.listboxBusy)}>{loading}</div>
+            <div {...part('ljd-listbox__loading', styles.listboxBusy)}>{loading}</div>
           )}
           {loading === undefined && (list.window.active
             ? (
                 <div
-                  {...part('lnt-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
+                  {...part('ljd-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
                 >
                   {list.window.items.map((virtual) => {
                     const row = list.rows[virtual.index];
@@ -138,7 +138,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
                         key={virtual.key}
                         data-index={virtual.index}
                         ref={list.window.measure}
-                        {...part('lnt-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
+                        {...part('ljd-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
                       >
                         {renderRow(row)}
                       </div>

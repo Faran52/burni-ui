@@ -6,11 +6,11 @@ import {
   passthrough,
   reset,
   textareaStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { useField } from '@hooks/useField.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface TextareaProps extends PassthroughProps {
@@ -68,7 +68,7 @@ export const Textarea: FC<TextareaProps> = ({
   });
 
   return (
-    <div {...part(cx('lnt-field', className), field.root)}>
+    <div {...part(cx('ljd-field', className), field.root)}>
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps(styles.shell, styles[size])}
@@ -90,7 +90,7 @@ export const Textarea: FC<TextareaProps> = ({
             onInput(event.target.value);
           }}
           {...part(
-            'lnt-textarea__control',
+            'ljd-textarea__control',
             reset.bareInput,
             field.control,
             styles.control,

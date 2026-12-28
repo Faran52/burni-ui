@@ -4,7 +4,7 @@ import {
   emptyStateStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
@@ -12,7 +12,7 @@ import type {
   PassthroughProps,
   StyleArg,
   Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // Neutral takes no colour. There is no success tone, and info would be the accent carrying meaning.
@@ -54,13 +54,13 @@ export const EmptyState: FC<EmptyStateProps> = ({
     <div
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('lnt-empty-state', className), styles.root)}
+      {...part(cx('ljd-empty-state', className), styles.root)}
     >
       {icon !== undefined && (
         <span
           aria-hidden="true"
           {...part(
-            'lnt-empty-state__mark',
+            'ljd-empty-state__mark',
             contentSurface.base,
             flat && contentSurface.flat,
             SURFACE[tone],
@@ -71,9 +71,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
           {icon}
         </span>
       )}
-      <p {...part('lnt-empty-state__title', styles.title)}>{title}</p>
+      <p {...part('ljd-empty-state__title', styles.title)}>{title}</p>
       {hint !== undefined && (
-        <p {...part('lnt-empty-state__hint', styles.hint)}>{hint}</p>
+        <p {...part('ljd-empty-state__hint', styles.hint)}>{hint}</p>
       )}
     </div>
   );

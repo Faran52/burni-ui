@@ -9,7 +9,7 @@ import {
   reset,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { range } from 'es-toolkit';
 import {
   useEffect,
@@ -28,7 +28,7 @@ import { Pagination } from '@composites/pagination/Pagination.tsx';
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { ReactNode } from 'react';
 
 export type SortDirection = 'ascending' | 'descending';
@@ -259,7 +259,7 @@ export const Table = <Row,>({
   const table = (
     <table
       {...part(
-        cx('lnt-table', className),
+        cx('ljd-table', className),
         styles.table,
         layout === 'fixed' && styles.fixedLayout,
         rowWindow.active && styles.windowedLayout,
@@ -309,7 +309,7 @@ export const Table = <Row,>({
 
   return (
     <>
-      <div {...part('lnt-table__frame', styles.frame)}>
+      <div {...part('ljd-table__frame', styles.frame)}>
         {maxHeight === undefined
           ? table
           : (
@@ -317,7 +317,7 @@ export const Table = <Row,>({
                 ref={scrollRef}
                 tabIndex={scrollTabIndex}
                 {...part(
-                  'lnt-table__scroll',
+                  'ljd-table__scroll',
                   reset.focusRing,
                   scrollMarker,
                   styles.scroll,
@@ -335,13 +335,13 @@ export const Table = <Row,>({
               </div>
             )}
         {busy && busyLabel !== undefined && (
-          <div {...part('lnt-table__busy', styles.busyLoader)}>
+          <div {...part('ljd-table__busy', styles.busyLoader)}>
             <Loader label={busyLabel} />
           </div>
         )}
       </div>
       {(pages || footer !== undefined) && (
-        <div {...part('lnt-table__foot', styles.foot)}>
+        <div {...part('ljd-table__foot', styles.foot)}>
           {pages && onPageChange !== undefined
             ? (
                 <Pagination

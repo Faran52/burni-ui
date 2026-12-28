@@ -199,14 +199,14 @@ mode through the preview so it exercises the real path.
 ## Cross-cutting
 
 **Four icons were added** to `packages/ui/assets/svgs`: `plus`, `minus`, `eye`, `eye-off`.
-`pnpm --filter @linteljs/ui icons` regenerated `iconRegistry.ts` and `styles.ts` from them. There
+`pnpm --filter @linteljs/design icons` regenerated `iconRegistry.ts` and `styles.ts` from them. There
 was no eye and no plus in the kit, and a stepper or a reveal drawn with text would not scale with
 the icon size.
 
 **StyleX compiles `::after` to a single-colon `:after`.** Grepping `dist/styles.css` for `::after`
 finds nothing and looks like a dropped property; it is not. Confirmed with a throwaway
 `Probe.stylex.ts`, which was deleted. RadioGroup's dot uses it, and both the rule and the
-`--lnt-radio-dot-scale` custom property are in the built CSS.
+`--ljd-radio-dot-scale` custom property are in the built CSS.
 
 **`:is([data-state="checked"])` compiles to a bare `[data-state="checked"]`.** StyleX unwraps the
 `:is()`, so two conditions on one property would collide at equal specificity. Every invalid state

@@ -1,8 +1,8 @@
-import { PaneDivider } from '@linteljs/ui-react';
+import { PaneDivider } from '@linteljs/design-react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
-import type { PaneDividerProps } from '@linteljs/ui-react';
+import type { PaneDividerProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

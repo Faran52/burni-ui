@@ -3,7 +3,7 @@ import {
   passthrough,
   reset,
   track,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -13,7 +13,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { ReactNode } from 'react';
 
 export interface SegmentedOption<T extends string> {
@@ -68,16 +68,16 @@ export const SegmentedControl = <T extends string>({
 
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('lnt-segmented', className), track.root, fill && track.rootFill)}
+      {...machinePart(api.getRootProps(), cx('ljd-segmented', className), track.root, fill && track.rootFill)}
       {...passthrough(rest)}
     >
-      <span {...machinePart(api.getLabelProps(), 'lnt-segmented__label', reset.srOnly)}>
+      <span {...machinePart(api.getLabelProps(), 'ljd-segmented__label', reset.srOnly)}>
         {label}
       </span>
 
       {animated && (
         <span
-          {...machinePart(api.getIndicatorProps(), 'lnt-segmented__thumb', track.marker, flat && track.markerFlat)}
+          {...machinePart(api.getIndicatorProps(), 'ljd-segmented__thumb', track.marker, flat && track.markerFlat)}
 
         />
       )}
@@ -90,7 +90,7 @@ export const SegmentedControl = <T extends string>({
             key={option.value}
             {...machinePart(
               api.getItemProps({ value: option.value }),
-              'lnt-segmented__option',
+              'ljd-segmented__option',
               reset.focusRing,
               track.item,
               fill && track.itemFill,

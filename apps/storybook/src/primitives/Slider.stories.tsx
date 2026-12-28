@@ -2,13 +2,13 @@ import {
   Button,
   Slider,
   Stack,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 
 import { INVALID_CONTROL } from '../constants.ts';
 
-import type { SliderProps } from '@linteljs/ui-react';
+import type { SliderProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

@@ -3,7 +3,7 @@ import {
   cx,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Icon } from '@internal';
 
@@ -11,7 +11,7 @@ import type {
   PassthroughProps,
   StyleArg,
   Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AlertProps extends PassthroughProps {
@@ -39,13 +39,13 @@ export const Alert: FC<AlertProps> = ({
     <p
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('lnt-alert', className), styles.root, TONE[tone])}
+      {...part(cx('ljd-alert', className), styles.root, TONE[tone])}
     >
       {tone !== 'neutral' && (
         <Icon
           name={tone}
           size={13}
-          className="lnt-alert__mark"
+          className="ljd-alert__mark"
         />
       )}
       {children}

@@ -3,7 +3,7 @@ import {
   cx,
   hoverCardStyles as styles,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as hoverCard from '@zag-js/hover-card';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -18,7 +18,7 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { PopupArrow } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { Placement, Props as MachineProps } from '@zag-js/hover-card';
 import type { FC, ReactNode } from 'react';
 
@@ -89,7 +89,7 @@ export const HoverCard: FC<HoverCardProps> = ({
           ...elementProps,
           id: elementId,
         })}
-        {...machinePart(api.getTriggerProps(), 'lnt-hover-card__trigger', styles.trigger)}
+        {...machinePart(api.getTriggerProps(), 'ljd-hover-card__trigger', styles.trigger)}
       >
         {trigger}
       </span>
@@ -101,7 +101,7 @@ export const HoverCard: FC<HoverCardProps> = ({
             ref={setNode}
             {...machinePart(
               api.getContentProps(),
-              cx('lnt-hover-card', className),
+              cx('ljd-hover-card', className),
               ...arrowedSurface(flat, exiting),
               styles.card,
             )}

@@ -292,15 +292,15 @@ importers:
 
   apps/storybook:
     dependencies:
-      '@linteljs/tokens':
-        specifier: workspace:*
-        version: link:../../packages/tokens
-      '@linteljs/ui':
+      '@linteljs/design':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@linteljs/ui-react':
+      '@linteljs/design-react':
         specifier: workspace:*
         version: link:../../packages/ui-react
+      '@linteljs/design-tokens':
+        specifier: workspace:*
+        version: link:../../packages/tokens
       react:
         specifier: 'catalog:'
         version: 19.3.0
@@ -350,7 +350,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@linteljs/tokens':
+      '@linteljs/design-tokens':
         specifier: workspace:*
         version: link:../tokens
       '@stylexjs/stylex':
@@ -390,12 +390,12 @@ importers:
 
   packages/ui-react:
     dependencies:
-      '@linteljs/tokens':
-        specifier: workspace:*
-        version: link:../tokens
-      '@linteljs/ui':
+      '@linteljs/design':
         specifier: workspace:*
         version: link:../ui
+      '@linteljs/design-tokens':
+        specifier: workspace:*
+        version: link:../tokens
       '@stylexjs/stylex':
         specifier: ^0.19.1
         version: 0.19.1

@@ -1,4 +1,4 @@
-import { DisclosureCard, Stack } from '@linteljs/ui-react';
+import { DisclosureCard, Stack } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 
 import { Mark } from '../partials/Mark.tsx';

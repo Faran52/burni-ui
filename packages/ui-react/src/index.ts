@@ -1,4 +1,4 @@
-// The React binding for LintelJS UI.
+// The React binding for LjD.
 export * from './components/index.ts';
 
 // Named by public prop types, so a consumer has to be able to name them too.
@@ -12,4 +12,4 @@ export {
   type PassthroughProps,
   type StyleProp,
   type Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';

@@ -10,8 +10,8 @@ const queue = atom({ plugin: 'kit', key: 'queue' } as const, null)
 const PANE = 'queue'
 const DECISION = 'is the user\'s call (CLAUDE.md, "Raise surface decisions")'
 const BUILDS = [
-  ['ui-react', 'packages/ui-react/src', 'packages/ui-react/dist/index.js'],
-  ['ui', 'packages/ui/src', 'packages/ui/dist/styles.css'],
+  ['design-react', 'packages/ui-react/src', 'packages/ui-react/dist/index.js'],
+  ['design', 'packages/ui/src', 'packages/ui/dist/styles.css'],
 ] as const
 const PAGES = [
   ['Bugs', '3e412afa-273e-8143-bf99-d09eb5f93ab6'],

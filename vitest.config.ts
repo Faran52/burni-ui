@@ -8,7 +8,7 @@ const at = (relative: string): string => {
 };
 
 /*
- * StyleX compiles in @linteljs/ui and nowhere else, so a test importing that package's build needs
+ * StyleX compiles in @linteljs/design and nowhere else, so a test importing that package's build needs
  * no compiler. A test importing its source does, because `stylex.create` is a stub that throws.
  */
 export default defineConfig({
@@ -55,11 +55,11 @@ export default defineConfig({
   resolve: {
     alias: [
       {
-        find: /^@linteljs\/tokens$/,
+        find: /^@linteljs\/design-tokens$/,
         replacement: at('packages/tokens/src/index.ts'),
       },
       {
-        find: /^@linteljs\/ui-react$/,
+        find: /^@linteljs\/design-react$/,
         replacement: at('packages/ui-react/src/index.ts'),
       },
       {

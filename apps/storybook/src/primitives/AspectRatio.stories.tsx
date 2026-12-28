@@ -1,4 +1,4 @@
-import { AspectRatio, Card } from '@linteljs/ui-react';
+import { AspectRatio, Card } from '@linteljs/design-react';
 
 import THUMB from '../../assets/svgs/thumb.svg';
 

@@ -1,10 +1,10 @@
-import { OutputBlock } from '@linteljs/ui-react';
+import { OutputBlock } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
-const LOG = `Building @linteljs/ui
+const LOG = `Building @linteljs/design
   31 stylesheets -> src/styles.ts
   11 icons -> src/components/internal/icons/iconRegistry.ts
 dist/index.js     54.01 kB

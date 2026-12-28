@@ -85,7 +85,7 @@ describe('Select trigger', () => {
   it('stops at 14rem and cuts a longer label short', async () => {
     await LongLabel.run();
 
-    const value = document.querySelector('.lnt-select__value');
+    const value = document.querySelector('.ljd-select__value');
 
     expect(layoutWidth(page.getByRole('combobox').element())).toBe(224);
     expect(value?.scrollWidth).toBeGreaterThan(value?.clientWidth ?? Infinity);
@@ -138,12 +138,12 @@ describe('Select list rows', () => {
   it('stops at 20rem', async () => {
     const list = await open();
 
-    expect(layoutWidth(list.closest('.lnt-listbox') ?? list)).toBe(320);
+    expect(layoutWidth(list.closest('.ljd-listbox') ?? list)).toBe(320);
   });
 
   it('scrolls its rows inside the panel, so the rim stays where the panel is', async () => {
     const list = await open();
-    const panel = list.closest('.lnt-listbox');
+    const panel = list.closest('.ljd-listbox');
 
     await vi.waitFor(() => {
       expect(list.scrollTop).toBeGreaterThan(0);

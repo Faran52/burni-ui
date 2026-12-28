@@ -3,7 +3,7 @@ import {
   passthrough,
   progressCircularStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -34,20 +34,20 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
       {...passthrough(rest)}
       {...machinePart(
         api.getRootProps(),
-        cx('lnt-progress-circular', className),
+        cx('ljd-progress-circular', className),
         styles.root,
         styles.gauge(size, thickness),
       )}
     >
       {label !== undefined && (
-        <span {...machinePart(labelProps, 'lnt-progress-circular__label', reset.srOnly)}>
+        <span {...machinePart(labelProps, 'ljd-progress-circular__label', reset.srOnly)}>
           {label}
         </span>
       )}
       <svg
         {...machinePart(
           api.getCircleProps(),
-          'lnt-progress-circular__circle',
+          'ljd-progress-circular__circle',
           styles.circle,
           api.indeterminate && styles.circleBusy,
         )}
@@ -56,21 +56,21 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
         <circle
           {...machinePart(
             api.getCircleTrackProps(),
-            'lnt-progress-circular__track',
+            'ljd-progress-circular__track',
             styles.track,
           )}
         />
         <circle
           {...machinePart(
             api.getCircleRangeProps(),
-            'lnt-progress-circular__range',
+            'ljd-progress-circular__range',
             api.indeterminate ? styles.rangeBusy : styles.range,
             api.value === api.max && styles.rangeComplete,
           )}
         />
       </svg>
       {showValue && (
-        <span {...machinePart(api.getValueTextProps(), 'lnt-progress-circular__value', styles.value)}>
+        <span {...machinePart(api.getValueTextProps(), 'ljd-progress-circular__value', styles.value)}>
           {api.valueAsString}
         </span>
       )}

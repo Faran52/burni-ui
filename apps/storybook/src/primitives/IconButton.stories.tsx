@@ -1,4 +1,4 @@
-import { IconButton } from '@linteljs/ui-react';
+import { IconButton } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

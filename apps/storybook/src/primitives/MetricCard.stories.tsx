@@ -1,4 +1,4 @@
-import { MetricCard } from '@linteljs/ui-react';
+import { MetricCard } from '@linteljs/design-react';
 
 import { Mark } from '../partials/Mark.tsx';
 

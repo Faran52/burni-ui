@@ -2,9 +2,9 @@ import {
   Button,
   ToastProvider,
   useToast,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 
-import type { ToastRequest } from '@linteljs/ui-react';
+import type { ToastRequest } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

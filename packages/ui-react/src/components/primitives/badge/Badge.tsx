@@ -3,13 +3,13 @@ import {
   cx,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import type {
   PassthroughProps,
   StyleArg,
   Tone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface BadgeProps extends PassthroughProps {
@@ -40,7 +40,7 @@ export const Badge: FC<BadgeProps> = ({
       title={title}
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('lnt-badge', className), styles.root, TONE[tone])}
+      {...part(cx('ljd-badge', className), styles.root, TONE[tone])}
     >
       {children}
     </span>

@@ -1,7 +1,7 @@
-import { part } from '@linteljs/ui';
+import { part } from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 
-import type { StyleArg } from '@linteljs/ui';
+import type { StyleArg } from '@linteljs/design';
 
 // Taken from `mergeProps` rather than restated, so the loose shape stays Zag's declaration and
 // this file writes no `any` of its own.

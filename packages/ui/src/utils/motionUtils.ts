@@ -5,10 +5,10 @@ import {
   reorder as REORDER,
   stagger as STAGGER,
   state as STATE,
-} from '@linteljs/tokens';
+} from '@linteljs/design-tokens';
 import { animate } from 'motion';
 
-import type { MotionSpec } from '@linteljs/tokens';
+import type { MotionSpec } from '@linteljs/design-tokens';
 
 type Running = ReturnType<typeof animate>;
 

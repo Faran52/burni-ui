@@ -4,7 +4,7 @@ import {
   passthrough,
   reset,
   stepsStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as steps from '@zag-js/steps';
 import { omit } from 'es-toolkit';
@@ -17,7 +17,7 @@ import { Button } from '@primitives/button/Button.tsx';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { StepInvalidDetails } from '@zag-js/steps';
 import type { FC, ReactNode } from 'react';
 
@@ -90,12 +90,12 @@ export const Steps: FC<StepsProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('lnt-steps', className), styles.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-steps', className), styles.root)}
     >
       <div
         {...machinePart(
           api.getListProps(),
-          'lnt-steps__list',
+          'ljd-steps__list',
           styles.list,
           vertical && styles.listVertical,
         )}
@@ -109,7 +109,7 @@ export const Steps: FC<StepsProps> = ({
               {...machinePart(
                 // Zag 1.44 puts `aria-current` here, exposing a child of the tablist that is not a tab.
                 omit(api.getItemProps({ index }), ['aria-current']),
-                'lnt-steps__item',
+                'ljd-steps__item',
                 styles.item,
                 vertical && styles.itemVertical,
                 !vertical && !state.last && styles.itemStretched,
@@ -118,7 +118,7 @@ export const Steps: FC<StepsProps> = ({
               <button
                 {...machinePart(
                   mergeProps(api.getTriggerProps({ index }), { 'aria-current': state.current ? 'step' : undefined }),
-                  'lnt-steps__trigger',
+                  'ljd-steps__trigger',
                   reset.bareButton,
                   reset.focusRing,
                   styles.trigger,
@@ -128,7 +128,7 @@ export const Steps: FC<StepsProps> = ({
                 <span
                   {...machinePart(
                     api.getIndicatorProps({ index }),
-                    'lnt-steps__mark',
+                    'ljd-steps__mark',
                     styles.mark,
                     state.current && styles.markCurrent,
                     state.completed && styles.markComplete,
@@ -136,12 +136,12 @@ export const Steps: FC<StepsProps> = ({
                 >
                   {state.completed ? <Icon name="check" size={12} /> : index + 1}
                 </span>
-                <span {...part('lnt-steps__text', styles.text)}>
-                  <span {...part('lnt-steps__title', styles.title, state.current && styles.titleCurrent)}>
+                <span {...part('ljd-steps__text', styles.text)}>
+                  <span {...part('ljd-steps__title', styles.title, state.current && styles.titleCurrent)}>
                     {item.title}
                   </span>
                   {item.note !== undefined && (
-                    <span {...part('lnt-steps__note', styles.note)}>{item.note}</span>
+                    <span {...part('ljd-steps__note', styles.note)}>{item.note}</span>
                   )}
                 </span>
               </button>
@@ -149,7 +149,7 @@ export const Steps: FC<StepsProps> = ({
                 <span
                   {...machinePart(
                     api.getSeparatorProps({ index }),
-                    'lnt-steps__separator',
+                    'ljd-steps__separator',
                     styles.separator,
                     vertical && styles.separatorVertical,
                     state.completed && styles.separatorComplete,
@@ -165,14 +165,14 @@ export const Steps: FC<StepsProps> = ({
         return (
           <div
             key={item.title}
-            {...machinePart(api.getContentProps({ index }), 'lnt-steps__panel', styles.panel)}
+            {...machinePart(api.getContentProps({ index }), 'ljd-steps__panel', styles.panel)}
           >
             {item.content}
           </div>
         );
       })}
 
-      <div {...part('lnt-steps__nav', styles.nav)}>
+      <div {...part('ljd-steps__nav', styles.nav)}>
         <Button
           variant="ghost"
           control={api.getPrevTriggerProps()}

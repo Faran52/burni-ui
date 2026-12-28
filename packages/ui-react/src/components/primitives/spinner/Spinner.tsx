@@ -4,9 +4,9 @@ import {
   part,
   passthrough,
   spinnerStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -36,7 +36,7 @@ export const Spinner: FC<SpinnerProps> = ({
       aria-hidden={ariaAttr(label === undefined)}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-spinner', className),
+        cx('ljd-spinner', className),
         styles.root,
         size !== undefined && styles[size],
         children !== undefined && styles.hosting,

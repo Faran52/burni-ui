@@ -8,7 +8,7 @@ import {
   passthrough,
   reset,
   selectStyles as listbox,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps } from '@zag-js/react';
 import {
@@ -36,7 +36,7 @@ import {
 } from '@internal';
 
 import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface AutocompleteProps extends PassthroughProps {
@@ -199,19 +199,19 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('lnt-autocomplete', className), openMarker, field.root, styles.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-autocomplete', className), openMarker, field.root, styles.root)}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <label
-        {...machinePart(api.getLabelProps(), 'lnt-field__label', field.label, hideLabel && reset.srOnly)}
+        {...machinePart(api.getLabelProps(), 'ljd-field__label', field.label, hideLabel && reset.srOnly)}
       >
         {label}
       </label>
       <div
         {...machinePart(
           api.getControlProps(),
-          'lnt-input',
+          'ljd-input',
           field.shell,
           field[size],
           described.invalid && field.invalid,
@@ -223,7 +223,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         <input
           ref={inputRef}
           {...described.getDescribedProps()}
-          {...machinePart(api.getInputProps(), 'lnt-input__control', reset.bareInput, field.control)}
+          {...machinePart(api.getInputProps(), 'ljd-input__control', reset.bareInput, field.control)}
         />
         {/* Zag's own input would post the label; the form gets the value. */}
         {value !== null && (
@@ -239,7 +239,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
               <button
                 {...machinePart(
                   api.getTriggerProps(),
-                  'lnt-autocomplete__toggle',
+                  'ljd-autocomplete__toggle',
                   reset.bareButton,
                   reset.focusRing,
                   styles.toggle,
@@ -284,7 +284,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         )}
 
         {options.length === 0 && custom === undefined && (
-          <div {...part('lnt-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</div>
+          <div {...part('ljd-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</div>
         )}
       </OptionPanel>
     </div>

@@ -1,4 +1,4 @@
-import { ProgressCircular } from '@linteljs/ui-react';
+import { ProgressCircular } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

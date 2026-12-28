@@ -5,7 +5,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as numberInput from '@zag-js/number-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -17,7 +17,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface NumberValue {
@@ -150,11 +150,11 @@ export const NumberInput: FC<NumberInputProps> = ({
   const api = numberInput.connect(service, normalizeProps);
 
   return (
-    <div {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}>
+    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
       <label
         {...machinePart(
           api.getLabelProps(),
-          'lnt-field__label',
+          'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
         )}
@@ -170,17 +170,17 @@ export const NumberInput: FC<NumberInputProps> = ({
           {...described.getDescribedProps()}
           {...machinePart(
             api.getInputProps(),
-            'lnt-number-input__control',
+            'ljd-number-input__control',
             reset.bareInput,
             field.control,
             styles.control,
           )}
         />
-        <span {...part('lnt-number-input__steppers', styles.steppers)}>
+        <span {...part('ljd-number-input__steppers', styles.steppers)}>
           <button
             {...machinePart(
               api.getIncrementTriggerProps(),
-              'lnt-number-input__step',
+              'ljd-number-input__step',
               reset.bareButton,
               reset.focusRing,
               styles.step,
@@ -191,7 +191,7 @@ export const NumberInput: FC<NumberInputProps> = ({
           <button
             {...machinePart(
               api.getDecrementTriggerProps(),
-              'lnt-number-input__step',
+              'ljd-number-input__step',
               reset.bareButton,
               reset.focusRing,
               styles.step,

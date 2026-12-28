@@ -21,6 +21,6 @@ describe('EmptyState', () => {
   it('draws no medallion without a mark to put in it', () => {
     const { container } = render(<EmptyState title="No sessions yet" />);
 
-    expect(container.querySelector('.lnt-empty-state__mark')).toBeNull();
+    expect(container.querySelector('.ljd-empty-state__mark')).toBeNull();
   });
 });

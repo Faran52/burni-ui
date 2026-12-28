@@ -3,7 +3,7 @@ import {
   collapsibleContent,
   part,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
 
@@ -40,12 +40,12 @@ export const AccordionRow: FC<AccordionRowProps> = ({
   const region: MachineProps = content;
 
   return (
-    <div {...machinePart(api.getItemProps(itemProps), 'lnt-accordion__item', styles.item)}>
-      <h3 {...part('lnt-accordion__heading', styles.heading)}>
+    <div {...machinePart(api.getItemProps(itemProps), 'ljd-accordion__item', styles.item)}>
+      <h3 {...part('ljd-accordion__heading', styles.heading)}>
         <button
           {...machinePart(
             api.getItemTriggerProps(itemProps),
-            'lnt-accordion__trigger',
+            'ljd-accordion__trigger',
             reset.bareButton,
             reset.focusRing,
             styles.trigger,
@@ -54,12 +54,12 @@ export const AccordionRow: FC<AccordionRowProps> = ({
         >
           {item.summary}
           {item.meta !== undefined && (
-            <span {...part('lnt-accordion__meta', styles.meta)}>{item.meta}</span>
+            <span {...part('ljd-accordion__meta', styles.meta)}>{item.meta}</span>
           )}
           <span
             {...machinePart(
               api.getItemIndicatorProps(itemProps),
-              'lnt-accordion__mark',
+              'ljd-accordion__mark',
               styles.mark,
               item.meta === undefined && styles.markPushed,
               expanded && styles.markOpen,
@@ -78,12 +78,12 @@ export const AccordionRow: FC<AccordionRowProps> = ({
             <div
               {...machinePart(
                 mergeProps(panel.getContentProps(), omit(region, ['hidden', 'data-state'])),
-                'lnt-accordion__panel',
+                'ljd-accordion__panel',
                 collapsibleContent.block,
               )}
             >
-              <div {...part('lnt-accordion__fold', collapsibleContent.item)}>
-                <div {...part('lnt-accordion__body', styles.body)}>{item.content}</div>
+              <div {...part('ljd-accordion__fold', collapsibleContent.item)}>
+                <div {...part('ljd-accordion__body', styles.body)}>{item.content}</div>
               </div>
             </div>
           );

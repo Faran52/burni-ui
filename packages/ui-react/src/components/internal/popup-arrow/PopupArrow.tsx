@@ -1,4 +1,4 @@
-import { surface } from '@linteljs/ui';
+import { surface } from '@linteljs/design';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -23,12 +23,12 @@ export const PopupArrow: FC<PopupArrowProps> = ({
     <div
       {...machinePart(
         arrow,
-        'lnt-popup__arrow',
+        'ljd-popup__arrow',
         surface.arrow,
         flat && surface.arrowFlat,
       )}
     >
-      <div {...machinePart(tip, 'lnt-popup__arrow-tip', surface.arrowTip, flat && surface.arrowTipFlat)} />
+      <div {...machinePart(tip, 'ljd-popup__arrow-tip', surface.arrowTip, flat && surface.arrowTipFlat)} />
     </div>
   );
 };

@@ -17,7 +17,7 @@ export const styles = stylex.create({
     'cursor': 'pointer',
     'borderRadius': 'var(--radius-sm)',
     'transition': 'color var(--motion-fast)',
-    '--lnt-disclosure-mark-color': {
+    '--ljd-disclosure-mark-color': {
       'default': 'initial',
       ':hover': 'var(--muted-foreground)',
     },
@@ -34,7 +34,7 @@ export const styles = stylex.create({
     order: 1,
     width: '16px',
     height: '16px',
-    color: 'var(--lnt-disclosure-mark-color, var(--faint))',
+    color: 'var(--ljd-disclosure-mark-color, var(--faint))',
     rotate: '0deg',
     transition: {
       'default': 'rotate var(--motion-fast) var(--motion-ease), color var(--motion-fast)',

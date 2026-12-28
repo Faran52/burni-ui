@@ -3,7 +3,7 @@ import {
   reset,
   toastStyles as styles,
   toastTone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
 import { useId } from 'react';
@@ -21,7 +21,7 @@ import type {
   StyleArg,
   ToastPosition,
   ToastTone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface ToastStackProps {
@@ -60,7 +60,7 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
 
   return (
     <div
-      {...machinePart(api.getGroupProps(), 'lnt-toast-stack', styles.stack)}
+      {...machinePart(api.getGroupProps(), 'ljd-toast-stack', styles.stack)}
       data-position={position}
       // Zag 1.44 turns start and end into a side itself, then writes insets that assume ltr here.
       dir="ltr"
@@ -103,7 +103,7 @@ const ToastRow: FC<ToastRowProps> = ({
     <div
       {...machinePart(
         api.getRootProps(),
-        'lnt-toast',
+        'ljd-toast',
         styles.toast,
         TONE_TINT[type],
         flat && styles.toastFlat,
@@ -112,15 +112,15 @@ const ToastRow: FC<ToastRowProps> = ({
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
       <span {...api.getGhostBeforeProps()} />
-      <span {...part('lnt-toast__icon', styles.icon, TONE_ICON[type])}>
+      <span {...part('ljd-toast__icon', styles.icon, TONE_ICON[type])}>
         <ToastIcon tone={type} />
       </span>
-      <div {...part('lnt-toast__body', styles.body)}>
-        <span {...machinePart(api.getTitleProps(), 'lnt-toast__text', styles.text)}>
+      <div {...part('ljd-toast__body', styles.body)}>
+        <span {...machinePart(api.getTitleProps(), 'ljd-toast__text', styles.text)}>
           {api.title}
         </span>
         {api.description !== undefined && (
-          <span {...machinePart(api.getDescriptionProps(), 'lnt-toast__detail', styles.detail)}>
+          <span {...machinePart(api.getDescriptionProps(), 'ljd-toast__detail', styles.detail)}>
             {api.description}
           </span>
         )}
@@ -128,7 +128,7 @@ const ToastRow: FC<ToastRowProps> = ({
           <button
             {...machinePart(
               api.getActionTriggerProps(),
-              'lnt-toast__action',
+              'ljd-toast__action',
               reset.bareButton,
               reset.focusRing,
               styles.action,
@@ -141,7 +141,7 @@ const ToastRow: FC<ToastRowProps> = ({
       <button
         {...machinePart(
           api.getCloseTriggerProps(),
-          'lnt-toast__close',
+          'ljd-toast__close',
           reset.bareButton,
           reset.focusRing,
           styles.close,

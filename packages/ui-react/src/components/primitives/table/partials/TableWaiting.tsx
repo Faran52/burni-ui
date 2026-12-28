@@ -2,7 +2,7 @@ import {
   dataAttr,
   part,
   tableStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Skeleton } from '@primitives/skeleton/Skeleton.tsx';
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
@@ -40,7 +40,7 @@ export const TableSpacer: FC<SpacerProps> = ({
   return (
     <tr aria-hidden="true">
       <td
-        {...part('lnt-table__spacer', styles.spacer, styles.spacerHeight(height))}
+        {...part('ljd-table__spacer', styles.spacer, styles.spacerHeight(height))}
         colSpan={span}
         data-side={side}
       />
@@ -64,14 +64,14 @@ export const TablePendingRow = <Row,>({
       data-index={index}
       data-pending=""
       aria-rowindex={index + 2}
-      {...part('lnt-table__row', styles.row)}
+      {...part('ljd-table__row', styles.row)}
     >
       {columns.map((column, cell) => {
         return (
           <td
             key={column.key}
             {...part(
-              'lnt-table__cell',
+              'ljd-table__cell',
               styles.cell,
               cell === 0 && styles.cellFirst,
               cell === columns.length - 1 && styles.cellLast,
@@ -87,7 +87,7 @@ export const TablePendingRow = <Row,>({
                 sizes that cell, so a bar wider than its column widens the table. */}
             <Skeleton
               width="62%"
-              className="lnt-table__pending"
+              className="ljd-table__pending"
               style={column.align === 'end' ? styles.pendingEnd : undefined}
             />
           </td>
@@ -110,10 +110,10 @@ export const TableMoreRow = <Row,>({
       data-index={index}
       data-loading=""
       aria-rowindex={index + 2}
-      {...part('lnt-table__row', styles.row)}
+      {...part('ljd-table__row', styles.row)}
     >
-      <td {...part('lnt-table__more', styles.cell)} colSpan={columns.length}>
-        <span {...part('lnt-table__more-label', styles.more)}>
+      <td {...part('ljd-table__more', styles.cell)} colSpan={columns.length}>
+        <span {...part('ljd-table__more-label', styles.more)}>
           <Spinner size="sm" />
           {label}
         </span>

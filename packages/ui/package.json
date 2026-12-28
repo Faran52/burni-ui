@@ -1,5 +1,5 @@
 {
-  "name": "@linteljs/ui",
+  "name": "@linteljs/design",
   "version": "0.0.0",
   "description": "The framework-free half of the LintelJS design system: compiled styles, tokens, DOM helpers and shared types. Bring your own framework binding.",
   "license": "MIT",
@@ -27,7 +27,7 @@
     "icons": "node scripts/buildIcons.ts && node scripts/buildStyles.ts"
   },
   "dependencies": {
-    "@linteljs/tokens": "workspace:*",
+    "@linteljs/design-tokens": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
     "@zag-js/toast": "^1.44.0",
     "es-toolkit": "catalog:",

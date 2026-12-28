@@ -5,7 +5,7 @@ import {
   reset,
   toggleGroupStyles as styles,
   track,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as toggleGroup from '@zag-js/toggle-group';
 import { useId } from 'react';
@@ -16,7 +16,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface ToggleGroupItem {
@@ -92,14 +92,14 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   const api = toggleGroup.connect(service, normalizeProps);
 
   return (
-    <span {...part('lnt-toggle-group-field', styles.field)}>
+    <span {...part('ljd-toggle-group-field', styles.field)}>
       <div
         aria-label={label}
         {...described.getDescribedProps()}
         {...passthrough(rest)}
         {...machinePart(
           api.getRootProps(),
-          cx('lnt-toggle-group', className),
+          cx('ljd-toggle-group', className),
           track.root,
           orientation === 'vertical' && styles.vertical,
         )}
@@ -112,7 +112,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
               key={item.value}
               {...machinePart(
                 api.getItemProps(item),
-                'lnt-toggle-group__item',
+                'ljd-toggle-group__item',
                 reset.bareButton,
                 reset.focusRing,
                 track.item,

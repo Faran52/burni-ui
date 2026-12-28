@@ -2,7 +2,7 @@ import {
   Button,
   Stack,
   Status,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

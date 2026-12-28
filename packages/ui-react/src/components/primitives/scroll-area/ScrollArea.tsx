@@ -3,7 +3,7 @@ import {
   passthrough,
   reset,
   scrollAreaStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as scrollArea from '@zag-js/scroll-area';
 import { useId } from 'react';
@@ -12,7 +12,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { PropTypes } from '@zag-js/react';
 import type {
   FC,
@@ -48,7 +48,7 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('lnt-scroll-area', className), styles.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-scroll-area', className), styles.root)}
     >
       <div
         ref={viewportRef}
@@ -59,14 +59,14 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
             { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },
             viewportProps,
           ),
-          'lnt-scroll-area__viewport',
+          'ljd-scroll-area__viewport',
           // Another machine's element owns its own focus, and its highlighted row is the mark.
           viewportProps === undefined && reset.focusRing,
           styles.viewport,
           styles.bound(maxHeight),
         )}
       >
-        <div {...machinePart(api.getContentProps(), 'lnt-scroll-area__content')}>
+        <div {...machinePart(api.getContentProps(), 'ljd-scroll-area__content')}>
           {children}
         </div>
       </div>
@@ -74,18 +74,18 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
       <div
         {...machinePart(
           api.getScrollbarProps(),
-          'lnt-scroll-area__bar',
+          'ljd-scroll-area__bar',
           styles.bar,
           styles.barVertical,
         )}
       >
-        <div {...machinePart(api.getThumbProps(), 'lnt-scroll-area__thumb', styles.thumb)} />
+        <div {...machinePart(api.getThumbProps(), 'ljd-scroll-area__thumb', styles.thumb)} />
       </div>
 
       <div
         {...machinePart(
           api.getScrollbarProps({ orientation: 'horizontal' }),
-          'lnt-scroll-area__bar',
+          'ljd-scroll-area__bar',
           styles.bar,
           styles.barHorizontal,
         )}
@@ -93,13 +93,13 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
         <div
           {...machinePart(
             api.getThumbProps({ orientation: 'horizontal' }),
-            'lnt-scroll-area__thumb',
+            'ljd-scroll-area__thumb',
             styles.thumb,
           )}
         />
       </div>
 
-      <div {...machinePart(api.getCornerProps(), 'lnt-scroll-area__corner', styles.corner)} />
+      <div {...machinePart(api.getCornerProps(), 'ljd-scroll-area__corner', styles.corner)} />
     </div>
   );
 };

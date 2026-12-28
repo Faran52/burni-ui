@@ -3,7 +3,7 @@ import { Button } from '@primitives/button/Button.tsx';
 import { Dialog } from '@composites/dialog/Dialog.tsx';
 
 import type { DialogSize } from '@composites/dialog/Dialog.tsx';
-import type { Intent, PassthroughProps } from '@linteljs/ui';
+import type { Intent, PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AlertDialogProps extends PassthroughProps {

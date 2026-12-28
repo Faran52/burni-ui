@@ -2,7 +2,7 @@ import {
   Button,
   PinInput,
   Stack,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 

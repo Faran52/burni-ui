@@ -1,10 +1,10 @@
-import { cx, iconButtonStyles as styles } from '@linteljs/ui';
+import { cx, iconButtonStyles as styles } from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 
 import { useTooltip } from '@hooks/useTooltip.tsx';
 import { Button } from '@primitives/button/Button.tsx';
 
-import type { Intent, PassthroughProps } from '@linteljs/ui';
+import type { Intent, PassthroughProps } from '@linteljs/design';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { Placement } from '@zag-js/tooltip';
 import type {
@@ -64,7 +64,7 @@ export const IconButton: FC<IconButtonProps> = ({
         control={mergeProps(tooltip.control, control ?? {})}
         aria-label={label}
         aria-pressed={pressed}
-        className={cx('lnt-icon-button', className)}
+        className={cx('ljd-icon-button', className)}
         style={[styles.base, styles[size], pressed === true && styles.pressed]}
         {...rest}
       >

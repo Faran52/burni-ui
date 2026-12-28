@@ -16,8 +16,8 @@ Vitest: `vitest.dev/llms-full.txt`. Stories as tests (portable stories, browser 
 - `stories.test.tsx` runs `axe.run` on every story and fails on any violation. The Accessibility
   addon's own check never fails outside Storybook's Vitest addon (it reads an internal
   `VITEST_STORYBOOK` flag), so do not rely on it.
-- In the browser project `@linteljs/ui-react` resolves to source, but CSS comes from
-  `@linteljs/ui`'s `dist`. Rebuild `@linteljs/ui` after a style change before running motion tests.
+- In the browser project `@linteljs/design-react` resolves to source, but CSS comes from
+  `@linteljs/design`'s `dist`. Rebuild `@linteljs/design` after a style change before running motion tests.
 - Many identical failures point at the harness first. Never clear `document.body` between stories:
   it breaks React's unmount. Portable stories clean up on the next `run()`.
 - Under `story.run()`, `updateArgs` reaches no store, so a story whose controlled value goes through
@@ -32,4 +32,4 @@ Vitest: `vitest.dev/llms-full.txt`. Stories as tests (portable stories, browser 
 - "There are no accessible roles" means a role inside an `aria-hidden` subtree, except for a part
   Zag measures before showing (Slider's thumb): use `findByRole` there.
 - `noScript.test.tsx` renders to a string: it catches a component deciding something in an effect.
-- `@linteljs/tokens` resolves to source in tests (`vitest.config.ts`), so tokens are measured.
+- `@linteljs/design-tokens` resolves to source in tests (`vitest.config.ts`), so tokens are measured.

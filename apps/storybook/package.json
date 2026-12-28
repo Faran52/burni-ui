@@ -8,9 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@linteljs/tokens": "workspace:*",
-    "@linteljs/ui": "workspace:*",
-    "@linteljs/ui-react": "workspace:*",
+    "@linteljs/design-tokens": "workspace:*",
+    "@linteljs/design": "workspace:*",
+    "@linteljs/design-react": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

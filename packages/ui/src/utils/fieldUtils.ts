@@ -91,14 +91,14 @@ export const fieldProps = (id: string, {
     showError: hasError,
     getLabelProps: () => {
       return {
-        ...part('lnt-field__label', field.label, hideLabel && reset.srOnly),
+        ...part('ljd-field__label', field.label, hideLabel && reset.srOnly),
         htmlFor: id,
       };
     },
     getShellProps: (...styles) => {
       return {
         ...part(
-          'lnt-field__shell',
+          'ljd-field__shell',
           field.shell,
           field[size],
           isInvalid && field.invalid,
@@ -120,13 +120,13 @@ export const fieldProps = (id: string, {
     },
     getHintProps: (...styles) => {
       return {
-        ...part('lnt-field__hint', field.hint, ...styles),
+        ...part('ljd-field__hint', field.hint, ...styles),
         id: `${id}-hint`,
       };
     },
     getErrorProps: (...styles) => {
       return {
-        ...part('lnt-field__error', field.hint, ...styles, field.hintError),
+        ...part('ljd-field__error', field.hint, ...styles, field.hintError),
         id: `${id}-error`,
         role: 'alert',
       };

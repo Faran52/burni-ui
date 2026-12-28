@@ -5,7 +5,7 @@ import {
   passthrough,
   popoverStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as popover from '@zag-js/popover';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -21,7 +21,7 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { Icon, PopupArrow } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { Placement, Props as MachineProps } from '@zag-js/popover';
 import type { FC, ReactNode } from 'react';
@@ -134,7 +134,7 @@ export const Popover: FC<PopoverProps> = ({
             ref={setNode}
             {...machinePart(
               api.getContentProps(),
-              cx('lnt-popover', className),
+              cx('ljd-popover', className),
               ...arrowedSurface(flat, exiting),
               styles.panel,
               hideTitle && styles.headless,
@@ -146,11 +146,11 @@ export const Popover: FC<PopoverProps> = ({
               tip={api.getArrowTipProps()}
               flat={flat}
             />
-            <div {...part('lnt-popover__head', styles.head, hideTitle && styles.headHidden)}>
+            <div {...part('ljd-popover__head', styles.head, hideTitle && styles.headHidden)}>
               <h2
                 {...machinePart(
                   api.getTitleProps(),
-                  'lnt-popover__title',
+                  'ljd-popover__title',
                   styles.title,
                   hideTitle && reset.srOnly,
                 )}
@@ -160,7 +160,7 @@ export const Popover: FC<PopoverProps> = ({
               <button
                 {...machinePart(
                   api.getCloseTriggerProps(),
-                  'lnt-popover__close',
+                  'ljd-popover__close',
                   reset.bareButton,
                   reset.focusRing,
                   styles.close,
@@ -170,11 +170,11 @@ export const Popover: FC<PopoverProps> = ({
               </button>
             </div>
             {note !== undefined && (
-              <p {...machinePart(api.getDescriptionProps(), 'lnt-popover__note', styles.note)}>
+              <p {...machinePart(api.getDescriptionProps(), 'ljd-popover__note', styles.note)}>
                 {note}
               </p>
             )}
-            <div {...part('lnt-popover__body', styles.body)}>{children}</div>
+            <div {...part('ljd-popover__body', styles.body)}>{children}</div>
           </div>
         </div>,
       )}

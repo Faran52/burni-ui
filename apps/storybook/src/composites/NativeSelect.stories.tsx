@@ -1,4 +1,4 @@
-import { NativeSelect } from '@linteljs/ui-react';
+import { NativeSelect } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

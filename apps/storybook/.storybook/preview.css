@@ -1,5 +1,5 @@
-@import "@linteljs/tokens/tokens.css";
-@import "@linteljs/ui/styles.css";
+@import "@linteljs/design-tokens/tokens.css";
+@import "@linteljs/design/styles.css";
 
 /* The frame a specimen sits in. None of this is kit code: every surface in a story comes from
    the package, and the kit is dark only, so the shell has to say so. */

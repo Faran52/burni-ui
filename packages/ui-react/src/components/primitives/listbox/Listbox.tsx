@@ -6,7 +6,7 @@ import {
   optionStyles,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as listbox from '@zag-js/listbox';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
@@ -22,7 +22,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { Option } from '@internal';
 
 import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { SelectionMode } from '@zag-js/listbox';
 import type { FC, ReactNode } from 'react';
 
@@ -147,12 +147,12 @@ export const Listbox: FC<ListboxProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('lnt-listbox', className), styles.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-listbox', className), styles.root)}
     >
       <span
         {...machinePart(
           api.getLabelProps(),
-          'lnt-listbox__label',
+          'ljd-listbox__label',
           styles.label,
           hideLabel && reset.srOnly,
         )}
@@ -163,7 +163,7 @@ export const Listbox: FC<ListboxProps> = ({
         {...machinePart(
           // Zag 1.44 marks only the options disabled, not the listbox.
           mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) }),
-          'lnt-listbox__content',
+          'ljd-listbox__content',
           reset.focusRing,
           styles.content,
           styles.bound(maxHeight),
@@ -187,14 +187,14 @@ export const Listbox: FC<ListboxProps> = ({
               key={`group:${groupId}`}
               {...machinePart(
                 api.getItemGroupProps({ id: groupId }),
-                'lnt-listbox__group',
+                'ljd-listbox__group',
                 styles.group,
               )}
             >
               <div
                 {...machinePart(
                   api.getItemGroupLabelProps({ htmlFor: groupId }),
-                  'lnt-optgroup__label',
+                  'ljd-optgroup__label',
                   optionStyles.groupLabel,
                 )}
               >

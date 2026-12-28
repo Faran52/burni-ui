@@ -3,7 +3,7 @@ import {
   part,
   reset,
   tableStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
@@ -46,7 +46,7 @@ const SortLabel = <Row,>({
 }): ReactNode => {
   const sort = column.sortable === true ? onSort : undefined;
   const icon = part(
-    'lnt-table__sort-icon',
+    'ljd-table__sort-icon',
     styles.sortIcon,
     sorted !== undefined && styles.sortIconActive,
     sorted === 'descending' && styles.sortIconDescending,
@@ -58,7 +58,7 @@ const SortLabel = <Row,>({
         <button
           type="button"
           {...part(
-            'lnt-table__sort',
+            'ljd-table__sort',
             reset.bareButton,
             reset.focusRing,
             styles.sortButton,
@@ -102,7 +102,7 @@ const HeadCell = <Row,>({
   const mark = last && busy && busyLabel !== undefined;
 
   const cellProps = part(
-    'lnt-table__head-cell',
+    'ljd-table__head-cell',
     styles.headCell,
     sticky && styles.headCellSticky,
     sticky && styles.headCellScrolled,
@@ -139,7 +139,7 @@ const HeadCell = <Row,>({
           onPointerUp={onResizeEnd}
           onPointerCancel={onResizeEnd}
           {...part(
-            'lnt-table__resize',
+            'ljd-table__resize',
             reset.bareButton,
             styles.resize,
             resizing === column.key && styles.resizeLit,
@@ -148,7 +148,7 @@ const HeadCell = <Row,>({
       )}
 
       {mark && (
-        <span aria-hidden="true" {...part('lnt-table__loading', styles.loading)}>
+        <span aria-hidden="true" {...part('ljd-table__loading', styles.loading)}>
           <Spinner size="sm" />
           {busyLabel}
         </span>

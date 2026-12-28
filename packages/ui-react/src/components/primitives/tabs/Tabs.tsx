@@ -5,7 +5,7 @@ import {
   reset,
   tabsStyles as styles,
   track,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as tabs from '@zag-js/tabs';
 import {
@@ -19,7 +19,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type TabsApi = tabs.Api;
@@ -86,9 +86,9 @@ export const Tabs: FC<TabsProps> = ({
     <TabsContext value={api}>
       <div
         {...passthrough(rest)}
-        {...machinePart(api.getRootProps(), cx('lnt-tabs', className), styles.root, vertical && styles.rootVertical)}
+        {...machinePart(api.getRootProps(), cx('ljd-tabs', className), styles.root, vertical && styles.rootVertical)}
       >
-        <div {...machinePart(api.getListProps(), 'lnt-tabs__list', track.root, vertical && track.rootVertical)}>
+        <div {...machinePart(api.getListProps(), 'ljd-tabs__list', track.root, vertical && track.rootVertical)}>
           {/*
             * One marker for the strip, so it slides between triggers rather than fading out here
             * and in again there. The machine measures the selected trigger, which is what Motion's
@@ -97,7 +97,7 @@ export const Tabs: FC<TabsProps> = ({
           <span
             {...machinePart(
               api.getIndicatorProps(),
-              'lnt-tabs__indicator',
+              'ljd-tabs__indicator',
               track.marker,
               vertical && track.markerVertical,
               flat && track.markerFlat,
@@ -113,7 +113,7 @@ export const Tabs: FC<TabsProps> = ({
                     value: item.value,
                     disabled: item.disabled,
                   }),
-                  'lnt-tabs__trigger',
+                  'ljd-tabs__trigger',
                   reset.bareButton,
                   reset.focusRing,
                   track.item,
@@ -122,7 +122,7 @@ export const Tabs: FC<TabsProps> = ({
                 )}
               >
                 {item.icon}
-                <span {...part('lnt-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
+                <span {...part('ljd-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
               </button>
             );
           })}

@@ -3,9 +3,9 @@ import {
   cx,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface CheckboxGroupProps extends PassthroughProps {
@@ -30,7 +30,7 @@ export const CheckboxGroup: FC<CheckboxGroupProps> = ({
       aria-label={label}
       {...passthrough(rest)}
       {...part(
-        cx(nested ? 'lnt-checkbox-group__children' : 'lnt-checkbox-group', className),
+        cx(nested ? 'ljd-checkbox-group__children' : 'ljd-checkbox-group', className),
         styles.group,
         nested && styles.groupChildren,
       )}

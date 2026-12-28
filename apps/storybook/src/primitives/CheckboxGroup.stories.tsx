@@ -1,7 +1,7 @@
-import { Checkbox, CheckboxGroup } from '@linteljs/ui-react';
+import { Checkbox, CheckboxGroup } from '@linteljs/design-react';
 import { useState } from 'react';
 
-import type { CheckboxGroupProps, CheckedState } from '@linteljs/ui-react';
+import type { CheckboxGroupProps, CheckedState } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

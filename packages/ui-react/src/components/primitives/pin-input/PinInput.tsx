@@ -4,7 +4,7 @@ import {
   passthrough,
   pinInputStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as pinInput from '@zag-js/pin-input';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -14,7 +14,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface PinInputProps extends PassthroughProps {
@@ -135,26 +135,26 @@ export const PinInput: FC<PinInputProps> = ({
       aria-labelledby={labelProps.id}
       {...described.getDescribedProps()}
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}
+      {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}
     >
       <label
         {...machinePart(
           labelProps,
-          'lnt-field__label',
+          'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
         )}
       >
         {label}
       </label>
-      <div {...machinePart(api.getControlProps(), 'lnt-pin-input', styles.cells)}>
+      <div {...machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells)}>
         {api.items.map((index) => {
           return (
             <input
               key={index}
               {...machinePart(
                 api.getInputProps({ index }),
-                'lnt-pin-input__cell',
+                'ljd-pin-input__cell',
                 reset.bareInput,
                 styles.cell,
                 described.invalid && styles.cellInvalid,
@@ -164,7 +164,7 @@ export const PinInput: FC<PinInputProps> = ({
           );
         })}
       </div>
-      <input {...machinePart(api.getHiddenInputProps(), 'lnt-pin-input__input')} />
+      <input {...machinePart(api.getHiddenInputProps(), 'ljd-pin-input__input')} />
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </div>

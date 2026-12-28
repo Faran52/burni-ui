@@ -1,4 +1,4 @@
-import { cx, tabsStyles as styles } from '@linteljs/ui';
+import { cx, tabsStyles as styles } from '@linteljs/design';
 import { invariant } from 'es-toolkit';
 
 import { machinePart } from '@utils/propsUtils.ts';
@@ -26,7 +26,7 @@ export const TabsPanel: FC<TabsPanelProps> = ({
     <div
       {...machinePart(
         api.getContentProps({ value }),
-        cx('lnt-tabs__panel', className),
+        cx('ljd-tabs__panel', className),
         styles.panel,
       )}
     >

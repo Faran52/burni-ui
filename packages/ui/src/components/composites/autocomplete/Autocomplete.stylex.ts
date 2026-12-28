@@ -35,7 +35,7 @@ export const styles = stylex.create({
     margin: 0,
     borderRadius: 'var(--radius-xl)',
     listStyle: 'none',
-    maxHeight: 'var(--lnt-listbox-max, 15.5rem)',
+    maxHeight: 'var(--ljd-listbox-max, 15.5rem)',
     overflowY: 'auto',
     overscrollBehavior: 'contain',
     transformOrigin: {

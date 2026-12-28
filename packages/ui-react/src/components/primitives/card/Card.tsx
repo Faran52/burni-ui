@@ -4,11 +4,11 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface CardProps extends PassthroughProps {
@@ -39,8 +39,8 @@ export const Card: FC<CardProps> = ({
   const body = (
     <>
       {title !== undefined && (
-        <div {...part('lnt-card__head', styles.head)}>
-          <div {...part('lnt-card__title', styles.title)}>{title}</div>
+        <div {...part('ljd-card__head', styles.head)}>
+          <div {...part('ljd-card__title', styles.title)}>{title}</div>
           {action}
         </div>
       )}
@@ -51,7 +51,7 @@ export const Card: FC<CardProps> = ({
   const shared = {
     ...passthrough(rest),
     ...part(
-      cx('lnt-card', className),
+      cx('ljd-card', className),
       reset.bareButton,
       reset.focusRing,
       styles.root,

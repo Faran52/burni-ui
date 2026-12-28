@@ -4,7 +4,7 @@ import {
   passthrough,
   surface as surfaceStyles,
   tooltipStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as tooltip from '@zag-js/tooltip';
 import { useId } from 'react';
@@ -19,7 +19,7 @@ import { useMaterialTier } from '@primitives/material/Material.tsx';
 
 import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { PropTypes } from '@zag-js/react';
 import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
 import type { ReactNode } from 'react';
@@ -114,7 +114,7 @@ export const useTooltip = ({
         })}
         {...machinePart(
           api.getContentProps(),
-          cx('lnt-tooltip', className),
+          cx('ljd-tooltip', className),
           ...arrowedSurface(flat, exiting),
           surfaceStyles.arrowedSmall,
           styles.content,

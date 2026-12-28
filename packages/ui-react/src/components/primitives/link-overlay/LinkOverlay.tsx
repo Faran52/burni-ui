@@ -4,9 +4,9 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface LinkOverlayProps extends PassthroughProps {
@@ -34,7 +34,7 @@ export const LinkOverlay: FC<LinkOverlayProps> = ({
       rel={external ? 'noreferrer' : undefined}
       onClick={onClick}
       {...passthrough(rest)}
-      {...part(cx('lnt-link-overlay', className), reset.focusRing, styles.root)}
+      {...part(cx('ljd-link-overlay', className), reset.focusRing, styles.root)}
     >
       {children}
     </a>

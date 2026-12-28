@@ -14,19 +14,19 @@ describe('Clipboard', () => {
   it('copies its value, says so, and rests until it can copy again', async () => {
     const user = userEvent.setup();
 
-    render(<Clipboard value="pnpm add @linteljs/ui" />);
+    render(<Clipboard value="pnpm add @linteljs/design" />);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
     const copied = screen.getByRole('button', { name: 'Copied to clipboard' });
 
-    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/ui');
+    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/design');
     expect(copied.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('confirms with a success toast when the app has somewhere to put one', async () => {
     const user = userEvent.setup();
 
-    render(<ToastProvider><Clipboard value="pnpm add @linteljs/ui" /></ToastProvider>);
+    render(<ToastProvider><Clipboard value="pnpm add @linteljs/design" /></ToastProvider>);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
     const tones = (await screen.findAllByText('Copied to clipboard')).map((text) => {

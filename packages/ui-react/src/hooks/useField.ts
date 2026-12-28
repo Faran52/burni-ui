@@ -1,7 +1,7 @@
-import { fieldProps } from '@linteljs/ui';
+import { fieldProps } from '@linteljs/design';
 import { useId } from 'react';
 
-import type { FieldParts, FieldState } from '@linteljs/ui';
+import type { FieldParts, FieldState } from '@linteljs/design';
 import type { ReactNode } from 'react';
 
 export interface FieldOptions extends Omit<FieldState, 'hasHint' | 'hasError'> {

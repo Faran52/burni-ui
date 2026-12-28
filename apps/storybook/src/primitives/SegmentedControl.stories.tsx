@@ -1,8 +1,8 @@
-import { SegmentedControl } from '@linteljs/ui-react';
+import { SegmentedControl } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import type { SegmentedControlProps } from '@linteljs/ui-react';
+import type { SegmentedControlProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 

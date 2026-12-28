@@ -1,4 +1,4 @@
-import { passthrough } from '@linteljs/ui';
+import { passthrough } from '@linteljs/design';
 import * as menu from '@zag-js/menu';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -11,7 +11,7 @@ import { Button, useMaterialTier } from '@primitives';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';
 
-import type { Intent, PassthroughProps } from '@linteljs/ui';
+import type { Intent, PassthroughProps } from '@linteljs/design';
 import type { ButtonSize, ButtonVariant } from '@primitives';
 import type { FC, ReactNode } from 'react';
 

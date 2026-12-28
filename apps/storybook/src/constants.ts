@@ -1,4 +1,4 @@
-import type { ListOption } from '@linteljs/ui-react';
+import type { ListOption } from '@linteljs/design-react';
 import type { ArgTypes } from '@storybook/react-vite';
 
 export const AGENT_NAMES = ['Claude Code', 'Codex', 'Cursor', 'Zed', 'Aider', 'Continue'];

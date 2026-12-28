@@ -1,4 +1,4 @@
-import { groupBoundaries } from '@linteljs/ui';
+import { groupBoundaries } from '@linteljs/design';
 import { useCallback, useMemo } from 'react';
 
 import { useWindow } from '@hooks/useWindow.ts';

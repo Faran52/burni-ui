@@ -3,9 +3,9 @@ import {
   part,
   passthrough,
   sectionHeaderStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // eyebrow is what a report section wears, plain is what a sidebar column wears.
@@ -36,7 +36,7 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
       data-casing={casing}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-section-header', className),
+        cx('ljd-section-header', className),
         styles.root,
         eyebrow ? styles.eyebrow : styles.plain,
       )}
@@ -44,19 +44,19 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
       {icon !== undefined && (
         <span
           aria-hidden="true"
-          {...part('lnt-section-header__mark', styles.mark)}
+          {...part('ljd-section-header__mark', styles.mark)}
         >
           {icon}
         </span>
       )}
-      <span {...part('lnt-section-header__label')}>{label}</span>
+      <span {...part('ljd-section-header__label')}>{label}</span>
       {count !== undefined && (
-        <span {...part('lnt-section-header__count', styles.count)}>
+        <span {...part('ljd-section-header__count', styles.count)}>
           {count.toLocaleString()}
         </span>
       )}
       {action !== undefined && (
-        <span {...part('lnt-section-header__action', styles.action, eyebrow && styles.actionReset)}>
+        <span {...part('ljd-section-header__action', styles.action, eyebrow && styles.actionReset)}>
           {action}
         </span>
       )}

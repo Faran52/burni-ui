@@ -5,7 +5,7 @@ import {
   reset,
   sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
 import {
@@ -21,7 +21,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface SliderProps extends PassthroughProps {
@@ -114,20 +114,20 @@ export const Slider: FC<SliderProps> = ({
   }, [api.dragging]);
 
   return (
-    <div {...machinePart(api.getRootProps(), cx('lnt-slider-row', className), styles.row)}>
-      <span {...machinePart(api.getLabelProps(), 'lnt-slider__label', reset.srOnly)}>{label}</span>
+    <div {...machinePart(api.getRootProps(), cx('ljd-slider-row', className), styles.row)}>
+      <span {...machinePart(api.getLabelProps(), 'ljd-slider__label', reset.srOnly)}>{label}</span>
       <div
         ref={controlRef}
         {...passthrough(rest)}
-        {...machinePart(api.getControlProps(), 'lnt-slider', draggingMarker, styles.root, disabled && styles.disabled)}
+        {...machinePart(api.getControlProps(), 'ljd-slider', draggingMarker, styles.root, disabled && styles.disabled)}
       >
-        <div {...machinePart(api.getTrackProps(), 'lnt-slider__rail', styles.rail)}>
-          <div {...machinePart(api.getRangeProps(), 'lnt-slider__fill', styles.fill)} />
+        <div {...machinePart(api.getTrackProps(), 'ljd-slider__rail', styles.rail)}>
+          <div {...machinePart(api.getRangeProps(), 'ljd-slider__fill', styles.fill)} />
         </div>
         <div
           {...machinePart(
             api.getThumbProps({ index: 0 }),
-            'lnt-slider__thumb',
+            'ljd-slider__thumb',
             reset.focusRing,
             styles.thumb,
             flat && styles.thumbFlat,
@@ -139,7 +139,7 @@ export const Slider: FC<SliderProps> = ({
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
       {formatValue !== undefined && (
-        <output {...machinePart(api.getValueTextProps(), 'lnt-slider__value', styles.value)}>
+        <output {...machinePart(api.getValueTextProps(), 'ljd-slider__value', styles.value)}>
           {formatValue(value)}
         </output>
       )}

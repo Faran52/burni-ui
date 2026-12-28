@@ -4,7 +4,7 @@ import {
   passthrough,
   progressLinearStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { machinePart } from '@utils/propsUtils.ts';
 
@@ -33,18 +33,18 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
       {...passthrough(rest)}
       {...machinePart(
         api.getRootProps(),
-        cx('lnt-progress', className),
+        cx('ljd-progress', className),
         styles.root,
         vertical && styles.rootVertical,
       )}
     >
       {(label !== undefined || showValue) && (
-        <div {...part('lnt-progress__head', !hideLabel && styles.head)}>
+        <div {...part('ljd-progress__head', !hideLabel && styles.head)}>
           {label !== undefined && (
             <span
               {...machinePart(
                 labelProps,
-                'lnt-progress__label',
+                'ljd-progress__label',
                 styles.label,
                 hideLabel && reset.srOnly,
               )}
@@ -53,7 +53,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
             </span>
           )}
           {showValue && (
-            <span {...machinePart(api.getValueTextProps(), 'lnt-progress__value', styles.value)}>
+            <span {...machinePart(api.getValueTextProps(), 'ljd-progress__value', styles.value)}>
               {api.valueAsString}
             </span>
           )}
@@ -62,7 +62,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
       <div
         {...machinePart(
           api.getTrackProps(),
-          'lnt-progress__track',
+          'ljd-progress__track',
           styles.track,
           vertical && styles.trackVertical,
         )}
@@ -71,7 +71,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
         <div
           {...machinePart(
             api.getRangeProps(),
-            'lnt-progress__range',
+            'ljd-progress__range',
             styles.range,
             vertical && styles.rangeVertical,
             api.indeterminate && styles.rangeBusy,

@@ -1,4 +1,4 @@
-import { Card, Steps } from '@linteljs/ui-react';
+import { Card, Steps } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

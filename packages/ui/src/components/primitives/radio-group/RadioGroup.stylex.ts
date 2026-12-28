@@ -25,7 +25,7 @@ export const styles = stylex.create({
     'cursor': 'pointer',
     'userSelect': 'none',
     'WebkitTapHighlightColor': 'transparent',
-    '--lnt-radio-name-color': {
+    '--ljd-radio-name-color': {
       'default': 'initial',
       ':hover': 'var(--foreground)',
     },
@@ -35,7 +35,7 @@ export const styles = stylex.create({
     opacity: 0.5,
   },
   dot: {
-    '--lnt-radio-dot-scale': {
+    '--ljd-radio-dot-scale': {
       'default': 0,
       ':is([data-state="checked"])': 1,
     },
@@ -79,7 +79,7 @@ export const styles = stylex.create({
       height: '6px',
       backgroundColor: '#fff',
       borderRadius: '999px',
-      scale: 'var(--lnt-radio-dot-scale, 0)',
+      scale: 'var(--ljd-radio-dot-scale, 0)',
       transition: {
         'default': 'scale 160ms var(--motion-ease)',
         '@media (prefers-reduced-motion: reduce)': 'none',
@@ -92,6 +92,6 @@ export const styles = stylex.create({
   name: {
     fontSize: 'var(--text-body)',
     lineHeight: 1.45,
-    color: 'var(--lnt-radio-name-color, var(--foreground-2))',
+    color: 'var(--ljd-radio-name-color, var(--foreground-2))',
   },
 });

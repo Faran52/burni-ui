@@ -1,4 +1,4 @@
-import { Toggle } from '@linteljs/ui-react';
+import { Toggle } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

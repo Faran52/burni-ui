@@ -1,4 +1,4 @@
-import { pushToast, toastStore } from '@linteljs/ui';
+import { pushToast, toastStore } from '@linteljs/design';
 import { invariant } from 'es-toolkit';
 import {
   createContext,
@@ -12,7 +12,7 @@ import type {
   ToastPosition,
   ToastRequest,
   ToastTone,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface ToastApi {

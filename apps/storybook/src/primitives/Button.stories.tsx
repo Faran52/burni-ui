@@ -1,4 +1,4 @@
-import { Button } from '@linteljs/ui-react';
+import { Button } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

@@ -17,6 +17,6 @@ describe('SectionHeader', () => {
   it('prints no total when it was given none', () => {
     const { container } = render(<SectionHeader label="Turns" />);
 
-    expect(container.querySelector('.lnt-section-header__count')).toBeNull();
+    expect(container.querySelector('.ljd-section-header__count')).toBeNull();
   });
 });

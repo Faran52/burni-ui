@@ -6,8 +6,8 @@ export const styles = stylex.create({
     'fontWeight': 600,
     'letterSpacing': '.07em',
     'textTransform': 'uppercase',
-    'color': 'var(--lnt-eyebrow-ink)',
-    '--lnt-eyebrow-ink': 'var(--muted-foreground)',
+    'color': 'var(--ljd-eyebrow-ink)',
+    '--ljd-eyebrow-ink': 'var(--muted-foreground)',
   },
   body: {
     fontSize: 'var(--text-body)',
@@ -16,15 +16,15 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
   },
   info: {
-    '--lnt-eyebrow-ink': 'var(--primary-text)',
+    '--ljd-eyebrow-ink': 'var(--primary-text)',
   },
   success: {
-    '--lnt-eyebrow-ink': 'var(--ok)',
+    '--ljd-eyebrow-ink': 'var(--ok)',
   },
   warn: {
-    '--lnt-eyebrow-ink': 'var(--warn)',
+    '--ljd-eyebrow-ink': 'var(--warn)',
   },
   error: {
-    '--lnt-eyebrow-ink': 'var(--destructive-text)',
+    '--ljd-eyebrow-ink': 'var(--destructive-text)',
   },
 });

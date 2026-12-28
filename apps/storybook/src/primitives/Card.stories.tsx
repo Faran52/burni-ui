@@ -2,7 +2,7 @@ import {
   Button,
   Card,
   Stack,
-} from '@linteljs/ui-react';
+} from '@linteljs/design-react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

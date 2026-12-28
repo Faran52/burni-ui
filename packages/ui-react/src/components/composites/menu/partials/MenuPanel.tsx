@@ -5,7 +5,7 @@ import {
   menuStyles as styles,
   part,
   popSurface,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as menu from '@zag-js/menu';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
@@ -103,7 +103,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             name="chevronRight"
             size={12}
             style={styles.into}
-            className="lnt-menu__into"
+            className="ljd-menu__into"
           />
         )}
         rowProps={parent.getTriggerItemProps(api)}
@@ -119,7 +119,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             flat={flat}
             mounted={mounted}
             exiting={exiting}
-            className="lnt-menu__sub"
+            className="ljd-menu__sub"
           />
         </div>,
       )}
@@ -170,7 +170,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   return (
     <div
       ref={ref}
-      {...part(cx('lnt-menu', className), ...popSurface(flat, exiting), styles.panel)}
+      {...part(cx('ljd-menu', className), ...popSurface(flat, exiting), styles.panel)}
       hidden={!mounted}
     >
       <ScrollArea
@@ -178,7 +178,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
         viewportProps={machinePart(
           // Zag hides its content the moment it closes; the rows stay while the panel leaves.
           mergeProps(api.getContentProps(), { hidden: !mounted }),
-          'lnt-menu__scroller',
+          'ljd-menu__scroller',
           styles.scroller,
         )}
       >
@@ -193,11 +193,11 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                 <>
                   {index > 0 && (
                     <div
-                      {...part('lnt-menu__separator', styles.separator, flat && styles.separatorFlat)}
+                      {...part('ljd-menu__separator', styles.separator, flat && styles.separatorFlat)}
                       role="separator"
                     />
                   )}
-                  <div {...part('lnt-menu__label', styles.groupLabel)}>{group}</div>
+                  <div {...part('ljd-menu__label', styles.groupLabel)}>{group}</div>
                 </>
               )}
               {item.items === undefined

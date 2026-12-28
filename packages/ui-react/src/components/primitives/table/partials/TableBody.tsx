@@ -1,10 +1,10 @@
-import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/tokens';
 import {
   part,
   tableStyles as styles,
   tableVars as vars,
   travel,
-} from '@linteljs/ui';
+} from '@linteljs/design';
+import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/design-tokens';
 import { partition } from 'es-toolkit';
 import { useLayoutEffect, useRef } from 'react';
 
@@ -16,7 +16,7 @@ import {
 } from './TableWaiting.tsx';
 
 import type { Windowed } from '@hooks/useWindow.ts';
-import type { FlatRow } from '@linteljs/ui';
+import type { FlatRow } from '@linteljs/design';
 import type { ReactNode, RefObject } from 'react';
 import type { Column } from '../Table.tsx';
 
@@ -60,7 +60,7 @@ export const TableBody = <Row,>({
   moreLabel,
   offset,
 }: TableBodyProps<Row>): ReactNode => {
-  const bodyProps = part('lnt-table__body', busy && styles.busyBody);
+  const bodyProps = part('ljd-table__body', busy && styles.busyBody);
   const openRef = useRef(new Map<string, boolean>());
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
@@ -95,7 +95,7 @@ export const TableBody = <Row,>({
 
       if (element !== null) {
         travel(element, {
-          reference: vars['--lnt-row-open'],
+          reference: vars['--ljd-row-open'],
           attribute: 'data-open',
           open: entry.open,
           spring: COLLAPSE,
@@ -114,7 +114,7 @@ export const TableBody = <Row,>({
         <tr>
           <td
             {...part(
-              loading === undefined ? 'lnt-table__empty' : 'lnt-table__first-load',
+              loading === undefined ? 'ljd-table__empty' : 'ljd-table__first-load',
               loading === undefined ? styles.empty : styles.firstLoad,
             )}
             colSpan={columns.length}

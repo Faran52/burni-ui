@@ -1,4 +1,4 @@
-import { Tabs, TabsPanel } from '@linteljs/ui-react';
+import { Tabs, TabsPanel } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

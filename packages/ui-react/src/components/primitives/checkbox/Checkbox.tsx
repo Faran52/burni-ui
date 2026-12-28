@@ -5,7 +5,7 @@ import {
   dataAttr,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -17,7 +17,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type CheckedState = checkbox.CheckedState;
@@ -79,7 +79,7 @@ export const Checkbox: FC<CheckboxProps> = ({
     <label
       {...machinePart(
         api.getRootProps(),
-        cx('lnt-checkbox', className),
+        cx('ljd-checkbox', className),
         styles.root,
         styles[size],
         disabled && styles.disabled,
@@ -92,7 +92,7 @@ export const Checkbox: FC<CheckboxProps> = ({
         {...described.getDescribedProps()}
         {...machinePart(
           api.getHiddenInputProps(),
-          'lnt-checkbox__input',
+          'ljd-checkbox__input',
           styles.input,
           inputMarker,
         )}
@@ -100,7 +100,7 @@ export const Checkbox: FC<CheckboxProps> = ({
       <span
         {...machinePart(
           api.getControlProps(),
-          'lnt-checkbox__box',
+          'ljd-checkbox__box',
           styles.box,
           api.checkedState !== false && styles.boxActive,
           api.checked && styles.boxCheckedMark,
@@ -115,12 +115,12 @@ export const Checkbox: FC<CheckboxProps> = ({
             return tag === 'rect' ? styles.markDash : styles.markTick;
           }}
           style={styles.mark}
-          className="lnt-checkbox__mark"
+          className="ljd-checkbox__mark"
         />
       </span>
-      <span {...part('lnt-checkbox__label', styles.label)}>
+      <span {...part('ljd-checkbox__label', styles.label)}>
         {/* The name alone: a description inside the `aria-labelledby` target is read twice. */}
-        <span {...machinePart(api.getLabelProps(), 'lnt-checkbox__name')}>{label}</span>
+        <span {...machinePart(api.getLabelProps(), 'ljd-checkbox__name')}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.detail)}>{detail}</span>
         )}

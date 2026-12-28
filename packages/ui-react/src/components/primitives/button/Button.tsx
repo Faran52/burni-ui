@@ -5,7 +5,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -15,7 +15,7 @@ import type {
   Intent,
   PassthroughProps,
   StyleProp,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import type {
   ButtonHTMLAttributes,
   FC,
@@ -81,7 +81,7 @@ export const Button: FC<ButtonProps> = ({
       }, control ?? {})}
       {...passthrough(rest)}
       {...part(
-        cx('lnt-button', className),
+        cx('ljd-button', className),
         reset.bareButton,
         reset.focusRing,
         styles.base,
@@ -99,12 +99,12 @@ export const Button: FC<ButtonProps> = ({
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}
       {busy && (
-        <span {...part('lnt-button__busy', styles.busyCentred)}>
+        <span {...part('ljd-button__busy', styles.busyCentred)}>
           <Spinner />
         </span>
       )}
       {busy
-        ? <span {...part('lnt-button__label', styles.busyHidden)}>{children}</span>
+        ? <span {...part('ljd-button__label', styles.busyHidden)}>{children}</span>
         : children}
     </button>
   );

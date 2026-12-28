@@ -4,7 +4,7 @@ import {
   passthrough,
   reset,
   toggleStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { normalizeProps } from '@zag-js/react';
 import * as toggle from '@zag-js/toggle';
 
@@ -14,7 +14,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface ToggleProps extends PassthroughProps {
@@ -66,14 +66,14 @@ export const Toggle: FC<ToggleProps> = ({
   const api = toggle.connect(service, normalizeProps);
 
   return (
-    <span {...part('lnt-toggle-field', styles.field)}>
+    <span {...part('ljd-toggle-field', styles.field)}>
       <button
         aria-label={label}
         {...described.getDescribedProps()}
         {...passthrough(rest)}
         {...machinePart(
           api.getRootProps(),
-          cx('lnt-toggle', className),
+          cx('ljd-toggle', className),
           reset.bareButton,
           reset.focusRing,
           styles.root,

@@ -1,4 +1,4 @@
-import { Disclosure, Stack } from '@linteljs/ui-react';
+import { Disclosure, Stack } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

@@ -6,7 +6,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import {
   Fragment,
   useMemo,
@@ -18,7 +18,7 @@ import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
 import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
 import { CodeTokens } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface CodeLineProps extends PassthroughProps {
@@ -52,13 +52,13 @@ export const CodeLine: FC<CodeLineProps> = ({
     <div
       data-language={language}
       {...passthrough(rest)}
-      {...part(cx('lnt-code-line', className), codeStyles.well, styles.root)}
+      {...part(cx('ljd-code-line', className), codeStyles.well, styles.root)}
     >
       <pre
         ref={textRef}
         tabIndex={scrollTabIndex}
         {...part(
-          'lnt-code-line__text',
+          'ljd-code-line__text',
           reset.focusRing,
           codeStyles.text,
           styles.text,

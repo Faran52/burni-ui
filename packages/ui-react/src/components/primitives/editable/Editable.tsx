@@ -5,7 +5,7 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as editable from '@zag-js/editable';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -17,7 +17,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface EditablePlaceholders {
@@ -142,11 +142,11 @@ export const Editable: FC<EditableProps> = ({
   const api = editable.connect(service, normalizeProps);
 
   return (
-    <div {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}>
+    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
       <label
         {...machinePart(
           api.getLabelProps(),
-          'lnt-field__label',
+          'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
         )}
@@ -155,14 +155,14 @@ export const Editable: FC<EditableProps> = ({
       </label>
       <div
         {...passthrough(rest)}
-        {...part('lnt-editable', styles.row, disabled && styles.disabled)}
+        {...part('ljd-editable', styles.row, disabled && styles.disabled)}
       >
-        <div {...machinePart(api.getAreaProps(), 'lnt-editable__area', styles.area)}>
+        <div {...machinePart(api.getAreaProps(), 'ljd-editable__area', styles.area)}>
           <input
             {...described.getDescribedProps()}
             {...machinePart(
               api.getInputProps(),
-              'lnt-editable__control',
+              'ljd-editable__control',
               reset.bareInput,
               styles.box,
               styles.control,
@@ -172,18 +172,18 @@ export const Editable: FC<EditableProps> = ({
           <span
             {...machinePart(
               api.getPreviewProps(),
-              'lnt-editable__preview',
+              'ljd-editable__preview',
               reset.focusRing,
               styles.box,
               styles.preview,
             )}
           />
         </div>
-        <div {...machinePart(api.getControlProps(), 'lnt-editable__actions', styles.actions)}>
+        <div {...machinePart(api.getControlProps(), 'ljd-editable__actions', styles.actions)}>
           <button
             {...machinePart(
               api.getSubmitTriggerProps(),
-              'lnt-editable__submit',
+              'ljd-editable__submit',
               reset.bareButton,
               reset.focusRing,
               styles.action,
@@ -194,7 +194,7 @@ export const Editable: FC<EditableProps> = ({
           <button
             {...machinePart(
               api.getCancelTriggerProps(),
-              'lnt-editable__cancel',
+              'ljd-editable__cancel',
               reset.bareButton,
               reset.focusRing,
               styles.action,

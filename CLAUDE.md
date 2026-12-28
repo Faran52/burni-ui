@@ -1,8 +1,8 @@
-# LintelJS UI
+# LjD (LintelJS/Design)
 
-A design system in three packages: `@linteljs/tokens` (values and CSS custom properties),
-`@linteljs/ui` (framework-free: compiled StyleX styles, icons, motion, types) and
-`@linteljs/ui-react` (markup and Zag machines over it). `apps/storybook` is the specimen.
+A design system in three packages: `@linteljs/design-tokens` (values and CSS custom properties),
+`@linteljs/design` (framework-free: compiled StyleX styles, icons, motion, types) and
+`@linteljs/design-react` (markup and Zag machines over it). `apps/storybook` is the specimen.
 The plan is `~/Desktop/linteljs-ui-plan.md`; the queue is the Notion page "LintelJS UI",
 one sub-page per category (ids in the `ship-item` skill).
 
@@ -14,7 +14,7 @@ one sub-page per category (ids in the `ship-item` skill).
 - `pnpm lint:fix`, never plain lint while working.
 - `pnpm vitest run --project unit|browser [path]`. The browser project needs
   `pnpm exec playwright install chromium` once.
-- `pnpm --filter @linteljs/<pkg> build`. Storybook reads `@linteljs/ui-react` from `dist`, so
+- `pnpm --filter @linteljs/<pkg> build`. Storybook reads `@linteljs/design-react` from `dist`, so
   build before looking at a component change there.
 - `cd apps/storybook && pnpm dev` serves http://localhost:6006.
 

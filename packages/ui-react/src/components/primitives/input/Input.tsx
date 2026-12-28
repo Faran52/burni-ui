@@ -7,13 +7,13 @@ import {
   part,
   passthrough,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { useField } from '@hooks/useField.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type InputSize = 'sm' | 'md';
@@ -84,7 +84,7 @@ export const Input: FC<InputProps> = ({
   });
 
   return (
-    <div {...part(cx('lnt-field', className), field.root)}>
+    <div {...part(cx('ljd-field', className), field.root)}>
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps()}
@@ -92,7 +92,7 @@ export const Input: FC<InputProps> = ({
         {...passthrough(rest)}
       >
         {mark !== undefined && (
-          <span {...part('lnt-input__mark', styles.mark)} aria-hidden="true">
+          <span {...part('ljd-input__mark', styles.mark)} aria-hidden="true">
             {mark}
           </span>
         )}
@@ -115,14 +115,14 @@ export const Input: FC<InputProps> = ({
               onEnter();
             }
           }}
-          {...part('lnt-input__control', reset.bareInput, field.control, literal && styles.literal)}
+          {...part('ljd-input__control', reset.bareInput, field.control, literal && styles.literal)}
         />
         {onClear !== undefined && value !== '' && (
           <button
             type="button"
             aria-label={clearLabel}
             onClick={onClear}
-            {...part('lnt-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
+            {...part('ljd-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
           >
             <Icon name="close" size={12} />
           </button>

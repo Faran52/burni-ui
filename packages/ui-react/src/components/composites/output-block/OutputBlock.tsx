@@ -3,13 +3,13 @@ import {
   outputBlockStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
 
 import { CodeLine } from '@composites/code-line/CodeLine.tsx';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface OutputBlockProps extends PassthroughProps {
@@ -41,14 +41,14 @@ export const OutputBlock: FC<OutputBlockProps> = ({
   return (
     <div
       {...passthrough(rest)}
-      {...part(cx('lnt-output-block', className))}
+      {...part(cx('ljd-output-block', className))}
     >
-      <Eyebrow size="figure" className="lnt-output-block__label">
+      <Eyebrow size="figure" className="ljd-output-block__label">
         {label}
         {' · '}
         {length}
       </Eyebrow>
-      <div {...part('lnt-output-block__body', styles.body)}>
+      <div {...part('ljd-output-block__body', styles.body)}>
         <CodeLine text={body} maxHeight={maxHeight} />
       </div>
     </div>

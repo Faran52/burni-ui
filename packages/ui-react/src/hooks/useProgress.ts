@@ -4,7 +4,7 @@ import { useId } from 'react';
 
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { PropTypes } from '@zag-js/react';
 
 export interface ProgressOptions extends PassthroughProps {

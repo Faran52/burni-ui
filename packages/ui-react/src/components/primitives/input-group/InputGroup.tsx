@@ -3,9 +3,9 @@ import {
   inputGroupStyles as styles,
   part,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface InputGroupProps extends PassthroughProps {
@@ -41,14 +41,14 @@ export const InputGroup: FC<InputGroupProps> = ({
       role="group"
       aria-label={label}
       {...passthrough(rest)}
-      {...part(cx('lnt-input-group', className), styles.root, styles.columns(columns))}
+      {...part(cx('ljd-input-group', className), styles.root, styles.columns(columns))}
     >
       {before !== undefined && (
-        <span {...part('lnt-input-group__before', styles.addon, ADDON[size])}>{before}</span>
+        <span {...part('ljd-input-group__before', styles.addon, ADDON[size])}>{before}</span>
       )}
       {children}
       {after !== undefined && (
-        <span {...part('lnt-input-group__after', styles.addon, ADDON[size])}>{after}</span>
+        <span {...part('ljd-input-group__after', styles.addon, ADDON[size])}>{after}</span>
       )}
     </div>
   );

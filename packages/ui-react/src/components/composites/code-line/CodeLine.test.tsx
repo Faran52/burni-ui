@@ -28,9 +28,9 @@ describe('CodeLine', () => {
   it('copies exactly what it was given', async () => {
     const user = userEvent.setup();
 
-    render(<CodeLine text={'pnpm add @linteljs/ui\n'} />);
+    render(<CodeLine text={'pnpm add @linteljs/design\n'} />);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
-    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/ui\n');
+    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/design\n');
   });
 });

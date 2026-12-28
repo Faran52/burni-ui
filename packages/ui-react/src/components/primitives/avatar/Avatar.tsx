@@ -2,7 +2,7 @@ import {
   avatarStyles as styles,
   cx,
   passthrough,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as avatar from '@zag-js/avatar';
 import { normalizeProps } from '@zag-js/react';
 import { last } from 'es-toolkit';
@@ -12,7 +12,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { LoadStatus } from '@zag-js/avatar';
 import type { FC, ReactNode } from 'react';
 
@@ -62,20 +62,20 @@ export const Avatar: FC<AvatarProps> = ({
       {...passthrough(rest)}
       {...machinePart(
         api.getRootProps(),
-        cx('lnt-avatar', className),
+        cx('ljd-avatar', className),
         styles.root,
         styles[size],
       )}
     >
       {src !== undefined && (
         <img
-          {...machinePart(api.getImageProps(), 'lnt-avatar__image', styles.image)}
+          {...machinePart(api.getImageProps(), 'ljd-avatar__image', styles.image)}
           src={src}
           alt={name}
         />
       )}
       <span
-        {...machinePart(api.getFallbackProps(), 'lnt-avatar__fallback', styles.fallback)}
+        {...machinePart(api.getFallbackProps(), 'ljd-avatar__fallback', styles.fallback)}
         role="img"
         aria-label={name}
       >

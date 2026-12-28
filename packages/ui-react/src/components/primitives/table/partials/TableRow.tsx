@@ -6,13 +6,13 @@ import {
   reset,
   tableRowMarker as rowMarker,
   tableStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 
 import { useDirection } from '@primitives/material/Material.tsx';
 
 import { Icon } from '@internal';
 
-import type { FlatRow } from '@linteljs/ui';
+import type { FlatRow } from '@linteljs/design';
 import type {
   FC,
   ReactNode,
@@ -69,7 +69,7 @@ const Twisty: FC<TwistyProps> = ({
       data-leaf={dataAttr(leaf)}
       onClick={leaf ? undefined : onToggle}
       {...part(
-        'lnt-table__twisty',
+        'ljd-table__twisty',
         reset.bareButton,
         reset.focusRing,
         styles.twisty,
@@ -110,7 +110,7 @@ export const TableRow = <Row,>({
       data-open={dataAttr(child && entry.open)}
       aria-rowindex={offset + index + 2}
       {...part(
-        'lnt-table__row',
+        'ljd-table__row',
         styles.row,
         styles.rowEnter,
         rowMarker,
@@ -143,7 +143,7 @@ export const TableRow = <Row,>({
           <td
             key={column.key}
             {...part(
-              cx('lnt-table__cell', subject && 'lnt-table__subject'),
+              cx('ljd-table__cell', subject && 'ljd-table__subject'),
               styles.cell,
               subject && styles.cellFirst,
               cell === columns.length - 1 && styles.cellLast,
@@ -163,7 +163,7 @@ export const TableRow = <Row,>({
                 either. The twisty goes inside it rather than beside it, because a 16px control
                 left outside holds the row open at 17px when it collapses. */}
             {child
-              ? <span {...part('lnt-table__box', styles.childBox)}>{content}</span>
+              ? <span {...part('ljd-table__box', styles.childBox)}>{content}</span>
               : <>{content}</>}
           </td>
         );

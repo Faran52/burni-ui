@@ -5,7 +5,7 @@ import {
   passthrough,
   radioGroupStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -15,7 +15,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface RadioOption {
@@ -88,13 +88,13 @@ export const RadioGroup: FC<RadioGroupProps> = ({
   const api = radio.connect(service, normalizeProps);
 
   return (
-    <span {...part('lnt-radio-group-field', styles.field)}>
+    <span {...part('ljd-radio-group-field', styles.field)}>
       <div
         {...described.getDescribedProps()}
         {...passthrough(rest)}
         {...machinePart(
           api.getRootProps(),
-          cx('lnt-radio-group', className),
+          cx('ljd-radio-group', className),
           styles.root,
           orientation === 'horizontal' && styles.horizontal,
         )}
@@ -102,7 +102,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
         <span
           {...machinePart(
             api.getLabelProps(),
-            'lnt-field__label',
+            'ljd-field__label',
             field.label,
             hideLabel && reset.srOnly,
           )}
@@ -117,7 +117,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
               key={option.value}
               {...machinePart(
                 api.getItemProps(option),
-                'lnt-radio-group__option',
+                'ljd-radio-group__option',
                 styles.item,
                 state.disabled && styles.itemDisabled,
               )}
@@ -125,13 +125,13 @@ export const RadioGroup: FC<RadioGroupProps> = ({
               <span
                 {...machinePart(
                   api.getItemControlProps(option),
-                  'lnt-radio-group__dot',
+                  'ljd-radio-group__dot',
                   styles.dot,
                   state.invalid && styles.dotInvalid,
                 )}
               />
               <span
-                {...machinePart(api.getItemTextProps(option), 'lnt-radio-group__name', styles.name)}
+                {...machinePart(api.getItemTextProps(option), 'ljd-radio-group__name', styles.name)}
               >
                 {option.label}
               </span>

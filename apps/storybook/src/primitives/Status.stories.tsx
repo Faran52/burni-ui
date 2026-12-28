@@ -1,4 +1,4 @@
-import { Status } from '@linteljs/ui-react';
+import { Status } from '@linteljs/design-react';
 
 import { Mark } from '../partials/Mark.tsx';
 

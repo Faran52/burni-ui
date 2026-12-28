@@ -1,4 +1,4 @@
-import { ToggleGroup } from '@linteljs/ui-react';
+import { ToggleGroup } from '@linteljs/design-react';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {

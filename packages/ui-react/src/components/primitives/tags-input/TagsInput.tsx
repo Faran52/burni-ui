@@ -5,7 +5,7 @@ import {
   passthrough,
   reset,
   tagsInputStyles as styles,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
 import { useId } from 'react';
@@ -17,7 +17,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface TagsInputProps extends PassthroughProps {
@@ -146,11 +146,11 @@ export const TagsInput: FC<TagsInputProps> = ({
   const api = tagsInput.connect(service, normalizeProps);
 
   return (
-    <div {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}>
+    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
       <label
         {...machinePart(
           api.getLabelProps(),
-          'lnt-field__label',
+          'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
         )}
@@ -176,21 +176,21 @@ export const TagsInput: FC<TagsInputProps> = ({
               {...machinePart(
                 // Zag 1.44 says a tag is disabled with `data-disabled` only.
                 mergeProps(api.getItemProps(item), { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) }),
-                'lnt-tags-input__tag',
+                'ljd-tags-input__tag',
                 styles.tag,
               )}
             >
               <span
                 {...machinePart(
                   api.getItemPreviewProps(item),
-                  'lnt-tags-input__tag-body',
+                  'ljd-tags-input__tag-body',
                   styles.tagBody,
                 )}
               >
                 <span
                   {...machinePart(
                     api.getItemTextProps(item),
-                    'lnt-tags-input__tag-text',
+                    'ljd-tags-input__tag-text',
                     styles.tagText,
                   )}
                 >
@@ -199,7 +199,7 @@ export const TagsInput: FC<TagsInputProps> = ({
                 <button
                   {...machinePart(
                     api.getItemDeleteTriggerProps(item),
-                    'lnt-tags-input__tag-remove',
+                    'ljd-tags-input__tag-remove',
                     reset.bareButton,
                     reset.focusRing,
                     styles.remove,
@@ -211,7 +211,7 @@ export const TagsInput: FC<TagsInputProps> = ({
               <input
                 {...machinePart(
                   api.getItemInputProps(item),
-                  'lnt-tags-input__tag-control',
+                  'ljd-tags-input__tag-control',
                   reset.bareInput,
                   styles.tagInput,
                 )}
@@ -223,7 +223,7 @@ export const TagsInput: FC<TagsInputProps> = ({
           {...described.getDescribedProps()}
           {...machinePart(
             api.getInputProps(),
-            'lnt-tags-input__control',
+            'ljd-tags-input__control',
             reset.bareInput,
             field.control,
             styles.control,
@@ -232,7 +232,7 @@ export const TagsInput: FC<TagsInputProps> = ({
         <button
           {...machinePart(
             api.getClearTriggerProps(),
-            'lnt-tags-input__clear',
+            'ljd-tags-input__clear',
             reset.bareButton,
             reset.focusRing,
             styles.clear,
@@ -241,7 +241,7 @@ export const TagsInput: FC<TagsInputProps> = ({
           <Icon name="close" size={12} />
         </button>
       </div>
-      <input {...machinePart(api.getHiddenInputProps(), 'lnt-tags-input__input')} />
+      <input {...machinePart(api.getHiddenInputProps(), 'ljd-tags-input__input')} />
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </div>

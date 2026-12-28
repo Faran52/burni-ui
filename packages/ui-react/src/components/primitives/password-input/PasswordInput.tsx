@@ -4,7 +4,7 @@ import {
   passthrough,
   passwordInputStyles as styles,
   reset,
-} from '@linteljs/ui';
+} from '@linteljs/design';
 import * as passwordInput from '@zag-js/password-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import { useId } from 'react';
@@ -16,7 +16,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 
 import { Icon } from '@internal';
 
-import type { PassthroughProps } from '@linteljs/ui';
+import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface PasswordInputProps extends PassthroughProps {
@@ -109,11 +109,11 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   const api = passwordInput.connect(service, normalizeProps);
 
   return (
-    <div {...machinePart(api.getRootProps(), cx('lnt-field', className), field.root)}>
+    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
       <label
         {...machinePart(
           api.getLabelProps(),
-          'lnt-field__label',
+          'ljd-field__label',
           field.label,
           hideLabel && reset.srOnly,
         )}
@@ -128,7 +128,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
           {...described.getDescribedProps()}
           {...machinePart(
             api.getInputProps(),
-            'lnt-password-input__control',
+            'ljd-password-input__control',
             reset.bareInput,
             field.control,
             styles.control,
@@ -144,7 +144,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
         <button
           {...machinePart(
             api.getVisibilityTriggerProps(),
-            'lnt-password-input__reveal',
+            'ljd-password-input__reveal',
             reset.bareButton,
             reset.focusRing,
             styles.reveal,

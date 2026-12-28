@@ -1,7 +1,7 @@
 {
-  "name": "@linteljs/ui-react",
+  "name": "@linteljs/design-react",
   "version": "0.0.0",
-  "description": "The React binding for LintelJS UI: markup and Zag machines over @linteljs/ui.",
+  "description": "The React binding for LjD: markup and Zag machines over @linteljs/design.",
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
@@ -24,8 +24,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@linteljs/tokens": "workspace:*",
-    "@linteljs/ui": "workspace:*",
+    "@linteljs/design-tokens": "workspace:*",
+    "@linteljs/design": "workspace:*",
     "@stylexjs/stylex": "^0.19.1",
     "@tanstack/react-virtual": "^3.14.13",
     "@zag-js/accordion": "^1.44.0",
