@@ -4,15 +4,13 @@ import {
   emptyStateStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
+  type StyleArg,
+  type Tone,
 } from '@linteljs/design';
 
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import type {
-  PassthroughProps,
-  StyleArg,
-  Tone,
-} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // Neutral takes no colour. There is no success tone, and info would be the accent carrying meaning.
@@ -50,11 +48,13 @@ export const EmptyState: FC<EmptyStateProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
 
+  const rootProps = part(cx('ljd-empty-state', className), styles.root);
+
   return (
     <div
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('ljd-empty-state', className), styles.root)}
+      {...rootProps}
     >
       {icon !== undefined && (
         <span

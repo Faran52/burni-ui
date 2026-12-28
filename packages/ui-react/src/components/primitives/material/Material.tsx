@@ -3,11 +3,14 @@ import {
   materialStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
-import { createContext, use } from 'react';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import {
+  createContext,
+  type FC,
+  type ReactNode,
+  use,
+} from 'react';
 
 export type MaterialTier = 'chrome' | 'flat';
 
@@ -43,6 +46,8 @@ export const Material: FC<MaterialProps> = ({
 }) => {
   const inherited = useDirection();
 
+  const rootProps = part(cx('ljd-material-root', className), styles.root);
+
   return (
     <MaterialContext value={tier}>
       <DirectionContext value={dir ?? inherited}>
@@ -50,7 +55,7 @@ export const Material: FC<MaterialProps> = ({
           data-material={tier}
           dir={dir}
           {...passthrough(rest)}
-          {...part(cx('ljd-material-root', className), styles.root)}
+          {...rootProps}
         >
           {children}
         </div>

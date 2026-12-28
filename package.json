@@ -19,8 +19,8 @@
   },
   "devDependencies": {
     "@eslint-react/eslint-plugin": "^5.30.10",
-    "@linteljs/eslint-config": "^1.5.3",
-    "@linteljs/eslint-plugin": "^1.5.3",
+    "@linteljs/eslint-config": "^2.1.0",
+    "@linteljs/eslint-plugin": "^2.1.0",
     "@stylexjs/eslint-plugin": "^0.19.2",
     "@stylexjs/rollup-plugin": "^0.19.2",
     "@testing-library/react": "^16.3.3",
@@ -31,7 +31,6 @@
     "@vitest/coverage-v8": "catalog:",
     "@vitest/eslint-plugin": "^1.6.29",
     "eslint": "catalog:",
-    "eslint-plugin-jsx-a11y": "^6.10.2",
     "eslint-plugin-jsx-a11y-x": "^0.2.1",
     "eslint-plugin-react-hooks": "^7.1.1",
     "happy-dom": "^21.0.4",

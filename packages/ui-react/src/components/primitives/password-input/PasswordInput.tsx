@@ -1,23 +1,18 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   cx,
   field,
   passthrough,
+  type PassthroughProps,
   passwordInputStyles as styles,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as passwordInput from '@zag-js/password-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface PasswordInputProps extends PassthroughProps {
   // Controlled. The machine owns whether the characters show, not what they are.
@@ -108,31 +103,43 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   });
   const api = passwordInput.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+  const controlMergedProps = mergeProps(api.getControlProps(), described.getShellProps());
+  const inputProps = machinePart(
+    api.getInputProps(),
+    'ljd-password-input__control',
+    reset.bareInput,
+    field.control,
+    styles.control,
+  );
+  const visibilityTriggerProps = machinePart(
+    api.getVisibilityTriggerProps(),
+    'ljd-password-input__reveal',
+    reset.bareButton,
+    reset.focusRing,
+    styles.reveal,
+  );
+
   return (
-    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-field__label',
-          field.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </label>
       <div
         {...passthrough(rest)}
-        {...mergeProps(api.getControlProps(), described.getShellProps())}
+        {...controlMergedProps}
       >
         <input
           {...described.getDescribedProps()}
-          {...machinePart(
-            api.getInputProps(),
-            'ljd-password-input__control',
-            reset.bareInput,
-            field.control,
-            styles.control,
-          )}
+          {...inputProps}
           value={value}
           placeholder={placeholder}
           form={form}
@@ -142,13 +149,8 @@ export const PasswordInput: FC<PasswordInputProps> = ({
           }}
         />
         <button
-          {...machinePart(
-            api.getVisibilityTriggerProps(),
-            'ljd-password-input__reveal',
-            reset.bareButton,
-            reset.focusRing,
-            styles.reveal,
-          )}
+          type="button"
+          {...visibilityTriggerProps}
         >
           <Icon name={api.visible ? 'eyeOff' : 'eye'} size={14} />
         </button>

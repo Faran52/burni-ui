@@ -1,20 +1,20 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   accordionStyles as styles,
   cx,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as accordion from '@zag-js/accordion';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
 import { AccordionRow } from './partials/AccordionRow.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
 
 export interface AccordionItem {
   readonly value: string;
@@ -76,26 +76,29 @@ export const Accordion: FC<AccordionProps> = ({
 
   const api = accordion.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-accordion', className),
+    styles.root,
+    orientation === 'horizontal' && styles.rootHorizontal,
+  );
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(
-        api.getRootProps(),
-        cx('ljd-accordion', className),
-        styles.root,
-        orientation === 'horizontal' && styles.rootHorizontal,
-      )}
+      {...rootProps}
     >
-      {items.map((item) => {
-        return (
-          <AccordionRow
-            key={item.value}
-            api={api}
-            item={item}
-            mark={mark}
-          />
-        );
-      })}
+      {items
+        .map((item) => {
+          return (
+            <AccordionRow
+              key={item.value}
+              api={api}
+              item={item}
+              mark={mark}
+            />
+          );
+        })}
     </div>
   );
 };

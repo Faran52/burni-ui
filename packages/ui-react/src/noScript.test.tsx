@@ -1,3 +1,8 @@
+import { Checkbox } from '@primitives/checkbox/Checkbox.tsx';
+import { Disclosure } from '@primitives/disclosure/Disclosure.tsx';
+import { Switch } from '@primitives/switch/Switch.tsx';
+import { TabsPanel } from '@primitives/tabs/partials/TabsPanel.tsx';
+import { Tabs } from '@primitives/tabs/Tabs.tsx';
 import { renderToString } from 'react-dom/server';
 import {
   describe,
@@ -5,12 +10,6 @@ import {
   it,
   vi,
 } from 'vitest';
-
-import { Checkbox } from '@primitives/checkbox/Checkbox.tsx';
-import { Disclosure } from '@primitives/disclosure/Disclosure.tsx';
-import { Switch } from '@primitives/switch/Switch.tsx';
-import { TabsPanel } from '@primitives/tabs/partials/TabsPanel.tsx';
-import { Tabs } from '@primitives/tabs/Tabs.tsx';
 
 // The server pass has no effects, so anything a component only decides in one renders wrong here.
 describe('with no JavaScript mounted', () => {
@@ -66,21 +65,22 @@ describe('with no JavaScript mounted', () => {
   });
 
   it('serves the selected tab panel, and only that one', () => {
+    const items = [
+      {
+        value: 'runs',
+        label: 'Runs',
+      },
+      {
+        value: 'logs',
+        label: 'Logs',
+      },
+    ];
     const html = renderToString(
       <Tabs
         value="runs"
         onChange={vi.fn()}
         label="Session"
-        items={[
-          {
-            value: 'runs',
-            label: 'Runs',
-          },
-          {
-            value: 'logs',
-            label: 'Logs',
-          },
-        ]}
+        items={items}
       >
         <TabsPanel value="runs">
           <p>run body</p>

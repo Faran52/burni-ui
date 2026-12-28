@@ -17,7 +17,11 @@ export const GroupLabel: FC<GroupLabelProps> = ({ label }) => {
 // The part of a label that matched what was typed, marked. `query` arrives already lowered,
 // because it is one value shared by every row in the list.
 export const highlight = (label: string, query: string): ReactNode => {
-  const at = query === '' ? -1 : label.toLowerCase().indexOf(query);
+  const at = query === ''
+    ? -1
+    : label
+        .toLowerCase()
+        .indexOf(query);
 
   if (at === -1) {
     return <>{label}</>;

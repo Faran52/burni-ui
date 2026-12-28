@@ -21,9 +21,10 @@ const lines = [
 
 const log = (
   <Stack gap="sm">
-    {lines.map((line) => {
-      return <span key={line}>{line}</span>;
-    })}
+    {lines
+      .map((line) => {
+        return <span key={line}>{line}</span>;
+      })}
   </Stack>
 );
 
@@ -71,15 +72,18 @@ export const BothAxes: Story = {
     maxHeight: '9rem',
     children: (
       <Stack gap="sm">
-        {lines.map((line) => {
-          return (
-            <span key={line} style={{ whiteSpace: 'nowrap' }}>
-              {line}
-              {' '}
-              {line}
-            </span>
-          );
-        })}
+        {lines
+          .map((line) => {
+            const style = { whiteSpace: 'nowrap' };
+
+            return (
+              <span key={line} style={style}>
+                {line}
+                {' '}
+                {line}
+              </span>
+            );
+          })}
       </Stack>
     ),
   },

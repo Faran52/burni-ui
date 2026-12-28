@@ -1,16 +1,15 @@
 import {
   Button,
   Slider,
+  type SliderProps,
   Stack,
 } from '@linteljs/design-react';
-import { useState } from 'react';
+import { type FC, useState } from 'react';
 import { fn } from 'storybook/test';
 
 import { INVALID_CONTROL } from '../constants.ts';
 
-import type { SliderProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
 
@@ -84,7 +83,9 @@ export const Playground: Story = {};
 export const WithFigure: Story = {
   args: {
     formatValue: (value) => {
-      return `${String(Math.round(value))} days`;
+      const rounded = String(Math.round(value));
+
+      return `${rounded} days`;
     },
   },
 };
@@ -120,7 +121,9 @@ export const InAForm: Story = {
   args: {
     name: 'retention',
     formatValue: (value) => {
-      return `${String(Math.round(value))} days`;
+      const rounded = String(Math.round(value));
+
+      return `${rounded} days`;
     },
   },
   render: (args) => {

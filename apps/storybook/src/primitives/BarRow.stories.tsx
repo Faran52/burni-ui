@@ -68,17 +68,20 @@ export const Playground: Story = {};
 
 export const WithoutTrailing: Story = {
   args: {
-    rows: BARS.map(({
-      key,
-      label,
-      value,
-    }) => {
-      return {
+    rows: BARS
+      .map(({
         key,
         label,
         value,
-      };
-    }),
+      }) => {
+        const row = {
+          key,
+          label,
+          value,
+        };
+
+        return row;
+      }),
   },
 };
 
@@ -88,12 +91,15 @@ export const FixedCeiling: Story = {
 
 export const WithQualifier: Story = {
   args: {
-    rows: BARS.map((row, index) => {
-      return {
-        ...row,
-        qualifier: index === 0 ? <Status tone="warn">partial</Status> : undefined,
-      };
-    }),
+    rows: BARS
+      .map((row, index) => {
+        const nextRow = {
+          ...row,
+          qualifier: index === 0 ? <Status tone="warn">partial</Status> : undefined,
+        };
+
+        return nextRow;
+      }),
   },
 };
 

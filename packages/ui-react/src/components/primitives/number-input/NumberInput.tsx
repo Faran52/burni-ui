@@ -1,24 +1,19 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   cx,
   field,
   numberInputStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as numberInput from '@zag-js/number-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface NumberValue {
   // What the input holds, which is a partial number while it is being typed.
@@ -149,53 +144,62 @@ export const NumberInput: FC<NumberInputProps> = ({
   });
   const api = numberInput.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+  const controlMergedProps = mergeProps(api.getControlProps(), described.getShellProps(styles.shell));
+  const inputProps = machinePart(
+    api.getInputProps(),
+    'ljd-number-input__control',
+    reset.bareInput,
+    field.control,
+    styles.control,
+  );
+  const incrementTriggerProps = machinePart(
+    api.getIncrementTriggerProps(),
+    'ljd-number-input__step',
+    reset.bareButton,
+    reset.focusRing,
+    styles.step,
+  );
+  const decrementTriggerProps = machinePart(
+    api.getDecrementTriggerProps(),
+    'ljd-number-input__step',
+    reset.bareButton,
+    reset.focusRing,
+    styles.step,
+  );
+
   return (
-    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-field__label',
-          field.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </label>
       <div
         {...passthrough(rest)}
-        {...mergeProps(api.getControlProps(), described.getShellProps(styles.shell))}
+        {...controlMergedProps}
       >
         <input
           placeholder={placeholder}
           {...described.getDescribedProps()}
-          {...machinePart(
-            api.getInputProps(),
-            'ljd-number-input__control',
-            reset.bareInput,
-            field.control,
-            styles.control,
-          )}
+          {...inputProps}
         />
         <span {...part('ljd-number-input__steppers', styles.steppers)}>
           <button
-            {...machinePart(
-              api.getIncrementTriggerProps(),
-              'ljd-number-input__step',
-              reset.bareButton,
-              reset.focusRing,
-              styles.step,
-            )}
+            type="button"
+            {...incrementTriggerProps}
           >
             <Icon name="plus" size={10} />
           </button>
           <button
-            {...machinePart(
-              api.getDecrementTriggerProps(),
-              'ljd-number-input__step',
-              reset.bareButton,
-              reset.focusRing,
-              styles.step,
-            )}
+            type="button"
+            {...decrementTriggerProps}
           >
             <Icon name="minus" size={10} />
           </button>

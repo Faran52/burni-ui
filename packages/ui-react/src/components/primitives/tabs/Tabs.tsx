@@ -1,26 +1,26 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   tabsStyles as styles,
   track,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as tabs from '@zag-js/tabs';
 import {
   createContext,
+  type FC,
+  type ReactNode,
   use,
   useId,
+  useMemo,
 } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import { useMaterialTier } from '../material/Material.tsx';
 
 export type TabsApi = tabs.Api;
 
@@ -79,53 +79,68 @@ export const Tabs: FC<TabsProps> = ({
       onChange(details.value);
     },
   });
-  const api = tabs.connect(service, normalizeProps);
+  const api = useMemo(() => {
+    return tabs.connect(service, normalizeProps);
+  }, [service]);
   const vertical = orientation === 'vertical';
+
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-tabs', className),
+    styles.root,
+    vertical && styles.rootVertical,
+  );
+  const listProps = machinePart(api.getListProps(), 'ljd-tabs__list', track.root, vertical && track.rootVertical);
+  const indicatorProps = machinePart(
+    api.getIndicatorProps(),
+    'ljd-tabs__indicator',
+    track.marker,
+    vertical && track.markerVertical,
+    flat && track.markerFlat,
+  );
 
   return (
     <TabsContext value={api}>
       <div
         {...passthrough(rest)}
-        {...machinePart(api.getRootProps(), cx('ljd-tabs', className), styles.root, vertical && styles.rootVertical)}
+        {...rootProps}
       >
-        <div {...machinePart(api.getListProps(), 'ljd-tabs__list', track.root, vertical && track.rootVertical)}>
+        <div {...listProps}>
           {/*
             * One marker for the strip, so it slides between triggers rather than fading out here
             * and in again there. The machine measures the selected trigger, which is what Motion's
             * React-only `layoutId` used to do.
             */}
           <span
-            {...machinePart(
-              api.getIndicatorProps(),
-              'ljd-tabs__indicator',
-              track.marker,
-              vertical && track.markerVertical,
-              flat && track.markerFlat,
-            )}
+            {...indicatorProps}
           />
 
-          {items.map((item) => {
-            return (
-              <button
-                key={item.value}
-                {...machinePart(
-                  api.getTriggerProps({
-                    value: item.value,
-                    disabled: item.disabled,
-                  }),
-                  'ljd-tabs__trigger',
-                  reset.bareButton,
-                  reset.focusRing,
-                  track.item,
-                  item.value === value && track.itemSelected,
-                  item.disabled === true && track.itemDisabled,
-                )}
-              >
-                {item.icon}
-                <span {...part('ljd-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
-              </button>
-            );
-          })}
+          {items
+            .map((item) => {
+              const triggerProps = machinePart(
+                api.getTriggerProps({
+                  value: item.value,
+                  disabled: item.disabled,
+                }),
+                'ljd-tabs__trigger',
+                reset.bareButton,
+                reset.focusRing,
+                track.item,
+                item.value === value && track.itemSelected,
+                item.disabled === true && track.itemDisabled,
+              );
+
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  {...triggerProps}
+                >
+                  {item.icon}
+                  <span {...part('ljd-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
+                </button>
+              );
+            })}
         </div>
         {children}
       </div>

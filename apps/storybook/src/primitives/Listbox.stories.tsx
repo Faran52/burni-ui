@@ -65,7 +65,11 @@ const meta = {
     hideLabel: { control: 'boolean' },
     selectionMode: {
       control: 'inline-radio',
-      options: ['single', 'multiple', 'extended'],
+      options: [
+        'single',
+        'multiple',
+        'extended',
+      ],
       description: 'Extended is the file-manager contract: shift for a run, meta for a scattered set.',
     },
     disabled: { control: 'boolean' },

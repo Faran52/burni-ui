@@ -33,7 +33,11 @@ const meta = {
     },
     gap: {
       control: 'inline-radio',
-      options: ['none', 'xs', 'sm'],
+      options: [
+        'none',
+        'xs',
+        'sm',
+      ],
       description: 'At `none` the run joins: only the two ends of it keep a corner.',
     },
     children: { table: { disable: true } },

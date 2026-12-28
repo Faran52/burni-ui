@@ -41,16 +41,19 @@ const shownToast = (): Element => {
 
 describe('Toast placement', () => {
   it('puts the end of the line on the left when the Material reads right to left', async () => {
-    const root = createRoot(document.body.appendChild(document.createElement('div')));
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
 
     root.render(
       <Material dir="rtl">
         <ToastProvider position="bottom-end"><Pusher /></ToastProvider>
       </Material>,
     );
+
     await userEvent.click(page.getByRole('button', { name: 'Archive' }));
 
-    const rect = (await vi.waitFor(shownToast)).getBoundingClientRect();
+    const toastElement = await vi.waitFor(shownToast);
+    const rect = (toastElement).getBoundingClientRect();
 
     expect(rect.left).toBeLessThan(window.innerWidth - rect.right);
 

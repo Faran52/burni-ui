@@ -1,25 +1,24 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
   paginationStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
+import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as pagination from '@zag-js/pagination';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { Button } from '@primitives/button/Button.tsx';
-
-import { Select } from '@composites/select/Select.tsx';
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { ButtonProps } from '@primitives/button/Button.tsx';
-import type { FC, ReactNode } from 'react';
+import { Select } from '../select/Select.tsx';
 
 export interface PaginationProps extends PassthroughProps {
   // One-based. Controlled, always.
@@ -47,13 +46,20 @@ export interface PaginationProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-const DEFAULT_SIZES = [10, 25, 50, 100] as const;
+const PAGE_SIZES = {
+  short: 10,
+  medium: 25,
+  long: 50,
+  longest: 100,
+} as const;
+
+const DEFAULT_SIZES = Object.values(PAGE_SIZES);
 
 export const Pagination: FC<PaginationProps> = ({
   page,
   onPageChange,
   count,
-  pageSize = 25,
+  pageSize = PAGE_SIZES.medium,
   onPageSizeChange,
   pageSizeOptions = DEFAULT_SIZES,
   siblingCount = 1,
@@ -103,9 +109,13 @@ export const Pagination: FC<PaginationProps> = ({
     );
   };
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-pagination', className), styles.root);
+  const previousStep = step(api.getPrevTriggerProps(), true, previousLabel);
+  const nextStep = step(api.getNextTriggerProps(), false, nextLabel);
+
   return (
     <nav
-      {...machinePart(api.getRootProps(), cx('ljd-pagination', className), styles.root)}
+      {...rootProps}
       aria-label={label}
       {...passthrough(rest)}
     >
@@ -123,12 +133,15 @@ export const Pagination: FC<PaginationProps> = ({
               label={sizeLabel}
               size="sm"
               value={String(pageSize)}
-              options={pageSizeOptions.map((size) => {
-                return {
-                  value: String(size),
-                  label: String(size),
-                };
-              })}
+              options={pageSizeOptions
+                .map((size) => {
+                  const sizeOption = {
+                    value: String(size),
+                    label: String(size),
+                  };
+
+                  return sizeOption;
+                })}
               onValueChange={(next) => {
                 api.setPageSize(Number(next));
               }}
@@ -138,7 +151,7 @@ export const Pagination: FC<PaginationProps> = ({
       </div>
 
       <div {...part('ljd-pagination__pages', styles.pages)}>
-        {step(api.getPrevTriggerProps(), true, previousLabel)}
+        {previousStep}
         {compact
           ? (
               <span {...part('ljd-pagination__count', styles.count)}>
@@ -147,41 +160,46 @@ export const Pagination: FC<PaginationProps> = ({
                 {String(api.totalPages)}
               </span>
             )
-          : api.pages.map((slot, index) => {
-              // Keyed by where the slot is, not by what is in it, so the count is constant and a
-              // button survives a page change to transition.
-              const key = `slot-${String(index)}`;
+          : api.pages
+              .map((slot, index) => {
+                // Keyed by where the slot is, not by what is in it, so the count is constant and a
+                // button survives a page change to transition.
+                const key = `slot-${String(index)}`;
 
-              if (slot.type === 'ellipsis') {
+                if (slot.type === 'ellipsis') {
+                  const ellipsisProps = machinePart(api.getEllipsisProps({ index }), 'ljd-pagination__gap', styles.gap);
+
+                  return (
+                    <span
+                      key={key}
+                      {...ellipsisProps}
+                      aria-hidden="true"
+                    >
+                      &#8230;
+                    </span>
+                  );
+                }
+
+                const current = slot.value === api.page;
+
+                const style = [styles.page, styles.pageCurrent];
+
                 return (
-                  <span
+                  <Button
                     key={key}
-                    {...machinePart(api.getEllipsisProps({ index }), 'ljd-pagination__gap', styles.gap)}
-                    aria-hidden="true"
+                    control={api.getItemProps({
+                      type: 'page',
+                      value: slot.value,
+                    })}
+                    variant={current ? 'subtle' : 'ghost'}
+                    size="sm"
+                    style={current ? style : styles.page}
                   >
-                    &#8230;
-                  </span>
+                    {String(slot.value)}
+                  </Button>
                 );
-              }
-
-              const current = slot.value === api.page;
-
-              return (
-                <Button
-                  key={key}
-                  control={api.getItemProps({
-                    type: 'page',
-                    value: slot.value,
-                  })}
-                  variant={current ? 'subtle' : 'ghost'}
-                  size="sm"
-                  style={current ? [styles.page, styles.pageCurrent] : styles.page}
-                >
-                  {String(slot.value)}
-                </Button>
-              );
-            })}
-        {step(api.getNextTriggerProps(), false, nextLabel)}
+              })}
+        {nextStep}
       </div>
     </nav>
   );

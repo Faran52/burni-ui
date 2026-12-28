@@ -1,3 +1,4 @@
+import { Collapsible, Icon } from '@internal';
 import {
   collapsibleContent,
   contentSurface,
@@ -6,20 +7,15 @@ import {
   disclosureCardStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
+  type StyleArg,
+  type Tone,
 } from '@linteljs/design';
-
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import { Collapsible, Icon } from '@internal';
-
-import type {
-  PassthroughProps,
-  StyleArg,
-  Tone,
-} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type CardTone = Extract<Tone, 'neutral' | 'warn' | 'error'>;
@@ -100,31 +96,42 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       }}
     >
       {(api) => {
+        const rootProps = machinePart(
+          api.getRootProps(),
+          cx('ljd-dcard', className),
+          contentSurface.base,
+          flat && contentSurface.flat,
+          CARD_TONE[tone],
+          styles.card,
+          horizontal && styles.cardHorizontal,
+        );
+        const triggerProps = machinePart(
+          api.getTriggerProps(),
+          'ljd-dcard__trigger',
+          reset.bareButton,
+          reset.focusRing,
+          styles.trigger,
+          horizontal && styles.triggerHorizontal,
+        );
+        const markProps = part('ljd-dcard__mark', styles.mark, markRotation(horizontal, api.open));
+        const contentProps = machinePart(
+          api.getContentProps(),
+          'ljd-dcard__panel',
+          collapsibleContent.block,
+          horizontal && collapsibleContent.inline,
+        );
+
         return (
           <div
-            {...machinePart(
-              api.getRootProps(),
-              cx('ljd-dcard', className),
-              contentSurface.base,
-              flat && contentSurface.flat,
-              CARD_TONE[tone],
-              styles.card,
-              horizontal && styles.cardHorizontal,
-            )}
+            {...rootProps}
             data-tone={tone === 'neutral' ? undefined : tone}
             data-orientation={horizontal ? 'horizontal' : undefined}
             data-open={dataAttr(api.open)}
             {...passthrough(rest)}
           >
             <button
-              {...machinePart(
-                api.getTriggerProps(),
-                'ljd-dcard__trigger',
-                reset.bareButton,
-                reset.focusRing,
-                styles.trigger,
-                horizontal && styles.triggerHorizontal,
-              )}
+              type="button"
+              {...triggerProps}
             >
               {icon !== undefined && (
                 <span {...part('ljd-dcard__icon', styles.icon, ICON_TONE[tone])}>
@@ -147,19 +154,14 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
                 </span>
               )}
               <span
-                {...part('ljd-dcard__mark', styles.mark, markRotation(horizontal, api.open))}
+                {...markProps}
                 aria-hidden="true"
               >
                 <Icon name="chevronDown" size={11} />
               </span>
             </button>
             <div
-              {...machinePart(
-                api.getContentProps(),
-                'ljd-dcard__panel',
-                collapsibleContent.block,
-                horizontal && collapsibleContent.inline,
-              )}
+              {...contentProps}
             >
               <div {...part('ljd-dcard__fold', collapsibleContent.item)}>
                 <div {...part('ljd-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>

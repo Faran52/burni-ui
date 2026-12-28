@@ -15,7 +15,9 @@ describe('InputGroup', () => {
       </InputGroup>,
     );
 
-    expect(screen.getByRole('group', { name: 'Endpoint' })).not.toBeNull();
+    const endpointGroup = screen.getByRole('group', { name: 'Endpoint' });
+
+    expect(endpointGroup).not.toBeNull();
   });
 
   it('gives the field the free column and the addons only what they need', () => {
@@ -29,6 +31,8 @@ describe('InputGroup', () => {
       </InputGroup>,
     );
 
-    expect(screen.getByRole('group').getAttribute('style')).toContain('auto 1fr auto');
+    const groupStyle = screen.getByRole('group').getAttribute('style');
+
+    expect(groupStyle).toContain('auto 1fr auto');
   });
 });

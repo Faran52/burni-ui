@@ -1,3 +1,4 @@
+import { Collapsible, Icon } from '@internal';
 import {
   collapsibleContent,
   cx,
@@ -5,14 +6,11 @@ import {
   disclosureStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
-
 import { machinePart } from '@utils/propsUtils.ts';
 
-import { Collapsible, Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface DisclosureProps extends PassthroughProps {
@@ -51,20 +49,33 @@ export const Disclosure: FC<DisclosureProps> = ({
       }}
     >
       {(api) => {
+        const rootProps = machinePart(api.getRootProps(), cx('ljd-disclosure', className), styles.root);
+        const triggerProps = machinePart(
+          api.getTriggerProps(),
+          'ljd-disclosure__trigger',
+          reset.bareButton,
+          reset.focusRing,
+          styles.trigger,
+        );
+        const indicatorProps = machinePart(
+          api.getIndicatorProps(),
+          'ljd-disclosure__mark',
+          styles.mark,
+          meta === undefined && styles.markPushed,
+          api.open && styles.markOpen,
+          markStatic && styles.markStaticOverride,
+        );
+        const contentProps = machinePart(api.getContentProps(), 'ljd-disclosure__panel', collapsibleContent.block);
+
         return (
           <div
-            {...machinePart(api.getRootProps(), cx('ljd-disclosure', className), styles.root)}
+            {...rootProps}
             data-open={dataAttr(api.open)}
             {...passthrough(rest)}
           >
             <button
-              {...machinePart(
-                api.getTriggerProps(),
-                'ljd-disclosure__trigger',
-                reset.bareButton,
-                reset.focusRing,
-                styles.trigger,
-              )}
+              type="button"
+              {...triggerProps}
             >
               {summary}
               {meta !== undefined && (
@@ -73,14 +84,7 @@ export const Disclosure: FC<DisclosureProps> = ({
                 </span>
               )}
               <span
-                {...machinePart(
-                  api.getIndicatorProps(),
-                  'ljd-disclosure__mark',
-                  styles.mark,
-                  meta === undefined && styles.markPushed,
-                  api.open && styles.markOpen,
-                  markStatic && styles.markStaticOverride,
-                )}
+                {...indicatorProps}
                 data-static={dataAttr(markStatic)}
                 aria-hidden="true"
               >
@@ -88,7 +92,7 @@ export const Disclosure: FC<DisclosureProps> = ({
               </span>
             </button>
             <div
-              {...machinePart(api.getContentProps(), 'ljd-disclosure__panel', collapsibleContent.block)}
+              {...contentProps}
             >
               <div {...part('ljd-disclosure__fold', collapsibleContent.item)}>
                 <div {...part('ljd-disclosure__body', styles.body)}>

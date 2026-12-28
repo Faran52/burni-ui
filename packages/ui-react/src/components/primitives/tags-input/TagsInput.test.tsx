@@ -11,42 +11,56 @@ import { TagsInput } from './TagsInput.tsx';
 
 describe('TagsInput', () => {
   it('draws the tags it was handed, and an entry field named by the label', () => {
+    const value = ['react', 'zag'];
+
     render(
       <TagsInput
-        value={['react', 'zag']}
+        value={value}
         onValueChange={vi.fn()}
         label="Topics"
       />,
     );
 
-    expect(screen.getByLabelText('Topics')).not.toBeNull();
-    expect(screen.getByText('zag')).not.toBeNull();
+    const topicsField = screen.getByLabelText('Topics');
+
+    expect(topicsField).not.toBeNull();
+
+    const zagText = screen.getByText('zag');
+
+    expect(zagText).not.toBeNull();
   });
 
   it('says its tags are disabled along with it', () => {
+    const value = ['react'];
+
     render(
       <TagsInput
-        value={['react']}
+        value={value}
         onValueChange={vi.fn()}
         label="Topics"
         disabled
       />,
     );
 
-    expect(screen.getByText('react').closest('[data-part="item"]')?.getAttribute('aria-disabled')).toBe('true');
+    expect(screen.getByText('react')
+      .closest('[data-part="item"]')
+      ?.getAttribute('aria-disabled')).toBe('true');
   });
 
   it('adds a tag on the delimiter, and hands back the whole list', async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['react'];
+
     render(
       <TagsInput
-        value={['react']}
+        value={value}
         onValueChange={onValueChange}
         label="Topics"
       />,
     );
+
     await user.type(screen.getByLabelText('Topics'), 'zag{Enter}');
 
     expect(onValueChange).toHaveBeenCalledWith(['react', 'zag']);
@@ -57,9 +71,11 @@ describe('TagsInput', () => {
     const onValueChange = vi.fn();
     const onValueInvalid = vi.fn();
 
+    const value = ['react'];
+
     render(
       <TagsInput
-        value={['react']}
+        value={value}
         onValueChange={onValueChange}
         onValueInvalid={onValueInvalid}
         label="Topics"
@@ -68,6 +84,7 @@ describe('TagsInput', () => {
         }}
       />,
     );
+
     await user.type(screen.getByLabelText('Topics'), 'zag{Enter}');
 
     expect(onValueInvalid).toHaveBeenCalledOnce();
@@ -78,13 +95,16 @@ describe('TagsInput', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['react', 'zag'];
+
     render(
       <TagsInput
-        value={['react', 'zag']}
+        value={value}
         onValueChange={onValueChange}
         label="Topics"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Delete tag react' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['zag']);
@@ -94,14 +114,17 @@ describe('TagsInput', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['react', 'zag'];
+
     render(
       <TagsInput
-        value={['react', 'zag']}
+        value={value}
         onValueChange={onValueChange}
         label="Topics"
         clearLabel="Clear the topics"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Clear the topics' }));
 
     expect(onValueChange).toHaveBeenCalledWith([]);
@@ -111,22 +134,26 @@ describe('TagsInput', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['react'];
+
     render(
       <TagsInput
-        value={['react']}
+        value={value}
         onValueChange={onValueChange}
         label="Topics"
       />,
     );
+
     await user.type(screen.getByLabelText('Topics'), 'react{Enter}');
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('posts the tags as one string under the name it was given', () => {
+    const value = ['react', 'zag'];
     const { container } = render(
       <TagsInput
-        value={['react', 'zag']}
+        value={value}
         onValueChange={vi.fn()}
         label="Topics"
         name="topics"
@@ -151,8 +178,13 @@ describe('TagsInput', () => {
     const control = screen.getByLabelText('Topics');
     const alert = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(alert.id);
   });
 
   it('adds a tag as its sanitizer rewrites it', async () => {
@@ -169,6 +201,7 @@ describe('TagsInput', () => {
         }}
       />,
     );
+
     await user.type(screen.getByLabelText('Topics'), 'React{Enter}');
 
     expect(onValueChange).toHaveBeenCalledWith(['react']);
@@ -194,6 +227,9 @@ describe('TagsInput', () => {
     );
 
     expect(screen.getByText('Topics').className).not.toBe(shown);
-    expect(screen.getByLabelText('Topics')).not.toBeNull();
+
+    const topicsField = screen.getByLabelText('Topics');
+
+    expect(topicsField).not.toBeNull();
   });
 });

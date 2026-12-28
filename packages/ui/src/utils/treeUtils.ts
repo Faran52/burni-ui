@@ -40,6 +40,7 @@ export const flattenRows = <Row>({
         || (expanded.has(parent) && openByKey.get(parent) === true);
 
       openByKey.set(key, open);
+
       out.push({
         row,
         key,

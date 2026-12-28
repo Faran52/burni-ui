@@ -1,28 +1,24 @@
+import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
 import {
   arrowedSurface,
   cx,
   passthrough,
+  type PassthroughProps,
   surface as surfaceStyles,
   tooltipStyles as styles,
 } from '@linteljs/design';
-import { normalizeProps } from '@zag-js/react';
-import * as tooltip from '@zag-js/tooltip';
-import { useId } from 'react';
-
+import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
+import { normalizeProps, type PropTypes } from '@zag-js/react';
+import * as tooltip from '@zag-js/tooltip';
+import { type ReactNode, useId } from 'react';
 
-import { useMachine } from '@hooks/useMachine.ts';
-import { useReposition } from '@hooks/useReposition.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useMachine } from './useMachine.ts';
+import { useReposition } from './useReposition.ts';
 
-import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { PropTypes } from '@zag-js/react';
 import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
-import type { ReactNode } from 'react';
 
 // Reshaped, not forwarded; aria-label too, because handed it Zag drops role=tooltip and the id.
 type Reshaped
@@ -96,6 +92,7 @@ export const useTooltip = ({
   const api = tooltip.connect(service, normalizeProps);
 
   useReposition(api, placement);
+
   const {
     mounted,
     exiting,
@@ -103,6 +100,13 @@ export const useTooltip = ({
   } = usePresence(api.open);
 
   // A Card sets backdrop-filter, and only leaving that subtree escapes the stacking context.
+  const contentProps = machinePart(
+    api.getContentProps(),
+    cx('ljd-tooltip', className),
+    ...arrowedSurface(flat, exiting),
+    surfaceStyles.arrowedSmall,
+    styles.content,
+  );
   const surface = portal(
     <div {...api.getPositionerProps()}>
       <div
@@ -112,13 +116,7 @@ export const useTooltip = ({
           'id': elementId,
           'aria-label': elementLabel,
         })}
-        {...machinePart(
-          api.getContentProps(),
-          cx('ljd-tooltip', className),
-          ...arrowedSurface(flat, exiting),
-          surfaceStyles.arrowedSmall,
-          styles.content,
-        )}
+        {...contentProps}
         hidden={!mounted}
       >
         <PopupArrow
@@ -131,8 +129,10 @@ export const useTooltip = ({
     </div>,
   );
 
-  return {
+  const anchored = {
     control: api.getTriggerProps(),
     surface,
   };
+
+  return anchored;
 };

@@ -6,11 +6,13 @@ import {
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { measure } from '../utils/measureUtils.ts';
+import {
+  measure,
+  type Measurement,
+  type MeasureReport,
+} from '../utils/measureUtils.ts';
 
 import * as stories from './Accordion.stories.tsx';
-
-import type { Measurement, MeasureReport } from '../utils/measureUtils.ts';
 
 const { Playground } = composeStories(stories);
 
@@ -22,9 +24,10 @@ const SETTLE_MS = 900;
 const between = (report: MeasureReport): number => {
   const full = Math.max(report.from, report.to);
 
-  return report.frames.filter((frame) => {
-    return frame.size > 0 && frame.size < full;
-  }).length;
+  return report.frames
+    .filter((frame) => {
+      return frame.size > 0 && frame.size < full;
+    }).length;
 };
 
 const panel = (selector: string): HTMLElement => {
@@ -76,7 +79,10 @@ describe('Accordion motion', () => {
     const report = await settled(measurement);
 
     expect(report.to).toBe(0);
-    expect(between(report)).toBeGreaterThanOrEqual(5);
+
+    const framesBetween = between(report);
+
+    expect(framesBetween).toBeGreaterThanOrEqual(5);
     expect(report.maxStep).toBeLessThan(report.from / 3);
     expect(panel(SCOPE).hidden).toBe(true);
   });
@@ -95,7 +101,10 @@ describe('Accordion motion', () => {
 
     expect(report.from).toBe(0);
     expect(report.to).toBeGreaterThan(0);
-    expect(between(report)).toBeGreaterThanOrEqual(5);
+
+    const framesBetween = between(report);
+
+    expect(framesBetween).toBeGreaterThanOrEqual(5);
   });
 
   it('turns a closing section back from where it is', async () => {

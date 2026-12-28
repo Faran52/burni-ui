@@ -25,7 +25,11 @@ const meta = {
     },
     tone: {
       control: 'inline-radio',
-      options: ['neutral', 'warn', 'error'],
+      options: [
+        'neutral',
+        'warn',
+        'error',
+      ],
       description: 'Colours the glyph. An empty list is neutral, a failed one is error.',
     },
     icon: {

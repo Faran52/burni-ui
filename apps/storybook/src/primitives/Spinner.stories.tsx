@@ -6,7 +6,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
-const SIZES = ['sm', 'md', 'lg', 'xl'] as const;
+const SIZES = [
+  'sm',
+  'md',
+  'lg',
+  'xl',
+] as const;
 
 const meta = {
   title: 'Primitives/Spinner',
@@ -40,15 +45,16 @@ export const Sizes: Story = {
   render: (args) => {
     return (
       <div className="row">
-        {SIZES.map((size) => {
-          return (
-            <Spinner
-              key={size}
-              {...args}
-              size={size}
-            />
-          );
-        })}
+        {SIZES
+          .map((size) => {
+            return (
+              <Spinner
+                key={size}
+                {...args}
+                size={size}
+              />
+            );
+          })}
       </div>
     );
   },

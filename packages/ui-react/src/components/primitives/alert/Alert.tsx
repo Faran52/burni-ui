@@ -1,17 +1,14 @@
+import { Icon } from '@internal';
 import {
   alertStyles as styles,
   cx,
   part,
   passthrough,
+  type PassthroughProps,
+  type StyleArg,
+  type Tone,
 } from '@linteljs/design';
 
-import { Icon } from '@internal';
-
-import type {
-  PassthroughProps,
-  StyleArg,
-  Tone,
-} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AlertProps extends PassthroughProps {
@@ -35,11 +32,13 @@ export const Alert: FC<AlertProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-alert', className), styles.root, TONE[tone]);
+
   return (
     <p
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('ljd-alert', className), styles.root, TONE[tone])}
+      {...rootProps}
     >
       {tone !== 'neutral' && (
         <Icon

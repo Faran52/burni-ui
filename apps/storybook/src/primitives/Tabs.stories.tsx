@@ -50,7 +50,11 @@ const meta = {
     },
     value: {
       control: 'inline-radio',
-      options: ['turns', 'files', 'cost'],
+      options: [
+        'turns',
+        'files',
+        'cost',
+      ],
     },
     iconOnly: {
       control: 'boolean',

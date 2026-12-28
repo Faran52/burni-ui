@@ -21,7 +21,9 @@ describe('Tooltip', () => {
 
     const trigger = screen.getByRole('button', { name: 'Delete' });
 
-    expect(trigger.getAttribute('aria-describedby')).toBe(screen.getByRole('tooltip').id);
+    const triggerDescribedby = trigger.getAttribute('aria-describedby');
+
+    expect(triggerDescribedby).toBe(screen.getByRole('tooltip').id);
   });
 
   it('opens on hover once the delay is spent', async () => {
@@ -34,9 +36,12 @@ describe('Tooltip', () => {
         openDelay={0}
       />,
     );
+
     await user.hover(screen.getByRole('button', { name: 'Delete' }));
 
-    expect((await screen.findByRole('tooltip')).textContent).toBe('Removes the index too');
+    const tooltip = await screen.findByRole('tooltip');
+
+    expect((tooltip).textContent).toBe('Removes the index too');
   });
 
   it('stays shut while it is disabled', async () => {
@@ -52,6 +57,7 @@ describe('Tooltip', () => {
         onOpenChange={onOpenChange}
       />,
     );
+
     await user.hover(screen.getByRole('button', { name: 'Delete' }));
 
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -67,6 +73,8 @@ describe('Tooltip', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Delete' })).not.toBeNull();
+    const deleteButton = screen.getByRole('button', { name: 'Delete' });
+
+    expect(deleteButton).not.toBeNull();
   });
 });

@@ -1,12 +1,13 @@
-import * as collapsible from '@zag-js/collapsible';
-import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
 import { useMachine } from '@hooks/useMachine.ts';
+import * as collapsible from '@zag-js/collapsible';
+import { normalizeProps, type PropTypes } from '@zag-js/react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
 import type { Props as MachineProps } from '@zag-js/collapsible';
-import type { PropTypes } from '@zag-js/react';
-import type { FC, ReactNode } from 'react';
 
 export type CollapsibleApi = collapsible.Api<PropTypes>;
 
@@ -25,5 +26,7 @@ export const Collapsible: FC<CollapsibleProps> = ({
     id,
   });
 
-  return children(collapsible.connect(service, normalizeProps));
+  const content = children(collapsible.connect(service, normalizeProps));
+
+  return content;
 };

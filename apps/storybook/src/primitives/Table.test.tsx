@@ -18,9 +18,12 @@ it('carries its rows to their new places when it is sorted', async () => {
   await userEvent.click(page.getByRole('button', { name: /Turns/ }));
 
   await expect.poll(() => {
-    return [...document.querySelectorAll<HTMLElement>('tbody > tr')].some((row) => {
-      return Math.abs(new DOMMatrix(getComputedStyle(row).transform).m42) > ROW_RISE_PX;
-    });
+    const bodyRows = [...document.querySelectorAll<HTMLElement>('tbody > tr')];
+
+    return bodyRows
+      .some((row) => {
+        return Math.abs(new DOMMatrix(getComputedStyle(row).transform).m42) > ROW_RISE_PX;
+      });
   }, { interval: 16 }).toBe(true);
 });
 

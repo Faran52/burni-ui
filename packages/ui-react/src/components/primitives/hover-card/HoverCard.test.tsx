@@ -11,7 +11,7 @@ import {
   vi,
 } from 'vitest';
 
-import { Card } from '@primitives/card/Card.tsx';
+import { Card } from '../card/Card.tsx';
 
 import { HoverCard } from './HoverCard.tsx';
 
@@ -37,6 +37,7 @@ describe('HoverCard', () => {
         Indexed an hour ago
       </HoverCard>,
     );
+
     await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
 
     await waitFor(() => {
@@ -58,6 +59,7 @@ describe('HoverCard', () => {
         Indexed an hour ago
       </HoverCard>,
     );
+
     await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
 
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -76,12 +78,15 @@ describe('HoverCard', () => {
         </HoverCard>
       </Card>,
     );
+
     await user.hover(screen.getByRole('link', { name: 'Session 4128' }));
 
     await waitFor(() => {
       expect(screen.getByText('Indexed an hour ago').hidden).toBe(false);
     });
 
-    expect(screen.getByTestId('card').contains(screen.getByText('Indexed an hour ago'))).toBe(false);
+    const isInside = screen.getByTestId('card').contains(screen.getByText('Indexed an hour ago'));
+
+    expect(isInside).toBe(false);
   });
 });

@@ -3,12 +3,12 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
 
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface CardProps extends PassthroughProps {
@@ -48,18 +48,19 @@ export const Card: FC<CardProps> = ({
     </>
   );
 
+  const rootProps = part(
+    cx('ljd-card', className),
+    reset.bareButton,
+    reset.focusRing,
+    styles.root,
+    flat && styles.flat,
+    interactive && styles.interactive,
+    interactive && flat && styles.interactiveFlat,
+    disabled && styles.disabled,
+  );
   const shared = {
     ...passthrough(rest),
-    ...part(
-      cx('ljd-card', className),
-      reset.bareButton,
-      reset.focusRing,
-      styles.root,
-      flat && styles.flat,
-      interactive && styles.interactive,
-      interactive && flat && styles.interactiveFlat,
-      disabled && styles.disabled,
-    ),
+    ...rootProps,
     'data-interactive': interactive ? '' : undefined,
     'aria-disabled': disabled || undefined,
   };

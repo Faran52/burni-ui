@@ -1,3 +1,4 @@
+import { Icon } from '@internal';
 import {
   dataAttr,
   part,
@@ -5,9 +6,7 @@ import {
   tableStyles as styles,
 } from '@linteljs/design';
 
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
-
-import { Icon } from '@internal';
+import { Spinner } from '../../spinner/Spinner.tsx';
 
 import type { PointerEvent, ReactNode } from 'react';
 import type { Column, SortState } from '../Table.tsx';
@@ -34,16 +33,18 @@ interface HeadCellProps<Row> extends TableHeadProps<Row> {
   readonly last: boolean;
 }
 
-const SortLabel = <Row,>({
-  column,
-  sorted,
-  onSort,
-}: {
+interface SortLabelProps<Row> {
   readonly column: Column<Row>;
   readonly sorted: SortState['direction'] | undefined;
   readonly onSort: ((key: string) => void)
     | undefined;
-}): ReactNode => {
+}
+
+const SortLabel = <Row,>({
+  column,
+  sorted,
+  onSort,
+}: SortLabelProps<Row>): ReactNode => {
   const sort = column.sortable === true ? onSort : undefined;
   const icon = part(
     'ljd-table__sort-icon',
@@ -113,13 +114,15 @@ const HeadCell = <Row,>({
     column.frozen === true && styles.frozenHeadZIndex,
   );
 
+  const style = { width: column.width };
+
   return (
     <th
       {...cellProps}
       data-align={column.align}
       data-frozen={dataAttr(column.frozen)}
       aria-sort={sorted}
-      style={column.width === undefined ? undefined : { width: column.width }}
+      style={column.width === undefined ? undefined : style}
     >
       <SortLabel
         column={column}
@@ -161,16 +164,17 @@ export const TableHead = <Row,>(props: TableHeadProps<Row>): ReactNode => {
   return (
     <thead>
       <tr>
-        {props.columns.map((column, index) => {
-          return (
-            <HeadCell
-              key={column.key}
-              {...props}
-              column={column}
-              last={index === props.columns.length - 1}
-            />
-          );
-        })}
+        {props.columns
+          .map((column, index) => {
+            return (
+              <HeadCell
+                key={column.key}
+                {...props}
+                column={column}
+                last={index === props.columns.length - 1}
+              />
+            );
+          })}
       </tr>
     </thead>
   );

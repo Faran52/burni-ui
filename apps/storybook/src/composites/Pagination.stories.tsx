@@ -6,6 +6,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
+const PAGE_SIZES = {
+  short: 10,
+  medium: 25,
+  long: 50,
+  longest: 100,
+};
+
 const meta = {
   title: 'Composites/Pagination',
   component: Pagination,
@@ -79,7 +86,7 @@ export default meta;
 export const Playground: Story = {};
 
 export const WithPageSize: Story = {
-  args: { pageSizeOptions: [10, 25, 50, 100] },
+  args: { pageSizeOptions: Object.values(PAGE_SIZES) },
   render: function Render(args) {
     const [, updateArgs] = useArgs();
 

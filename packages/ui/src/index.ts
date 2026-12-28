@@ -8,7 +8,7 @@ export {
   type IconEntry,
   type IconName,
   type IconShape,
-} from './components/internal/icons/iconRegistry.ts';
+} from '@internal/icons/iconRegistry.ts';
 
 export {
   fillBars,
@@ -18,7 +18,7 @@ export {
   recordRows,
   travel,
   type Travel,
-} from './utils/motionUtils.ts';
+} from '@utils/motionUtils.ts';
 
 export {
   ariaAttr,
@@ -27,7 +27,7 @@ export {
   part,
   passthrough,
   type PartProps,
-} from './utils/propsUtils.ts';
+} from '@utils/propsUtils.ts';
 
 export {
   codeLines,
@@ -36,7 +36,7 @@ export {
   type CodeTokenKind,
   type LineMarks,
   type TokenLine,
-} from './utils/codeUtils.ts';
+} from '@utils/codeUtils.ts';
 
 export {
   fieldProps,
@@ -48,7 +48,7 @@ export {
   type FieldState,
   type LabelProps,
   type ShellProps,
-} from './utils/fieldUtils.ts';
+} from '@utils/fieldUtils.ts';
 
 export {
   groupBoundaries,
@@ -56,7 +56,7 @@ export {
   type Groupable,
   type Grouped,
   type GroupRun,
-} from './utils/listUtils.ts';
+} from '@utils/listUtils.ts';
 
 export {
   pushToast,
@@ -68,12 +68,12 @@ export {
   type ToastPlacement,
   type ToastPosition,
   type ToastTone,
-} from './utils/toastUtils.ts';
+} from '@utils/toastUtils.ts';
 
 export {
   flattenRows,
   type FlatRow,
-} from './utils/treeUtils.ts';
+} from '@utils/treeUtils.ts';
 
 export {
   type Align,

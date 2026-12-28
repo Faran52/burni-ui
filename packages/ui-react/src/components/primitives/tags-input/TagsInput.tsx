@@ -1,24 +1,19 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
   field,
   passthrough,
+  type PassthroughProps,
   reset,
   tagsInputStyles as styles,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface TagsInputProps extends PassthroughProps {
   // Controlled. The tags are the caller's; what is half typed is the machine's.
@@ -145,103 +140,122 @@ export const TagsInput: FC<TagsInputProps> = ({
   });
   const api = tagsInput.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+  const controlMergedProps = mergeProps(
+    api.getControlProps(),
+    described.getShellProps(styles.shell, styles[size]),
+  );
+  const inputProps = machinePart(
+    api.getInputProps(),
+    'ljd-tags-input__control',
+    reset.bareInput,
+    field.control,
+    styles.control,
+  );
+  const clearTriggerProps = machinePart(
+    api.getClearTriggerProps(),
+    'ljd-tags-input__clear',
+    reset.bareButton,
+    reset.focusRing,
+    styles.clear,
+  );
+  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'ljd-tags-input__input');
+
   return (
-    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-field__label',
-          field.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </label>
       <div
         {...passthrough(rest)}
-        {...mergeProps(
-          api.getControlProps(),
-          described.getShellProps(styles.shell, styles[size]),
-        )}
+        {...controlMergedProps}
       >
-        {api.value.map((tag, index) => {
-          const item = {
-            index,
-            value: tag,
-          };
+        {api.value
+          .map((tag, index) => {
+            const item = {
+              index,
+              value: tag,
+            };
 
-          return (
-            <span
-              key={`${tag}-${String(index)}`}
-              {...machinePart(
-                // Zag 1.49 says a tag is disabled with `data-disabled` only.
-                mergeProps(api.getItemProps(item), { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) }),
-                'ljd-tags-input__tag',
-                styles.tag,
-              )}
-            >
+            const itemMergedProps = mergeProps(
+              api.getItemProps(item),
+              { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) },
+            );
+            const itemPreviewProps = machinePart(
+              api.getItemPreviewProps(item),
+              'ljd-tags-input__tag-body',
+              styles.tagBody,
+            );
+            const itemTextProps = machinePart(
+              api.getItemTextProps(item),
+              'ljd-tags-input__tag-text',
+              styles.tagText,
+            );
+            const itemDeleteTriggerProps = machinePart(
+              api.getItemDeleteTriggerProps(item),
+              'ljd-tags-input__tag-remove',
+              reset.bareButton,
+              reset.focusRing,
+              styles.remove,
+            );
+            const itemInputProps = machinePart(
+              api.getItemInputProps(item),
+              'ljd-tags-input__tag-control',
+              reset.bareInput,
+              styles.tagInput,
+            );
+
+            return (
               <span
+                key={`${tag}-${String(index)}`}
                 {...machinePart(
-                  api.getItemPreviewProps(item),
-                  'ljd-tags-input__tag-body',
-                  styles.tagBody,
+                  // Zag 1.49 says a tag is disabled with `data-disabled` only.
+                  itemMergedProps,
+                  'ljd-tags-input__tag',
+                  styles.tag,
                 )}
               >
                 <span
-                  {...machinePart(
-                    api.getItemTextProps(item),
-                    'ljd-tags-input__tag-text',
-                    styles.tagText,
-                  )}
+                  {...itemPreviewProps}
                 >
-                  {tag}
+                  <span
+                    {...itemTextProps}
+                  >
+                    {tag}
+                  </span>
+                  <button
+                    type="button"
+                    {...itemDeleteTriggerProps}
+                  >
+                    <Icon name="close" size={10} />
+                  </button>
                 </span>
-                <button
-                  {...machinePart(
-                    api.getItemDeleteTriggerProps(item),
-                    'ljd-tags-input__tag-remove',
-                    reset.bareButton,
-                    reset.focusRing,
-                    styles.remove,
-                  )}
-                >
-                  <Icon name="close" size={10} />
-                </button>
+                <input
+                  {...itemInputProps}
+                />
               </span>
-              <input
-                {...machinePart(
-                  api.getItemInputProps(item),
-                  'ljd-tags-input__tag-control',
-                  reset.bareInput,
-                  styles.tagInput,
-                )}
-              />
-            </span>
-          );
-        })}
+            );
+          })}
         <input
           {...described.getDescribedProps()}
-          {...machinePart(
-            api.getInputProps(),
-            'ljd-tags-input__control',
-            reset.bareInput,
-            field.control,
-            styles.control,
-          )}
+          {...inputProps}
         />
         <button
-          {...machinePart(
-            api.getClearTriggerProps(),
-            'ljd-tags-input__clear',
-            reset.bareButton,
-            reset.focusRing,
-            styles.clear,
-          )}
+          type="button"
+          {...clearTriggerProps}
         >
           <Icon name="close" size={12} />
         </button>
       </div>
-      <input {...machinePart(api.getHiddenInputProps(), 'ljd-tags-input__input')} />
+      <input {...hiddenInputProps} />
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </div>

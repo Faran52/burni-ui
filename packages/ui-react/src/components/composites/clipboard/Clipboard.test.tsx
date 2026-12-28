@@ -1,3 +1,4 @@
+import { ToastProvider } from '@primitives/toast/ToastProvider.tsx';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -5,8 +6,6 @@ import {
   expect,
   it,
 } from 'vitest';
-
-import { ToastProvider } from '@primitives/toast/ToastProvider.tsx';
 
 import { Clipboard } from './Clipboard.tsx';
 
@@ -19,8 +18,13 @@ describe('Clipboard', () => {
 
     const copied = screen.getByRole('button', { name: 'Copied to clipboard' });
 
-    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/design');
-    expect(copied.getAttribute('aria-disabled')).toBe('true');
+    const nextCopied = await navigator.clipboard.readText();
+
+    expect(nextCopied).toBe('pnpm add @linteljs/design');
+
+    const copiedDisabled = copied.getAttribute('aria-disabled');
+
+    expect(copiedDisabled).toBe('true');
   });
 
   it('confirms with a success toast when the app has somewhere to put one', async () => {
@@ -29,9 +33,13 @@ describe('Clipboard', () => {
     render(<ToastProvider><Clipboard value="pnpm add @linteljs/design" /></ToastProvider>);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
-    const tones = (await screen.findAllByText('Copied to clipboard')).map((text) => {
-      return text.closest('[data-tone]')?.getAttribute('data-tone');
-    });
+    const copiedToClipboardTexts = await screen.findAllByText('Copied to clipboard');
+    const tones = (copiedToClipboardTexts)
+      .map((text) => {
+        return text
+          .closest('[data-tone]')
+          ?.getAttribute('data-tone');
+      });
 
     expect(tones).toContain('success');
   });

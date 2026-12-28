@@ -57,7 +57,11 @@ const meta = {
     clearLabel: { control: 'text' },
     mark: {
       control: 'select',
-      options: ['none', 'search', 'folder'],
+      options: [
+        'none',
+        'search',
+        'folder',
+      ],
       mapping: {
         none: undefined,
         search: <Mark name="search" />,

@@ -53,7 +53,11 @@ const meta = {
     },
     size: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
+      options: [
+        'sm',
+        'md',
+        'lg',
+      ],
     },
     children: { table: { disable: true } },
     onClose: { table: { disable: true } },

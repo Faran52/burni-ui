@@ -20,7 +20,9 @@ describe('Pagination', () => {
       />,
     );
 
-    expect(screen.getByRole('navigation', { name: 'Sessions' })).not.toBeNull();
+    const sessionsNavigation = screen.getByRole('navigation', { name: 'Sessions' });
+
+    expect(sessionsNavigation).not.toBeNull();
   });
 
   it('counts rows rather than pages, and says which it is showing', () => {
@@ -49,6 +51,7 @@ describe('Pagination', () => {
         label="Rows"
       />,
     );
+
     // The machine names a page button rather than leaving it as a bare digit.
     await user.click(screen.getByRole('button', { name: 'page 2' }));
 

@@ -1,3 +1,4 @@
+import { Material } from '@primitives/material/Material.tsx';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -6,8 +7,6 @@ import {
   it,
   vi,
 } from 'vitest';
-
-import { Material } from '@primitives/material/Material.tsx';
 
 import { Menu } from './Menu.tsx';
 
@@ -33,7 +32,9 @@ describe('Menu', () => {
       />,
     );
 
-    expect(screen.queryByRole('menuitem', { name: 'Open' })).toBeNull();
+    const openMenuitem = screen.queryByRole('menuitem', { name: 'Open' });
+
+    expect(openMenuitem).toBeNull();
   });
 
   it('reports the row a reader chose', async () => {
@@ -47,6 +48,7 @@ describe('Menu', () => {
         trigger="Actions"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     await user.click(screen.getByRole('menuitem', { name: 'Open' }));
 
@@ -64,30 +66,37 @@ describe('Menu', () => {
         trigger="Actions"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Actions' }));
     await user.keyboard('{Escape}');
 
     expect(onSelect).not.toHaveBeenCalled();
-    expect(screen.queryByRole('menuitem', { name: 'Open' })).toBeNull();
+
+    const openMenuitem = screen.queryByRole('menuitem', { name: 'Open' });
+
+    expect(openMenuitem).toBeNull();
   });
 
   it('marks a submenu row open while its submenu is', async () => {
     const user = userEvent.setup();
 
+    const menuItems = [{
+      value: 'share',
+      label: 'Share',
+      items: [{
+        value: 'link',
+        label: 'Copy link',
+      }],
+    }];
+
     render(
       <Menu
-        items={[{
-          value: 'share',
-          label: 'Share',
-          items: [{
-            value: 'link',
-            label: 'Copy link',
-          }],
-        }]}
+        items={menuItems}
         onSelect={vi.fn()}
         trigger="Actions"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Actions' }));
 
     const row = screen.getByRole('menuitem', { name: 'Share' });
@@ -95,41 +104,48 @@ describe('Menu', () => {
 
     await user.keyboard('{ArrowDown}{ArrowRight}');
 
-    expect(row.getAttribute('aria-expanded')).toBe('true');
+    const rowExpanded = row.getAttribute('aria-expanded');
+
+    expect(rowExpanded).toBe('true');
     expect(row.className).not.toBe(shut);
   });
 
   it('draws its group rule differently in the flat tier', async () => {
     const user = userEvent.setup();
+    const menuItems = [
+      {
+        value: 'open',
+        label: 'Open',
+        group: 'File',
+      },
+      {
+        value: 'delete',
+        label: 'Delete',
+        group: 'Danger',
+      },
+    ];
     const grouped = (
       <Menu
-        items={[
-          {
-            value: 'open',
-            label: 'Open',
-            group: 'File',
-          },
-          {
-            value: 'delete',
-            label: 'Delete',
-            group: 'Danger',
-          },
-        ]}
+        items={menuItems}
         onSelect={vi.fn()}
         trigger="Actions"
       />
     );
+
     const rule = async (): Promise<string> => {
       await user.click(screen.getByRole('button', { name: 'Actions' }));
 
       return screen.getByRole('separator').className;
     };
+
     const { unmount } = render(grouped);
     const chrome = await rule();
 
     unmount();
     render(<Material tier="flat">{grouped}</Material>);
 
-    expect(await rule()).not.toBe(chrome);
+    const menuRule = await rule();
+
+    expect(menuRule).not.toBe(chrome);
   });
 });

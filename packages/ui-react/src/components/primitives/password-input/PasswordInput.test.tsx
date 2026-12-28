@@ -19,7 +19,9 @@ describe('PasswordInput', () => {
       />,
     );
 
-    expect(screen.getByLabelText('Passphrase').getAttribute('type')).toBe('password');
+    const passphraseFieldType = screen.getByLabelText('Passphrase').getAttribute('type');
+
+    expect(passphraseFieldType).toBe('password');
   });
 
   it('shows the characters, and says which state the trigger will move to', async () => {
@@ -32,10 +34,16 @@ describe('PasswordInput', () => {
         label="Passphrase"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Show password' }));
 
-    expect(screen.getByLabelText('Passphrase').getAttribute('type')).toBe('text');
-    expect(screen.getByRole('button', { name: 'Hide password' })).not.toBeNull();
+    const passphraseFieldType = screen.getByLabelText('Passphrase').getAttribute('type');
+
+    expect(passphraseFieldType).toBe('text');
+
+    const hidePasswordButton = screen.getByRole('button', { name: 'Hide password' });
+
+    expect(hidePasswordButton).not.toBeNull();
   });
 
   it('tells a controlled caller which way the eye went', async () => {
@@ -51,6 +59,7 @@ describe('PasswordInput', () => {
         onVisibilityChange={onVisibilityChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Show password' }));
 
     expect(onVisibilityChange).toHaveBeenCalledWith(true);
@@ -67,6 +76,7 @@ describe('PasswordInput', () => {
         label="Passphrase"
       />,
     );
+
     await user.type(screen.getByLabelText('Passphrase'), 'a');
 
     expect(onInput).toHaveBeenCalledWith('a');
@@ -85,8 +95,13 @@ describe('PasswordInput', () => {
 
     const control = screen.getByLabelText('Passphrase');
 
-    expect(control.getAttribute('name')).toBe('passphrase');
-    expect(control.getAttribute('form')).toBe('signup');
+    const controlName = control.getAttribute('name');
+
+    expect(controlName).toBe('passphrase');
+
+    const controlForm = control.getAttribute('form');
+
+    expect(controlForm).toBe('signup');
   });
 
   it('is invalid and points at the error it renders', () => {
@@ -102,7 +117,12 @@ describe('PasswordInput', () => {
     const control = screen.getByLabelText('Passphrase');
     const alert = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(alert.id);
   });
 });

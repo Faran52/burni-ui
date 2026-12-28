@@ -1,28 +1,22 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   part,
   reset,
+  type StyleArg,
+  type ToastPosition,
   toastStyles as styles,
+  type ToastTone,
   toastTone,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
-import { useId } from 'react';
+import { type FC, useId } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import { Icon } from '@internal';
+import { useMaterialTier } from '../../material/Material.tsx';
 
 import { ToastIcon } from './ToastIcon.tsx';
-
-import type {
-  StyleArg,
-  ToastPosition,
-  ToastTone,
-} from '@linteljs/design';
-import type { FC } from 'react';
 
 export interface ToastStackProps {
   readonly store: toast.Store;
@@ -58,23 +52,27 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
   });
   const api = toast.group.connect(service, normalizeProps);
 
+  const groupProps = machinePart(api.getGroupProps(), 'ljd-toast-stack', styles.stack);
+
   return (
     <div
-      {...machinePart(api.getGroupProps(), 'ljd-toast-stack', styles.stack)}
+      {...groupProps}
       data-position={position}
       // Zag 1.49 turns start and end into a side itself, then writes insets that assume ltr here.
       dir="ltr"
     >
-      {api.getToasts().map((item, index) => {
-        return (
-          <ToastRow
-            key={item.id}
-            toast={item}
-            index={index}
-            parent={service}
-          />
-        );
-      })}
+      {api
+        .getToasts()
+        .map((item, index) => {
+          return (
+            <ToastRow
+              key={item.id}
+              toast={item}
+              index={index}
+              parent={service}
+            />
+          );
+        })}
     </div>
   );
 };
@@ -99,15 +97,33 @@ const ToastRow: FC<ToastRowProps> = ({
   const flat = useMaterialTier() === 'flat';
   const type = toastTone(api.type);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    'ljd-toast',
+    styles.toast,
+    TONE_TINT[type],
+    flat && styles.toastFlat,
+  );
+  const titleProps = machinePart(api.getTitleProps(), 'ljd-toast__text', styles.text);
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-toast__detail', styles.detail);
+  const actionTriggerProps = machinePart(
+    api.getActionTriggerProps(),
+    'ljd-toast__action',
+    reset.bareButton,
+    reset.focusRing,
+    styles.action,
+  );
+  const closeTriggerProps = machinePart(
+    api.getCloseTriggerProps(),
+    'ljd-toast__close',
+    reset.bareButton,
+    reset.focusRing,
+    styles.close,
+  );
+
   return (
     <div
-      {...machinePart(
-        api.getRootProps(),
-        'ljd-toast',
-        styles.toast,
-        TONE_TINT[type],
-        flat && styles.toastFlat,
-      )}
+      {...rootProps}
       data-tone={type}
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
@@ -116,36 +132,26 @@ const ToastRow: FC<ToastRowProps> = ({
         <ToastIcon tone={type} />
       </span>
       <div {...part('ljd-toast__body', styles.body)}>
-        <span {...machinePart(api.getTitleProps(), 'ljd-toast__text', styles.text)}>
+        <span {...titleProps}>
           {api.title}
         </span>
         {api.description !== undefined && (
-          <span {...machinePart(api.getDescriptionProps(), 'ljd-toast__detail', styles.detail)}>
+          <span {...descriptionProps}>
             {api.description}
           </span>
         )}
         {item.action !== undefined && (
           <button
-            {...machinePart(
-              api.getActionTriggerProps(),
-              'ljd-toast__action',
-              reset.bareButton,
-              reset.focusRing,
-              styles.action,
-            )}
+            type="button"
+            {...actionTriggerProps}
           >
             {item.action.label}
           </button>
         )}
       </div>
       <button
-        {...machinePart(
-          api.getCloseTriggerProps(),
-          'ljd-toast__close',
-          reset.bareButton,
-          reset.focusRing,
-          styles.close,
-        )}
+        type="button"
+        {...closeTriggerProps}
       >
         <Icon name="close" size={13} />
       </button>

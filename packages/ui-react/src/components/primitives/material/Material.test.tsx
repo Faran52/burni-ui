@@ -7,8 +7,8 @@ import {
   vi,
 } from 'vitest';
 
-import { TabsPanel } from '@primitives/tabs/partials/TabsPanel.tsx';
-import { Tabs } from '@primitives/tabs/Tabs.tsx';
+import { TabsPanel } from '../tabs/partials/TabsPanel.tsx';
+import { Tabs } from '../tabs/Tabs.tsx';
 
 import { Material } from './Material.tsx';
 
@@ -37,9 +37,10 @@ const renderTabs = (onChange: (value: string) => void): ReactElement => {
       onChange={onChange}
       label="Scope"
     >
-      {items.map((item) => {
-        return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
-      })}
+      {items
+        .map((item) => {
+          return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
+        })}
     </Tabs>
   );
 };

@@ -1,28 +1,26 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   morphThumb,
   passthrough,
+  type PassthroughProps,
   reset,
   sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
 import {
+  type FC,
   useEffect,
   useId,
   useMemo,
   useRef,
 } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { useMaterialTier } from '../material/Material.tsx';
 
 export interface SliderProps extends PassthroughProps {
   // Controlled. The component holds no state of its own.
@@ -77,7 +75,9 @@ export const Slider: FC<SliderProps> = ({
   });
 
   const sliderValue = useMemo(() => {
-    return [value];
+    const thumbValues = [value];
+
+    return thumbValues;
   }, [value]);
 
   const service = useMachine(slider.machine, {
@@ -113,25 +113,39 @@ export const Slider: FC<SliderProps> = ({
     morphThumb(controlRef.current, api.dragging);
   }, [api.dragging]);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-slider-row', className), styles.row);
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-slider__label', reset.srOnly);
+  const controlProps = machinePart(
+    api.getControlProps(),
+    'ljd-slider',
+    draggingMarker,
+    styles.root,
+    disabled && styles.disabled,
+  );
+  const trackProps = machinePart(api.getTrackProps(), 'ljd-slider__rail', styles.rail);
+  const rangeProps = machinePart(api.getRangeProps(), 'ljd-slider__fill', styles.fill);
+  const thumbProps = machinePart(
+    api.getThumbProps({ index: 0 }),
+    'ljd-slider__thumb',
+    reset.focusRing,
+    styles.thumb,
+    flat && styles.thumbFlat,
+  );
+  const valueTextProps = machinePart(api.getValueTextProps(), 'ljd-slider__value', styles.value);
+
   return (
-    <div {...machinePart(api.getRootProps(), cx('ljd-slider-row', className), styles.row)}>
-      <span {...machinePart(api.getLabelProps(), 'ljd-slider__label', reset.srOnly)}>{label}</span>
+    <div {...rootProps}>
+      <span {...labelProps}>{label}</span>
       <div
         ref={controlRef}
         {...passthrough(rest)}
-        {...machinePart(api.getControlProps(), 'ljd-slider', draggingMarker, styles.root, disabled && styles.disabled)}
+        {...controlProps}
       >
-        <div {...machinePart(api.getTrackProps(), 'ljd-slider__rail', styles.rail)}>
-          <div {...machinePart(api.getRangeProps(), 'ljd-slider__fill', styles.fill)} />
+        <div {...trackProps}>
+          <div {...rangeProps} />
         </div>
         <div
-          {...machinePart(
-            api.getThumbProps({ index: 0 }),
-            'ljd-slider__thumb',
-            reset.focusRing,
-            styles.thumb,
-            flat && styles.thumbFlat,
-          )}
+          {...thumbProps}
         >
           <input {...described.getDescribedProps()} {...api.getHiddenInputProps({ index: 0 })} />
         </div>
@@ -139,7 +153,7 @@ export const Slider: FC<SliderProps> = ({
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
       {formatValue !== undefined && (
-        <output {...machinePart(api.getValueTextProps(), 'ljd-slider__value', styles.value)}>
+        <output {...valueTextProps}>
           {formatValue(value)}
         </output>
       )}

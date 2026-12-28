@@ -20,7 +20,9 @@ describe('Checkbox', () => {
       />,
     );
 
-    expect(screen.getByRole('checkbox', { name: 'Every project' })).not.toBeNull();
+    const everyProjectCheckbox = screen.getByRole('checkbox', { name: 'Every project' });
+
+    expect(everyProjectCheckbox).not.toBeNull();
   });
 
   it('describes itself with the detail it draws', () => {
@@ -50,6 +52,7 @@ describe('Checkbox', () => {
         label="Every project"
       />,
     );
+
     await user.click(screen.getByRole('checkbox', { name: 'Every project' }));
 
     expect(onCheckedChange).toHaveBeenCalledWith(true);

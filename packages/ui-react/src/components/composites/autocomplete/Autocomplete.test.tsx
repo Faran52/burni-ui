@@ -33,7 +33,9 @@ describe('Autocomplete', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox', { name: 'Find' })).not.toBeNull();
+    const findCombobox = screen.getByRole('combobox', { name: 'Find' });
+
+    expect(findCombobox).not.toBeNull();
   });
 
   it('hands what was typed to the caller, so the list can be remote', async () => {
@@ -49,6 +51,7 @@ describe('Autocomplete', () => {
         label="Find"
       />,
     );
+
     await user.type(screen.getByRole('combobox', { name: 'Find' }), 'co');
 
     expect(onInputChange).toHaveBeenCalledWith('co');
@@ -66,9 +69,12 @@ describe('Autocomplete', () => {
         emptyLabel="No matches"
       />,
     );
+
     await user.click(screen.getByRole('combobox', { name: 'Find' }));
 
-    expect(screen.getByText('No matches')).not.toBeNull();
+    const noMatchesText = screen.getByText('No matches');
+
+    expect(noMatchesText).not.toBeNull();
   });
 
   it('offers what was typed as a row, because a row is something to choose', async () => {
@@ -83,9 +89,12 @@ describe('Autocomplete', () => {
         allowCustom
       />,
     );
+
     await user.type(screen.getByRole('combobox', { name: 'Find' }), 'Zed');
 
-    expect(screen.getByText('Add Zed')).not.toBeNull();
+    const addZedText = screen.getByText('Add Zed');
+
+    expect(addZedText).not.toBeNull();
   });
 
   it('scrolls a windowed list to the row offering what was typed', async () => {
@@ -102,6 +111,7 @@ describe('Autocomplete', () => {
         async
       />,
     );
+
     await user.type(screen.getByRole('combobox', { name: 'Find' }), 'Zed');
     // Up from nothing lands on the last row, which is the one offering what was typed.
     await user.keyboard('{ArrowUp}');
@@ -109,6 +119,7 @@ describe('Autocomplete', () => {
     await vi.waitFor(() => {
       expect(scroll).toHaveBeenCalled();
     });
+
     scroll.mockRestore();
   });
 
@@ -123,7 +134,9 @@ describe('Autocomplete', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox', { name: 'Find' }).getAttribute('aria-invalid')).toBe('true');
+    const findComboboxInvalid = screen.getByRole('combobox', { name: 'Find' }).getAttribute('aria-invalid');
+
+    expect(findComboboxInvalid).toBe('true');
   });
 
   it('posts the value, not its label, under its name', () => {
@@ -139,11 +152,14 @@ describe('Autocomplete', () => {
       </form>,
     );
 
-    expect(new FormData(container.querySelector('form') ?? undefined).getAll('agent')).toEqual(['cc']);
+    const submittedAgent = new FormData(container.querySelector('form') ?? undefined).getAll('agent');
+
+    expect(submittedAgent).toEqual(['cc']);
   });
 
   it('reports null when the form it sits in resets', async () => {
     const onValueChange = vi.fn();
+
     const field = (value: string | null): ReactElement => {
       return (
         <form>
@@ -157,10 +173,14 @@ describe('Autocomplete', () => {
         </form>
       );
     };
+
     const { container, rerender } = render(field(null));
 
     rerender(field('cc'));
-    container.querySelector('form')?.reset();
+
+    container
+      .querySelector('form')
+      ?.reset();
 
     await vi.waitFor(() => {
       expect(onValueChange).toHaveBeenCalledWith(null);

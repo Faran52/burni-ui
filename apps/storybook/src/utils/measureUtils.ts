@@ -58,8 +58,11 @@ const EVENTS = [
   'animationcancel',
 ] as const;
 
+const TENTHS = 10;
+const MS_PER_SECOND = 1000;
+
 const round = (value: number): number => {
-  return Math.round(value * 10) / 10;
+  return Math.round(value * TENTHS) / TENTHS;
 };
 
 const HIDDEN_TAB = 'The tab is hidden, so requestAnimationFrame is paused. Restart Storybook, '
@@ -83,72 +86,91 @@ export const frameRate = async (ms = 300): Promise<FrameRate> => {
       requestAnimationFrame(resolve);
       setTimeout(resolve, ms);
     });
+
     frames += 1;
   }
 
-  return {
+  const rate = {
     visible: document.visibilityState === 'visible',
-    fps: Math.round((frames * 1000) / ms),
+    fps: Math.round((frames * MS_PER_SECOND) / ms),
   };
+
+  return rate;
 };
 
 const sample = (element: Element, start: number, axis: Axis, props: readonly string[]): MeasureFrame => {
   const style = getComputedStyle(element);
 
-  return {
+  const entries = props
+    .map((prop): [string, string] => {
+      const entry: [string, string] = [prop, style.getPropertyValue(prop)];
+
+      return entry;
+    });
+
+  const measured: MeasureFrame = {
     t: Math.round(performance.now() - start),
     size: round(element.getBoundingClientRect()[axis]),
     state: element.getAttribute('data-state'),
     hidden: element.hasAttribute('hidden'),
-    values: Object.fromEntries(props.map((prop) => {
-      return [prop, style.getPropertyValue(prop)];
-    })),
-    running: element.getAnimations().map((animation) => {
-      if (animation instanceof CSSTransition) {
-        return animation.transitionProperty;
-      }
+    values: Object.fromEntries(entries),
+    running: element
+      .getAnimations()
+      .map((animation) => {
+        if (animation instanceof CSSTransition) {
+          return animation.transitionProperty;
+        }
 
-      return animation instanceof CSSAnimation ? animation.animationName : animation.id;
-    }),
+        return animation instanceof CSSAnimation ? animation.animationName : animation.id;
+      }),
   };
+
+  return measured;
 };
 
 const summarise = (frames: readonly MeasureFrame[], events: readonly MeasureEvent[]): MeasureReport => {
   const first = frames[0];
+
   const key = (frame: MeasureFrame): string => {
     return `${String(frame.size)}|${String(frame.hidden)}|${JSON.stringify(frame.values)}`;
   };
-  const start = frames.findIndex((frame) => {
-    return first !== undefined && key(frame) !== key(first);
-  });
-  const settle = frames.findLastIndex((frame, index) => {
-    const previous = frames[index - 1];
 
-    return previous !== undefined && key(frame) !== key(previous);
-  });
+  const start = frames
+    .findIndex((frame) => {
+      return first !== undefined && key(frame) !== key(first);
+    });
+  const settle = frames
+    .findLastIndex((frame, index) => {
+      const previous = frames[index - 1];
+
+      return previous !== undefined && key(frame) !== key(previous);
+    });
   let maxStep = 0;
   let reversals = 0;
   let direction = 0;
 
-  frames.forEach((frame, index) => {
-    const previous = frames[index - 1];
+  frames
+    .forEach((frame, index) => {
+      const previous = frames[index - 1];
 
-    if (previous === undefined) {
-      return;
-    }
+      if (previous === undefined) {
+        return;
+      }
 
-    const step = frame.size - previous.size;
+      const step = frame.size - previous.size;
 
-    maxStep = Math.max(maxStep, Math.abs(step));
+      maxStep = Math.max(maxStep, Math.abs(step));
 
-    if (step !== 0 && direction !== 0 && Math.sign(step) !== direction) {
-      reversals += 1;
-    }
+      if (step !== 0 && direction !== 0 && Math.sign(step) !== direction) {
+        reversals += 1;
+      }
 
-    direction = step === 0 ? direction : Math.sign(step);
-  });
+      direction = step === 0 ? direction : Math.sign(step);
+    });
 
-  return {
+  const framesInMotion = frames
+    .slice(Math.max(start - 1, 0), settle + 2);
+  const report: MeasureReport = {
     startMs: start === -1 ? null : frames[start]?.t ?? null,
     settleMs: settle === -1 ? null : frames[settle]?.t ?? null,
     from: first?.size ?? 0,
@@ -157,10 +179,14 @@ const summarise = (frames: readonly MeasureFrame[], events: readonly MeasureEven
     reversals,
     frames,
     events,
-    trace: frames.slice(Math.max(start - 1, 0), settle + 2).map((frame) => {
-      return `${String(frame.t)}:${String(frame.size)}${frame.hidden ? 'H' : ''}`;
-    }).join(' '),
+    trace: framesInMotion
+      .map((frame) => {
+        return `${String(frame.t)}:${String(frame.size)}${frame.hidden ? 'H' : ''}`;
+      })
+      .join(' '),
   };
+
+  return report;
 };
 
 export const measure = ({
@@ -183,6 +209,7 @@ export const measure = ({
   const frames: MeasureFrame[] = [];
   const events: MeasureEvent[] = [];
   const stopper = new AbortController();
+
   const log = (kind: string, detail: string): void => {
     events.push({
       t: Math.round(performance.now() - start),
@@ -190,21 +217,26 @@ export const measure = ({
       detail,
     });
   };
+
   const onEvent = (event: Event): void => {
     const detail = event instanceof TransitionEvent ? event.propertyName : '';
     const name = event instanceof AnimationEvent ? event.animationName : detail;
 
     log(event.type, name);
   };
+
   const observer = new MutationObserver((records) => {
-    records.forEach((record) => {
-      log('attribute', `${record.attributeName ?? ''}=${element.getAttribute(record.attributeName ?? '') ?? 'null'}`);
-    });
+    records
+      .forEach((record) => {
+        log('attribute', `${record.attributeName ?? ''}=${element.getAttribute(record.attributeName ?? '') ?? 'null'}`);
+      });
   });
 
-  EVENTS.forEach((type) => {
-    element.addEventListener(type, onEvent);
-  });
+  EVENTS
+    .forEach((type) => {
+      element.addEventListener(type, onEvent);
+    });
+
   observer.observe(element, {
     attributes: true,
     attributeFilter: ['hidden', 'data-state'],
@@ -217,19 +249,23 @@ export const measure = ({
     }
 
     observer.disconnect();
-    EVENTS.forEach((type) => {
-      element.removeEventListener(type, onEvent);
-    });
+
+    EVENTS
+      .forEach((type) => {
+        element.removeEventListener(type, onEvent);
+      });
 
     return summarise(frames, events);
   })();
 
-  return {
+  const measurement = {
     done,
     stop: () => {
       stopper.abort();
     },
   };
+
+  return measurement;
 };
 
 declare global {

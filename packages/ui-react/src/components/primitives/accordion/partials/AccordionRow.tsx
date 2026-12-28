@@ -1,20 +1,17 @@
+import { Collapsible, Icon } from '@internal';
 import {
   accordionStyles as styles,
   collapsibleContent,
   part,
   reset,
 } from '@linteljs/design';
-import { mergeProps } from '@zag-js/react';
+import { machinePart } from '@utils/propsUtils.ts';
+import { mergeProps, type PropTypes } from '@zag-js/react';
 import { omit } from 'es-toolkit';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { Collapsible, Icon } from '@internal';
-
-import type { AccordionItem } from '@primitives/accordion/Accordion.tsx';
 import type * as accordion from '@zag-js/accordion';
-import type { PropTypes } from '@zag-js/react';
 import type { FC, ReactNode } from 'react';
+import type { AccordionItem } from '../Accordion.tsx';
 
 type MachineProps = NonNullable<Parameters<typeof mergeProps>[0]>;
 
@@ -39,31 +36,37 @@ export const AccordionRow: FC<AccordionRowProps> = ({
   const content = api.getItemContentProps(itemProps);
   const region: MachineProps = content;
 
+  const rowProps = machinePart(api.getItemProps(itemProps), 'ljd-accordion__item', styles.item);
+  const itemTriggerProps = machinePart(
+    api.getItemTriggerProps(itemProps),
+    'ljd-accordion__trigger',
+    reset.bareButton,
+    reset.focusRing,
+    styles.trigger,
+    disabled && styles.triggerDisabled,
+  );
+  const itemIndicatorProps = machinePart(
+    api.getItemIndicatorProps(itemProps),
+    'ljd-accordion__mark',
+    styles.mark,
+    item.meta === undefined && styles.markPushed,
+    expanded && styles.markOpen,
+  );
+  const ids = { content: content.id };
+
   return (
-    <div {...machinePart(api.getItemProps(itemProps), 'ljd-accordion__item', styles.item)}>
+    <div {...rowProps}>
       <h3 {...part('ljd-accordion__heading', styles.heading)}>
         <button
-          {...machinePart(
-            api.getItemTriggerProps(itemProps),
-            'ljd-accordion__trigger',
-            reset.bareButton,
-            reset.focusRing,
-            styles.trigger,
-            disabled && styles.triggerDisabled,
-          )}
+          type="button"
+          {...itemTriggerProps}
         >
           {item.summary}
           {item.meta !== undefined && (
             <span {...part('ljd-accordion__meta', styles.meta)}>{item.meta}</span>
           )}
           <span
-            {...machinePart(
-              api.getItemIndicatorProps(itemProps),
-              'ljd-accordion__mark',
-              styles.mark,
-              item.meta === undefined && styles.markPushed,
-              expanded && styles.markOpen,
-            )}
+            {...itemIndicatorProps}
           >
             {mark ?? <Icon name="chevronDown" size={12} />}
           </span>
@@ -71,13 +74,15 @@ export const AccordionRow: FC<AccordionRowProps> = ({
       </h3>
       <Collapsible
         open={expanded}
-        ids={{ content: content.id }}
+        ids={ids}
       >
         {(panel) => {
+          const contentMergedProps = mergeProps(panel.getContentProps(), omit(region, ['hidden', 'data-state']));
+
           return (
             <div
               {...machinePart(
-                mergeProps(panel.getContentProps(), omit(region, ['hidden', 'data-state'])),
+                contentMergedProps,
                 'ljd-accordion__panel',
                 collapsibleContent.block,
               )}

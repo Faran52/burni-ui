@@ -7,7 +7,7 @@ import {
   vi,
 } from 'vitest';
 
-import { Material } from '@primitives/material/Material.tsx';
+import { Material } from '../material/Material.tsx';
 
 import { Toggle } from './Toggle.tsx';
 
@@ -21,7 +21,9 @@ describe('Toggle', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Wrap lines' }).getAttribute('aria-pressed'))
+    const wrapLinesButtonPressed = screen.getByRole('button', { name: 'Wrap lines' }).getAttribute('aria-pressed');
+
+    expect(wrapLinesButtonPressed)
       .toBe('true');
   });
 
@@ -36,6 +38,7 @@ describe('Toggle', () => {
         label="Wrap lines"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Wrap lines' }));
 
     expect(onPressedChange).toHaveBeenCalledWith(true);
@@ -53,6 +56,7 @@ describe('Toggle', () => {
         disabled
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Wrap lines' }));
 
     expect(onPressedChange).not.toHaveBeenCalled();
@@ -71,8 +75,13 @@ describe('Toggle', () => {
     const control = screen.getByRole('button', { name: 'Wrap lines' });
     const alert = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(alert.id);
   });
 
   it('posts under the name it was given, and only while it is pressed', () => {
@@ -91,10 +100,14 @@ describe('Toggle', () => {
     const read = () => {
       const form = screen.getByTestId('form');
 
-      return [...new FormData(form as HTMLFormElement).entries()];
+      const entries = [...new FormData(form as HTMLFormElement).entries()];
+
+      return entries;
     };
 
-    expect(read()).toEqual([['bold', 'on']]);
+    const readValue = read();
+
+    expect(readValue).toEqual([['bold', 'on']]);
 
     rerender(
       <form data-testid="form">
@@ -108,7 +121,9 @@ describe('Toggle', () => {
       </form>,
     );
 
-    expect(read()).toEqual([]);
+    const nextReadValue = read();
+
+    expect(nextReadValue).toEqual([]);
   });
 
   it('posts nothing when nobody named it', () => {

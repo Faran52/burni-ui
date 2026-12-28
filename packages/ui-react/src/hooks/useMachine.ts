@@ -1,6 +1,5 @@
-import { useMachine as useZagMachine } from '@zag-js/react';
-
 import { useDirection } from '@primitives/material/Material.tsx';
+import { useMachine as useZagMachine } from '@zag-js/react';
 
 // Every Zag machine defaults to ltr and writes it onto its parts, arrow keys included.
 export const useMachine: typeof useZagMachine = (machine, userProps) => {

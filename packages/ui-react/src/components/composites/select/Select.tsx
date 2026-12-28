@@ -1,32 +1,32 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useOptionList } from '@hooks/useOptionList.ts';
+import {
+  Icon,
+  LIST_POSITIONING,
+  type ListOption,
+  OptionPanel,
+} from '@internal';
 import {
   cx,
   dataAttr,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   selectStyles as styles,
 } from '@linteljs/design';
-import { normalizeProps } from '@zag-js/react';
-import * as select from '@zag-js/select';
-import { useId, useMemo } from 'react';
-
+import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useOptionList } from '@hooks/useOptionList.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
+import { normalizeProps } from '@zag-js/react';
+import * as select from '@zag-js/select';
 import {
-  Icon,
-  LIST_POSITIONING,
-  OptionPanel,
-} from '@internal';
-
-import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+  type FC,
+  type ReactNode,
+  useId,
+  useMemo,
+} from 'react';
 
 export type SelectOption = ListOption;
 
@@ -79,7 +79,9 @@ export const Select: FC<SelectProps> = ({
     invalid,
   });
   const selected = useMemo(() => {
-    return value === null ? [] : [value];
+    const values = value === null ? [] : [value];
+
+    return values;
   }, [value]);
 
   const collection = useMemo(() => {
@@ -119,20 +121,35 @@ export const Select: FC<SelectProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  const chosen = options.find((option) => {
-    return option.value === value;
-  });
+  const chosen = options
+    .find((option) => {
+      return option.value === value;
+    });
+
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-select', className), styles.select);
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-select__label', reset.srOnly);
+  const triggerProps = machinePart(
+    api.getTriggerProps(),
+    'ljd-select__control',
+    reset.bareButton,
+    styles.control,
+    size === 'sm' && styles.controlSm,
+    size === 'md' && styles.controlMd,
+    api.open && styles.controlExpanded,
+    disabled && styles.controlDisabled,
+    described.invalid && styles.controlInvalid,
+  );
 
   return (
     <span
-      {...machinePart(api.getRootProps(), cx('ljd-select', className), styles.select)}
+      {...rootProps}
       data-size={size}
       data-open={dataAttr(api.open)}
       data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
     >
       <span
-        {...machinePart(api.getLabelProps(), 'ljd-select__label', reset.srOnly)}
+        {...labelProps}
       >
         {label}
       </span>
@@ -140,36 +157,27 @@ export const Select: FC<SelectProps> = ({
         {chosen !== undefined && <option value={chosen.value}>{chosen.label}</option>}
       </select>
       <button
+        type="button"
         {...described.getDescribedProps()}
-        {...machinePart(
-          api.getTriggerProps(),
-          'ljd-select__control',
-          reset.bareButton,
-          styles.control,
-          size === 'sm' && styles.controlSm,
-          size === 'md' && styles.controlMd,
-          api.open && styles.controlExpanded,
-          disabled && styles.controlDisabled,
-          described.invalid && styles.controlInvalid,
-        )}
-
+        {...triggerProps}
         data-placeholder={dataAttr(chosen === undefined)}
       >
         <span {...part('ljd-select__values', styles.valueStack)}>
           <span {...part('ljd-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
             {chosen?.label ?? placeholder}
           </span>
-          {!async && options.map((option) => {
-            return (
-              <span
-                key={option.value}
-                aria-hidden="true"
-                {...part('ljd-select__ghost', styles.value, styles.valueGhost)}
-              >
-                {option.label}
-              </span>
-            );
-          })}
+          {!async && options
+            .map((option) => {
+              return (
+                <span
+                  key={option.value}
+                  aria-hidden="true"
+                  {...part('ljd-select__ghost', styles.value, styles.valueGhost)}
+                >
+                  {option.label}
+                </span>
+              );
+            })}
         </span>
       </button>
 

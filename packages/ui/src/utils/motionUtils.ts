@@ -1,14 +1,13 @@
 import {
   fill as FILL,
   grab as GRAB,
+  type MotionSpec,
   release as RELEASE,
   reorder as REORDER,
   stagger as STAGGER,
   state as STATE,
 } from '@linteljs/design-tokens';
 import { animate } from 'motion';
-
-import type { MotionSpec } from '@linteljs/design-tokens';
 
 type Running = ReturnType<typeof animate>;
 
@@ -106,14 +105,15 @@ export const fillBars = (list: HTMLElement): void => {
 
   const bars = list.querySelectorAll<HTMLElement>('[data-part="fill"]');
 
-  bars.forEach((bar, index) => {
-    const to = bar.style.transform;
+  bars
+    .forEach((bar, index) => {
+      const to = bar.style.transform;
 
-    animate(bar, { transform: ['scaleX(0)', to] }, {
-      ...FILL,
-      delay: Math.min(index, MAX_STAGGERED) * STAGGER,
+      animate(bar, { transform: ['scaleX(0)', to] }, {
+        ...FILL,
+        delay: Math.min(index, MAX_STAGGERED) * STAGGER,
+      });
     });
-  });
 };
 
 const release = async (element: HTMLElement, property: string, anim: Running): Promise<void> => {
@@ -140,9 +140,13 @@ export const travel = (element: HTMLElement, {
 }: Travel): void => {
   // StyleX hands back `var(--name)`, and both getComputedStyle and animate want the bare name.
   const property = reference.replace(/^var\(|\)$/g, '');
+
   const read = (): string => {
-    return getComputedStyle(element).getPropertyValue(property).trim();
+    return getComputedStyle(element)
+      .getPropertyValue(property)
+      .trim();
   };
+
   const wear = (state: boolean): void => {
     const value = state ? on : off;
 
@@ -201,7 +205,8 @@ export const morphThumb = (control: HTMLElement | null, held: boolean): void => 
     void animate(thumb, held ? LENS_HELD : LENS_REST, spec);
   }
 
-  bars.forEach((bar) => {
-    void animate(bar, held ? BAR_HELD : BAR_REST, spec);
-  });
+  bars
+    .forEach((bar) => {
+      void animate(bar, held ? BAR_HELD : BAR_REST, spec);
+    });
 };

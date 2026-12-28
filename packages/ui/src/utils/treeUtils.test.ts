@@ -37,26 +37,50 @@ const flatten = (expanded: readonly string[]) => {
 
 describe('flattenRows', () => {
   it('keeps a collapsed subtree in the list, because a row that never existed cannot animate open', () => {
-    expect(flatten([]).map((row) => {
-      return row.key;
-    })).toStrictEqual(['a', 'a1', 'a1x', 'b']);
+    const emptyKeys = flatten([])
+      .map((row) => {
+        return row.key;
+      });
+
+    expect(emptyKeys).toStrictEqual([
+      'a',
+      'a1',
+      'a1x',
+      'b',
+    ]);
   });
 
   it('closes a grandchild with its grandparent, without the caller pruning the set', () => {
-    const open = new Map(flatten(['a1']).map((row) => {
-      return [row.key, row.open];
-    }));
+    const open = new Map(flatten(['a1'])
+      .map((row) => {
+        const keyAndOpen: [string, boolean] = [row.key, row.open];
 
-    expect(open.get('a1')).toBe(false);
-    expect(open.get('a1x')).toBe(false);
+        return keyAndOpen;
+      }));
+
+    const openA1 = open.get('a1');
+
+    expect(openA1).toBe(false);
+
+    const openA1x = open.get('a1x');
+
+    expect(openA1x).toBe(false);
   });
 
   it('opens a grandchild only when every ancestor above it is open', () => {
-    const open = new Map(flatten(['a', 'a1']).map((row) => {
-      return [row.key, row.open];
-    }));
+    const open = new Map(flatten(['a', 'a1'])
+      .map((row) => {
+        const keyAndOpen: [string, boolean] = [row.key, row.open];
 
-    expect(open.get('a1')).toBe(true);
-    expect(open.get('a1x')).toBe(true);
+        return keyAndOpen;
+      }));
+
+    const openA1 = open.get('a1');
+
+    expect(openA1).toBe(true);
+
+    const openA1x = open.get('a1x');
+
+    expect(openA1x).toBe(true);
   });
 });

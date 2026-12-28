@@ -2,11 +2,11 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   skipNavStyles as styles,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface SkipNavProps extends PassthroughProps {
@@ -23,11 +23,13 @@ export const SkipNav: FC<SkipNavProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-skip-nav', className), reset.focusRing, styles.link);
+
   return (
     <a
       href={`#${targetId}`}
       {...passthrough(rest)}
-      {...part(cx('ljd-skip-nav', className), reset.focusRing, styles.link)}
+      {...rootProps}
     >
       {children}
     </a>

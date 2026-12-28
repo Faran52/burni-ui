@@ -29,7 +29,11 @@ const meta = {
     },
     size: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
+      options: [
+        'sm',
+        'md',
+        'lg',
+      ],
     },
     fallback: {
       description: 'Anything but initials: a monogram, a mark, an icon for a machine account.',
@@ -65,17 +69,24 @@ export const OneWordName: Story = {
 
 export const Sizes: Story = {
   render: (args) => {
+    const sizes = [
+      'sm',
+      'md',
+      'lg',
+    ] as const;
+
     return (
       <div className="row">
-        {(['sm', 'md', 'lg'] as const).map((size) => {
-          return (
-            <Avatar
-              key={size}
-              {...args}
-              size={size}
-            />
-          );
-        })}
+        {sizes
+          .map((size) => {
+            return (
+              <Avatar
+                key={size}
+                {...args}
+                size={size}
+              />
+            );
+          })}
       </div>
     );
   },

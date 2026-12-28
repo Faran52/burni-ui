@@ -7,7 +7,7 @@ import {
   vi,
 } from 'vitest';
 
-import { Card } from '@primitives/card/Card.tsx';
+import { Card } from '../card/Card.tsx';
 
 import { Popover } from './Popover.tsx';
 
@@ -22,7 +22,9 @@ describe('Popover', () => {
       </Popover>,
     );
 
-    expect(screen.queryByRole('dialog')).toBeNull();
+    const dialog = screen.queryByRole('dialog');
+
+    expect(dialog).toBeNull();
   });
 
   it('opens on a press, named by the title it was given', async () => {
@@ -36,9 +38,12 @@ describe('Popover', () => {
         Body
       </Popover>,
     );
+
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
-    expect(await screen.findByRole('dialog', { name: 'Filter runs' })).not.toBeNull();
+    const filterRunsDialog = await screen.findByRole('dialog', { name: 'Filter runs' });
+
+    expect(filterRunsDialog).not.toBeNull();
   });
 
   it('leaves the card it was opened from, because a filtered ancestor traps a panel', async () => {
@@ -54,11 +59,14 @@ describe('Popover', () => {
         </Popover>
       </Card>,
     );
+
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
     const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
 
-    expect(screen.getByTestId('card').contains(panel)).toBe(false);
+    const isInside = screen.getByTestId('card').contains(panel);
+
+    expect(isInside).toBe(false);
   });
 
   it('closes on Escape', async () => {
@@ -75,6 +83,7 @@ describe('Popover', () => {
         Body
       </Popover>,
     );
+
     await user.keyboard('{Escape}');
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -95,6 +104,7 @@ describe('Popover', () => {
         Body
       </Popover>,
     );
+
     await user.click(screen.getByRole('button', { name: 'Dismiss' }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -115,6 +125,8 @@ describe('Popover', () => {
     const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
     const note = screen.getByText('Only the runs indexed this week.');
 
-    expect(panel.getAttribute('aria-describedby')).toBe(note.id);
+    const panelDescribedby = panel.getAttribute('aria-describedby');
+
+    expect(panelDescribedby).toBe(note.id);
   });
 });

@@ -1,3 +1,5 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon, Option } from '@internal';
 import {
   cx,
   groupBoundaries,
@@ -6,25 +8,21 @@ import {
   part,
   popSurface,
 } from '@linteljs/design';
+import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
+import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as menu from '@zag-js/menu';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
+  type FC,
   Fragment,
+  type Ref,
   useEffect,
   useId,
   useMemo,
 } from 'react';
 
-import { portal } from '@utils/portalUtils.tsx';
-import { usePresence } from '@utils/presenceUtils.ts';
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
-
-import { Icon, Option } from '@internal';
-
-import type { FC, Ref } from 'react';
 import type {
   MenuApi,
   MenuItem,
@@ -162,77 +160,82 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   }, [items]);
 
   const twoLine = useMemo(() => {
-    return items.some((item) => {
-      return item.detail !== undefined;
-    });
+    return items
+      .some((item) => {
+        return item.detail !== undefined;
+      });
   }, [items]);
+
+  const rootProps = part(cx('ljd-menu', className), ...popSurface(flat, exiting), styles.panel);
+  const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
 
   return (
     <div
       ref={ref}
-      {...part(cx('ljd-menu', className), ...popSurface(flat, exiting), styles.panel)}
+      {...rootProps}
       hidden={!mounted}
     >
       <ScrollArea
         maxHeight="min(24rem, var(--available-height, 24rem))"
         viewportProps={machinePart(
           // Zag hides its content the moment it closes; the rows stay while the panel leaves.
-          mergeProps(api.getContentProps(), { hidden: !mounted }),
+          contentMergedProps,
           'ljd-menu__scroller',
           styles.scroller,
         )}
       >
-        {grouped.map(({
-          item,
-          group,
-          startsGroup,
-        }, index) => {
-          return (
-            <Fragment key={item.value}>
-              {startsGroup && (
-                <>
-                  {index > 0 && (
-                    <div
-                      {...part('ljd-menu__separator', styles.separator, flat && styles.separatorFlat)}
-                      role="separator"
-                    />
-                  )}
-                  <div {...part('ljd-menu__label', styles.groupLabel)}>{group}</div>
-                </>
-              )}
-              {item.items === undefined
-                ? (
-                    <Option
-                      as="div"
-                      label={item.label}
-                      detail={item.detail}
-                      detailLine={twoLine}
-                      icon={item.icon}
-                      hint={item.hint}
-                      intent={item.intent}
-                      disabled={item.disabled}
-                      rowProps={rowProps(api, item)}
-                      indicatorProps={item.checked === undefined
-                        ? undefined
-                        : api.getItemIndicatorProps({
-                            value: item.value,
-                            checked: item.checked,
-                          })}
-                    />
-                  )
-                : (
-                    <MenuBranch
-                      parent={api}
-                      parentService={service}
-                      item={item}
-                      items={item.items}
-                      flat={flat}
-                      detailLine={twoLine}
-                    />
-                  )}
-            </Fragment>
-          );
-        })}
+        {grouped
+          .map(({
+            item,
+            group,
+            startsGroup,
+          }, index) => {
+            return (
+              <Fragment key={item.value}>
+                {startsGroup && (
+                  <>
+                    {index > 0 && (
+                      <div
+                        {...part('ljd-menu__separator', styles.separator, flat && styles.separatorFlat)}
+                        role="separator"
+                      />
+                    )}
+                    <div {...part('ljd-menu__label', styles.groupLabel)}>{group}</div>
+                  </>
+                )}
+                {item.items === undefined
+                  ? (
+                      <Option
+                        as="div"
+                        label={item.label}
+                        detail={item.detail}
+                        detailLine={twoLine}
+                        icon={item.icon}
+                        hint={item.hint}
+                        intent={item.intent}
+                        disabled={item.disabled}
+                        rowProps={rowProps(api, item)}
+                        indicatorProps={item.checked === undefined
+                          ? undefined
+                          : api.getItemIndicatorProps({
+                              value: item.value,
+                              checked: item.checked,
+                            })}
+                      />
+                    )
+                  : (
+                      <MenuBranch
+                        parent={api}
+                        parentService={service}
+                        item={item}
+                        items={item.items}
+                        flat={flat}
+                        detailLine={twoLine}
+                      />
+                    )}
+              </Fragment>
+            );
+          })}
       </ScrollArea>
     </div>
   );

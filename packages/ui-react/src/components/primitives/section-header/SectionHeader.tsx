@@ -2,10 +2,10 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   sectionHeaderStyles as styles,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // eyebrow is what a report section wears, plain is what a sidebar column wears.
@@ -31,15 +31,17 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
 }) => {
   const eyebrow = casing === 'eyebrow';
 
+  const rootProps = part(
+    cx('ljd-section-header', className),
+    styles.root,
+    eyebrow ? styles.eyebrow : styles.plain,
+  );
+
   return (
     <div
       data-casing={casing}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-section-header', className),
-        styles.root,
-        eyebrow ? styles.eyebrow : styles.plain,
-      )}
+      {...rootProps}
     >
       {icon !== undefined && (
         <span

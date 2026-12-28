@@ -33,7 +33,9 @@ describe('Select', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox', { name: 'Agent' }).getAttribute('aria-expanded'))
+    const agentComboboxExpanded = screen.getByRole('combobox', { name: 'Agent' }).getAttribute('aria-expanded');
+
+    expect(agentComboboxExpanded)
       .toBe('false');
   });
 
@@ -48,9 +50,12 @@ describe('Select', () => {
         label="Agent"
       />,
     );
+
     await user.click(screen.getByRole('combobox', { name: 'Agent' }));
 
-    expect(screen.getByRole('option', { name: 'Codex' })).not.toBeNull();
+    const codexOption = screen.getByRole('option', { name: 'Codex' });
+
+    expect(codexOption).not.toBeNull();
   });
 
   it('reports the option a reader chose with the keyboard', async () => {
@@ -65,6 +70,7 @@ describe('Select', () => {
         label="Agent"
       />,
     );
+
     await user.click(screen.getByRole('combobox', { name: 'Agent' }));
     await user.keyboard('{ArrowDown}{Enter}');
 
@@ -82,7 +88,9 @@ describe('Select', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox', { name: 'Agent' }).getAttribute('aria-invalid'))
+    const agentComboboxInvalid = screen.getByRole('combobox', { name: 'Agent' }).getAttribute('aria-invalid');
+
+    expect(agentComboboxInvalid)
       .toBe('true');
   });
 
@@ -99,11 +107,14 @@ describe('Select', () => {
       </form>,
     );
 
-    expect(new FormData(container.querySelector('form') ?? undefined).getAll('agent')).toEqual(['cc']);
+    const submittedAgent = new FormData(container.querySelector('form') ?? undefined).getAll('agent');
+
+    expect(submittedAgent).toEqual(['cc']);
   });
 
   it('reports null when the form it sits in resets', async () => {
     const onValueChange = vi.fn();
+
     const field = (value: string | null): ReactElement => {
       return (
         <form>
@@ -117,12 +128,16 @@ describe('Select', () => {
         </form>
       );
     };
+
     const { container, rerender } = render(field(null));
 
     rerender(field('cc'));
     // Zag starts the machine, and its form listener, a microtask after mount.
     await Promise.resolve();
-    container.querySelector('form')?.reset();
+
+    container
+      .querySelector('form')
+      ?.reset();
 
     expect(onValueChange).toHaveBeenCalledWith(null);
   });

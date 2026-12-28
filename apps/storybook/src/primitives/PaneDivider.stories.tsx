@@ -1,10 +1,8 @@
-import { PaneDivider } from '@linteljs/design-react';
-import { useState } from 'react';
+import { PaneDivider, type PaneDividerProps } from '@linteljs/design-react';
+import { type FC, useState } from 'react';
 import { fn } from 'storybook/test';
 
-import type { PaneDividerProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
 
@@ -14,8 +12,10 @@ interface FillerProps {
 }
 
 const Filler: FC<FillerProps> = ({ title, lines }) => {
+  const style = { padding: '12px' };
+
   return (
-    <div style={{ padding: '12px' }}>
+    <div style={style}>
       <strong>{title}</strong>
       {Array.from({ length: lines }, (_, index) => {
         return (
@@ -31,6 +31,19 @@ const Filler: FC<FillerProps> = ({ title, lines }) => {
   );
 };
 
+const SPLIT = {
+  list: 30,
+  detail: 70,
+};
+const THREE_WAY = {
+  side: 25,
+  centre: 50,
+};
+const HELD = {
+  first: 40,
+  second: 60,
+};
+
 const meta = {
   title: 'Primitives/PaneDivider',
   component: PaneDivider,
@@ -39,7 +52,7 @@ const meta = {
   args: {
     label: 'Resize the session list',
     orientation: 'horizontal',
-    defaultSize: [30, 70],
+    defaultSize: [SPLIT.list, SPLIT.detail],
     disabled: false,
     onResize: fn(),
     panes: [
@@ -91,8 +104,10 @@ const meta = {
   },
 
   render: (args) => {
+    const style = { height: '320px' };
+
     return (
-      <div style={{ height: '320px' }}>
+      <div style={style}>
         <PaneDivider {...args} />
       </div>
     );
@@ -113,7 +128,11 @@ export const Vertical: Story = {
 export const ThreePanes: Story = {
   args: {
     label: 'Resize pane',
-    defaultSize: [25, 50, 25],
+    defaultSize: [
+      THREE_WAY.side,
+      THREE_WAY.centre,
+      THREE_WAY.side,
+    ],
     panes: [
       {
         id: 'list',
@@ -167,10 +186,12 @@ const HeldPaneDivider: FC<PaneDividerProps> = (props) => {
 };
 
 export const Controlled: Story = {
-  args: { size: [40, 60] },
+  args: { size: [HELD.first, HELD.second] },
   render: (args) => {
+    const style = { height: '320px' };
+
     return (
-      <div style={{ height: '320px' }}>
+      <div style={style}>
         <HeldPaneDivider key={args.size?.join()} {...args} />
       </div>
     );

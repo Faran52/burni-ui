@@ -42,7 +42,11 @@ interface Scanned {
 }
 
 const words = (list: string): ReadonlySet<string> => {
-  return new Set(list.trim().split(/\s+/));
+  const wordSet = new Set(list
+    .trim()
+    .split(/\s+/));
+
+  return wordSet;
 };
 
 const NONE: ReadonlySet<string> = new Set();
@@ -170,7 +174,19 @@ const ALIASES: Readonly<Record<string, GrammarName>> = {
 const WORD = /[\p{L}\p{N}_$]/u;
 const BLANK = /\s/;
 const DIFF_META = /^(?:@@|diff |index |--- |\+\+\+ )/;
-const COMMAND_AFTER = new Set(['&', '|', ';', '(', 'if', 'elif', 'then', 'else', 'do', 'while', 'until']);
+const COMMAND_AFTER = new Set([
+  '&',
+  '|',
+  ';',
+  '(',
+  'if',
+  'elif',
+  'then',
+  'else',
+  'do',
+  'while',
+  'until',
+]);
 
 const lineStart = (code: string, before: number): boolean => {
   let index = before - 1;
@@ -265,9 +281,10 @@ const classify = (
 };
 
 const commentEnd = (code: string, index: number, grammar: Grammar): number | undefined => {
-  if (grammar.lineComments?.some((marker) => {
-    return code.startsWith(marker, index);
-  }) === true) {
+  if (grammar.lineComments
+    ?.some((marker) => {
+      return code.startsWith(marker, index);
+    }) === true) {
     const end = code.indexOf('\n', index);
 
     return end === -1 ? code.length : end;
@@ -302,49 +319,62 @@ const scan = (
   const comment = commentEnd(code, index, grammar);
 
   if (comment !== undefined) {
-    return {
+    const commentScan: Scanned = {
       kind: 'comment',
       end: comment,
     };
+
+    return commentScan;
   }
 
   if (grammar.quotes?.includes(char) === true) {
     const end = stringEnd(code, index);
 
-    return {
+    const quoted: Scanned = {
       kind: grammar.keys === true && nextSignificant(code, end) === ':' ? 'property' : 'string',
       end,
     };
+
+    return quoted;
   }
 
   if (BLANK.test(char)) {
-    return {
+    const blank: Scanned = {
       kind: 'plain',
       end: blankEnd(code, index),
     };
+
+    return blank;
   }
 
   if (grammar.variables === true && char === '$' && WORD.test(code[index + 1] ?? '')) {
-    return {
+    const property: Scanned = {
       kind: 'property',
       end: wordEnd(code, index + 1),
     };
+
+    return property;
   }
 
   if (!WORD.test(char)) {
-    return {
+    const sign: Scanned = {
       kind: 'sign',
       end: index + 1,
     };
+
+    return sign;
   }
 
   const end = wordEnd(code, index);
   const command = grammar.commands === true && (lineStart(code, index) || COMMAND_AFTER.has(previous));
 
-  return {
-    kind: classify(code.slice(index, end), grammar, previous, nextSignificant(code, end), command),
+  const wordKind = classify(code.slice(index, end), grammar, previous, nextSignificant(code, end), command);
+  const word: Scanned = {
+    kind: wordKind,
     end,
   };
+
+  return word;
 };
 
 const tokenize = (code: string, grammar: Grammar): CodeToken[] => {
@@ -376,19 +406,21 @@ const splitLines = (tokens: readonly CodeToken[]): CodeToken[][] => {
   let line: CodeToken[] = [];
 
   for (const token of tokens) {
-    token.text.split('\n').forEach((text, part) => {
-      if (part > 0) {
-        lines.push(line);
-        line = [];
-      }
+    token.text
+      .split('\n')
+      .forEach((text, part) => {
+        if (part > 0) {
+          lines.push(line);
+          line = [];
+        }
 
-      if (text !== '') {
-        line.push({
-          kind: token.kind,
-          text,
-        });
-      }
-    });
+        if (text !== '') {
+          line.push({
+            kind: token.kind,
+            text,
+          });
+        }
+      });
   }
 
   lines.push(line);
@@ -397,14 +429,17 @@ const splitLines = (tokens: readonly CodeToken[]): CodeToken[][] => {
 };
 
 const wholeLines = (texts: readonly string[], quiet?: RegExp): CodeToken[][] => {
-  return texts.map((text) => {
-    return text === ''
-      ? []
-      : [{
-          kind: quiet?.test(text) === true ? 'comment' : 'plain',
-          text,
-        }];
-  });
+  return texts
+    .map((text) => {
+      const lineTokens: CodeToken[] = [{
+        kind: quiet?.test(text) === true ? 'comment' : 'plain',
+        text,
+      }];
+
+      return text === ''
+        ? []
+        : lineTokens;
+    });
 };
 
 const linesOf = (source: string, texts: readonly string[], name: GrammarName): CodeToken[][] => {
@@ -412,7 +447,13 @@ const linesOf = (source: string, texts: readonly string[], name: GrammarName): C
     return wholeLines(texts, DIFF_META);
   }
 
-  return name === 'plaintext' ? wholeLines(texts) : splitLines(tokenize(source, GRAMMARS[name]));
+  if (name === 'plaintext') {
+    return wholeLines(texts);
+  }
+
+  const tokens = tokenize(source, GRAMMARS[name]);
+
+  return splitLines(tokens);
 };
 
 const markOf = (
@@ -441,10 +482,14 @@ export const codeLines = (
   // The newline a file ends with is not a line anybody wrote.
   const source = code.endsWith('\n') ? code.slice(0, -1) : code;
   const texts = source.split('\n');
-  return linesOf(source, texts, name).map((tokens, index) => {
-    return {
-      tokens,
-      mark: markOf(index + 1, texts[index] ?? '', marks, name === 'diff'),
-    };
-  });
+
+  return linesOf(source, texts, name)
+    .map((tokens, index) => {
+      const codeLine = {
+        tokens,
+        mark: markOf(index + 1, texts[index] ?? '', marks, name === 'diff'),
+      };
+
+      return codeLine;
+    });
 };

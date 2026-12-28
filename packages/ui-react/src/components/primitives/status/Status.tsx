@@ -2,10 +2,11 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   statusStyles as styles,
+  type Tone,
 } from '@linteljs/design';
 
-import type { PassthroughProps, Tone } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface StatusProps extends PassthroughProps {
@@ -33,11 +34,13 @@ export const Status: FC<StatusProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-status', className), styles.root, TONE[tone]);
+
   return (
     <span
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(cx('ljd-status', className), styles.root, TONE[tone])}
+      {...rootProps}
     >
       {icon}
       {children}

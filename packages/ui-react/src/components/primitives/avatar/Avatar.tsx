@@ -1,20 +1,21 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   avatarStyles as styles,
   cx,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as avatar from '@zag-js/avatar';
 import { normalizeProps } from '@zag-js/react';
 import { last } from 'es-toolkit';
-import { useId } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { LoadStatus } from '@zag-js/avatar';
-import type { FC, ReactNode } from 'react';
 
 export type AvatarSize = 'sm' | 'md' | 'lg';
 
@@ -30,7 +31,9 @@ export interface AvatarProps extends PassthroughProps {
 }
 
 const initials = (name: string): string => {
-  const words = name.trim().split(/\s+/u);
+  const words = name
+    .trim()
+    .split(/\s+/u);
   const first = words[0]?.[0] ?? '';
   const surname = words.length > 1 ? last(words)?.[0] ?? '' : '';
 
@@ -57,25 +60,29 @@ export const Avatar: FC<AvatarProps> = ({
 
   const api = avatar.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-avatar', className),
+    styles.root,
+    styles[size],
+  );
+  const imageProps = machinePart(api.getImageProps(), 'ljd-avatar__image', styles.image);
+  const fallbackProps = machinePart(api.getFallbackProps(), 'ljd-avatar__fallback', styles.fallback);
+
   return (
     <span
       {...passthrough(rest)}
-      {...machinePart(
-        api.getRootProps(),
-        cx('ljd-avatar', className),
-        styles.root,
-        styles[size],
-      )}
+      {...rootProps}
     >
       {src !== undefined && (
         <img
-          {...machinePart(api.getImageProps(), 'ljd-avatar__image', styles.image)}
+          {...imageProps}
           src={src}
           alt={name}
         />
       )}
       <span
-        {...machinePart(api.getFallbackProps(), 'ljd-avatar__fallback', styles.fallback)}
+        {...fallbackProps}
         role="img"
         aria-label={name}
       >

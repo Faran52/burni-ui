@@ -1,8 +1,7 @@
-import { SegmentedControl } from '@linteljs/design-react';
+import { SegmentedControl, type SegmentedControlProps } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import type { SegmentedControlProps } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 
@@ -42,7 +41,11 @@ const meta = {
     label: { control: 'text' },
     value: {
       control: 'inline-radio',
-      options: ['all', 'mine', 'shared'],
+      options: [
+        'all',
+        'mine',
+        'shared',
+      ],
     },
     animated: {
       control: 'boolean',
@@ -148,7 +151,12 @@ export const FourOptions: Story = {
   argTypes: {
     value: {
       control: 'inline-radio',
-      options: ['hour', 'day', 'week', 'month'],
+      options: [
+        'hour',
+        'day',
+        'week',
+        'month',
+      ],
     },
   },
 };

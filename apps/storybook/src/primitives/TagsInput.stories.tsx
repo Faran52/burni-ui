@@ -18,7 +18,11 @@ const meta = {
   tags: ['autodocs'],
 
   args: {
-    value: ['react', 'zag', 'stylex'],
+    value: [
+      'react',
+      'zag',
+      'stylex',
+    ],
     label: 'Topics',
     hideLabel: false,
     placeholder: 'Add a topic',
@@ -133,7 +137,12 @@ export const Capped: Story = {
 
 export const PastTheCap: Story = {
   args: {
-    value: ['react', 'zag', 'stylex', 'motion'],
+    value: [
+      'react',
+      'zag',
+      'stylex',
+      'motion',
+    ],
     max: 3,
     allowOverflow: true,
     hint: 'Three at most.',

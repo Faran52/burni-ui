@@ -1,4 +1,5 @@
 import {
+  type FlatRow,
   part,
   tableStyles as styles,
   tableVars as vars,
@@ -6,7 +7,12 @@ import {
 } from '@linteljs/design';
 import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/design-tokens';
 import { partition } from 'es-toolkit';
-import { useLayoutEffect, useRef } from 'react';
+import {
+  type ReactNode,
+  type RefObject,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 import { TableRow } from './TableRow.tsx';
 import {
@@ -16,8 +22,6 @@ import {
 } from './TableWaiting.tsx';
 
 import type { Windowed } from '@hooks/useWindow.ts';
-import type { FlatRow } from '@linteljs/design';
-import type { ReactNode, RefObject } from 'react';
 import type { Column } from '../Table.tsx';
 
 export interface TableBodyProps<Row> {
@@ -73,9 +77,10 @@ export const TableBody = <Row,>({
     }
 
     const seen = openRef.current;
-    const changed = rows.filter((entry) => {
-      return entry.parent !== undefined && seen.get(entry.key) !== entry.open;
-    });
+    const changed = rows
+      .filter((entry) => {
+        return entry.parent !== undefined && seen.get(entry.key) !== entry.open;
+      });
 
     // Rewritten rather than added to, so a row that leaves the table leaves the map with it.
     seen.clear();
@@ -90,7 +95,9 @@ export const TableBody = <Row,>({
 
     closing.reverse();
 
-    for (const [index, entry] of [...opening, ...closing].entries()) {
+    const moving = [...opening, ...closing];
+
+    for (const [index, entry] of moving.entries()) {
       const element = body.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
       if (element !== null) {
@@ -127,18 +134,24 @@ export const TableBody = <Row,>({
   }
 
   const visible = window.active
-    ? window.items.map((item) => {
-        return {
-          entry: rows[item.index],
-          index: item.index,
-        };
-      })
-    : rows.map((entry, index) => {
-        return {
-          entry,
-          index,
-        };
-      });
+    ? window.items
+        .map((item) => {
+          const virtualRow = {
+            entry: rows[item.index],
+            index: item.index,
+          };
+
+          return virtualRow;
+        })
+    : rows
+        .map((entry, index) => {
+          const indexedRow = {
+            entry,
+            index,
+          };
+
+          return indexedRow;
+        });
 
   return (
     <tbody ref={ref} {...bodyProps}>
@@ -149,50 +162,51 @@ export const TableBody = <Row,>({
           side="before"
         />
       )}
-      {visible.map(({ entry, index }, position) => {
-        const measure = window.active ? window.measure : undefined;
+      {visible
+        .map(({ entry, index }, position) => {
+          const measure = window.active ? window.measure : undefined;
 
-        if (entry === undefined) {
-          return moreLabel !== undefined && index >= held
-            ? (
-                <TableMoreRow
-                  key="loading-more"
-                  columns={columns}
-                  index={index}
-                  layout={layout}
-                  label={moreLabel}
-                  measure={measure}
-                />
-              )
-            : (
-                <TablePendingRow
-                  key={`pending:${String(index)}`}
-                  columns={columns}
-                  index={index}
-                  layout={layout}
-                  measure={measure}
-                />
-              );
-        }
+          if (entry === undefined) {
+            return moreLabel !== undefined && index >= held
+              ? (
+                  <TableMoreRow
+                    key="loading-more"
+                    columns={columns}
+                    index={index}
+                    layout={layout}
+                    label={moreLabel}
+                    measure={measure}
+                  />
+                )
+              : (
+                  <TablePendingRow
+                    key={`pending:${String(index)}`}
+                    columns={columns}
+                    index={index}
+                    layout={layout}
+                    measure={measure}
+                  />
+                );
+          }
 
-        return (
-          <TableRow
-            key={entry.key}
-            columns={columns}
-            entry={entry}
-            index={index}
-            position={window.active ? position : index}
-            last={index === total - 1}
-            nested={nested}
-            expanded={expanded}
-            onToggle={onToggle}
-            expandLabel={expandLabel}
-            layout={layout}
-            measure={measure}
-            offset={offset}
-          />
-        );
-      })}
+          return (
+            <TableRow
+              key={entry.key}
+              columns={columns}
+              entry={entry}
+              index={index}
+              position={window.active ? position : index}
+              last={index === total - 1}
+              nested={nested}
+              expanded={expanded}
+              onToggle={onToggle}
+              expandLabel={expandLabel}
+              layout={layout}
+              measure={measure}
+              offset={offset}
+            />
+          );
+        })}
       {window.active && window.after > 0 && (
         <TableSpacer
           span={columns.length}

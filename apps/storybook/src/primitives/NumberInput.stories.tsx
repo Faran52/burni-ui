@@ -63,7 +63,12 @@ const meta = {
     focusInputOnChange: { control: 'boolean' },
     inputMode: {
       control: 'inline-radio',
-      options: ['text', 'tel', 'numeric', 'decimal'],
+      options: [
+        'text',
+        'tel',
+        'numeric',
+        'decimal',
+      ],
       description: 'Which keyboard a phone offers.',
     },
     pattern: { control: 'text' },

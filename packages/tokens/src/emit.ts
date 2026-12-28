@@ -39,7 +39,7 @@ const EDGES = `
     inset 0 0 0 1px rgb(255 255 255 / .06);`;
 
 export const emitCss = (): string => {
-  return [
+  const lines = [
     HEADER,
     '',
     ':root {',
@@ -52,7 +52,9 @@ export const emitCss = (): string => {
     '}',
     FLAT,
     '',
-  ].join('\n');
+  ];
+
+  return lines.join('\n');
 };
 
 export const writeCss = (outFile: string): void => {

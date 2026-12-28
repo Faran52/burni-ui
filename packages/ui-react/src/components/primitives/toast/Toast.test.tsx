@@ -32,7 +32,9 @@ describe('Toast', () => {
   it('says nothing until something is pushed', () => {
     render(<ToastProvider><Pusher /></ToastProvider>);
 
-    expect(screen.queryByText('Indexed')).toBeNull();
+    const indexedText = screen.queryByText('Indexed');
+
+    expect(indexedText).toBeNull();
   });
 
   it('announces what it was handed', async () => {
@@ -41,6 +43,8 @@ describe('Toast', () => {
     render(<ToastProvider><Pusher /></ToastProvider>);
     await user.click(screen.getByRole('button', { name: 'Push' }));
 
-    expect(screen.getByText('Indexed')).not.toBeNull();
+    const indexedText = screen.getByText('Indexed');
+
+    expect(indexedText).not.toBeNull();
   });
 });

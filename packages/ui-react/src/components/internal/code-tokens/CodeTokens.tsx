@@ -1,6 +1,9 @@
-import { part, syntax } from '@linteljs/design';
+import {
+  type CodeToken,
+  part,
+  syntax,
+} from '@linteljs/design';
 
-import type { CodeToken } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface CodeTokensProps {
@@ -10,19 +13,20 @@ export interface CodeTokensProps {
 export const CodeTokens: FC<CodeTokensProps> = ({ tokens }) => {
   return (
     <>
-      {tokens.map((token, position) => {
-        return token.kind === 'plain'
-          ? token.text
-          : (
-              <span
-                key={`token:${String(position)}`}
-                data-token={token.kind}
-                {...part('ljd-code-token', syntax[token.kind])}
-              >
-                {token.text}
-              </span>
-            );
-      })}
+      {tokens
+        .map((token, position) => {
+          return token.kind === 'plain'
+            ? token.text
+            : (
+                <span
+                  key={`token:${String(position)}`}
+                  data-token={token.kind}
+                  {...part('ljd-code-token', syntax[token.kind])}
+                >
+                  {token.text}
+                </span>
+              );
+        })}
     </>
   );
 };

@@ -1,24 +1,25 @@
 import {
   ariaAttr,
+  type Intent,
   optionRowMarker as rowMarker,
   optionStyles as styles,
   part,
+  type StyleProp,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import {
+  type FC,
+  type ReactNode,
   useEffect,
   useRef,
   useState,
 } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { Icon } from '@internal/icons/Icon.tsx';
+import { Icon } from '../icons/Icon.tsx';
 
 import { FullLabel } from './partials/FullLabel.tsx';
 
-import type { Intent, StyleProp } from '@linteljs/design';
 import type { PropTypes } from '@zag-js/react';
-import type { FC, ReactNode } from 'react';
 
 export interface ListOption {
   readonly value: string;

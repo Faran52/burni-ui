@@ -43,6 +43,7 @@ describe('Accordion', () => {
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Scope' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['scope']);
@@ -52,13 +53,16 @@ describe('Accordion', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const defaultValue = ['scope'];
+
     render(
       <Accordion
         items={items}
-        defaultValue={['scope']}
+        defaultValue={defaultValue}
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Schedule' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['schedule']);
@@ -68,13 +72,16 @@ describe('Accordion', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const defaultValue = ['scope'];
+
     render(
       <Accordion
         items={items}
-        defaultValue={['scope']}
+        defaultValue={defaultValue}
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Scope' }));
 
     expect(onValueChange).toHaveBeenCalledWith([]);
@@ -83,12 +90,15 @@ describe('Accordion', () => {
   it('hides a section once it has finished closing', async () => {
     const user = userEvent.setup();
 
+    const defaultValue = ['scope'];
+
     render(
       <Accordion
         items={items}
-        defaultValue={['scope']}
+        defaultValue={defaultValue}
       />,
     );
+
     const panel = screen.getByRole('region', { name: 'Scope' });
 
     await user.click(screen.getByRole('button', { name: 'Scope' }));
@@ -102,24 +112,29 @@ describe('Accordion', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const defaultValue = ['scope'];
+
     render(
       <Accordion
         items={items}
         multiple
-        defaultValue={['scope']}
+        defaultValue={defaultValue}
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Schedule' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['scope', 'schedule']);
   });
 
   it('names the panel by the trigger that reveals it', () => {
+    const defaultValue = ['scope'];
+
     render(
       <Accordion
         items={items}
-        defaultValue={['scope']}
+        defaultValue={defaultValue}
       />,
     );
 
@@ -133,17 +148,23 @@ describe('Accordion', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['schedule'];
+
     render(
       <Accordion
         items={items}
-        value={['schedule']}
+        value={value}
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Scope' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['scope']);
-    expect(screen.getByRole('button', { name: 'Scope' }).getAttribute('aria-expanded')).toBe('false');
+
+    const scopeButtonExpanded = screen.getByRole('button', { name: 'Scope' }).getAttribute('aria-expanded');
+
+    expect(scopeButtonExpanded).toBe('false');
   });
 
   it('walks a horizontal set with the side arrows', async () => {
@@ -155,6 +176,7 @@ describe('Accordion', () => {
         orientation="horizontal"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Scope' }));
     await user.keyboard('{ArrowRight}');
 
@@ -162,18 +184,22 @@ describe('Accordion', () => {
   });
 
   it('prints the figure that decides whether a section is worth opening', () => {
+    const accordionItems = [{
+      value: 'scope',
+      summary: 'Scope',
+      meta: '3 filters',
+      content: 'Which sessions the run covers.',
+    }];
+
     render(
       <Accordion
-        items={[{
-          value: 'scope',
-          summary: 'Scope',
-          meta: '3 filters',
-          content: 'Which sessions the run covers.',
-        }]}
+        items={accordionItems}
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Scope 3 filters' })).not.toBeNull();
+    const scope3FiltersButton = screen.getByRole('button', { name: 'Scope 3 filters' });
+
+    expect(scope3FiltersButton).not.toBeNull();
   });
 
   it('moves focus down the set with an arrow, which the role promises', async () => {
@@ -196,6 +222,7 @@ describe('Accordion', () => {
         onValueChange={onValueChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Output' }));
 
     expect(onValueChange).not.toHaveBeenCalled();

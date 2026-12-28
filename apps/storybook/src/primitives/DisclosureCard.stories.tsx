@@ -7,7 +7,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
-const TONES = ['neutral', 'warn', 'error'] as const;
+const TONES = [
+  'neutral',
+  'warn',
+  'error',
+] as const;
 
 const meta = {
   title: 'Primitives/DisclosureCard',

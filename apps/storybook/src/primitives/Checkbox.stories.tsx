@@ -26,7 +26,11 @@ const meta = {
     label: { control: 'text' },
     checked: {
       control: 'inline-radio',
-      options: [true, false, 'indeterminate'],
+      options: [
+        true,
+        false,
+        'indeterminate',
+      ],
       description: 'The whole state, so a caller can be handed back to indeterminate.',
     },
     detail: {

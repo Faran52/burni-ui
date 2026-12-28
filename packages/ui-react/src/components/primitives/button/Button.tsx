@@ -2,20 +2,18 @@ import {
   ariaAttr,
   buttonStyles as styles,
   cx,
+  type Intent,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
+  type StyleProp,
 } from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
+import { Spinner } from '../spinner/Spinner.tsx';
 
-import type {
-  Intent,
-  PassthroughProps,
-  StyleProp,
-} from '@linteljs/design';
 import type {
   ButtonHTMLAttributes,
   FC,
@@ -44,7 +42,11 @@ export interface ButtonProps extends PassthroughProps {
   readonly style?: StyleProp;
 }
 
-const RAISED = new Set<ButtonVariant>(['subtle', 'primary', 'destructive']);
+const RAISED = new Set<ButtonVariant>([
+  'subtle',
+  'primary',
+  'destructive',
+]);
 
 const FLAT = {
   subtle: styles.flatSubtle,
@@ -68,33 +70,33 @@ export const Button: FC<ButtonProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
 
+  const rootProps = part(
+    cx('ljd-button', className),
+    reset.bareButton,
+    reset.focusRing,
+    styles.base,
+    styles.joined,
+    RAISED.has(variant) && styles.raised,
+    styles[variant],
+    variant === 'ghost' && intent === 'destructive' && styles.ghostDestructive,
+    styles[size],
+    flat && styles.flatBase,
+    flat && FLAT[variant],
+    busy && styles.disabled,
+    style,
+  );
+
   return (
     <button
+      type={type}
       data-variant={variant}
       data-size={size}
       data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(busy)}
       aria-busy={ariaAttr(busy)}
-      {...mergeProps({
-        type,
-        onClick: busy ? undefined : onClick,
-      }, control ?? {})}
+      {...mergeProps({ onClick: busy ? undefined : onClick }, control ?? {})}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-button', className),
-        reset.bareButton,
-        reset.focusRing,
-        styles.base,
-        styles.joined,
-        RAISED.has(variant) && styles.raised,
-        styles[variant],
-        variant === 'ghost' && intent === 'destructive' && styles.ghostDestructive,
-        styles[size],
-        flat && styles.flatBase,
-        flat && FLAT[variant],
-        busy && styles.disabled,
-        style,
-      )}
+      {...rootProps}
     >
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}

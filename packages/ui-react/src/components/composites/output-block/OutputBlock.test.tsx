@@ -11,7 +11,9 @@ describe('OutputBlock', () => {
   it('clips a body past the cap but keeps the true length on the label', () => {
     const { container } = render(<OutputBlock label="output" text={'x'.repeat(20_050)} />);
 
-    expect(screen.getByText(/20,050 chars/u)).not.toBeNull();
+    const characterCount = screen.getByText(/20,050 chars/u);
+
+    expect(characterCount).not.toBeNull();
     expect(container.querySelector('pre')?.textContent).toHaveLength(20_002);
   });
 
@@ -26,6 +28,8 @@ describe('OutputBlock', () => {
       />,
     );
 
-    expect(screen.getByText(/Ausgabe · 6 Zeichen/u)).not.toBeNull();
+    const ausgabe6ZeichenText = screen.getByText(/Ausgabe · 6 Zeichen/u);
+
+    expect(ausgabe6ZeichenText).not.toBeNull();
   });
 });

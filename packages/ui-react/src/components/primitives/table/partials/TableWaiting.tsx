@@ -4,8 +4,8 @@ import {
   tableStyles as styles,
 } from '@linteljs/design';
 
-import { Skeleton } from '@primitives/skeleton/Skeleton.tsx';
-import { Spinner } from '@primitives/spinner/Spinner.tsx';
+import { Skeleton } from '../../skeleton/Skeleton.tsx';
+import { Spinner } from '../../spinner/Spinner.tsx';
 
 import type {
   FC,
@@ -37,10 +37,12 @@ export const TableSpacer: FC<SpacerProps> = ({
   height,
   side,
 }) => {
+  const spacerProps = part('ljd-table__spacer', styles.spacer, styles.spacerHeight(height));
+
   return (
     <tr aria-hidden="true">
       <td
-        {...part('ljd-table__spacer', styles.spacer, styles.spacerHeight(height))}
+        {...spacerProps}
         colSpan={span}
         data-side={side}
       />
@@ -66,33 +68,34 @@ export const TablePendingRow = <Row,>({
       aria-rowindex={index + 2}
       {...part('ljd-table__row', styles.row)}
     >
-      {columns.map((column, cell) => {
-        return (
-          <td
-            key={column.key}
-            {...part(
-              'ljd-table__cell',
-              styles.cell,
-              cell === 0 && styles.cellFirst,
-              cell === columns.length - 1 && styles.cellLast,
-              // Without this a bar wider than its column widens the table itself.
-              layout === 'fixed' && styles.fixedCell,
-              column.align === 'end' && styles.alignEnd,
-              column.frozen === true && styles.frozenCell,
-            )}
-            data-align={column.align}
-            data-frozen={dataAttr(column.frozen)}
-          >
-            {/* A percentage, not a measure: an intrinsic width inside a cell is part of what
+      {columns
+        .map((column, cell) => {
+          return (
+            <td
+              key={column.key}
+              {...part(
+                'ljd-table__cell',
+                styles.cell,
+                cell === 0 && styles.cellFirst,
+                cell === columns.length - 1 && styles.cellLast,
+                // Without this a bar wider than its column widens the table itself.
+                layout === 'fixed' && styles.fixedCell,
+                column.align === 'end' && styles.alignEnd,
+                column.frozen === true && styles.frozenCell,
+              )}
+              data-align={column.align}
+              data-frozen={dataAttr(column.frozen)}
+            >
+              {/* A percentage, not a measure: an intrinsic width inside a cell is part of what
                 sizes that cell, so a bar wider than its column widens the table. */}
-            <Skeleton
-              width="62%"
-              className="ljd-table__pending"
-              style={column.align === 'end' ? styles.pendingEnd : undefined}
-            />
-          </td>
-        );
-      })}
+              <Skeleton
+                width="62%"
+                className="ljd-table__pending"
+                style={column.align === 'end' ? styles.pendingEnd : undefined}
+              />
+            </td>
+          );
+        })}
     </tr>
   );
 };

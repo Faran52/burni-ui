@@ -1,29 +1,27 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   switchStyles as styles,
   switchVars as vars,
   travel,
 } from '@linteljs/design';
 import { toggle as TOGGLE } from '@linteljs/design-tokens';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as zagSwitch from '@zag-js/switch';
 import {
+  type FC,
   useId,
   useLayoutEffect,
   useRef,
 } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { useMaterialTier } from '../material/Material.tsx';
 
 export interface SwitchProps extends PassthroughProps {
   // Controlled. The component holds no state of its own.
@@ -99,14 +97,26 @@ export const Switch: FC<SwitchProps> = ({
     previousRef.current = checked;
   }, [checked]);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx(showLabel ? 'ljd-switch__label' : 'ljd-switch-root', className),
+    styles.root,
+    showLabel && styles.label,
+  );
+  const controlProps = machinePart(
+    api.getControlProps(),
+    cx('ljd-switch', showLabel ? undefined : className),
+    styles.track,
+    styles.checkable,
+    flat && styles.trackCheckedFlat,
+    disabled && styles.trackDisabled,
+  );
+  const thumbProps = machinePart(api.getThumbProps(), 'ljd-switch__thumb', styles.thumb);
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-switch__name');
+
   return (
     <label
-      {...machinePart(
-        api.getRootProps(),
-        cx(showLabel ? 'ljd-switch__label' : 'ljd-switch-root', className),
-        styles.root,
-        showLabel && styles.label,
-      )}
+      {...rootProps}
       {...passthrough(rest)}
     >
       {/* The machine renders a checkbox so the control can post with a form. A switch takes
@@ -119,20 +129,13 @@ export const Switch: FC<SwitchProps> = ({
       />
       <span
         ref={trackRef}
-        {...machinePart(
-          api.getControlProps(),
-          cx('ljd-switch', showLabel ? undefined : className),
-          styles.track,
-          styles.checkable,
-          flat && styles.trackCheckedFlat,
-          disabled && styles.trackDisabled,
-        )}
+        {...controlProps}
       >
-        <span {...machinePart(api.getThumbProps(), 'ljd-switch__thumb', styles.thumb)} />
+        <span {...thumbProps} />
       </span>
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
       <span {...part('ljd-switch__text', !showLabel && reset.srOnly)}>
-        <span {...machinePart(api.getLabelProps(), 'ljd-switch__name')}>{label}</span>
+        <span {...labelProps}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.reason)}>{reason}</span>
         )}

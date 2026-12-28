@@ -1,26 +1,27 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { useReposition } from '@hooks/useReposition.ts';
+import { PopupArrow } from '@internal';
 import {
   arrowedSurface,
   cx,
   hoverCardStyles as styles,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
-import * as hoverCard from '@zag-js/hover-card';
-import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
+import * as hoverCard from '@zag-js/hover-card';
+import { normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
-import { useMachine } from '@hooks/useMachine.ts';
-import { useReposition } from '@hooks/useReposition.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import { PopupArrow } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { Placement, Props as MachineProps } from '@zag-js/hover-card';
-import type { FC, ReactNode } from 'react';
 
 type Reshaped
   = | 'id'
@@ -76,11 +77,20 @@ export const HoverCard: FC<HoverCardProps> = ({
   const api = hoverCard.connect(service, normalizeProps);
 
   useReposition(api, placement);
+
   const {
     mounted,
     exiting,
     setNode,
   } = usePresence(api.open);
+
+  const triggerProps = machinePart(api.getTriggerProps(), 'ljd-hover-card__trigger', styles.trigger);
+  const contentProps = machinePart(
+    api.getContentProps(),
+    cx('ljd-hover-card', className),
+    ...arrowedSurface(flat, exiting),
+    styles.card,
+  );
 
   return (
     <>
@@ -89,7 +99,7 @@ export const HoverCard: FC<HoverCardProps> = ({
           ...elementProps,
           id: elementId,
         })}
-        {...machinePart(api.getTriggerProps(), 'ljd-hover-card__trigger', styles.trigger)}
+        {...triggerProps}
       >
         {trigger}
       </span>
@@ -99,12 +109,7 @@ export const HoverCard: FC<HoverCardProps> = ({
         <div {...api.getPositionerProps()}>
           <div
             ref={setNode}
-            {...machinePart(
-              api.getContentProps(),
-              cx('ljd-hover-card', className),
-              ...arrowedSurface(flat, exiting),
-              styles.card,
-            )}
+            {...contentProps}
             hidden={!mounted}
           >
             <PopupArrow

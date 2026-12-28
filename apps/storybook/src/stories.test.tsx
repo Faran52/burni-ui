@@ -1,13 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
-import axe from 'axe-core';
+import { composeStories, type composeStory } from '@storybook/react-vite';
+import axe, { type RunOptions } from 'axe-core';
 import {
   describe,
   expect,
   it,
 } from 'vitest';
-
-import type { composeStory } from '@storybook/react-vite';
-import type { RunOptions } from 'axe-core';
 
 type StoryFile = Parameters<typeof composeStories>[0];
 type ComposedStory = ReturnType<typeof composeStory>;
@@ -28,9 +25,10 @@ const frame = (): Promise<void> => {
 };
 
 const moving = (): boolean => {
-  return document.getAnimations().some((animation) => {
-    return animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity;
-  });
+  return document.getAnimations()
+    .some((animation) => {
+      return animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity;
+    });
 };
 
 // Axe reads the page as it is: a row mid-fade, or a scroller not yet measured, reads wrong.
@@ -49,20 +47,32 @@ const isStory = (value: unknown): value is ComposedStory => {
 };
 
 const storiesOf = (file: StoryFile): [string, ComposedStory][] => {
-  return Object.entries(composeStories(file)).flatMap(([name, story]): [string, ComposedStory][] => {
-    return isStory(story) ? [[name, story]] : [];
-  });
+  const composedEntries = Object.entries(composeStories(file));
+
+  return composedEntries
+    .flatMap(([name, story]): [string, ComposedStory][] => {
+      const named: [string, ComposedStory][] = isStory(story) ? [[name, story]] : [];
+
+      return named;
+    });
 };
 
-describe.each(Object.entries(files))('%s', (_path, file) => {
-  it.each(storiesOf(file))('%s has no accessibility violations', async (_name, story) => {
+const storyFiles = Object.entries(files);
+
+describe.each(storyFiles)('%s', (_path, file) => {
+  const stories = storiesOf(file);
+
+  it.each(stories)('%s has no accessibility violations', async (_name, story) => {
     await story.run();
     await settle();
 
     const { violations } = await axe.run(document.body, AXE);
 
-    expect(violations.map((violation) => {
-      return `${violation.id} (${String(violation.nodes.length)})`;
-    })).toEqual([]);
+    const violationList = violations
+      .map((violation) => {
+        return `${violation.id} (${String(violation.nodes.length)})`;
+      });
+
+    expect(violationList).toEqual([]);
   });
 });

@@ -1,20 +1,17 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   passthrough,
+  type PassthroughProps,
   reset,
   track,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { ReactNode } from 'react';
+import { useMaterialTier } from '../material/Material.tsx';
 
 export interface SegmentedOption<T extends string> {
   readonly value: T;
@@ -55,9 +52,10 @@ export const SegmentedControl = <T extends string>({
     value,
     orientation: 'horizontal',
     onValueChange: (details) => {
-      const picked = options.find((option) => {
-        return option.value === details.value;
-      });
+      const picked = options
+        .find((option) => {
+          return option.value === details.value;
+        });
 
       if (picked !== undefined) {
         onChange(picked.value);
@@ -66,44 +64,55 @@ export const SegmentedControl = <T extends string>({
   });
   const api = radio.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-segmented', className), track.root, fill && track.rootFill);
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-segmented__label', reset.srOnly);
+  const indicatorProps = machinePart(
+    api.getIndicatorProps(),
+    'ljd-segmented__thumb',
+    track.marker,
+    flat && track.markerFlat,
+  );
+
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('ljd-segmented', className), track.root, fill && track.rootFill)}
+      {...rootProps}
       {...passthrough(rest)}
     >
-      <span {...machinePart(api.getLabelProps(), 'ljd-segmented__label', reset.srOnly)}>
+      <span {...labelProps}>
         {label}
       </span>
 
       {animated && (
         <span
-          {...machinePart(api.getIndicatorProps(), 'ljd-segmented__thumb', track.marker, flat && track.markerFlat)}
-
+          {...indicatorProps}
         />
       )}
 
-      {options.map((option) => {
-        const selected = option.value === value;
+      {options
+        .map((option) => {
+          const selected = option.value === value;
 
-        return (
-          <label
-            key={option.value}
-            {...machinePart(
-              api.getItemProps({ value: option.value }),
-              'ljd-segmented__option',
-              reset.focusRing,
-              track.item,
-              fill && track.itemFill,
-              selected && track.itemSelected,
-              selected && !animated && track.itemStill,
-              selected && !animated && flat && track.itemStillFlat,
-            )}
-          >
-            <span {...api.getItemTextProps({ value: option.value })}>{option.label}</span>
-            <input {...api.getItemHiddenInputProps({ value: option.value })} />
-          </label>
-        );
-      })}
+          const itemProps = machinePart(
+            api.getItemProps({ value: option.value }),
+            'ljd-segmented__option',
+            reset.focusRing,
+            track.item,
+            fill && track.itemFill,
+            selected && track.itemSelected,
+            selected && !animated && track.itemStill,
+            selected && !animated && flat && track.itemStillFlat,
+          );
+
+          return (
+            <label
+              key={option.value}
+              {...itemProps}
+            >
+              <span {...api.getItemTextProps({ value: option.value })}>{option.label}</span>
+              <input {...api.getItemHiddenInputProps({ value: option.value })} />
+            </label>
+          );
+        })}
     </div>
   );
 };

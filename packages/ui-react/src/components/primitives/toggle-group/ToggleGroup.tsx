@@ -1,23 +1,20 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   toggleGroupStyles as styles,
   track,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggleGroup from '@zag-js/toggle-group';
-import { useId } from 'react';
+import { type FC, useId } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { useMaterialTier } from '../material/Material.tsx';
 
 export interface ToggleGroupItem {
   readonly value: string;
@@ -91,56 +88,63 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   });
   const api = toggleGroup.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-toggle-group', className),
+    track.root,
+    orientation === 'vertical' && styles.vertical,
+  );
+
   return (
     <span {...part('ljd-toggle-group-field', styles.field)}>
       <div
         aria-label={label}
         {...described.getDescribedProps()}
         {...passthrough(rest)}
-        {...machinePart(
-          api.getRootProps(),
-          cx('ljd-toggle-group', className),
-          track.root,
-          orientation === 'vertical' && styles.vertical,
-        )}
+        {...rootProps}
       >
-        {items.map((item) => {
-          const state = api.getItemState(item);
+        {items
+          .map((item) => {
+            const state = api.getItemState(item);
 
+            const itemProps = machinePart(
+              api.getItemProps(item),
+              'ljd-toggle-group__item',
+              reset.bareButton,
+              reset.focusRing,
+              track.item,
+              state.pressed && track.itemSelected,
+              state.pressed && track.itemStill,
+              state.pressed && flat && track.itemStillFlat,
+              state.disabled && track.itemDisabled,
+            );
+
+            return (
+              <button
+                key={item.value}
+                type="button"
+                {...itemProps}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+      </div>
+      {name !== undefined && value
+        .map((selected) => {
           return (
-            <button
-              key={item.value}
-              {...machinePart(
-                api.getItemProps(item),
-                'ljd-toggle-group__item',
-                reset.bareButton,
-                reset.focusRing,
-                track.item,
-                state.pressed && track.itemSelected,
-                state.pressed && track.itemStill,
-                state.pressed && flat && track.itemStillFlat,
-                state.disabled && track.itemDisabled,
-              )}
-            >
-              {item.label}
-            </button>
+            <input
+              key={selected}
+              type="checkbox"
+              hidden
+              name={name}
+              value={selected}
+              checked
+              form={form}
+              readOnly
+            />
           );
         })}
-      </div>
-      {name !== undefined && value.map((selected) => {
-        return (
-          <input
-            key={selected}
-            type="checkbox"
-            hidden
-            name={name}
-            value={selected}
-            checked
-            form={form}
-            readOnly
-          />
-        );
-      })}
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </span>

@@ -3,13 +3,12 @@ import {
   outputBlockStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
-
 import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
 
-import { CodeLine } from '@composites/code-line/CodeLine.tsx';
+import { CodeLine } from '../code-line/CodeLine.tsx';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface OutputBlockProps extends PassthroughProps {
@@ -38,10 +37,12 @@ export const OutputBlock: FC<OutputBlockProps> = ({
   const body = text.length > MAX_BODY_CHARS ? `${text.slice(0, MAX_BODY_CHARS)}\n…` : text;
   const length = formatLength?.(text.length) ?? `${text.length.toLocaleString()} chars`;
 
+  const rootProps = part(cx('ljd-output-block', className));
+
   return (
     <div
       {...passthrough(rest)}
-      {...part(cx('ljd-output-block', className))}
+      {...rootProps}
     >
       <Eyebrow size="figure" className="ljd-output-block__label">
         {label}

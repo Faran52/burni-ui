@@ -1,21 +1,17 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   field,
   passthrough,
+  type PassthroughProps,
   pinInputStyles as styles,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as pinInput from '@zag-js/pin-input';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface PinInputProps extends PassthroughProps {
   // Controlled, one string per cell. An empty string is a cell nobody has filled.
@@ -128,42 +124,50 @@ export const PinInput: FC<PinInputProps> = ({
   });
   const api = pinInput.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+  const controlProps = machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells);
+  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'ljd-pin-input__input');
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}
+      {...rootProps}
     >
       <label
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-field__label',
-          field.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </label>
       <div
         {...described.getDescribedProps()}
-        {...machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells)}
+        {...controlProps}
       >
-        {api.items.map((index) => {
-          return (
-            <input
-              key={index}
-              {...machinePart(
-                api.getInputProps({ index }),
-                'ljd-pin-input__cell',
-                reset.bareInput,
-                styles.cell,
-                described.invalid && styles.cellInvalid,
-                disabled && styles.cellDisabled,
-              )}
-            />
-          );
-        })}
+        {api.items
+          .map((index) => {
+            const inputProps = machinePart(
+              api.getInputProps({ index }),
+              'ljd-pin-input__cell',
+              reset.bareInput,
+              styles.cell,
+              described.invalid && styles.cellInvalid,
+              disabled && styles.cellDisabled,
+            );
+
+            return (
+              <input
+                key={index}
+                {...inputProps}
+              />
+            );
+          })}
       </div>
-      <input {...machinePart(api.getHiddenInputProps(), 'ljd-pin-input__input')} />
+      <input {...hiddenInputProps} />
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </div>

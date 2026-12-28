@@ -16,7 +16,9 @@ describe('ScrollArea', () => {
       </ScrollArea>,
     );
 
-    expect(screen.getByText('1,284 turns')).not.toBeNull();
+    const turnsText = screen.getByText('1,284 turns');
+
+    expect(turnsText).not.toBeNull();
   });
 
   it('draws a bar for each axis, because either may be the one that overflows', () => {
@@ -26,9 +28,10 @@ describe('ScrollArea', () => {
       </ScrollArea>,
     );
 
-    const bars = [...container.querySelectorAll('[data-part="scrollbar"]')].map((bar) => {
-      return bar.getAttribute('data-orientation');
-    });
+    const bars = [...container.querySelectorAll('[data-part="scrollbar"]')]
+      .map((bar) => {
+        return bar.getAttribute('data-orientation');
+      });
 
     expect(bars).toStrictEqual(['vertical', 'horizontal']);
   });

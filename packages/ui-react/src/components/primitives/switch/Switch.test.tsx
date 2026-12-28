@@ -19,7 +19,9 @@ describe('Switch', () => {
       />,
     );
 
-    expect(screen.getByRole('switch', { name: 'Index new sessions' })).not.toBeNull();
+    const indexNewSessionsSwitch = screen.getByRole('switch', { name: 'Index new sessions' });
+
+    expect(indexNewSessionsSwitch).not.toBeNull();
   });
 
   it('is invalid and points at the error it renders', () => {
@@ -35,8 +37,13 @@ describe('Switch', () => {
     const control = screen.getByRole('switch');
     const error = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(error.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(error.id);
     expect(error.textContent).toBe('Could not save.');
   });
 
@@ -52,6 +59,7 @@ describe('Switch', () => {
         showLabel
       />,
     );
+
     await user.click(screen.getByRole('switch', { name: 'Index' }));
 
     expect(onChange).toHaveBeenCalledWith(true);
@@ -70,6 +78,7 @@ describe('Switch', () => {
         showLabel
       />,
     );
+
     await user.click(screen.getByRole('switch', { name: /Index/ }));
 
     expect(onChange).not.toHaveBeenCalled();

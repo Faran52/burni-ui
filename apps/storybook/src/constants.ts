@@ -1,7 +1,14 @@
 import type { ListOption } from '@linteljs/design-react';
 import type { ArgTypes } from '@storybook/react-vite';
 
-export const AGENT_NAMES = ['Claude Code', 'Codex', 'Cursor', 'Zed', 'Aider', 'Continue'];
+export const AGENT_NAMES = [
+  'Claude Code',
+  'Codex',
+  'Cursor',
+  'Zed',
+  'Aider',
+  'Continue',
+];
 
 export const AGENTS: readonly ListOption[] = [
   {
@@ -46,23 +53,31 @@ export const AGENTS: readonly ListOption[] = [
 export const MANY_OPTIONS: readonly ListOption[] = Array.from({ length: 5000 }, (_, i) => {
   const name = AGENT_NAMES[Math.floor(i / 834) % AGENT_NAMES.length] ?? 'Agent';
 
-  return {
+  const option = {
     value: `o${String(i)}`,
     label: `${name} session ${String(i)}`,
     detail: `${String((i * 37) % 2400)} turns`,
     group: name,
   };
+
+  return option;
 });
 
 // For a prop whose unset value is a third state, which a boolean switch cannot show.
 export const unsetOrBoolean = (unset: string): ArgTypes[string] => {
-  return {
+  const argType: ArgTypes[string] = {
     control: {
       type: 'inline-radio',
       labels: { undefined: unset },
     },
-    options: [undefined, true, false],
+    options: [
+      undefined,
+      true,
+      false,
+    ],
   };
+
+  return argType;
 };
 
 export const INVALID_CONTROL = unsetOrBoolean('from error');

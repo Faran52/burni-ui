@@ -1,30 +1,34 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { useReposition } from '@hooks/useReposition.ts';
+import { Icon, PopupArrow } from '@internal';
 import {
   arrowedSurface,
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   popoverStyles as styles,
   reset,
 } from '@linteljs/design';
-import * as popover from '@zag-js/popover';
-import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
+import * as popover from '@zag-js/popover';
+import { normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
-import { useMachine } from '@hooks/useMachine.ts';
-import { useReposition } from '@hooks/useReposition.ts';
-import { Button } from '@primitives/button/Button.tsx';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import {
+  Button,
+  type ButtonSize,
+  type ButtonVariant,
+} from '../button/Button.tsx';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import { Icon, PopupArrow } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { Placement, Props as MachineProps } from '@zag-js/popover';
-import type { FC, ReactNode } from 'react';
 
 type Reshaped
   = | 'id'
@@ -106,11 +110,34 @@ export const Popover: FC<PopoverProps> = ({
   const api = popover.connect(service, normalizeProps);
 
   useReposition(api, placement);
+
   const {
     mounted,
     exiting,
     setNode,
   } = usePresence(api.open);
+
+  const contentProps = machinePart(
+    api.getContentProps(),
+    cx('ljd-popover', className),
+    ...arrowedSurface(flat, exiting),
+    styles.panel,
+    hideTitle && styles.headless,
+  );
+  const titleProps = machinePart(
+    api.getTitleProps(),
+    'ljd-popover__title',
+    styles.title,
+    hideTitle && reset.srOnly,
+  );
+  const closeTriggerProps = machinePart(
+    api.getCloseTriggerProps(),
+    'ljd-popover__close',
+    reset.bareButton,
+    reset.focusRing,
+    styles.close,
+  );
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-popover__note', styles.note);
 
   return (
     <>
@@ -132,13 +159,7 @@ export const Popover: FC<PopoverProps> = ({
         <div {...api.getPositionerProps()}>
           <div
             ref={setNode}
-            {...machinePart(
-              api.getContentProps(),
-              cx('ljd-popover', className),
-              ...arrowedSurface(flat, exiting),
-              styles.panel,
-              hideTitle && styles.headless,
-            )}
+            {...contentProps}
             hidden={!mounted}
           >
             <PopupArrow
@@ -148,29 +169,19 @@ export const Popover: FC<PopoverProps> = ({
             />
             <div {...part('ljd-popover__head', styles.head, hideTitle && styles.headHidden)}>
               <h2
-                {...machinePart(
-                  api.getTitleProps(),
-                  'ljd-popover__title',
-                  styles.title,
-                  hideTitle && reset.srOnly,
-                )}
+                {...titleProps}
               >
                 {title}
               </h2>
               <button
-                {...machinePart(
-                  api.getCloseTriggerProps(),
-                  'ljd-popover__close',
-                  reset.bareButton,
-                  reset.focusRing,
-                  styles.close,
-                )}
+                type="button"
+                {...closeTriggerProps}
               >
                 <Icon name="close" size={12} />
               </button>
             </div>
             {note !== undefined && (
-              <p {...machinePart(api.getDescriptionProps(), 'ljd-popover__note', styles.note)}>
+              <p {...descriptionProps}>
                 {note}
               </p>
             )}

@@ -20,7 +20,9 @@ describe('Input', () => {
       />,
     );
 
-    expect(screen.getByRole('textbox', { name: 'Name' }).getAttribute('aria-invalid')).toBe('true');
+    const nameTextboxInvalid = screen.getByRole('textbox', { name: 'Name' }).getAttribute('aria-invalid');
+
+    expect(nameTextboxInvalid).toBe('true');
   });
 
   it('keeps guidance and failure in separate relationships', () => {
@@ -54,6 +56,7 @@ describe('Input', () => {
         onClear={onClear}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Clear' }));
 
     expect(onClear).toHaveBeenCalledOnce();
@@ -71,6 +74,7 @@ describe('Input', () => {
         onEnter={onEnter}
       />,
     );
+
     await user.click(screen.getByRole('textbox', { name: 'Name' }));
     await user.keyboard('{Enter}');
 

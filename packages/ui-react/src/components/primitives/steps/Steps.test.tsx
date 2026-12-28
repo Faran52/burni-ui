@@ -28,15 +28,22 @@ describe('Steps', () => {
   it('marks where the reader is, and shows only that panel', () => {
     render(<Steps steps={steps} defaultStep={1} />);
 
-    expect(screen.getByRole('tab', { name: 'Schedule' }).getAttribute('aria-selected')).toBe('true');
+    const scheduleTabSelected = screen.getByRole('tab', { name: 'Schedule' }).getAttribute('aria-selected');
+
+    expect(scheduleTabSelected).toBe('true');
     expect(screen.getByRole('tabpanel').textContent).toBe('When it runs.');
   });
 
   it('says which step is current on its tab, the one child a tablist allows', () => {
     const { container } = render(<Steps steps={steps} defaultStep={1} />);
 
-    expect(screen.getByRole('tab', { name: 'Schedule' }).getAttribute('aria-current')).toBe('step');
-    expect(container.querySelectorAll('[aria-current]')).toHaveLength(1);
+    const scheduleTabCurrent = screen.getByRole('tab', { name: 'Schedule' }).getAttribute('aria-current');
+
+    expect(scheduleTabCurrent).toBe('step');
+
+    const currentElements = container.querySelectorAll('[aria-current]');
+
+    expect(currentElements).toHaveLength(1);
   });
 
   it('moves on when the reader asks for the next one', async () => {
@@ -49,6 +56,7 @@ describe('Steps', () => {
         onStepChange={onStepChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(onStepChange).toHaveBeenCalledWith(1);
@@ -65,11 +73,13 @@ describe('Steps', () => {
         onStepChange={free}
       />,
     );
+
     await user.click(screen.getByRole('tab', { name: 'Review' }));
 
     expect(free).toHaveBeenCalledWith(2);
 
     unmount();
+
     render(
       <Steps
         steps={steps}
@@ -77,6 +87,7 @@ describe('Steps', () => {
         onStepChange={ordered}
       />,
     );
+
     await user.click(screen.getByRole('tab', { name: 'Review' }));
 
     expect(ordered).not.toHaveBeenCalled();
@@ -93,6 +104,7 @@ describe('Steps', () => {
         onStepComplete={onStepComplete}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(onStepComplete).toHaveBeenCalledOnce();
@@ -101,7 +113,9 @@ describe('Steps', () => {
   it('will not go back from the first step', () => {
     render(<Steps steps={steps} />);
 
-    expect(screen.getByRole('button', { name: 'Back' }).hasAttribute('disabled')).toBe(true);
+    const isBackButtonDisabled = screen.getByRole('button', { name: 'Back' }).hasAttribute('disabled');
+
+    expect(isBackButtonDisabled).toBe(true);
   });
 
   it('blocks a step forward while the one it is on is invalid', async () => {
@@ -120,6 +134,7 @@ describe('Steps', () => {
         onStepInvalid={onStepInvalid}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Next' }));
 
     expect(onStepChange).not.toHaveBeenCalled();

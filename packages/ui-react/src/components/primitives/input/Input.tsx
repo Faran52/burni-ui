@@ -1,3 +1,5 @@
+import { useField } from '@hooks/useField.ts';
+import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
@@ -6,14 +8,10 @@ import {
   inputStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
 
-import { useField } from '@hooks/useField.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type InputSize = 'sm' | 'md';
@@ -83,8 +81,10 @@ export const Input: FC<InputProps> = ({
     invalid,
   });
 
+  const rootProps = part(cx('ljd-field', className), field.root);
+
   return (
-    <div {...part(cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps()}

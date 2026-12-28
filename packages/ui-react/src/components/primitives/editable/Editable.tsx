@@ -1,24 +1,19 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   cx,
   editableStyles as styles,
   field,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as editable from '@zag-js/editable';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface EditablePlaceholders {
   readonly edit: string;
@@ -141,15 +136,49 @@ export const Editable: FC<EditableProps> = ({
   });
   const api = editable.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+  const areaProps = machinePart(api.getAreaProps(), 'ljd-editable__area', styles.area);
+  const inputProps = machinePart(
+    api.getInputProps(),
+    'ljd-editable__control',
+    reset.bareInput,
+    styles.box,
+    styles.control,
+    described.invalid && styles.controlInvalid,
+  );
+  const previewProps = machinePart(
+    api.getPreviewProps(),
+    'ljd-editable__preview',
+    reset.focusRing,
+    styles.box,
+    styles.preview,
+  );
+  const controlProps = machinePart(api.getControlProps(), 'ljd-editable__actions', styles.actions);
+  const submitTriggerProps = machinePart(
+    api.getSubmitTriggerProps(),
+    'ljd-editable__submit',
+    reset.bareButton,
+    reset.focusRing,
+    styles.action,
+  );
+  const cancelTriggerProps = machinePart(
+    api.getCancelTriggerProps(),
+    'ljd-editable__cancel',
+    reset.bareButton,
+    reset.focusRing,
+    styles.action,
+  );
+
   return (
-    <div {...machinePart(api.getRootProps(), cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-field__label',
-          field.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </label>
@@ -157,48 +186,25 @@ export const Editable: FC<EditableProps> = ({
         {...passthrough(rest)}
         {...part('ljd-editable', styles.row, disabled && styles.disabled)}
       >
-        <div {...machinePart(api.getAreaProps(), 'ljd-editable__area', styles.area)}>
+        <div {...areaProps}>
           <input
             {...described.getDescribedProps()}
-            {...machinePart(
-              api.getInputProps(),
-              'ljd-editable__control',
-              reset.bareInput,
-              styles.box,
-              styles.control,
-              described.invalid && styles.controlInvalid,
-            )}
+            {...inputProps}
           />
           <span
-            {...machinePart(
-              api.getPreviewProps(),
-              'ljd-editable__preview',
-              reset.focusRing,
-              styles.box,
-              styles.preview,
-            )}
+            {...previewProps}
           />
         </div>
-        <div {...machinePart(api.getControlProps(), 'ljd-editable__actions', styles.actions)}>
+        <div {...controlProps}>
           <button
-            {...machinePart(
-              api.getSubmitTriggerProps(),
-              'ljd-editable__submit',
-              reset.bareButton,
-              reset.focusRing,
-              styles.action,
-            )}
+            type="button"
+            {...submitTriggerProps}
           >
             <Icon name="check" size={12} />
           </button>
           <button
-            {...machinePart(
-              api.getCancelTriggerProps(),
-              'ljd-editable__cancel',
-              reset.bareButton,
-              reset.focusRing,
-              styles.action,
-            )}
+            type="button"
+            {...cancelTriggerProps}
           >
             <Icon name="close" size={12} />
           </button>

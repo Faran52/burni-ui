@@ -11,12 +11,16 @@ describe('SectionHeader', () => {
   it('groups the running total it prints, because a bare 48902 is not read as a number', () => {
     render(<SectionHeader label="Turns" count={48_902} />);
 
-    expect(screen.getByText((48_902).toLocaleString())).not.toBeNull();
+    const countText = screen.getByText((48_902).toLocaleString());
+
+    expect(countText).not.toBeNull();
   });
 
   it('prints no total when it was given none', () => {
     const { container } = render(<SectionHeader label="Turns" />);
 
-    expect(container.querySelector('.ljd-section-header__count')).toBeNull();
+    const countElement = container.querySelector('.ljd-section-header__count');
+
+    expect(countElement).toBeNull();
   });
 });

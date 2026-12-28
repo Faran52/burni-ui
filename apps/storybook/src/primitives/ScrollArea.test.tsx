@@ -18,7 +18,9 @@ it('takes focus when it scrolls on one axis, and not when nothing scrolls', asyn
     return viewport?.hasAttribute('data-overflow-y') === true && !viewport.hasAttribute('data-overflow-x');
   }).toBe(true);
 
-  expect(viewportTabIndex()).toBe('0');
+  const tabIndex = viewportTabIndex();
+
+  expect(tabIndex).toBe('0');
 
   await NothingToScroll.run();
 

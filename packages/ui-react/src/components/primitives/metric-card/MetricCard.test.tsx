@@ -11,7 +11,9 @@ describe('MetricCard', () => {
   it('prints the hint when there is one, and no empty line under the figure when there is not', () => {
     const { container, rerender } = render(<MetricCard label="Sessions" value="1,284" />);
 
-    expect(container.querySelectorAll('p')).toHaveLength(1);
+    const pElements = container.querySelectorAll('p');
+
+    expect(pElements).toHaveLength(1);
 
     rerender(
       <MetricCard
@@ -21,6 +23,8 @@ describe('MetricCard', () => {
       />,
     );
 
-    expect(screen.getByText('across 12 workspaces')).not.toBeNull();
+    const across12WorkspacesText = screen.getByText('across 12 workspaces');
+
+    expect(across12WorkspacesText).not.toBeNull();
   });
 });

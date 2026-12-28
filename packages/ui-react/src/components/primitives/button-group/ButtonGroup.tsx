@@ -4,9 +4,9 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type ButtonGroupGap = 'none' | 'xs' | 'sm';
@@ -28,6 +28,14 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(
+    cx('ljd-button-group', className),
+    joinedMarker,
+    styles.root,
+    orientation === 'vertical' && styles.vertical,
+    styles[gap],
+  );
+
   return (
     <div
       role="group"
@@ -35,13 +43,7 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
       data-orientation={orientation}
       data-joined={gap === 'none' ? orientation : undefined}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-button-group', className),
-        joinedMarker,
-        styles.root,
-        orientation === 'vertical' && styles.vertical,
-        styles[gap],
-      )}
+      {...rootProps}
     >
       {children}
     </div>

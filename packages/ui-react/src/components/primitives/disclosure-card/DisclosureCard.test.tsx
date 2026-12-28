@@ -16,7 +16,10 @@ describe('DisclosureCard', () => {
     const trigger = screen.getByRole('button', { name: /Tool execution/ });
 
     expect(trigger.textContent).toContain('git status');
-    expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+    const triggerExpanded = trigger.getAttribute('aria-expanded');
+
+    expect(triggerExpanded).toBe('false');
   });
 
   it('opens itself when a failure should not need finding', () => {
@@ -30,7 +33,9 @@ describe('DisclosureCard', () => {
       </DisclosureCard>,
     );
 
-    expect(screen.getByRole('button', { name: /Failed/ }).getAttribute('aria-expanded'))
+    const failedButtonExpanded = screen.getByRole('button', { name: /Failed/ }).getAttribute('aria-expanded');
+
+    expect(failedButtonExpanded)
       .toBe('true');
   });
 
@@ -47,6 +52,7 @@ describe('DisclosureCard', () => {
         Body
       </DisclosureCard>,
     );
+
     await user.click(screen.getByRole('button', { name: /Run/ }));
 
     expect(onOpenChange).toHaveBeenCalledWith(true);

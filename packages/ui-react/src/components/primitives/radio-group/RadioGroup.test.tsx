@@ -36,11 +36,16 @@ describe('RadioGroup', () => {
       />,
     );
 
-    expect(screen.getByRole('radiogroup', { name: 'Digest' })).not.toBeNull();
-    expect(screen.getByRole('radio', {
+    const digestRadiogroup = screen.getByRole('radiogroup', { name: 'Digest' });
+
+    expect(digestRadiogroup).not.toBeNull();
+
+    const onceADayRadio = screen.getByRole('radio', {
       name: 'Once a day',
       checked: true,
-    })).not.toBeNull();
+    });
+
+    expect(onceADayRadio).not.toBeNull();
   });
 
   it('reports the value it is moving to', async () => {
@@ -55,6 +60,7 @@ describe('RadioGroup', () => {
         label="Digest"
       />,
     );
+
     await user.click(screen.getByRole('radio', { name: 'Once a day' }));
 
     expect(onValueChange).toHaveBeenCalledWith('daily');
@@ -72,6 +78,7 @@ describe('RadioGroup', () => {
         label="Digest"
       />,
     );
+
     await user.click(screen.getByRole('radio', { name: 'As it happens' }));
 
     expect(onValueChange).not.toHaveBeenCalled();
@@ -88,7 +95,9 @@ describe('RadioGroup', () => {
       />,
     );
 
-    expect(screen.getByRole('radio', { name: 'Once a day' }).getAttribute('name')).toBe('digest');
+    const onceADayRadioName = screen.getByRole('radio', { name: 'Once a day' }).getAttribute('name');
+
+    expect(onceADayRadioName).toBe('digest');
   });
 
   it('is invalid down to each radio, and points at the error it renders', () => {
@@ -105,8 +114,16 @@ describe('RadioGroup', () => {
     const group = screen.getByRole('radiogroup', { name: 'Digest' });
     const alert = screen.getByRole('alert');
 
-    expect(group.getAttribute('aria-invalid')).toBe('true');
-    expect(group.getAttribute('aria-errormessage')).toBe(alert.id);
-    expect(screen.getByRole('radio', { name: 'Never' }).getAttribute('aria-invalid')).toBe('true');
+    const groupInvalid = group.getAttribute('aria-invalid');
+
+    expect(groupInvalid).toBe('true');
+
+    const groupErrormessage = group.getAttribute('aria-errormessage');
+
+    expect(groupErrormessage).toBe(alert.id);
+
+    const neverRadioInvalid = screen.getByRole('radio', { name: 'Never' }).getAttribute('aria-invalid');
+
+    expect(neverRadioInvalid).toBe('true');
   });
 });

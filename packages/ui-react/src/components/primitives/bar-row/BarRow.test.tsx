@@ -32,8 +32,13 @@ describe('BarRow', () => {
       />,
     );
 
-    expect(screen.getByRole('list', { name: 'Usage' })).not.toBeNull();
-    expect(screen.getByText('1284 turns')).not.toBeNull();
+    const usageList = screen.getByRole('list', { name: 'Usage' });
+
+    expect(usageList).not.toBeNull();
+
+    const turnsText = screen.getByText('1284 turns');
+
+    expect(turnsText).not.toBeNull();
   });
 
   it('takes the largest value present when no ceiling is given', () => {
@@ -47,6 +52,8 @@ describe('BarRow', () => {
       />,
     );
 
-    expect(screen.getAllByRole('listitem')).toHaveLength(2);
+    const listitems = screen.getAllByRole('listitem');
+
+    expect(listitems).toHaveLength(2);
   });
 });

@@ -11,6 +11,8 @@ describe('DividerLabel', () => {
   it('names the break it draws, because a separator exposes no children', () => {
     render(<DividerLabel label="today" />);
 
-    expect(screen.getByRole('separator', { name: 'today' })).not.toBeNull();
+    const todaySeparator = screen.getByRole('separator', { name: 'today' });
+
+    expect(todaySeparator).not.toBeNull();
   });
 });

@@ -3,22 +3,37 @@ import { AspectRatio, Card } from '@linteljs/design-react';
 import THUMB from '../../assets/svgs/thumb.svg';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
 
 type Story = StoryObj<typeof meta>;
 
+const style = {
+  display: 'grid',
+  placeItems: 'center',
+  fontSize: 'var(--text-body)',
+  color: 'var(--muted-foreground)',
+  background: 'var(--muted)',
+};
 const Wash = (
   <div
-    style={{
-      display: 'grid',
-      placeItems: 'center',
-      fontSize: 'var(--text-body)',
-      color: 'var(--muted-foreground)',
-      background: 'var(--muted)',
-    }}
+    style={style}
   >
     The child fills the box
   </div>
 );
+
+const SHAPES = {
+  videoWidth: 16,
+  ultrawideWidth: 21,
+  wideHeight: 9,
+  portraitWidth: 3,
+  portraitHeight: 4,
+};
+const RATIOS = {
+  video: SHAPES.videoWidth / SHAPES.wideHeight,
+  ultrawide: SHAPES.ultrawideWidth / SHAPES.wideHeight,
+  portrait: SHAPES.portraitWidth / SHAPES.portraitHeight,
+};
 
 const meta = {
   title: 'Primitives/AspectRatio',
@@ -26,7 +41,7 @@ const meta = {
   tags: ['autodocs'],
 
   args: {
-    ratio: 16 / 9,
+    ratio: RATIOS.video,
     children: Wash,
   },
 
@@ -63,12 +78,14 @@ export const Square: Story = {
 };
 
 export const Portrait: Story = {
-  args: { ratio: 3 / 4 },
+  args: { ratio: RATIOS.portrait },
 };
 
 export const Ultrawide: Story = {
-  args: { ratio: 21 / 9 },
+  args: { ratio: RATIOS.ultrawide },
 };
+
+const imgStyle: CSSProperties = { objectFit: 'cover' };
 
 export const HoldingAnImage: Story = {
   args: {
@@ -76,7 +93,7 @@ export const HoldingAnImage: Story = {
       <img
         src={THUMB}
         alt="A wash of colour"
-        style={{ objectFit: 'cover' }}
+        style={imgStyle}
       />
     ),
   },

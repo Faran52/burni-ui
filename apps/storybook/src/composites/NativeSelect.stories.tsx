@@ -75,12 +75,15 @@ export const Small: Story = {
 
 export const Flat: Story = {
   args: {
-    options: AGENTS.map(({ value, label }) => {
-      return {
-        value,
-        label,
-      };
-    }),
+    options: AGENTS
+      .map(({ value, label }) => {
+        const option = {
+          value,
+          label,
+        };
+
+        return option;
+      }),
   },
 };
 

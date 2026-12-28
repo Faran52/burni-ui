@@ -35,7 +35,10 @@ const widths = async (): Promise<[number, number]> => {
     return page.getByRole('listbox').element();
   });
 
-  return [layoutWidth(trigger.element()), layoutWidth(list)];
+  const triggerWidth = layoutWidth(trigger.element());
+  const pair: [number, number] = [triggerWidth, layoutWidth(list)];
+
+  return pair;
 };
 
 describe('Select list', () => {
@@ -74,9 +77,11 @@ describe('Select list', () => {
 describe('Select trigger', () => {
   it('holds the width of its widest option whichever one is chosen', async () => {
     await Playground.run();
+
     const withLongest = layoutWidth(page.getByRole('combobox').element());
 
     await Grouped.run();
+
     const withShortest = layoutWidth(page.getByRole('combobox').element());
 
     expect(withShortest).toBe(withLongest);
@@ -87,7 +92,9 @@ describe('Select trigger', () => {
 
     const value = document.querySelector('.ljd-select__value');
 
-    expect(layoutWidth(page.getByRole('combobox').element())).toBe(224);
+    const comboboxWidth = layoutWidth(page.getByRole('combobox').element());
+
+    expect(comboboxWidth).toBe(224);
     expect(value?.scrollWidth).toBeGreaterThan(value?.clientWidth ?? Infinity);
   });
 });
@@ -113,14 +120,18 @@ describe('Select list rows', () => {
     const chosen = page.getByRole('option', { selected: true }).element();
 
     await vi.waitFor(() => {
-      expect(inView(list, chosen)).toBe(true);
+      const isChosenInView = inView(list, chosen);
+
+      expect(isChosenInView).toBe(true);
     });
   });
 
   it('keeps one height for rows with a detail line and rows without one', async () => {
     await open();
 
-    const heights = page.getByRole('option').elements().map(layoutHeight);
+    const heights = page.getByRole('option')
+      .elements()
+      .map(layoutHeight);
 
     expect(new Set(heights).size).toBe(1);
   });
@@ -138,7 +149,9 @@ describe('Select list rows', () => {
   it('stops at 20rem', async () => {
     const list = await open();
 
-    expect(layoutWidth(list.closest('.ljd-listbox') ?? list)).toBe(320);
+    const listboxWidth = layoutWidth(list.closest('.ljd-listbox') ?? list);
+
+    expect(listboxWidth).toBe(320);
   });
 
   it('scrolls its rows inside the panel, so the rim stays where the panel is', async () => {
@@ -148,6 +161,7 @@ describe('Select list rows', () => {
     await vi.waitFor(() => {
       expect(list.scrollTop).toBeGreaterThan(0);
     });
+
     expect(panel?.scrollTop).toBe(0);
   });
 });

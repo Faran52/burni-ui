@@ -1,11 +1,18 @@
-import { cx, iconButtonStyles as styles } from '@linteljs/design';
+import { useTooltip } from '@hooks/useTooltip.tsx';
+import {
+  cx,
+  iconButtonStyles as styles,
+  type Intent,
+  type PassthroughProps,
+} from '@linteljs/design';
 import { mergeProps } from '@zag-js/react';
 
-import { useTooltip } from '@hooks/useTooltip.tsx';
-import { Button } from '@primitives/button/Button.tsx';
+import {
+  Button,
+  type ButtonSize,
+  type ButtonVariant,
+} from '../button/Button.tsx';
 
-import type { Intent, PassthroughProps } from '@linteljs/design';
-import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 import type { Placement } from '@zag-js/tooltip';
 import type {
   ButtonHTMLAttributes,
@@ -53,6 +60,12 @@ export const IconButton: FC<IconButtonProps> = ({
     disabled: hideTooltip,
   });
 
+  const style = [
+    styles.base,
+    styles[size],
+    pressed === true && styles.pressed,
+  ];
+
   return (
     <>
       <Button
@@ -65,7 +78,7 @@ export const IconButton: FC<IconButtonProps> = ({
         aria-label={label}
         aria-pressed={pressed}
         className={cx('ljd-icon-button', className)}
-        style={[styles.base, styles[size], pressed === true && styles.pressed]}
+        style={style}
         {...rest}
       >
         {children}

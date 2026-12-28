@@ -18,8 +18,13 @@ describe('ProgressLinear', () => {
 
     const bar = screen.getByRole('progressbar', { name: 'Indexing sessions' });
 
-    expect(bar.getAttribute('aria-valuenow')).toBe('40');
-    expect(bar.getAttribute('aria-valuemax')).toBe('100');
+    const barValuenow = bar.getAttribute('aria-valuenow');
+
+    expect(barValuenow).toBe('40');
+
+    const barValuemax = bar.getAttribute('aria-valuemax');
+
+    expect(barValuemax).toBe('100');
   });
 
   it('carries no value at all while it is indeterminate', () => {
@@ -30,7 +35,9 @@ describe('ProgressLinear', () => {
       />,
     );
 
-    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBeNull();
+    const progressbarValuenow = screen.getByRole('progressbar').getAttribute('aria-valuenow');
+
+    expect(progressbarValuenow).toBeNull();
   });
 
   it('prints a figure only when a caller asks for one', () => {
@@ -41,7 +48,9 @@ describe('ProgressLinear', () => {
       />,
     );
 
-    expect(screen.queryByText('40%')).toBeNull();
+    const valueText = screen.queryByText('40%');
+
+    expect(valueText).toBeNull();
 
     rerender(
       <ProgressLinear
@@ -51,7 +60,9 @@ describe('ProgressLinear', () => {
       />,
     );
 
-    expect(screen.getByText('40%')).not.toBeNull();
+    const nextValueText = screen.getByText('40%');
+
+    expect(nextValueText).not.toBeNull();
   });
 
   it('counts against the range it was given, not against a hundred', () => {
@@ -64,6 +75,8 @@ describe('ProgressLinear', () => {
       />,
     );
 
-    expect(screen.getByText('75%')).not.toBeNull();
+    const valueText = screen.getByText('75%');
+
+    expect(valueText).not.toBeNull();
   });
 });

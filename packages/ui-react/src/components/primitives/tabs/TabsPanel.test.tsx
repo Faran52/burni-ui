@@ -27,7 +27,9 @@ describe('TabsPanel', () => {
       </Tabs>,
     );
 
-    expect(screen.getByRole('tabpanel', { name: 'All' })).not.toBeNull();
+    const allTabpanel = screen.getByRole('tabpanel', { name: 'All' });
+
+    expect(allTabpanel).not.toBeNull();
   });
 
   it('refuses to render outside the tabs that own it', () => {

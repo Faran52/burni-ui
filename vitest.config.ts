@@ -12,7 +12,14 @@ const at = (relative: string): string => {
  * no compiler. A test importing its source does, because `stylex.create` is a stub that throws.
  */
 export default defineConfig({
-  plugins: [react(), styleX({ fileName: 'test-styles.css' })],
+  plugins: [
+    react(),
+    styleX({
+      fileName: 'test-styles.css',
+      // StyleX resolves a marker's module itself, before the aliases below apply.
+      aliases: { '@internal/*': at('packages/ui/src/components/internal/*') },
+    }),
+  ],
   test: {
     coverage: {
       provider: 'v8',
@@ -61,6 +68,11 @@ export default defineConfig({
       {
         find: /^@linteljs\/design-react$/,
         replacement: at('packages/ui-react/src/index.ts'),
+      },
+      {
+        // Both packages have an `@internal`; only the one that compiles StyleX has style modules.
+        find: /^@internal\/(.+\.stylex\.ts)$/,
+        replacement: at('packages/ui/src/components/internal/$1'),
       },
       {
         find: '@types',

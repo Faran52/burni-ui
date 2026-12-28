@@ -1,18 +1,17 @@
+import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
   dataAttr,
+  type FlatRow,
   part,
   reset,
   tableRowMarker as rowMarker,
   tableStyles as styles,
 } from '@linteljs/design';
 
-import { useDirection } from '@primitives/material/Material.tsx';
+import { useDirection } from '../../material/Material.tsx';
 
-import { Icon } from '@internal';
-
-import type { FlatRow } from '@linteljs/design';
 import type {
   FC,
   ReactNode,
@@ -101,6 +100,15 @@ export const TableRow = <Row,>({
 }: TableRowProps<Row>): ReactNode => {
   const child = entry.parent !== undefined;
 
+  const rowProps = part(
+    'ljd-table__row',
+    styles.row,
+    styles.rowEnter,
+    rowMarker,
+    child && styles.openable,
+    styles.rowPosition(position, entry.depth),
+  );
+
   return (
     <tr
       ref={measure}
@@ -109,65 +117,60 @@ export const TableRow = <Row,>({
       data-depth={nested ? entry.depth : undefined}
       data-open={dataAttr(child && entry.open)}
       aria-rowindex={offset + index + 2}
-      {...part(
-        'ljd-table__row',
-        styles.row,
-        styles.rowEnter,
-        rowMarker,
-        child && styles.openable,
-        styles.rowPosition(position, entry.depth),
-      )}
-
+      {...rowProps}
     >
-      {columns.map((column, cell) => {
-        const subject = cell === 0;
-        const content = (
-          <>
-            {subject && nested && (
-              <Twisty
-                leaf={!entry.hasChildren}
-                open={expanded.has(entry.key)}
-                label={expandLabel(entry.row)}
-                onToggle={onToggle === undefined
-                  ? undefined
-                  : () => {
-                      onToggle(entry.key, !expanded.has(entry.key));
-                    }}
-              />
-            )}
-            {column.render(entry.row)}
-          </>
-        );
+      {columns
+        .map((column, cell) => {
+          const subject = cell === 0;
+          const content = (
+            <>
+              {subject && nested && (
+                <Twisty
+                  leaf={!entry.hasChildren}
+                  open={expanded.has(entry.key)}
+                  label={expandLabel(entry.row)}
+                  onToggle={onToggle === undefined
+                    ? undefined
+                    : () => {
+                        onToggle(entry.key, !expanded.has(entry.key));
+                      }}
+                />
+              )}
+              {column.render(entry.row)}
+            </>
+          );
 
-        return (
-          <td
-            key={column.key}
-            {...part(
-              cx('ljd-table__cell', subject && 'ljd-table__subject'),
-              styles.cell,
-              subject && styles.cellFirst,
-              cell === columns.length - 1 && styles.cellLast,
-              last && styles.cellNoBorder,
-              subject && styles.subject,
-              subject && entry.depth > 0 && styles.subjectNested,
-              column.variant !== undefined && VARIANT[column.variant],
-              column.align === 'end' && styles.alignEnd,
-              layout === 'fixed' && styles.fixedCell,
-              column.frozen === true && styles.frozenCell,
-              child && styles.childCell,
-            )}
-            data-align={column.align}
-            data-frozen={dataAttr(column.frozen)}
-          >
-            {/* The box is what has a height to animate: a `<td>` does not, and a `<tr>` does not
+          const cellProps = part(
+            cx('ljd-table__cell', subject && 'ljd-table__subject'),
+            styles.cell,
+            subject && styles.cellFirst,
+            cell === columns.length - 1 && styles.cellLast,
+            last && styles.cellNoBorder,
+            subject && styles.subject,
+            subject && entry.depth > 0 && styles.subjectNested,
+            column.variant !== undefined && VARIANT[column.variant],
+            column.align === 'end' && styles.alignEnd,
+            layout === 'fixed' && styles.fixedCell,
+            column.frozen === true && styles.frozenCell,
+            child && styles.childCell,
+          );
+
+          return (
+            <td
+              key={column.key}
+              {...cellProps}
+              data-align={column.align}
+              data-frozen={dataAttr(column.frozen)}
+            >
+              {/* The box is what has a height to animate: a `<td>` does not, and a `<tr>` does not
                 either. The twisty goes inside it rather than beside it, because a 16px control
                 left outside holds the row open at 17px when it collapses. */}
-            {child
-              ? <span {...part('ljd-table__box', styles.childBox)}>{content}</span>
-              : <>{content}</>}
-          </td>
-        );
-      })}
+              {child
+                ? <span {...part('ljd-table__box', styles.childBox)}>{content}</span>
+                : <>{content}</>}
+            </td>
+          );
+        })}
     </tr>
   );
 };

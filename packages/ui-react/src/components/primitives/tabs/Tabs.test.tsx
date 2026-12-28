@@ -8,12 +8,10 @@ import {
   vi,
 } from 'vitest';
 
-import { Material } from '@primitives/material/Material.tsx';
+import { Material } from '../material/Material.tsx';
 
 import { TabsPanel } from './partials/TabsPanel.tsx';
-import { Tabs } from './Tabs.tsx';
-
-import type { TabsProps } from './Tabs.tsx';
+import { Tabs, type TabsProps } from './Tabs.tsx';
 
 const items = [
   {
@@ -30,9 +28,10 @@ const items = [
   },
 ];
 
-const panels = items.map((item) => {
-  return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
-});
+const panels = items
+  .map((item) => {
+    return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
+  });
 
 describe('Tabs', () => {
   it('asks for its panels, so the selected tab controls one that exists', () => {
@@ -51,7 +50,9 @@ describe('Tabs', () => {
 
     const controls = screen.getByRole('tab', { selected: true }).getAttribute('aria-controls');
 
-    expect(document.getElementById(controls ?? '')).not.toBeNull();
+    const panel = document.getElementById(controls ?? '');
+
+    expect(panel).not.toBeNull();
   });
 
   it('names the strip, so two on one page are told apart', () => {
@@ -66,7 +67,9 @@ describe('Tabs', () => {
       </Tabs>,
     );
 
-    expect(screen.getByRole('tablist', { name: 'Scope' })).not.toBeNull();
+    const scopeTablist = screen.getByRole('tablist', { name: 'Scope' });
+
+    expect(scopeTablist).not.toBeNull();
   });
 
   it('moves selection with an arrow, because the role promises it', async () => {
@@ -83,6 +86,7 @@ describe('Tabs', () => {
         {panels}
       </Tabs>,
     );
+
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
 
@@ -104,6 +108,7 @@ describe('Tabs', () => {
         {panels}
       </Tabs>,
     );
+
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
 
@@ -125,14 +130,18 @@ describe('Tabs', () => {
         {panels}
       </Tabs>
     );
+
     const marker = (): string | undefined => {
       return document.querySelector('[data-part="indicator"]')?.className;
     };
+
     const { rerender } = render(strip);
     const chrome = marker();
 
     rerender(<Material tier="flat">{strip}</Material>);
 
-    expect(marker()).not.toBe(chrome);
+    const markerElement = marker();
+
+    expect(markerElement).not.toBe(chrome);
   });
 });

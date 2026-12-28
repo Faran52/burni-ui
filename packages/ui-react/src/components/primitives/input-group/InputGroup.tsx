@@ -3,9 +3,9 @@ import {
   inputGroupStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface InputGroupProps extends PassthroughProps {
@@ -36,12 +36,14 @@ export const InputGroup: FC<InputGroupProps> = ({
 }) => {
   const columns = `${before === undefined ? '' : 'auto '}1fr${after === undefined ? '' : ' auto'}`;
 
+  const rootProps = part(cx('ljd-input-group', className), styles.root, styles.columns(columns));
+
   return (
     <div
       role="group"
       aria-label={label}
       {...passthrough(rest)}
-      {...part(cx('ljd-input-group', className), styles.root, styles.columns(columns))}
+      {...rootProps}
     >
       {before !== undefined && (
         <span {...part('ljd-input-group__before', styles.addon, ADDON[size])}>{before}</span>

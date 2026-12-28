@@ -9,5 +9,7 @@ const { Busy } = composeStories(stories);
 it('keeps its label as its accessible name while busy', async () => {
   await Busy.run();
 
-  expect(page.getByRole('button', { name: 'Saving' }).elements()).toHaveLength(2);
+  const savingButtons = page.getByRole('button', { name: 'Saving' }).elements();
+
+  expect(savingButtons).toHaveLength(2);
 });

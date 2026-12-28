@@ -1,20 +1,20 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   paneDividerStyles as styles,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as splitter from '@zag-js/splitter';
 import { omit } from 'es-toolkit';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
 export interface Pane {
   readonly id: string;
@@ -76,9 +76,10 @@ export const PaneDivider: FC<PaneDividerProps> = ({
     keyboardResizeBy,
     size: size === undefined ? undefined : [...size],
     defaultSize: defaultSize === undefined ? undefined : [...defaultSize],
-    panels: panes.map((pane) => {
-      return omit(pane, ['content']);
-    }),
+    panels: panes
+      .map((pane) => {
+        return omit(pane, ['content']);
+      }),
     onResize: (details) => {
       onResize?.(details.size);
     },
@@ -97,61 +98,72 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   const api = splitter.connect(service, normalizeProps);
 
   const handleLabel = (handleId: string): string => {
-    const before = panes.findIndex((pane) => {
-      return pane.id === handleId.split(':')[0];
-    });
+    const before = panes
+      .findIndex((pane) => {
+        return pane.id === handleId.split(':')[0];
+      });
 
     return panes.length > 2 ? `${label} ${String(before + 1)}` : label;
   };
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-panes', className));
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('ljd-panes', className))}
+      {...rootProps}
     >
-      {api.getItems().map((item) => {
-        if (item.type === 'panel') {
+      {api
+        .getItems()
+        .map((item) => {
+          if (item.type === 'panel') {
+            const panelProps = machinePart(api.getPanelProps({ id: item.id }), 'ljd-panes__pane', styles.pane);
+
+            return (
+              <div
+                key={item.id}
+                {...panelProps}
+              >
+                {panes
+                  .find((pane) => {
+                    return pane.id === item.id;
+                  })?.content}
+              </div>
+            );
+          }
+
+          const resizeTriggerProps = machinePart(
+            api.getResizeTriggerProps({
+              id: item.id,
+              disabled,
+            }),
+            'ljd-panes__handle',
+            reset.focusRing,
+            styles.handle,
+            horizontal ? styles.handleHorizontal : styles.handleVertical,
+          );
+          const gripProps = machinePart(
+            api.getResizeTriggerIndicator({
+              id: item.id,
+              disabled,
+            }),
+            'ljd-panes__grip',
+            styles.grip,
+            horizontal ? styles.gripHorizontal : styles.gripVertical,
+          );
+
           return (
             <div
               key={item.id}
-              {...machinePart(api.getPanelProps({ id: item.id }), 'ljd-panes__pane', styles.pane)}
+              {...resizeTriggerProps}
+              aria-label={handleLabel(item.id)}
             >
-              {panes.find((pane) => {
-                return pane.id === item.id;
-              })?.content}
+              <span
+                {...gripProps}
+              />
             </div>
           );
-        }
-
-        return (
-          <div
-            key={item.id}
-            {...machinePart(
-              api.getResizeTriggerProps({
-                id: item.id,
-                disabled,
-              }),
-              'ljd-panes__handle',
-              reset.focusRing,
-              styles.handle,
-              horizontal ? styles.handleHorizontal : styles.handleVertical,
-            )}
-            aria-label={handleLabel(item.id)}
-          >
-            <span
-              {...machinePart(
-                api.getResizeTriggerIndicator({
-                  id: item.id,
-                  disabled,
-                }),
-                'ljd-panes__grip',
-                styles.grip,
-                horizontal ? styles.gripHorizontal : styles.gripVertical,
-              )}
-            />
-          </div>
-        );
-      })}
+        })}
     </div>
   );
 };

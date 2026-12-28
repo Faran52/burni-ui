@@ -1,6 +1,5 @@
+import { ramp } from '@internal/ramp/Ramp.stylex.ts';
 import * as stylex from '@stylexjs/stylex';
-
-import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
 
 // On the input, which is a sibling of the box rather than a child: the machine marks the box
 // aria-hidden, and an input inside it leaves the whole control out of the accessibility tree.

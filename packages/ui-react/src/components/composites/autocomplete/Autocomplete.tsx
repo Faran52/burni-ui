@@ -1,3 +1,13 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useOptionList } from '@hooks/useOptionList.ts';
+import {
+  Icon,
+  LIST_POSITIONING,
+  type ListOption,
+  Option,
+  OptionPanel,
+} from '@internal';
 import {
   autocompleteOpenMarker as openMarker,
   autocompleteStyles as styles,
@@ -6,12 +16,17 @@ import {
   field,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   selectStyles as listbox,
 } from '@linteljs/design';
+import { Spinner, useMaterialTier } from '@primitives';
+import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps } from '@zag-js/react';
 import {
+  type FC,
   useEffect,
   useEffectEvent,
   useId,
@@ -19,25 +34,6 @@ import {
   useRef,
   useState,
 } from 'react';
-
-import { usePresence } from '@utils/presenceUtils.ts';
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useOptionList } from '@hooks/useOptionList.ts';
-import { Spinner, useMaterialTier } from '@primitives';
-
-import {
-  Icon,
-  LIST_POSITIONING,
-  Option,
-  OptionPanel,
-} from '@internal';
-
-import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
 
 export interface AutocompleteProps extends PassthroughProps {
   readonly options: readonly ListOption[];
@@ -72,6 +68,10 @@ export interface AutocompleteProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+const addLabel = (value: string): string => {
+  return `Add ${value}`;
+};
+
 export const Autocomplete: FC<AutocompleteProps> = ({
   options,
   value,
@@ -90,9 +90,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   emptyLabel = 'No matches',
   loadingLabel = 'Searching',
   toggleLabel = 'Show options',
-  createLabel = (value) => {
-    return `Add ${value}`;
-  },
+  createLabel = addLabel,
   hint,
   error,
   async = false,
@@ -112,7 +110,9 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   });
 
   const selected = useMemo(() => {
-    return value === null ? [] : [value];
+    const chosen = value === null ? [] : [value];
+
+    return chosen;
   }, [value]);
 
   /*
@@ -123,9 +123,10 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   const custom = useMemo(() => {
     const text = typed.trim();
     const lowered = text.toLowerCase();
-    const exists = options.some((entry) => {
-      return entry.label.toLowerCase() === lowered;
-    });
+    const exists = options
+      .some((entry) => {
+        return entry.label.toLowerCase() === lowered;
+      });
 
     const row: ListOption = {
       value: text,
@@ -133,7 +134,11 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     };
 
     return allowCustom && text !== '' && !exists ? row : undefined;
-  }, [allowCustom, options, typed]);
+  }, [
+    allowCustom,
+    options,
+    typed,
+  ]);
 
   const collection = useMemo(() => {
     return combobox.collection({
@@ -186,6 +191,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   // Zag 1.49's combobox has no trackFormControl, unlike select: a form reset never reaches it.
   useEffect(() => {
     const form = inputRef.current?.form;
+
     const onReset = (): void => {
       clear();
     };
@@ -197,33 +203,51 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     };
   }, []);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-autocomplete', className),
+    openMarker,
+    field.root,
+    styles.root,
+  );
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-field__label', field.label, hideLabel && reset.srOnly);
+  const controlProps = machinePart(
+    api.getControlProps(),
+    'ljd-input',
+    field.shell,
+    field[size],
+    described.invalid && field.invalid,
+    disabled && field.disabled,
+  );
+  const inputProps = machinePart(api.getInputProps(), 'ljd-input__control', reset.bareInput, field.control);
+  const triggerProps = machinePart(
+    api.getTriggerProps(),
+    'ljd-autocomplete__toggle',
+    reset.bareButton,
+    reset.focusRing,
+    styles.toggle,
+  );
+
   return (
     <div
-      {...machinePart(api.getRootProps(), cx('ljd-autocomplete', className), openMarker, field.root, styles.root)}
+      {...rootProps}
       data-open={dataAttr(api.open)}
       {...passthrough(rest)}
     >
       <label
-        {...machinePart(api.getLabelProps(), 'ljd-field__label', field.label, hideLabel && reset.srOnly)}
+        {...labelProps}
       >
         {label}
       </label>
       <div
-        {...machinePart(
-          api.getControlProps(),
-          'ljd-input',
-          field.shell,
-          field[size],
-          described.invalid && field.invalid,
-          disabled && field.disabled,
-        )}
+        {...controlProps}
         data-size={size}
         data-invalid={dataAttr(described.invalid)}
       >
         <input
           ref={inputRef}
           {...described.getDescribedProps()}
-          {...machinePart(api.getInputProps(), 'ljd-input__control', reset.bareInput, field.control)}
+          {...inputProps}
         />
         {/* Zag's own input would post the label; the form gets the value. */}
         {value !== null && (
@@ -237,13 +261,8 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           ? <Spinner size="sm" />
           : (
               <button
-                {...machinePart(
-                  api.getTriggerProps(),
-                  'ljd-autocomplete__toggle',
-                  reset.bareButton,
-                  reset.focusRing,
-                  styles.toggle,
-                )}
+                type="button"
+                {...triggerProps}
                 aria-label={toggleLabel}
               >
                 <Icon name="chevronDown" size={12} />

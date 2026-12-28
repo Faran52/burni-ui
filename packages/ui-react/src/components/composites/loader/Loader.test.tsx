@@ -13,7 +13,9 @@ describe('Loader', () => {
 
     const status = screen.getByRole('status');
 
-    expect(status.getAttribute('aria-live')).toBe('polite');
+    const statusLive = status.getAttribute('aria-live');
+
+    expect(statusLive).toBe('polite');
     expect(status.textContent).toContain('Reading session history');
   });
 });

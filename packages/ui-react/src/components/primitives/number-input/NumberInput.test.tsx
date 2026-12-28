@@ -23,9 +23,17 @@ describe('NumberInput', () => {
 
     const control = screen.getByRole('spinbutton', { name: 'Concurrency' });
 
-    expect(control.getAttribute('aria-valuenow')).toBe('40');
-    expect(control.getAttribute('aria-valuemin')).toBe('1');
-    expect(control.getAttribute('aria-valuemax')).toBe('64');
+    const controlValuenow = control.getAttribute('aria-valuenow');
+
+    expect(controlValuenow).toBe('40');
+
+    const controlValuemin = control.getAttribute('aria-valuemin');
+
+    expect(controlValuemin).toBe('1');
+
+    const controlValuemax = control.getAttribute('aria-valuemax');
+
+    expect(controlValuemax).toBe('64');
   });
 
   it('steps by the step it was given, on an arrow', async () => {
@@ -40,6 +48,7 @@ describe('NumberInput', () => {
         step={5}
       />,
     );
+
     await user.click(screen.getByRole('spinbutton', { name: 'Concurrency' }));
     await user.keyboard('{ArrowUp}');
 
@@ -61,6 +70,7 @@ describe('NumberInput', () => {
         decrementLabel="One fewer"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'One fewer' }));
 
     expect(onValueChange).toHaveBeenCalledWith({
@@ -81,7 +91,9 @@ describe('NumberInput', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'One more' }).hasAttribute('disabled')).toBe(true);
+    const isOneMoreButtonDisabled = screen.getByRole('button', { name: 'One more' }).hasAttribute('disabled');
+
+    expect(isOneMoreButtonDisabled).toBe(true);
   });
 
   it('posts under the name it was given', () => {
@@ -94,7 +106,9 @@ describe('NumberInput', () => {
       />,
     );
 
-    expect(screen.getByRole('spinbutton').getAttribute('name')).toBe('concurrency');
+    const spinbuttonName = screen.getByRole('spinbutton').getAttribute('name');
+
+    expect(spinbuttonName).toBe('concurrency');
   });
 
   it('is invalid and points at the error it renders', () => {
@@ -110,8 +124,13 @@ describe('NumberInput', () => {
     const control = screen.getByRole('spinbutton');
     const alert = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(alert.id);
   });
 
   // These four machine props are derived, not constant, so the kit omits them rather than passing
@@ -127,6 +146,7 @@ describe('NumberInput', () => {
         label="Concurrency"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Increase' }));
 
     expect(onValueChange).toHaveBeenCalledWith({
@@ -147,12 +167,14 @@ describe('NumberInput', () => {
         max={10}
       />,
     );
+
     await user.click(screen.getByRole('spinbutton'));
     await user.tab();
 
     expect(onValueChange).toHaveBeenCalledWith(expect.objectContaining({ value: '10' }));
 
     onValueChange.mockClear();
+
     rerender(
       <NumberInput
         value="99"
@@ -162,6 +184,7 @@ describe('NumberInput', () => {
         allowOverflow
       />,
     );
+
     await user.click(screen.getByRole('spinbutton'));
     await user.tab();
 

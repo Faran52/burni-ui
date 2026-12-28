@@ -1,3 +1,8 @@
+import { Loader } from '@composites/loader/Loader.tsx';
+import { Pagination } from '@composites/pagination/Pagination.tsx';
+import { useColumnResize } from '@hooks/useColumnResize.ts';
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { useWindow } from '@hooks/useWindow.ts';
 import {
   cx,
   dataAttr,
@@ -5,6 +10,7 @@ import {
   flipRows,
   part,
   passthrough,
+  type PassthroughProps,
   recordRows,
   reset,
   tableScrollMarker as scrollMarker,
@@ -12,24 +18,15 @@ import {
 } from '@linteljs/design';
 import { range } from 'es-toolkit';
 import {
+  type ReactNode,
   useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
 } from 'react';
 
-import { useColumnResize } from '@hooks/useColumnResize.ts';
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-import { useWindow } from '@hooks/useWindow.ts';
-
-import { Loader } from '@composites/loader/Loader.tsx';
-import { Pagination } from '@composites/pagination/Pagination.tsx';
-
 import { TableBody } from './partials/TableBody.tsx';
 import { TableHead } from './partials/TableHead.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { ReactNode } from 'react';
 
 export type SortDirection = 'ascending' | 'descending';
 
@@ -179,7 +176,12 @@ export const Table = <Row,>({
       getChildren,
       expanded,
     });
-  }, [expanded, getChildren, rowKey, rows]);
+  }, [
+    expanded,
+    getChildren,
+    rowKey,
+    rows,
+  ]);
 
   const pages = paging === 'pages';
   // In pages mode `count` is the paginator's total, not rows to hold places for.
@@ -187,15 +189,19 @@ export const Table = <Row,>({
   // The loader is a row, so the window measures and scrolls it like any other.
   const total = held + (hasMore ? 1 : 0);
   const keys = useMemo(() => {
-    const present = flat.map((entry) => {
-      return entry.key;
-    });
+    const present = flat
+      .map((entry) => {
+        return entry.key;
+      });
+
+    const key = [...present, ...range(present.length, total)
+      .map((index) => {
+        return `pending:${String(index)}`;
+      })];
 
     return present.length >= total
       ? present
-      : [...present, ...range(present.length, total).map((index) => {
-          return `pending:${String(index)}`;
-        })];
+      : key;
   }, [flat, total]);
 
   // Joined: a fresh array as a dep fires the effect every render.
@@ -216,7 +222,13 @@ export const Table = <Row,>({
         end: rowWindow.reach,
       });
     }
-  }, [onRangeChange, rowWindow.active, rowWindow.reach, rowWindow.start]);
+  }, [
+    onRangeChange,
+    rowWindow.active,
+    rowWindow.reach,
+    rowWindow.start,
+  ]);
+
   const {
     resizing,
     start,
@@ -236,9 +248,10 @@ export const Table = <Row,>({
     const reordered = before !== ''
       && before !== order
       && seen.size === keys.length
-      && keys.every((key) => {
-        return seen.has(key);
-      });
+      && keys
+        .every((key) => {
+          return seen.has(key);
+        });
 
     if (reordered) {
       flipRows(bodyRef.current);
@@ -256,15 +269,16 @@ export const Table = <Row,>({
     }
   }, [order]);
 
+  const rootProps = part(
+    cx('ljd-table', className),
+    styles.table,
+    layout === 'fixed' && styles.fixedLayout,
+    rowWindow.active && styles.windowedLayout,
+    resizing !== undefined && styles.resizing,
+  );
   const table = (
     <table
-      {...part(
-        cx('ljd-table', className),
-        styles.table,
-        layout === 'fixed' && styles.fixedLayout,
-        rowWindow.active && styles.windowedLayout,
-        resizing !== undefined && styles.resizing,
-      )}
+      {...rootProps}
       data-busy={dataAttr(busy)}
       data-resizing={dataAttr(resizing !== undefined)}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
@@ -307,6 +321,14 @@ export const Table = <Row,>({
     </table>
   );
 
+  const scrollProps = part(
+    'ljd-table__scroll',
+    reset.focusRing,
+    scrollMarker,
+    styles.scroll,
+    maxHeight !== undefined && styles.tableMax(maxHeight),
+  );
+
   return (
     <>
       <div {...part('ljd-table__frame', styles.frame)}>
@@ -316,13 +338,7 @@ export const Table = <Row,>({
               <div
                 ref={scrollRef}
                 tabIndex={scrollTabIndex}
-                {...part(
-                  'ljd-table__scroll',
-                  reset.focusRing,
-                  scrollMarker,
-                  styles.scroll,
-                  styles.tableMax(maxHeight),
-                )}
+                {...scrollProps}
                 onScroll={(event) => {
                   // On the element, so a scroll frame re-renders nothing.
                   const el = event.currentTarget;

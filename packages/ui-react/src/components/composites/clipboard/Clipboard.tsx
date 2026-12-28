@@ -1,24 +1,20 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   ariaAttr,
   clipboardStyles as styles,
   cx,
+  type PassthroughProps,
 } from '@linteljs/design';
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
+import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as clipboard from '@zag-js/clipboard';
 import { normalizeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
-import { useId } from 'react';
+import { type FC, useId } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { IconButton } from '@primitives/icon-button/IconButton.tsx';
-import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
-import type { FC } from 'react';
 
 export interface ClipboardProps extends PassthroughProps {
   readonly value: string;
@@ -61,11 +57,15 @@ export const Clipboard: FC<ClipboardProps> = ({
         tone: 'success',
         duration: timeout,
       });
+
       onStatusChange?.(details.copied);
     },
   });
   const api = clipboard.connect(service, normalizeProps);
   const trigger = api.getTriggerProps();
+
+  const indicatorProps = machinePart(api.getIndicatorProps({ copied: false }), 'ljd-clipboard__copy', styles.indicator);
+  const copiedProps = machinePart(api.getIndicatorProps({ copied: true }), 'ljd-clipboard__copied', styles.indicator);
 
   return (
     <IconButton
@@ -77,10 +77,10 @@ export const Clipboard: FC<ClipboardProps> = ({
       className={cx('ljd-clipboard', className)}
       {...rest}
     >
-      <span {...machinePart(api.getIndicatorProps({ copied: false }), 'ljd-clipboard__copy', styles.indicator)}>
+      <span {...indicatorProps}>
         <Icon name="copy" />
       </span>
-      <span {...machinePart(api.getIndicatorProps({ copied: true }), 'ljd-clipboard__copied', styles.indicator)}>
+      <span {...copiedProps}>
         <Icon name="check" />
       </span>
     </IconButton>

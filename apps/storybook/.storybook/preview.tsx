@@ -1,11 +1,17 @@
-import { Material } from '@linteljs/design-react';
-import { useEffect } from 'react';
+import {
+  type Direction,
+  Material,
+  type MaterialTier,
+} from '@linteljs/design-react';
+import {
+  type FC,
+  type ReactNode,
+  useEffect,
+} from 'react';
 
 import { installMotionTools } from '../src/utils/measureUtils.ts';
 
-import type { Direction, MaterialTier } from '@linteljs/design-react';
 import type { Preview } from '@storybook/react-vite';
-import type { FC, ReactNode } from 'react';
 
 import './preview.css';
 

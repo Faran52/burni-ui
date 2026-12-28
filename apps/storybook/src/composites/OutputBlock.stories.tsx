@@ -11,6 +11,9 @@ dist/index.js     54.01 kB
 dist/styles.css   47.82 kB
 Build finished in 1.34s`;
 
+// Just past the 20,000 characters the block draws.
+const OVER_LIMIT = 20_050;
+
 const meta = {
   title: 'Composites/OutputBlock',
   component: OutputBlock,
@@ -58,7 +61,7 @@ export const Bounded: Story = {
 export const Clipped: Story = {
   args: {
     label: 'stdout',
-    text: 'x'.repeat(20_050),
+    text: 'x'.repeat(OVER_LIMIT),
   },
   render: (args) => {
     return <div className="bound"><OutputBlock {...args} /></div>;

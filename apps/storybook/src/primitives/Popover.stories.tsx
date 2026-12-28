@@ -54,7 +54,16 @@ const meta = {
     children: { table: { disable: true } },
     placement: {
       control: 'select',
-      options: ['top', 'bottom', 'left', 'right', 'top-start', 'top-end', 'bottom-start', 'bottom-end'],
+      options: [
+        'top',
+        'bottom',
+        'left',
+        'right',
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end',
+      ],
       description: 'Preferred side. The popper flips it when there is no room.',
     },
     modal: {
@@ -77,7 +86,12 @@ const meta = {
     },
     variant: {
       control: 'select',
-      options: ['primary', 'subtle', 'ghost', 'destructive'],
+      options: [
+        'primary',
+        'subtle',
+        'ghost',
+        'destructive',
+      ],
     },
     size: {
       control: 'inline-radio',
@@ -134,18 +148,26 @@ export const HiddenTitle: Story = {
 
 export const Sides: Story = {
   render: (args) => {
+    const sides = [
+      'top',
+      'right',
+      'bottom',
+      'left',
+    ] as const;
+
     return (
       <div className="row">
-        {(['top', 'right', 'bottom', 'left'] as const).map((placement) => {
-          return (
-            <Popover
-              key={placement}
-              {...args}
-              placement={placement}
-              trigger={`Placed ${placement}`}
-            />
-          );
-        })}
+        {sides
+          .map((placement) => {
+            return (
+              <Popover
+                key={placement}
+                {...args}
+                placement={placement}
+                trigger={`Placed ${placement}`}
+              />
+            );
+          })}
       </div>
     );
   },

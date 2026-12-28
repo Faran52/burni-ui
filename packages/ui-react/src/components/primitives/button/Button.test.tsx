@@ -23,20 +23,26 @@ describe('Button', () => {
   it('says it is unavailable rather than removing itself from the order', () => {
     render(<Button busy onClick={vi.fn()}>Saving</Button>);
 
-    expect(screen.getByRole('button').getAttribute('aria-disabled')).toBe('true');
+    const buttonDisabled = screen.getByRole('button').getAttribute('aria-disabled');
+
+    expect(buttonDisabled).toBe('true');
   });
 
   it('is a button rather than a submit, unless asked', () => {
     render(<Button onClick={vi.fn()}>Go</Button>);
 
-    expect(screen.getByRole('button').getAttribute('type')).toBe('button');
+    const buttonType = screen.getByRole('button').getAttribute('type');
+
+    expect(buttonType).toBe('button');
   });
 
   it('lets a machine put its own handler on the control', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
 
-    render(<Button control={{ onClick }}>Open</Button>);
+    const control = { onClick };
+
+    render(<Button control={control}>Open</Button>);
     await user.click(screen.getByRole('button', { name: 'Open' }));
 
     expect(onClick).toHaveBeenCalledOnce();
@@ -46,28 +52,47 @@ describe('Button', () => {
     const { container, rerender } = render(<Button busy>Archive</Button>);
     const button = screen.getByRole('button', { name: 'Archive' });
 
-    expect(container.querySelector('.ljd-spinner')).not.toBeNull();
-    expect(button.getAttribute('aria-busy')).toBe('true');
-    expect(button.getAttribute('aria-disabled')).toBe('true');
+    const spinnerElement = container.querySelector('.ljd-spinner');
+
+    expect(spinnerElement).not.toBeNull();
+
+    const buttonBusy = button.getAttribute('aria-busy');
+
+    expect(buttonBusy).toBe('true');
+
+    const buttonDisabled = button.getAttribute('aria-disabled');
+
+    expect(buttonDisabled).toBe('true');
 
     rerender(<Button>Archive</Button>);
 
-    expect(container.querySelector('.ljd-spinner')).toBeNull();
+    const nextSpinnerElement = container.querySelector('.ljd-spinner');
+
+    expect(nextSpinnerElement).toBeNull();
   });
 
   it('stands the spinner over the label at any size, so the width holds', () => {
     const { container, rerender } = render(<Button busy size="sm">Archive</Button>);
 
     // The label is still there holding the width, it is only not drawn.
-    expect(screen.getByRole('button', { name: 'Archive' })).not.toBeNull();
-    expect(container.querySelector('.ljd-button__label')).not.toBeNull();
+    const archiveButton = screen.getByRole('button', { name: 'Archive' });
+
+    expect(archiveButton).not.toBeNull();
+
+    const labelElement = container.querySelector('.ljd-button__label');
+
+    expect(labelElement).not.toBeNull();
 
     rerender(<Button busy size="md">Archive</Button>);
 
-    expect(container.querySelector('.ljd-button__label')).not.toBeNull();
+    const nextLabelElement = container.querySelector('.ljd-button__label');
+
+    expect(nextLabelElement).not.toBeNull();
 
     rerender(<Button size="md">Archive</Button>);
 
-    expect(container.querySelector('.ljd-button__label')).toBeNull();
+    const lastLabelElement = container.querySelector('.ljd-button__label');
+
+    expect(lastLabelElement).toBeNull();
   });
 });

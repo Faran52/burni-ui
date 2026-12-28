@@ -20,7 +20,9 @@ describe('Textarea', () => {
       />,
     );
 
-    expect(screen.getByRole('textbox', { name: 'System prompt' })).not.toBeNull();
+    const systemPromptTextbox = screen.getByRole('textbox', { name: 'System prompt' });
+
+    expect(systemPromptTextbox).not.toBeNull();
   });
 
   it('reports what was typed rather than the event', async () => {
@@ -34,6 +36,7 @@ describe('Textarea', () => {
         label="System prompt"
       />,
     );
+
     await user.type(screen.getByRole('textbox'), 'a');
 
     expect(onInput).toHaveBeenCalledWith('a');
@@ -51,7 +54,9 @@ describe('Textarea', () => {
 
     const control = screen.getByRole('textbox');
 
-    expect(control.getAttribute('aria-errormessage')).toBe(screen.getByRole('alert').id);
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(screen.getByRole('alert').id);
   });
 
   it('carries a name, so it reaches a form submission', () => {
@@ -64,6 +69,8 @@ describe('Textarea', () => {
       />,
     );
 
-    expect(screen.getByRole('textbox').getAttribute('name')).toBe('prompt');
+    const textboxName = screen.getByRole('textbox').getAttribute('name');
+
+    expect(textboxName).toBe('prompt');
   });
 });

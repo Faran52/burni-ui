@@ -2,10 +2,10 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   stackStyles as styles,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type StackDirection = 'column' | 'row';
@@ -36,19 +36,21 @@ export const Stack: FC<StackProps> = ({
 }) => {
   const row = direction === 'row';
 
+  const rootProps = part(
+    cx('ljd-stack', className),
+    styles.root,
+    row && styles.row,
+    row && wrap && styles.wrap,
+    styles[gap],
+    styles[align ?? (row ? 'center' : 'stretch')],
+  );
+
   return (
     <div
       data-direction={direction}
       data-gap={gap}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-stack', className),
-        styles.root,
-        row && styles.row,
-        row && wrap && styles.wrap,
-        styles[gap],
-        styles[align ?? (row ? 'center' : 'stretch')],
-      )}
+      {...rootProps}
     >
       {children}
     </div>

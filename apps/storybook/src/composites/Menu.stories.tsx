@@ -1,10 +1,9 @@
-import { Menu } from '@linteljs/design-react';
+import { Menu, type MenuItem } from '@linteljs/design-react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { Mark } from '../partials/Mark.tsx';
 
-import type { MenuItem } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -93,7 +92,12 @@ const meta = {
     },
     variant: {
       control: 'inline-radio',
-      options: ['primary', 'subtle', 'ghost', 'destructive'],
+      options: [
+        'primary',
+        'subtle',
+        'ghost',
+        'destructive',
+      ],
     },
     align: {
       control: 'inline-radio',
@@ -197,31 +201,37 @@ export const Checkable: Story = {
       <Menu
         {...args}
         onSelect={(value) => {
-          const picked = args.items.find((item) => {
-            return item.value === value;
-          });
+          const picked = args.items
+            .find((item) => {
+              return item.value === value;
+            });
 
           updateArgs({
-            items: args.items.map((item) => {
-              if (item.checked === undefined) {
-                return item;
-              }
+            items: args.items
+              .map((item) => {
+                if (item.checked === undefined) {
+                  return item;
+                }
 
-              // One of a set turns the others off; a tick is its own.
-              if (picked?.exclusive === true && item.group === picked.group) {
-                return {
-                  ...item,
-                  checked: item.value === value,
-                };
-              }
-
-              return item.value === value
-                ? {
+                // One of a set turns the others off; a tick is its own.
+                if (picked?.exclusive === true && item.group === picked.group) {
+                  const nextItem = {
                     ...item,
-                    checked: !item.checked,
-                  }
-                : item;
-            }),
+                    checked: item.value === value,
+                  };
+
+                  return nextItem;
+                }
+
+                const nextItem = {
+                  ...item,
+                  checked: !item.checked,
+                };
+
+                return item.value === value
+                  ? nextItem
+                  : item;
+              }),
           });
         }}
       />
@@ -302,10 +312,12 @@ export const Scrolling: Story = {
   args: {
     trigger: 'Move to',
     items: Array.from({ length: 24 }, (_, index) => {
-      return {
+      const item = {
         value: `project-${String(index + 1)}`,
         label: `Project ${String(index + 1)}`,
       };
+
+      return item;
     }),
   },
 };
@@ -313,8 +325,10 @@ export const Scrolling: Story = {
 export const AlignedToEnd: Story = {
   args: { align: 'end' },
   render: (args) => {
+    const style = { justifyContent: 'flex-end' };
+
     return (
-      <div className="row" style={{ justifyContent: 'flex-end' }}>
+      <div className="row" style={style}>
         <Menu {...args} />
       </div>
     );

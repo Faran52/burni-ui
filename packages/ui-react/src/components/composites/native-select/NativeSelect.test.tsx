@@ -36,8 +36,13 @@ describe('NativeSelect', () => {
       />,
     );
 
-    expect(screen.getByRole('option', { name: 'Loose one' })).not.toBeNull();
-    expect(screen.getByRole('option', { name: 'Loose two' })).not.toBeNull();
+    const looseOneOption = screen.getByRole('option', { name: 'Loose one' });
+
+    expect(looseOneOption).not.toBeNull();
+
+    const looseTwoOption = screen.getByRole('option', { name: 'Loose two' });
+
+    expect(looseTwoOption).not.toBeNull();
   });
 
   it('is invalid because it was handed an error', () => {
@@ -51,7 +56,9 @@ describe('NativeSelect', () => {
       />,
     );
 
-    expect(screen.getByRole('combobox', { name: 'Runs' }).getAttribute('aria-invalid')).toBe('true');
+    const runsComboboxInvalid = screen.getByRole('combobox', { name: 'Runs' }).getAttribute('aria-invalid');
+
+    expect(runsComboboxInvalid).toBe('true');
   });
 
   it('reports the value a reader chose', async () => {
@@ -66,6 +73,7 @@ describe('NativeSelect', () => {
         label="Runs"
       />,
     );
+
     await user.selectOptions(screen.getByRole('combobox', { name: 'Runs' }), 'a');
 
     expect(onValueChange).toHaveBeenCalledWith('a');

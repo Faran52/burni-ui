@@ -25,8 +25,13 @@ describe('Slider', () => {
 
     const slider = await screen.findByRole('slider', { name: 'Density' });
 
-    expect(slider.getAttribute('aria-valuenow')).toBe('40');
-    expect(slider.getAttribute('aria-valuemax')).toBe('100');
+    const sliderValuenow = slider.getAttribute('aria-valuenow');
+
+    expect(sliderValuenow).toBe('40');
+
+    const sliderValuemax = slider.getAttribute('aria-valuemax');
+
+    expect(sliderValuemax).toBe('100');
   });
 
   it('moves by a step on an arrow', async () => {
@@ -41,7 +46,10 @@ describe('Slider', () => {
         step={5}
       />,
     );
-    await user.click(await screen.findByRole('slider', { name: 'Density' }));
+
+    const densitySlider = await screen.findByRole('slider', { name: 'Density' });
+
+    await user.click(densitySlider);
     await user.keyboard('{ArrowRight}');
 
     expect(onChange).toHaveBeenCalledWith(45);
@@ -56,7 +64,9 @@ describe('Slider', () => {
       />,
     );
 
-    expect(screen.queryByText('62%')).toBeNull();
+    const valueText = screen.queryByText('62%');
+
+    expect(valueText).toBeNull();
 
     rerender(
       <Slider
@@ -69,6 +79,8 @@ describe('Slider', () => {
       />,
     );
 
-    expect(screen.getByText('62%')).not.toBeNull();
+    const nextValueText = screen.getByText('62%');
+
+    expect(nextValueText).not.toBeNull();
   });
 });

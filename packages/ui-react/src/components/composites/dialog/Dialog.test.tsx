@@ -1,3 +1,4 @@
+import { Popover } from '@primitives/popover/Popover.tsx';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -6,8 +7,6 @@ import {
   it,
   vi,
 } from 'vitest';
-
-import { Popover } from '@primitives/popover/Popover.tsx';
 
 import { Dialog } from './Dialog.tsx';
 
@@ -24,7 +23,9 @@ describe('Dialog', () => {
       </Dialog>,
     );
 
-    expect(screen.getByRole('dialog', { name: 'Delete every session' })).not.toBeNull();
+    const deleteEverySessionDialog = screen.getByRole('dialog', { name: 'Delete every session' });
+
+    expect(deleteEverySessionDialog).not.toBeNull();
   });
 
   it('closes on Escape', async () => {
@@ -40,6 +41,7 @@ describe('Dialog', () => {
         Body
       </Dialog>,
     );
+
     await user.keyboard('{Escape}');
 
     expect(onClose).toHaveBeenCalledOnce();
@@ -59,10 +61,12 @@ describe('Dialog', () => {
         Body
       </Dialog>,
     );
+
     await user.keyboard('{Escape}');
 
     expect(onClose).not.toHaveBeenCalled();
   });
+
   it('gives a tall dialog a close button that closes it', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -77,6 +81,7 @@ describe('Dialog', () => {
         Body
       </Dialog>,
     );
+
     await user.click(screen.getByRole('button', { name: 'Close' }));
 
     expect(onClose).toHaveBeenCalledOnce();
@@ -95,7 +100,9 @@ describe('Dialog', () => {
       </Dialog>,
     );
 
-    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
+    const closeButton = screen.queryByRole('button', { name: 'Close' });
+
+    expect(closeButton).toBeNull();
   });
 
   it('keeps a popup opened inside it within its content, where its modal effects cannot hide it', async () => {
@@ -115,10 +122,13 @@ describe('Dialog', () => {
         </Popover>
       </Dialog>,
     );
+
     await user.click(screen.getByRole('button', { name: 'Filters' }));
 
     const panel = await screen.findByRole('dialog', { name: 'Filter runs' });
 
-    expect(screen.getByRole('dialog', { name: 'Settings' }).contains(panel)).toBe(true);
+    const isInside = screen.getByRole('dialog', { name: 'Settings' }).contains(panel);
+
+    expect(isInside).toBe(true);
   });
 });

@@ -12,13 +12,19 @@ export interface PartProps {
   readonly style?: Readonly<Record<string, string | number>> | undefined;
 }
 
+interface Collected extends Partial<Record<PassthroughKey, PassthroughValue>> {
+  id?: string;
+}
+
 const allowed = (key: string): key is PassthroughKey => {
   return key.startsWith('data-') || key.startsWith('aria-');
 };
 
 // One stylesheet with BEM-ish names has nothing to merge, so this replaces clsx and tailwind-merge.
 export const cx = (...parts: readonly (string | false | null | undefined)[]): string => {
-  return parts.filter(Boolean).join(' ');
+  return parts
+    .filter(Boolean)
+    .join(' ');
 };
 
 // Separating the two let one ship without the other, which is how Select once drew rows that no
@@ -26,10 +32,12 @@ export const cx = (...parts: readonly (string | false | null | undefined)[]): st
 export const part = (name: string, ...styles: readonly StyleArg[]): PartProps => {
   const props = stylex.props(...styles);
 
-  return {
+  const partProps: PartProps = {
     ...props,
     className: cx(name, props.className),
   };
+
+  return partProps;
 };
 
 // Zag's own spelling, so the kit and the machines write the same DOM: a data attribute is present
@@ -45,7 +53,7 @@ export const ariaAttr = (on: boolean | undefined): 'true' | undefined => {
 // A runtime filter as well as a type: a JavaScript consumer has no compiler, and a silently
 // honoured onKeyDown would break a keyboard contract the component promises.
 export const passthrough = (rest: PassthroughProps): PassthroughProps => {
-  const out: Partial<Record<PassthroughKey, PassthroughValue>> & { id?: string } = {};
+  const out: Collected = {};
 
   for (const key of Object.keys(rest)) {
     const value = rest[key as PassthroughKey];

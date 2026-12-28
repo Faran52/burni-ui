@@ -22,11 +22,15 @@ describe('IconButton', () => {
   it('announces a state only when it is a toggle', () => {
     const { rerender } = render(<IconButton label="Navigator"><span>n</span></IconButton>);
 
-    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBeNull();
+    const buttonPressed = screen.getByRole('button').getAttribute('aria-pressed');
+
+    expect(buttonPressed).toBeNull();
 
     rerender(<IconButton label="Navigator" pressed><span>n</span></IconButton>);
 
-    expect(screen.getByRole('button').getAttribute('aria-pressed')).toBe('true');
+    const nextButtonPressed = screen.getByRole('button').getAttribute('aria-pressed');
+
+    expect(nextButtonPressed).toBe('true');
   });
 
   it('describes itself with a tooltip, because the name has to reach a pointer too', async () => {
@@ -38,13 +42,18 @@ describe('IconButton', () => {
     const tip = await screen.findByRole('tooltip');
 
     expect(tip.textContent).toBe('Hide projects');
-    expect(screen.getByRole('button').getAttribute('aria-describedby')).toBe(tip.id);
+
+    const buttonDescribedby = screen.getByRole('button').getAttribute('aria-describedby');
+
+    expect(buttonDescribedby).toBe(tip.id);
   });
 
   it('carries no title attribute, which is what the tooltip replaced', () => {
     render(<IconButton label="Hide projects"><span>x</span></IconButton>);
 
-    expect(screen.getByRole('button').getAttribute('title')).toBeNull();
+    const buttonTitle = screen.getByRole('button').getAttribute('title');
+
+    expect(buttonTitle).toBeNull();
   });
 
   it('can be told the name is already beside it', async () => {
@@ -53,6 +62,8 @@ describe('IconButton', () => {
     render(<IconButton label="Hide projects" hideTooltip><span>x</span></IconButton>);
     await user.hover(screen.getByRole('button', { name: 'Hide projects' }));
 
-    expect(screen.queryByRole('tooltip')).toBeNull();
+    const tooltip = screen.queryByRole('tooltip');
+
+    expect(tooltip).toBeNull();
   });
 });

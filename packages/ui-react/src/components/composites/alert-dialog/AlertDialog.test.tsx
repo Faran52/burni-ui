@@ -25,7 +25,9 @@ describe('AlertDialog', () => {
     const alert = screen.getByRole('alertdialog', { name: 'Delete every session?' });
     const description = screen.getByText('1,284 transcripts and their indexes. This cannot be undone.');
 
-    expect(alert.getAttribute('aria-describedby')).toBe(description.id);
+    const alertDescribedby = alert.getAttribute('aria-describedby');
+
+    expect(alertDescribedby).toBe(description.id);
   });
 
   it('answers with the action it named', async () => {
@@ -42,6 +44,7 @@ describe('AlertDialog', () => {
         confirmLabel="Delete them"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Delete them' }));
 
     expect(onConfirm).toHaveBeenCalledOnce();
@@ -62,6 +65,7 @@ describe('AlertDialog', () => {
         busy
       />,
     );
+
     await user.keyboard('{Escape}');
 
     expect(onClose).not.toHaveBeenCalled();
@@ -81,6 +85,8 @@ describe('AlertDialog', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Deleting' }).getAttribute('aria-disabled')).toBe('true');
+    const deletingButtonDisabled = screen.getByRole('button', { name: 'Deleting' }).getAttribute('aria-disabled');
+
+    expect(deletingButtonDisabled).toBe('true');
   });
 });

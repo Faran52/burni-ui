@@ -4,10 +4,10 @@ import {
   ariaAttr,
   dataAttr,
   part,
+  type PartProps,
 } from './propsUtils.ts';
 
 import type { StyleArg } from '@types';
-import type { PartProps } from './propsUtils.ts';
 
 export interface FieldState {
   readonly hideLabel?: boolean | undefined;
@@ -85,18 +85,20 @@ export const fieldProps = (id: string, {
     'aria-errormessage': hasError && isInvalid ? `${id}-error` : undefined,
   };
 
-  return {
+  const parts: FieldParts = {
     invalid: isInvalid,
     showHint: hasHint,
     showError: hasError,
     getLabelProps: () => {
-      return {
+      const labelProps: LabelProps = {
         ...part('ljd-field__label', field.label, hideLabel && reset.srOnly),
         htmlFor: id,
       };
+
+      return labelProps;
     },
     getShellProps: (...styles) => {
-      return {
+      const shellProps: ShellProps = {
         ...part(
           'ljd-field__shell',
           field.shell,
@@ -108,28 +110,38 @@ export const fieldProps = (id: string, {
         'data-size': size,
         'data-invalid': dataAttr(isInvalid),
       };
+
+      return shellProps;
     },
     getDescribedProps: () => {
       return described;
     },
     getControlProps: () => {
-      return {
+      const controlProps: ControlProps = {
         id,
         ...described,
       };
+
+      return controlProps;
     },
     getHintProps: (...styles) => {
-      return {
+      const hintProps: DescriptionProps = {
         ...part('ljd-field__hint', field.hint, ...styles),
         id: `${id}-hint`,
       };
+
+      return hintProps;
     },
     getErrorProps: (...styles) => {
-      return {
+      const errorProps: ErrorProps = {
         ...part('ljd-field__error', field.hint, ...styles, field.hintError),
         id: `${id}-error`,
         role: 'alert',
       };
+
+      return errorProps;
     },
   };
+
+  return parts;
 };

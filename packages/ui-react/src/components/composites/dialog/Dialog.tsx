@@ -1,27 +1,27 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   cx,
   dialogStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   surface,
 } from '@linteljs/design';
-import * as dialog from '@zag-js/dialog';
-import { normalizeProps } from '@zag-js/react';
-import { useId, useState } from 'react';
-
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { IconButton } from '@primitives/icon-button/IconButton.tsx';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import * as dialog from '@zag-js/dialog';
+import { normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+  useState,
+} from 'react';
 
 export type DialogVariant = 'dialog' | 'tall';
 
@@ -101,46 +101,52 @@ export const Dialog: FC<DialogProps> = ({
   } = usePresence(api.open);
   // The scrim does not fade in, and that is deliberate.
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
+  const backdropProps = machinePart(
+    api.getBackdropProps(),
+    'ljd-dialog__scrim',
+    styles.scrim,
+    mounted && styles.scrimOpen,
+    exiting && surface.fadeGone,
+    exiting && styles.leaving,
+  );
+  const positionerProps = machinePart(api.getPositionerProps(), 'ljd-dialog__positioner', styles.positioner);
+  const contentProps = machinePart(
+    api.getContentProps(),
+    cx('ljd-dialog', className),
+    surface.glass,
+    flat && surface.flat,
+    exiting ? surface.slabGone : surface.slab,
+    exiting ? styles.leaving : styles.arriving,
+    exiting && surface.leaving,
+    styles.root,
+    WIDTH[size],
+    tall && styles.tall,
+  );
+  const titleProps = machinePart(api.getTitleProps(), 'ljd-dialog__title', styles.title, hideTitle && reset.srOnly);
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-dialog__note', styles.note);
+
   return portalToBody(
     <div
-      {...machinePart(
-        api.getBackdropProps(),
-        'ljd-dialog__scrim',
-        styles.scrim,
-        mounted && styles.scrimOpen,
-        exiting && surface.fadeGone,
-        exiting && styles.leaving,
-      )}
+      {...backdropProps}
       ref={setNode}
       hidden={!mounted}
     >
-      <div {...machinePart(api.getPositionerProps(), 'ljd-dialog__positioner', styles.positioner)}>
+      <div {...positionerProps}>
         <div
           ref={setLayer}
           {...passthrough(rest)}
-          {...machinePart(
-            api.getContentProps(),
-            cx('ljd-dialog', className),
-            surface.glass,
-            flat && surface.flat,
-            exiting ? surface.slabGone : surface.slab,
-            exiting ? styles.leaving : styles.arriving,
-            exiting && surface.leaving,
-            styles.root,
-            WIDTH[size],
-            tall && styles.tall,
-          )}
+          {...contentProps}
           hidden={!mounted}
           data-variant={variant}
         >
           <LayerContext value={layer}>
             <div {...part('ljd-dialog__head', styles.head, tall && styles.headTall)}>
               <div {...part('ljd-dialog__heading', styles.heading)}>
-                <h2 {...machinePart(api.getTitleProps(), 'ljd-dialog__title', styles.title, hideTitle && reset.srOnly)}>
+                <h2 {...titleProps}>
                   {title}
                 </h2>
                 {note !== undefined && (
-                  <p {...machinePart(api.getDescriptionProps(), 'ljd-dialog__note', styles.note)}>
+                  <p {...descriptionProps}>
                     {note}
                   </p>
                 )}

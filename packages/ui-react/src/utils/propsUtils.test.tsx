@@ -17,14 +17,16 @@ describe('machinePart', () => {
   });
 
   it('keeps both inline styles, because the machine writes layout the kit does not', () => {
+    const rootProps = machinePart(
+      { style: { touchAction: 'none' } },
+      'ljd-thing',
+      skeletonStyles.size('40px', '8px'),
+    );
+
     render(
       <div
         data-testid="probe"
-        {...machinePart(
-          { style: { touchAction: 'none' } },
-          'ljd-thing',
-          skeletonStyles.size('40px', '8px'),
-        )}
+        {...rootProps}
       />,
     );
 
@@ -32,7 +34,10 @@ describe('machinePart', () => {
 
     // StyleX owns the custom property's name, so the value is the stable half to assert on.
     expect(probe.style.touchAction).toBe('none');
-    expect(probe.getAttribute('style')).toContain('40px');
+
+    const probeStyle = probe.getAttribute('style');
+
+    expect(probeStyle).toContain('40px');
   });
 
   it('leaves the machine its own attributes', () => {

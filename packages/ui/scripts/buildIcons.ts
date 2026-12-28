@@ -26,13 +26,18 @@ const OUT = join(
 );
 
 const CARRIED: readonly AttrName[] = [
-  'fill', 'stroke', 'strokeWidth', 'strokeLinecap', 'strokeLinejoin',
+  'fill',
+  'stroke',
+  'strokeWidth',
+  'strokeLinecap',
+  'strokeLinejoin',
 ];
 
 const camel = (name: string): string => {
-  return name.replace(/-([a-z])/g, (_, ch: string) => {
-    return ch.toUpperCase();
-  });
+  return name
+    .replace(/-([a-z])/g, (_, ch: string) => {
+      return ch.toUpperCase();
+    });
 };
 
 // Scanned rather than matched: a regex for name="value" pairs either backtracks or breaks on a
@@ -54,7 +59,9 @@ const attrsOf = (source: string): Readonly<Record<string, string>> => {
       break;
     }
 
-    const name = source.slice(at, eq).trim();
+    const name = source
+      .slice(at, eq)
+      .trim();
 
     if (name.length > 0) {
       found[camel(name)] = source.slice(eq + 2, close);
@@ -84,7 +91,11 @@ const parse = (file: string): ParsedIcon => {
   const shapes: Shape[] = [];
 
   for (const match of source.matchAll(/<([a-z]+)\s([^>]*?)\/>/g)) {
-    const [, tag, rest] = match;
+    const [
+      ,
+      tag,
+      rest,
+    ] = match;
 
     if (tag !== undefined && rest !== undefined) {
       shapes.push({
@@ -94,12 +105,15 @@ const parse = (file: string): ParsedIcon => {
     }
   }
 
-  return {
-    name: camel(basename(file, '.svg')),
+  const iconName = camel(basename(file, '.svg'));
+  const icon: ParsedIcon = {
+    name: iconName,
     viewBox: openAttrs.viewBox ?? '0 0 24 24',
     attrs: carried,
     shapes,
   };
+
+  return icon;
 };
 
 const icons = readdirSync(SVG_DIR)

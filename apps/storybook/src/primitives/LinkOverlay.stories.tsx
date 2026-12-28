@@ -7,6 +7,7 @@ import {
 } from '@linteljs/design-react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import type { CSSProperties } from 'react';
 
 type Story = StoryObj<typeof meta>;
 
@@ -62,13 +63,15 @@ export const External: Story = {
 
 export const BesideOtherControls: Story = {
   render: (args) => {
+    const style: CSSProperties = { position: 'relative' };
+
     return (
       <div className="bound">
         <Card>
           <Stack gap="sm">
             <strong><LinkOverlay {...args} /></strong>
             <span>Anything else clickable has to be positioned, or the overlay covers it.</span>
-            <div className="row" style={{ position: 'relative' }}>
+            <div className="row" style={style}>
               <Status tone="warn">Two failures</Status>
               <Button variant="ghost">Rerun</Button>
             </div>

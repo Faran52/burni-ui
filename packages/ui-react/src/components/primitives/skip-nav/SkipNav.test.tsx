@@ -12,7 +12,9 @@ describe('SkipNav', () => {
   it('points at the element the app said holds the content', () => {
     render(<SkipNav targetId="main" />);
 
-    expect(screen.getByRole('link', { name: 'Skip to content' }).getAttribute('href')).toBe('#main');
+    const skipToContentLinkHref = screen.getByRole('link', { name: 'Skip to content' }).getAttribute('href');
+
+    expect(skipToContentLinkHref).toBe('#main');
   });
 
   it('is the first thing the keyboard reaches', async () => {
@@ -24,6 +26,7 @@ describe('SkipNav', () => {
         <a href="/sessions">Sessions</a>
       </>,
     );
+
     await user.tab();
 
     expect(document.activeElement).toBe(screen.getByRole('link', { name: 'Skip to content' }));

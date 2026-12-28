@@ -35,6 +35,14 @@ const PATCH = `diff --git a/Editable.tsx b/Editable.tsx
 +  autoResize = true,
    edit,`;
 
+const LINES = {
+  signature: 2,
+  body: 3,
+  close: 4,
+  added: 6,
+  removed: 7,
+};
+
 const meta = {
   title: 'Composites/CodeBlock',
   component: CodeBlock,
@@ -96,15 +104,19 @@ export const LineNumbers: Story = {
 export const HighlightedLines: Story = {
   args: {
     lineNumbers: true,
-    highlightLines: [2, 3, 4],
+    highlightLines: [
+      LINES.signature,
+      LINES.body,
+      LINES.close,
+    ],
   },
 };
 
 export const AddedAndRemoved: Story = {
   args: {
     lineNumbers: true,
-    addedLines: [6],
-    removedLines: [7],
+    addedLines: [LINES.added],
+    removedLines: [LINES.removed],
   },
 };
 

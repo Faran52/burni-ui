@@ -7,9 +7,11 @@ import {
   vi,
 } from 'vitest';
 
-import { Table } from './Table.tsx';
-
-import type { Column } from './Table.tsx';
+import {
+  type Column,
+  type SortState,
+  Table,
+} from './Table.tsx';
 
 interface Row {
   readonly id: string;
@@ -72,7 +74,9 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('4');
+    const tableRowcount = screen.getByRole('table').getAttribute('aria-rowcount');
+
+    expect(tableRowcount).toBe('4');
   });
 
   it('makes a head a button only where a caller can sort by it', () => {
@@ -85,8 +89,13 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: /Agent/ })).not.toBeNull();
-    expect(screen.queryByRole('button', { name: /Turns/ })).toBeNull();
+    const agentButton = screen.getByRole('button', { name: /Agent/ });
+
+    expect(agentButton).not.toBeNull();
+
+    const turnsButton = screen.queryByRole('button', { name: /Turns/ });
+
+    expect(turnsButton).toBeNull();
   });
 
   it('draws no head button at all when nothing can sort', () => {
@@ -98,7 +107,9 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.queryByRole('button', { name: /Agent/ })).toBeNull();
+    const agentButton = screen.queryByRole('button', { name: /Agent/ });
+
+    expect(agentButton).toBeNull();
   });
 
   it('reports the column a reader asked to sort by', async () => {
@@ -113,26 +124,31 @@ describe('Table', () => {
         onSort={onSort}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: /Agent/ }));
 
     expect(onSort).toHaveBeenCalledWith('agent');
   });
 
   it('says which way it is sorted, because the head is the only place that can', () => {
+    const sort: SortState = {
+      key: 'agent',
+      direction: 'descending',
+    };
+
     render(
       <Table
         columns={columns}
         rows={rows}
         rowKey={rowKey}
         onSort={vi.fn()}
-        sort={{
-          key: 'agent',
-          direction: 'descending',
-        }}
+        sort={sort}
       />,
     );
 
-    expect(screen.getByRole('columnheader', { name: /Agent/ }).getAttribute('aria-sort'))
+    const agentColumnheaderSort = screen.getByRole('columnheader', { name: /Agent/ }).getAttribute('aria-sort');
+
+    expect(agentColumnheaderSort)
       .toBe('descending');
   });
 
@@ -146,7 +162,9 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByText('No sessions since Tuesday')).not.toBeNull();
+    const noSessionsSinceTuesdayText = screen.getByText('No sessions since Tuesday');
+
+    expect(noSessionsSinceTuesdayText).not.toBeNull();
   });
 
   it('replaces its body on a first load, rather than showing an empty one', () => {
@@ -160,8 +178,13 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByText('Reading history')).not.toBeNull();
-    expect(screen.queryByText('None')).toBeNull();
+    const readingHistoryText = screen.getByText('Reading history');
+
+    expect(readingHistoryText).not.toBeNull();
+
+    const noneText = screen.queryByText('None');
+
+    expect(noneText).toBeNull();
   });
 
   it('names the twisty after the row it opens, not after itself', () => {
@@ -180,7 +203,9 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByRole('button', { name: 'Show rows under Claude Code' })).not.toBeNull();
+    const showRowsUnderButton = screen.getByRole('button', { name: 'Show rows under Claude Code' });
+
+    expect(showRowsUnderButton).not.toBeNull();
   });
 
   it('asks the caller to open a row, because the caller owns which are open', async () => {
@@ -201,10 +226,12 @@ describe('Table', () => {
         onExpandedChange={onExpandedChange}
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Show rows under Claude Code' }));
 
     expect(onExpandedChange).toHaveBeenCalledWith('cc', true);
   });
+
   it('pages with its own paginator, and numbers each row by its place in the whole set', async () => {
     const user = userEvent.setup();
     const onPageChange = vi.fn();
@@ -222,15 +249,24 @@ describe('Table', () => {
         pagingLabel="Sessions"
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Next page' }));
 
     const table = screen.getByRole('table');
     const first = screen.getByRole('row', { name: /Claude Code/ });
 
-    expect(screen.getByRole('navigation', { name: 'Sessions' })).not.toBeNull();
+    const sessionsNavigation = screen.getByRole('navigation', { name: 'Sessions' });
+
+    expect(sessionsNavigation).not.toBeNull();
     expect(onPageChange).toHaveBeenCalledWith(4);
-    expect(table.getAttribute('aria-rowcount')).toBe('11');
-    expect(first.getAttribute('aria-rowindex')).toBe('6');
+
+    const tableRowcount = table.getAttribute('aria-rowcount');
+
+    expect(tableRowcount).toBe('11');
+
+    const firstRowindex = first.getAttribute('aria-rowindex');
+
+    expect(firstRowindex).toBe('6');
   });
 
   it('counts the rows it holds when a paged table is not told the total', () => {
@@ -244,18 +280,23 @@ describe('Table', () => {
       />,
     );
 
-    expect(screen.getByRole('table').getAttribute('aria-rowcount')).toBe('3');
+    const tableRowcount = screen.getByRole('table').getAttribute('aria-rowcount');
+
+    expect(tableRowcount).toBe('3');
   });
 
   it('names a resize handle, and says it is resizing while one is held', async () => {
     const user = userEvent.setup();
-    const resizable = columns.map((column) => {
-      return {
-        ...column,
-        width: '10rem',
-        resizable: true,
-      };
-    });
+    const resizable = columns
+      .map((column) => {
+        const resizableColumn = {
+          ...column,
+          width: '10rem',
+          resizable: true,
+        };
+
+        return resizableColumn;
+      });
 
     render(
       <Table
@@ -266,11 +307,14 @@ describe('Table', () => {
         onColumnResize={vi.fn()}
       />,
     );
+
     await user.pointer({
       keys: '[MouseLeft>]',
       target: screen.getByRole('button', { name: 'Resize column' }),
     });
 
-    expect(screen.getByRole('table').getAttribute('data-resizing')).toBe('');
+    const tableResizing = screen.getByRole('table').getAttribute('data-resizing');
+
+    expect(tableResizing).toBe('');
   });
 });

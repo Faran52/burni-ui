@@ -3,26 +3,23 @@ import {
   popSurface,
   selectStyles as styles,
 } from '@linteljs/design';
-import { mergeProps } from '@zag-js/react';
+import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
+import { GroupLabel, highlight } from '@utils/listUtils.tsx';
+import { portal } from '@utils/portalUtils.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
+import { mergeProps, type PropTypes } from '@zag-js/react';
 import { invariant } from 'es-toolkit';
 import {
+  type FC,
   Fragment,
+  type ReactNode,
   useEffect,
   useRef,
 } from 'react';
 
-import { GroupLabel, highlight } from '@utils/listUtils.tsx';
-import { portal } from '@utils/portalUtils.tsx';
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
-
-import { Option } from '@internal/option/Option.tsx';
+import { type ListOption, Option } from '../option/Option.tsx';
 
 import type { OptionList, OptionRow } from '@hooks/useOptionList.ts';
-import type { ListOption } from '@internal/option/Option.tsx';
-import type { PropTypes } from '@zag-js/react';
-import type { FC, ReactNode } from 'react';
 
 // The slice of a select or combobox api this needs, so one panel serves both machines.
 interface ItemProps {
@@ -98,6 +95,9 @@ export const OptionPanel: FC<OptionPanelProps> = ({
 
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
+  const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
+  const sizerProps = part('ljd-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total));
+
   return portal(
     <div {...api.getPositionerProps()}>
       <div
@@ -115,7 +115,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
           viewportRef={scrollerRef}
           viewportProps={machinePart(
             // Zag hides its content the moment it closes; the rows stay while the panel leaves.
-            mergeProps(api.getContentProps(), { hidden: !mounted }),
+            contentMergedProps,
             'ljd-listbox__scroller',
             styles.listboxScroller,
           )}
@@ -126,29 +126,33 @@ export const OptionPanel: FC<OptionPanelProps> = ({
           {loading === undefined && (list.window.active
             ? (
                 <div
-                  {...part('ljd-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total))}
+                  {...sizerProps}
                 >
-                  {list.window.items.map((virtual) => {
-                    const row = list.rows[virtual.index];
+                  {list.window.items
+                    .map((virtual) => {
+                      const row = list.rows[virtual.index];
 
-                    invariant(row !== undefined, 'The window only indexes rows it was given.');
+                      invariant(row !== undefined, 'The window only indexes rows it was given.');
 
-                    return (
-                      <div
-                        key={virtual.key}
-                        data-index={virtual.index}
-                        ref={list.window.measure}
-                        {...part('ljd-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start))}
-                      >
-                        {renderRow(row)}
-                      </div>
-                    );
-                  })}
+                      const rowProps = part('ljd-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start));
+
+                      return (
+                        <div
+                          key={virtual.key}
+                          data-index={virtual.index}
+                          ref={list.window.measure}
+                          {...rowProps}
+                        >
+                          {renderRow(row)}
+                        </div>
+                      );
+                    })}
                 </div>
               )
-            : list.rows.map((row) => {
-                return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
-              }))}
+            : list.rows
+                .map((row) => {
+                  return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
+                }))}
           {children}
         </ScrollArea>
       </div>

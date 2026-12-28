@@ -1,7 +1,9 @@
 import { throttle } from 'es-toolkit';
-import { useEffect, useState } from 'react';
-
-import type { PointerEvent } from 'react';
+import {
+  type PointerEvent,
+  useEffect,
+  useState,
+} from 'react';
 
 interface Drag {
   readonly key: string;
@@ -51,6 +53,7 @@ export const useColumnResize = (
 
     event.preventDefault();
     event.currentTarget.setPointerCapture(event.pointerId);
+
     setDrag({
       key,
       x: event.clientX,
@@ -77,10 +80,12 @@ export const useColumnResize = (
     setDrag(undefined);
   };
 
-  return {
+  const columnResize = {
     resizing: drag?.key,
     start,
     move,
     end,
   };
+
+  return columnResize;
 };

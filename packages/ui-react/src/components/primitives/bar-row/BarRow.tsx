@@ -5,12 +5,15 @@ import {
   fillBars,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
 import { maxBy } from 'es-toolkit';
-import { useLayoutEffect, useRef } from 'react';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 
 export interface BarRowItem {
   readonly key: string;
@@ -42,9 +45,10 @@ export const BarRow: FC<BarRowProps> = ({
   ...rest
 }) => {
   const ref = useRef<HTMLUListElement>(null);
-  const trailing = rows.some((row) => {
-    return row.trailing !== undefined;
-  });
+  const trailing = rows
+    .some((row) => {
+      return row.trailing !== undefined;
+    });
   const ceiling = max ?? maxBy(rows, (row) => {
     return row.value;
   })?.value ?? 0;
@@ -55,48 +59,53 @@ export const BarRow: FC<BarRowProps> = ({
     }
   }, [rows]);
 
+  const rootProps = part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing);
+
   return (
     <ul
       ref={ref}
       aria-label={label}
       data-trailing={dataAttr(trailing)}
       {...passthrough(rest)}
-      {...part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing)}
+      {...rootProps}
     >
-      {rows.map((row) => {
-        const ratio = ceiling === 0 ? 0 : row.value / ceiling;
+      {rows
+        .map((row) => {
+          const ratio = ceiling === 0 ? 0 : row.value / ceiling;
 
-        return (
-          <li key={row.key} {...part('ljd-bar', styles.row)}>
-            <div {...part('ljd-bar__label-cell', styles.labelCell)}>
-              <span {...part('ljd-bar__label', styles.label)}>
-                {row.label}
+          const fillProps = part('ljd-bar__fill', styles.fill, styles.extent(ratio));
+
+          return (
+            <li key={row.key} {...part('ljd-bar', styles.row)}>
+              <div {...part('ljd-bar__label-cell', styles.labelCell)}>
+                <span {...part('ljd-bar__label', styles.label)}>
+                  {row.label}
+                </span>
+                {row.qualifier !== undefined && (
+                  <span {...part('ljd-bar__qualifier', styles.qualifier)}>
+                    {row.qualifier}
+                  </span>
+                )}
+              </div>
+              <div {...part('ljd-bar__track', styles.track)}>
+                {/* The resting state is the real width, set here rather than by the animation, so a
+                  bar is correct before any script runs and after one is skipped. */}
+                <span
+                  data-part="fill"
+                  {...fillProps}
+                />
+              </div>
+              <span {...part('ljd-bar__value', styles.figure)}>
+                {formatValue(row.value)}
               </span>
-              {row.qualifier !== undefined && (
-                <span {...part('ljd-bar__qualifier', styles.qualifier)}>
-                  {row.qualifier}
+              {trailing && (
+                <span {...part('ljd-bar__trailing', styles.figure, styles.trailing)}>
+                  {row.trailing}
                 </span>
               )}
-            </div>
-            <div {...part('ljd-bar__track', styles.track)}>
-              {/* The resting state is the real width, set here rather than by the animation, so a
-                  bar is correct before any script runs and after one is skipped. */}
-              <span
-                data-part="fill"
-                {...part('ljd-bar__fill', styles.fill, styles.extent(ratio))}
-              />
-            </div>
-            <span {...part('ljd-bar__value', styles.figure)}>
-              {formatValue(row.value)}
-            </span>
-            {trailing && (
-              <span {...part('ljd-bar__trailing', styles.figure, styles.trailing)}>
-                {row.trailing}
-              </span>
-            )}
-          </li>
-        );
-      })}
+            </li>
+          );
+        })}
     </ul>
   );
 };

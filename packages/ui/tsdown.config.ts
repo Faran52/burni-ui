@@ -1,5 +1,9 @@
+import { fileURLToPath } from 'node:url';
+
 import styleX from '@stylexjs/rollup-plugin';
 import { defineConfig } from 'tsdown';
+
+const INTERNAL = fileURLToPath(new URL('src/components/internal', import.meta.url));
 
 /**
  * The StyleX plugin is not optional. `stylex.create()` in the runtime package is a stub that
@@ -15,7 +19,11 @@ export default defineConfig({
   dts: true,
   clean: true,
   fixedExtension: false,
-  plugins: [styleX({ fileName: 'styles.css' })],
+  plugins: [styleX({
+    fileName: 'styles.css',
+    // StyleX resolves a marker's module itself, before the bundler's aliases apply.
+    aliases: { '@internal/*': `${INTERNAL}/*` },
+  })],
   alias: {
     '@types': './src/types/index.ts',
     '@utils': './src/utils',

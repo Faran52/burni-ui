@@ -1,7 +1,6 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import * as presence from '@zag-js/presence';
 import { normalizeProps } from '@zag-js/react';
-
-import { useMachine } from '@hooks/useMachine.ts';
 
 export interface Presence {
   // Keep it in the DOM. False once the exit has finished.
@@ -17,10 +16,12 @@ export const usePresence = (present: boolean): Presence => {
   const service = useMachine(presence.machine, { present });
   const api = presence.connect(service, normalizeProps);
 
-  return {
+  const surfacePresence = {
     mounted: api.present,
     // `skip` is the first render: a surface that starts open has not arrived, it was always there.
     exiting: !present && api.present && !api.skip,
     setNode: api.setNode,
   };
+
+  return surfacePresence;
 };

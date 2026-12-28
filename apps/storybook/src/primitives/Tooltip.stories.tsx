@@ -37,7 +37,16 @@ const meta = {
     },
     placement: {
       control: 'select',
-      options: ['top', 'bottom', 'left', 'right', 'top-start', 'top-end', 'bottom-start', 'bottom-end'],
+      options: [
+        'top',
+        'bottom',
+        'left',
+        'right',
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end',
+      ],
       description: 'Preferred side. The popper flips it when there is no room.',
     },
     openDelay: {
@@ -66,7 +75,12 @@ const meta = {
     },
     variant: {
       control: 'select',
-      options: ['primary', 'subtle', 'ghost', 'destructive'],
+      options: [
+        'primary',
+        'subtle',
+        'ghost',
+        'destructive',
+      ],
     },
     size: {
       control: 'inline-radio',
@@ -119,18 +133,26 @@ export const Immediate: Story = {
 
 export const Sides: Story = {
   render: (args) => {
+    const sides = [
+      'top',
+      'right',
+      'bottom',
+      'left',
+    ] as const;
+
     return (
       <div className="row">
-        {(['top', 'right', 'bottom', 'left'] as const).map((placement) => {
-          return (
-            <Tooltip
-              key={placement}
-              {...args}
-              placement={placement}
-              content={`Placed ${placement}`}
-            />
-          );
-        })}
+        {sides
+          .map((placement) => {
+            return (
+              <Tooltip
+                key={placement}
+                {...args}
+                placement={placement}
+                content={`Placed ${placement}`}
+              />
+            );
+          })}
       </div>
     );
   },

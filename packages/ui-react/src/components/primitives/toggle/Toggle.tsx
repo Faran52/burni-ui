@@ -1,20 +1,19 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   toggleStyles as styles,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggle from '@zag-js/toggle';
 
-import { machinePart } from '@utils/propsUtils.ts';
+import { useMaterialTier } from '../material/Material.tsx';
 
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface ToggleProps extends PassthroughProps {
@@ -65,21 +64,24 @@ export const Toggle: FC<ToggleProps> = ({
   });
   const api = toggle.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-toggle', className),
+    reset.bareButton,
+    reset.focusRing,
+    styles.root,
+    flat && styles.flat,
+    disabled && styles.disabled,
+  );
+
   return (
     <span {...part('ljd-toggle-field', styles.field)}>
       <button
+        type="button"
         aria-label={label}
         {...described.getDescribedProps()}
         {...passthrough(rest)}
-        {...machinePart(
-          api.getRootProps(),
-          cx('ljd-toggle', className),
-          reset.bareButton,
-          reset.focusRing,
-          styles.root,
-          flat && styles.flat,
-          disabled && styles.disabled,
-        )}
+        {...rootProps}
       >
         {children ?? label}
       </button>

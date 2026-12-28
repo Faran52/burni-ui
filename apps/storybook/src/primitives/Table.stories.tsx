@@ -1,101 +1,35 @@
 import {
+  type Column,
   Loader,
   Pagination,
+  type RowRange,
+  type SortState,
   Status,
   Table,
+  type TableProps,
+  type Tone,
 } from '@linteljs/design-react';
 import {
+  type FC,
   useCallback,
   useMemo,
   useRef,
   useState,
 } from 'react';
 
-import { AGENT_NAMES } from '../constants.ts';
+import {
+  MANY_SESSIONS,
+  type Session,
+  SESSIONS,
+} from '../sessions.ts';
 
-import type {
-  Column,
-  RowRange,
-  SortState,
-  TableProps,
-  Tone,
-} from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
-
-interface Session {
-  readonly id: string;
-  readonly agent: string;
-  readonly turns: number;
-  readonly cost: string;
-  readonly seen: string;
-  readonly state: 'ok' | 'warn' | 'error';
-  readonly children?: readonly Session[] | undefined;
-}
 
 interface TableShellProps {
   readonly table: Omit<TableProps<Session>, 'columns' | 'rows' | 'rowKey'>;
 }
 
 type Story = StoryObj<typeof meta>;
-
-const STATES = ['ok', 'warn', 'error'] as const;
-
-const SESSIONS: readonly Session[] = [
-  {
-    id: 'cc',
-    agent: 'Claude Code',
-    turns: 1284,
-    cost: '$412.90',
-    seen: '2026-09-22',
-    state: 'ok',
-    children: [
-      {
-        id: 'cc-1',
-        agent: 'Refactor the settings panel',
-        turns: 48,
-        cost: '$3.40',
-        seen: '09:14',
-        state: 'ok',
-      },
-      {
-        id: 'cc-2',
-        agent: 'Port the design system',
-        turns: 211,
-        cost: '$18.02',
-        seen: '11:37',
-        state: 'warn',
-      },
-    ],
-  },
-  {
-    id: 'cx',
-    agent: 'Codex',
-    turns: 337,
-    cost: '$88.14',
-    seen: '2026-09-21',
-    state: 'warn',
-  },
-  {
-    id: 'cu',
-    agent: 'Cursor',
-    turns: 96,
-    cost: '$12.80',
-    seen: '2026-09-19',
-    state: 'error',
-  },
-];
-
-const MANY_SESSIONS: readonly Session[] = Array.from({ length: 5000 }, (_, i) => {
-  return {
-    id: `s${String(i)}`,
-    agent: `${AGENT_NAMES[i % AGENT_NAMES.length] ?? 'Agent'} #${String(i)}`,
-    turns: (i * 37) % 2400,
-    cost: `$${String(((i * 13) % 900) + 1)}.${String((i * 7) % 90).padStart(2, '0')}`,
-    seen: `2026-09-${String((i % 28) + 1).padStart(2, '0')}`,
-    state: STATES[i % 3] ?? 'ok',
-  };
-});
 
 const STATE_TONE: Readonly<Record<Session['state'], Tone>> = {
   ok: 'success',
@@ -188,9 +122,12 @@ const Sortable: FC<TableShellProps> = ({ table }) => {
   const rows = useMemo(() => {
     const dir = sort.direction === 'ascending' ? 1 : -1;
 
-    return [...SESSIONS].sort((a, b) => {
-      return sort.key === 'agent' ? a.agent.localeCompare(b.agent) * dir : (a.turns - b.turns) * dir;
-    });
+    const sessions = [...SESSIONS];
+
+    return sessions
+      .sort((a, b) => {
+        return sort.key === 'agent' ? a.agent.localeCompare(b.agent) * dir : (a.turns - b.turns) * dir;
+      });
   }, [sort]);
 
   return (
@@ -202,10 +139,12 @@ const Sortable: FC<TableShellProps> = ({ table }) => {
       sort={sort}
       onSort={(key) => {
         setSort((was) => {
-          return {
+          const nextSort: SortState = {
             key,
             direction: was.key === key && was.direction === 'descending' ? 'ascending' : 'descending',
           };
+
+          return nextSort;
         });
       }}
     />
@@ -246,12 +185,15 @@ const Resizable: FC<TableShellProps> = ({ table }) => {
   const [widths, setWidths] = useState<Readonly<Record<string, string>>>({});
 
   const columns = useMemo(() => {
-    return COLUMNS.map((column) => {
-      return {
-        ...column,
-        width: widths[column.key] ?? column.width,
-      };
-    });
+    return COLUMNS
+      .map((column) => {
+        const sizedColumn = {
+          ...column,
+          width: widths[column.key] ?? column.width,
+        };
+
+        return sizedColumn;
+      });
   }, [widths]);
 
   return (
@@ -264,15 +206,26 @@ const Resizable: FC<TableShellProps> = ({ table }) => {
       resizeLabel={resizeLabel}
       onColumnResize={(key, width) => {
         setWidths((was) => {
-          return {
+          const roundedWidth = String(Math.round(width));
+          const nextWidths = {
             ...was,
-            [key]: `${String(Math.round(width))}px`,
+            [key]: `${roundedWidth}px`,
           };
+
+          return nextWidths;
         });
       }}
     />
   );
 };
+
+const PAGE_ROWS = 50;
+const PAGE_MS = 700;
+const CHUNK_ROWS = 30;
+const CHUNK_MS = 800;
+const HELD_LIMIT = 300;
+const PAGER_ROWS = 25;
+const FROZEN_ROWS = 60;
 
 // A source holding one page at a time: the rows arrive a beat after the window asks for them.
 const Windowed: FC<TableShellProps> = ({ table }) => {
@@ -285,25 +238,27 @@ const Windowed: FC<TableShellProps> = ({ table }) => {
 
     return Array.from({ length: top + 1 }, (_, i) => {
       return held[i];
-    }).filter((row) => {
-      return row !== undefined;
-    });
+    })
+      .filter((row) => {
+        return row !== undefined;
+      });
   }, [held]);
 
   const onRangeChange = useCallback(({ start, end }: RowRange) => {
-    for (let page = Math.floor(start / 50); page <= Math.floor(end / 50); page += 1) {
+    for (let page = Math.floor(start / PAGE_ROWS); page <= Math.floor(end / PAGE_ROWS); page += 1) {
       if (askedRef.current.has(page)) {
         continue;
       }
 
       askedRef.current.add(page);
-      const first = page * 50;
+
+      const first = page * PAGE_ROWS;
 
       setTimeout(() => {
         setHeld((was) => {
           const next = { ...was };
 
-          for (let i = first; i < first + 50 && i < MANY_SESSIONS.length; i += 1) {
+          for (let i = first; i < first + PAGE_ROWS && i < MANY_SESSIONS.length; i += 1) {
             const row = MANY_SESSIONS[i];
 
             if (row !== undefined) {
@@ -313,7 +268,7 @@ const Windowed: FC<TableShellProps> = ({ table }) => {
 
           return next;
         });
-      }, 700);
+      }, PAGE_MS);
     }
   }, []);
 
@@ -336,8 +291,8 @@ const Windowed: FC<TableShellProps> = ({ table }) => {
 // One data source behind both modes, so flipping `paging` is the only difference.
 const Switchable: FC<TableShellProps> = ({ table }) => {
   const [page, setPage] = useState(1);
-  const [size, setSize] = useState(25);
-  const [held, setHeld] = useState(30);
+  const [size, setSize] = useState(PAGER_ROWS);
+  const [held, setHeld] = useState(CHUNK_ROWS);
   const pendingRef = useRef(false);
 
   const onRangeChange = useCallback(({ end }: RowRange) => {
@@ -346,12 +301,14 @@ const Switchable: FC<TableShellProps> = ({ table }) => {
     }
 
     pendingRef.current = true;
+
     setTimeout(() => {
       setHeld((was) => {
-        return was + 30;
+        return was + CHUNK_ROWS;
       });
+
       pendingRef.current = false;
-    }, 800);
+    }, CHUNK_MS);
   }, [held]);
 
   const pages = table.paging === 'pages';
@@ -363,7 +320,7 @@ const Switchable: FC<TableShellProps> = ({ table }) => {
       rows={pages ? MANY_SESSIONS.slice((page - 1) * size, page * size) : MANY_SESSIONS.slice(0, held)}
       rowKey={rowKey}
       count={pages ? MANY_SESSIONS.length : undefined}
-      hasMore={!pages && held < 300}
+      hasMore={!pages && held < HELD_LIMIT}
       moreLabel="Loading more sessions"
       onRangeChange={onRangeChange}
       page={page}
@@ -378,7 +335,7 @@ const Switchable: FC<TableShellProps> = ({ table }) => {
 };
 
 const Appending: FC<TableShellProps> = ({ table }) => {
-  const [held, setHeld] = useState(30);
+  const [held, setHeld] = useState(CHUNK_ROWS);
   const pendingRef = useRef(false);
 
   const onRangeChange = useCallback(({ end }: RowRange) => {
@@ -387,12 +344,14 @@ const Appending: FC<TableShellProps> = ({ table }) => {
     }
 
     pendingRef.current = true;
+
     setTimeout(() => {
       setHeld((was) => {
-        return was + 30;
+        return was + CHUNK_ROWS;
       });
+
       pendingRef.current = false;
-    }, 800);
+    }, CHUNK_MS);
   }, [held]);
 
   return (
@@ -402,7 +361,7 @@ const Appending: FC<TableShellProps> = ({ table }) => {
       columns={COLUMNS}
       rows={MANY_SESSIONS.slice(0, held)}
       rowKey={rowKey}
-      hasMore={held < 300}
+      hasMore={held < HELD_LIMIT}
       moreLabel="Loading more sessions"
       onRangeChange={onRangeChange}
       layout="fixed"
@@ -413,7 +372,7 @@ const Appending: FC<TableShellProps> = ({ table }) => {
 
 const Paged: FC<TableShellProps> = ({ table }) => {
   const [page, setPage] = useState(2);
-  const [size, setSize] = useState(25);
+  const [size, setSize] = useState(PAGER_ROWS);
 
   return (
     <Table
@@ -528,15 +487,18 @@ export const FrozenColumn: Story = {
   args: {
     layout: 'fixed',
     maxHeight: '20rem',
-    columns: COLUMNS.map((column, index) => {
-      return index === 0
-        ? {
-            ...column,
-            frozen: true,
-          }
-        : column;
-    }),
-    rows: MANY_SESSIONS.slice(0, 60),
+    columns: COLUMNS
+      .map((column, index) => {
+        const nextColumn = {
+          ...column,
+          frozen: true,
+        };
+
+        return index === 0
+          ? nextColumn
+          : column;
+      }),
+    rows: MANY_SESSIONS.slice(0, FROZEN_ROWS),
   },
 };
 

@@ -1,5 +1,13 @@
-import { Autocomplete } from '@linteljs/design-react';
-import { useRef, useState } from 'react';
+import {
+  Autocomplete,
+  type AutocompleteProps,
+  type ListOption,
+} from '@linteljs/design-react';
+import {
+  type FC,
+  useRef,
+  useState,
+} from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -9,15 +17,15 @@ import {
   MANY_OPTIONS,
 } from '../constants.ts';
 
-import type { AutocompleteProps, ListOption } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 interface RemoteProps {
   readonly field: AutocompleteProps;
 }
 
 type Story = StoryObj<typeof meta>;
+
+const SEARCH_MS = 600;
 
 // Stands in for a backend: the list is whatever the last response said it was.
 const Remote: FC<RemoteProps> = ({ field }) => {
@@ -40,12 +48,19 @@ const Remote: FC<RemoteProps> = ({ field }) => {
           }
 
           setLoading(true);
+
           inFlightRef.current = setTimeout(() => {
-            setMatches(MANY_OPTIONS.filter((option) => {
-              return option.label.toLowerCase().includes(text.toLowerCase());
-            }));
+            setMatches(MANY_OPTIONS
+              .filter((option) => {
+                const isMatch = option.label
+                  .toLowerCase()
+                  .includes(text.toLowerCase());
+
+                return isMatch;
+              }));
+
             setLoading(false);
-          }, 600);
+          }, SEARCH_MS);
         }}
       />
     </div>

@@ -103,14 +103,17 @@ export const LongLabel: Story = {
 export const NoDetail: Story = {
   args: {
     options: [
-      ...AGENTS.map((option) => {
-        return {
-          value: option.value,
-          label: option.label,
-          group: option.group,
-          disabled: option.disabled,
-        };
-      }),
+      ...AGENTS
+        .map((option) => {
+          const item = {
+            value: option.value,
+            label: option.label,
+            group: option.group,
+            disabled: option.disabled,
+          };
+
+          return item;
+        }),
       {
         value: 'long',
         label: 'A self-hosted agent behind the corporate proxy in the Frankfurt region',
@@ -129,12 +132,15 @@ export const Grouped: Story = {
 
 export const Flat: Story = {
   args: {
-    options: AGENTS.map(({ value, label }) => {
-      return {
-        value,
-        label,
-      };
-    }),
+    options: AGENTS
+      .map(({ value, label }) => {
+        const option = {
+          value,
+          label,
+        };
+
+        return option;
+      }),
   },
 };
 

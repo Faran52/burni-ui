@@ -3,9 +3,9 @@ import {
   dividerLabelStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface DividerLabelProps extends PassthroughProps {
@@ -18,12 +18,14 @@ export const DividerLabel: FC<DividerLabelProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-divider-label', className), styles.root);
+
   return (
     <div
       role="separator"
       aria-label={label}
       {...passthrough(rest)}
-      {...part(cx('ljd-divider-label', className), styles.root)}
+      {...rootProps}
     >
       <span {...part('ljd-divider-label__rule', styles.rule)} />
       <span {...part('ljd-divider-label__text', styles.label)}>{label}</span>

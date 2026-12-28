@@ -1,8 +1,7 @@
 import { Button } from '@primitives/button/Button.tsx';
 
-import { Dialog } from '@composites/dialog/Dialog.tsx';
+import { Dialog, type DialogSize } from '../dialog/Dialog.tsx';
 
-import type { DialogSize } from '@composites/dialog/Dialog.tsx';
 import type { Intent, PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 

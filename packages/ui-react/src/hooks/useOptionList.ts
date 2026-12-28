@@ -1,9 +1,8 @@
 import { groupBoundaries } from '@linteljs/design';
 import { useCallback, useMemo } from 'react';
 
-import { useWindow } from '@hooks/useWindow.ts';
+import { useWindow, type Windowed } from './useWindow.ts';
 
-import type { Windowed } from '@hooks/useWindow.ts';
 import type { ListOption } from '@internal';
 import type { ScrollToIndexDetails } from '@zag-js/select';
 
@@ -36,54 +35,62 @@ const ROW_ESTIMATE = 32;
 
 export const useOptionList = (options: readonly ListOption[], enabled: boolean): OptionList => {
   const rows = useMemo<readonly OptionRow[]>(() => {
-    return groupBoundaries(options).flatMap(({
-      item,
-      group,
-      startsGroup,
-    }) => {
-      const row: ItemRow = {
-        kind: 'option',
-        key: item.value,
+    return groupBoundaries(options)
+      .flatMap(({
         item,
-      };
+        group,
+        startsGroup,
+      }) => {
+        const row: ItemRow = {
+          kind: 'option',
+          key: item.value,
+          item,
+        };
 
-      if (!startsGroup || group === undefined) {
-        return [row];
-      }
+        if (!startsGroup || group === undefined) {
+          const ungrouped = [row];
 
-      const label: GroupRow = {
-        kind: 'group',
-        // Keyed by the option it sits above, not by the group: a group that is not contiguous
-        // starts a run every time it reappears, and the name alone is one key for all of them.
-        key: `group:${item.value}`,
-        label: group,
-      };
+          return ungrouped;
+        }
 
-      return [label, row];
-    });
+        const label: GroupRow = {
+          kind: 'group',
+          // Keyed by the option it sits above, not by the group: a group that is not contiguous
+          // starts a run every time it reappears, and the name alone is one key for all of them.
+          key: `group:${item.value}`,
+          label: group,
+        };
+
+        const labelled = [label, row];
+
+        return labelled;
+      });
   }, [options]);
 
   const twoLine = useMemo(() => {
-    return options.some((option) => {
-      return option.detail !== undefined;
-    });
+    return options
+      .some((option) => {
+        return option.detail !== undefined;
+      });
   }, [options]);
 
   const keys = useMemo(() => {
-    return rows.map((row) => {
-      return row.key;
-    });
+    return rows
+      .map((row) => {
+        return row.key;
+      });
   }, [rows]);
 
   // The machine counts options; the list counts rows, because a group label is a row nobody picks.
   const rowOfOption = useMemo(() => {
     const out: number[] = [];
 
-    rows.forEach((row, index) => {
-      if (row.kind === 'option') {
-        out.push(index);
-      }
-    });
+    rows
+      .forEach((row, index) => {
+        if (row.kind === 'option') {
+          out.push(index);
+        }
+      });
 
     return out;
   }, [rows]);
@@ -96,7 +103,9 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
 
     if (row === undefined) {
       // The custom-value row sits after the virtual box, so the list cannot place it.
-      details.getElement()?.scrollIntoView({ block: 'nearest' });
+      details
+        .getElement()
+        ?.scrollIntoView({ block: 'nearest' });
 
       return;
     }
@@ -104,10 +113,12 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     scrollToRow(row);
   }, [rowOfOption, scrollToRow]);
 
-  return {
+  const optionList = {
     rows,
     twoLine,
     window,
     scrollToIndex: enabled ? scrollToIndex : undefined,
   };
+
+  return optionList;
 };

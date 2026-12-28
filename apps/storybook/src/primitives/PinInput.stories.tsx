@@ -18,7 +18,14 @@ const meta = {
   tags: ['autodocs'],
 
   args: {
-    value: ['', '', '', '', '', ''],
+    value: [
+      '',
+      '',
+      '',
+      '',
+      '',
+      '',
+    ],
     count: 6,
     label: 'Verification code',
     hideLabel: false,
@@ -46,7 +53,11 @@ const meta = {
     hideLabel: { control: 'boolean' },
     type: {
       control: 'inline-radio',
-      options: ['numeric', 'alphanumeric', 'alphabetic'],
+      options: [
+        'numeric',
+        'alphanumeric',
+        'alphabetic',
+      ],
       description: 'What a cell will accept. Anything else is refused as it is typed.',
     },
     otp: {
@@ -108,12 +119,24 @@ export default meta;
 export const Playground: Story = {};
 
 export const Filled: Story = {
-  args: { value: ['4', '8', '1', '5', '1', '6'] },
+  args: { value: [
+    '4',
+    '8',
+    '1',
+    '5',
+    '1',
+    '6',
+  ] },
 };
 
 export const Masked: Story = {
   args: {
-    value: ['4', '8', '1', '5'],
+    value: [
+      '4',
+      '8',
+      '1',
+      '5',
+    ],
     count: 4,
     label: 'PIN',
     type: 'numeric',
@@ -124,7 +147,13 @@ export const Masked: Story = {
 
 export const Alphanumeric: Story = {
   args: {
-    value: ['', '', '', '', ''],
+    value: [
+      '',
+      '',
+      '',
+      '',
+      '',
+    ],
     count: 5,
     label: 'Invite code',
     type: 'alphanumeric',
@@ -135,7 +164,14 @@ export const Alphanumeric: Story = {
 
 export const Invalid: Story = {
   args: {
-    value: ['4', '8', '1', '5', '1', '6'],
+    value: [
+      '4',
+      '8',
+      '1',
+      '5',
+      '1',
+      '6',
+    ],
     error: 'That code has expired.',
   },
 };

@@ -1,3 +1,5 @@
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { CodeTokens } from '@internal';
 import {
   code as codeStyles,
   codeLines,
@@ -5,21 +7,17 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
 import {
+  type FC,
   Fragment,
   useMemo,
   useRef,
 } from 'react';
 
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-
-import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
-import { CodeTokens } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { Clipboard } from '../clipboard/Clipboard.tsx';
 
 export interface CodeLineProps extends PassthroughProps {
   // A string, never children: whitespace is the content here, and JSX eats it.
@@ -48,11 +46,13 @@ export const CodeLine: FC<CodeLineProps> = ({
     return codeLines(text, language);
   }, [language, text]);
 
+  const rootProps = part(cx('ljd-code-line', className), codeStyles.well, styles.root);
+
   return (
     <div
       data-language={language}
       {...passthrough(rest)}
-      {...part(cx('ljd-code-line', className), codeStyles.well, styles.root)}
+      {...rootProps}
     >
       <pre
         ref={textRef}
@@ -65,14 +65,15 @@ export const CodeLine: FC<CodeLineProps> = ({
           maxHeight !== undefined && styles.bound(maxHeight),
         )}
       >
-        {lines.map((line, index) => {
-          return (
-            <Fragment key={`line:${String(index)}`}>
-              {index > 0 && '\n'}
-              <CodeTokens tokens={line.tokens} />
-            </Fragment>
-          );
-        })}
+        {lines
+          .map((line, index) => {
+            return (
+              <Fragment key={`line:${String(index)}`}>
+                {index > 0 && '\n'}
+                <CodeTokens tokens={line.tokens} />
+              </Fragment>
+            );
+          })}
       </pre>
       <Clipboard
         value={text}

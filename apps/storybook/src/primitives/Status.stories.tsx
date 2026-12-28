@@ -6,7 +6,13 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
-const TONES = ['neutral', 'info', 'success', 'warn', 'error'] as const;
+const TONES = [
+  'neutral',
+  'info',
+  'success',
+  'warn',
+  'error',
+] as const;
 
 const meta = {
   title: 'Primitives/Status',
@@ -37,17 +43,18 @@ export const Tones: Story = {
   render: (args) => {
     return (
       <div className="row">
-        {TONES.map((tone) => {
-          return (
-            <Status
-              key={tone}
-              {...args}
-              tone={tone}
-            >
-              {tone}
-            </Status>
-          );
-        })}
+        {TONES
+          .map((tone) => {
+            return (
+              <Status
+                key={tone}
+                {...args}
+                tone={tone}
+              >
+                {tone}
+              </Status>
+            );
+          })}
       </div>
     );
   },

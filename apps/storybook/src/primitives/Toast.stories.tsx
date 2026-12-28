@@ -1,10 +1,10 @@
 import {
   Button,
   ToastProvider,
+  type ToastRequest,
   useToast,
 } from '@linteljs/design-react';
 
-import type { ToastRequest } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';
 
@@ -56,19 +56,20 @@ const Pusher: FC<PusherProps> = ({ requests }) => {
 
   return (
     <div className="row">
-      {requests.map((request) => {
-        return (
-          <Button
-            key={request.text}
-            variant={request.tone === 'error' ? 'destructive' : 'subtle'}
-            onClick={() => {
-              toast.push(request);
-            }}
-          >
-            {request.tone ?? 'neutral'}
-          </Button>
-        );
-      })}
+      {requests
+        .map((request) => {
+          return (
+            <Button
+              key={request.text}
+              variant={request.tone === 'error' ? 'destructive' : 'subtle'}
+              onClick={() => {
+                toast.push(request);
+              }}
+            >
+              {request.tone ?? 'neutral'}
+            </Button>
+          );
+        })}
       <Button
         variant="ghost"
         onClick={() => {
@@ -123,9 +124,11 @@ export const Tones: Story = {
 
 export const WithAction: Story = {
   render: (args) => {
+    const requests = [REQUESTS[0] ?? { text: 'Session archived' }];
+
     return (
       <ToastProvider {...args}>
-        <Pusher requests={[REQUESTS[0] ?? { text: 'Session archived' }]} />
+        <Pusher requests={requests} />
       </ToastProvider>
     );
   },
@@ -133,15 +136,17 @@ export const WithAction: Story = {
 
 export const Persistent: Story = {
   render: (args) => {
+    const requests: readonly ToastRequest[] = [{
+      tone: 'error',
+      text: 'Export failed',
+      detail: 'Stays until it is dismissed.',
+      duration: Number.MAX_SAFE_INTEGER,
+    }];
+
     return (
       <ToastProvider {...args}>
         <Pusher
-          requests={[{
-            tone: 'error',
-            text: 'Export failed',
-            detail: 'Stays until it is dismissed.',
-            duration: Number.MAX_SAFE_INTEGER,
-          }]}
+          requests={requests}
         />
       </ToastProvider>
     );

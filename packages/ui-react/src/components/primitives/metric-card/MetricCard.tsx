@@ -2,12 +2,12 @@ import {
   cx,
   metricCardStyles as styles,
   part,
+  type PassthroughProps,
 } from '@linteljs/design';
 
-import { Card } from '@primitives/card/Card.tsx';
-import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
+import { Card } from '../card/Card.tsx';
+import { Eyebrow } from '../eyebrow/Eyebrow.tsx';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface MetricCardProps extends PassthroughProps {

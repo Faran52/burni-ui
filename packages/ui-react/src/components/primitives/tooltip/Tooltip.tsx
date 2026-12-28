@@ -1,8 +1,11 @@
-import { useTooltip } from '@hooks/useTooltip.tsx';
-import { Button } from '@primitives/button/Button.tsx';
+import { type TooltipOptions, useTooltip } from '@hooks/useTooltip.tsx';
 
-import type { TooltipOptions } from '@hooks/useTooltip.tsx';
-import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
+import {
+  Button,
+  type ButtonSize,
+  type ButtonVariant,
+} from '../button/Button.tsx';
+
 import type { FC, ReactNode } from 'react';
 
 export interface TooltipProps extends TooltipOptions {

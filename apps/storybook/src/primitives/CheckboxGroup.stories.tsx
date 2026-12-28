@@ -1,9 +1,12 @@
-import { Checkbox, CheckboxGroup } from '@linteljs/design-react';
-import { useState } from 'react';
+import {
+  Checkbox,
+  CheckboxGroup,
+  type CheckboxGroupProps,
+  type CheckedState,
+} from '@linteljs/design-react';
+import { type FC, useState } from 'react';
 
-import type { CheckboxGroupProps, CheckedState } from '@linteljs/design-react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 interface ScopesProps {
   readonly group: CheckboxGroupProps;

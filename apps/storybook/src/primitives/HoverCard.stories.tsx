@@ -43,7 +43,16 @@ const meta = {
     children: { table: { disable: true } },
     placement: {
       control: 'select',
-      options: ['top', 'bottom', 'left', 'right', 'top-start', 'top-end', 'bottom-start', 'bottom-end'],
+      options: [
+        'top',
+        'bottom',
+        'left',
+        'right',
+        'top-start',
+        'top-end',
+        'bottom-start',
+        'bottom-end',
+      ],
       description: 'Preferred side. The popper flips it when there is no room.',
     },
     openDelay: {

@@ -14,18 +14,31 @@ import {
 
 describe('the toast vocabulary', () => {
   it('says warning to the machine where the kit says warn', () => {
-    expect(toastType('warn')).toBe('warning');
-    expect(toastTone('warning')).toBe('warn');
+    const machineType = toastType('warn');
+
+    expect(machineType).toBe('warning');
+
+    const tone = toastTone('warning');
+
+    expect(tone).toBe('warn');
   });
 
   it('drops the suffix the machine does not use for a centred placement', () => {
-    expect(toastPlacement('top-center')).toBe('top');
-    expect(toastPlacement('top-end')).toBe('top-end');
+    const placement = toastPlacement('top-center');
+
+    expect(placement).toBe('top');
+
+    const nextPlacement = toastPlacement('top-end');
+
+    expect(nextPlacement).toBe('top-end');
   });
 
   it('falls back to info for a type the kit has no tone for', () => {
-    expect(toastTone('loading')).toBe('info');
+    const tone = toastTone('loading');
+
+    expect(tone).toBe('info');
   });
+
   it('keeps a store in the kit defaults and hands it a request in the machine vocabulary', () => {
     const store = toastStore('top-center', 3);
 

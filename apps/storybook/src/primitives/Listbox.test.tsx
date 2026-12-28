@@ -11,7 +11,9 @@ import * as stories from './Listbox.stories.tsx';
 const { Playground } = composeStories(stories);
 
 const bar = (name: string): string => {
-  return getComputedStyle(page.getByRole('option', { name }).element(), '::before').backgroundColor;
+  const barStyle = getComputedStyle(page.getByRole('option', { name }).element(), '::before');
+
+  return barStyle.backgroundColor;
 };
 
 const NONE = 'rgba(0, 0, 0, 0)';
@@ -27,6 +29,9 @@ describe('Listbox rows', () => {
     expect(chosen).not.toBe(NONE);
     expect(lit).not.toBe(NONE);
     expect(lit).not.toBe(chosen);
-    expect(bar('Haiku The fast one')).toBe(NONE);
+
+    const haikuBar = bar('Haiku The fast one');
+
+    expect(haikuBar).toBe(NONE);
   });
 });

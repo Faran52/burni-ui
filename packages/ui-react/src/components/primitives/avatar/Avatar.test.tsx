@@ -23,6 +23,8 @@ describe('Avatar', () => {
   it('hides the image until it has loaded, so the fallback is what a reader gets', () => {
     render(<Avatar name="Faran Ali" src="/avatar.png" />);
 
-    expect(screen.getAllByRole('img')).toHaveLength(1);
+    const imgs = screen.getAllByRole('img');
+
+    expect(imgs).toHaveLength(1);
   });
 });

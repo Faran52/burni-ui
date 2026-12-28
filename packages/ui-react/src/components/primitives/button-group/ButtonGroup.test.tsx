@@ -20,7 +20,9 @@ describe('ButtonGroup', () => {
 
     const group = screen.getByRole('group', { name: 'Row actions' });
 
-    expect(group.querySelectorAll('button')).toHaveLength(2);
+    const buttonElements = group.querySelectorAll('button');
+
+    expect(buttonElements).toHaveLength(2);
   });
 
   it('marks the run as joined only when nothing separates the buttons', () => {
@@ -31,7 +33,9 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
 
-    expect(screen.getByRole('group').getAttribute('data-joined')).toBeNull();
+    const groupJoined = screen.getByRole('group').getAttribute('data-joined');
+
+    expect(groupJoined).toBeNull();
 
     rerender(
       <ButtonGroup label="View" gap="none">
@@ -40,7 +44,9 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
 
-    expect(screen.getByRole('group').getAttribute('data-joined')).toBe('horizontal');
+    const nextGroupJoined = screen.getByRole('group').getAttribute('data-joined');
+
+    expect(nextGroupJoined).toBe('horizontal');
   });
 
   it('tells the run which way it runs, because the corners differ', () => {
@@ -55,6 +61,8 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
 
-    expect(screen.getByRole('group').getAttribute('data-joined')).toBe('vertical');
+    const groupJoined = screen.getByRole('group').getAttribute('data-joined');
+
+    expect(groupJoined).toBe('vertical');
   });
 });

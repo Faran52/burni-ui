@@ -1,22 +1,18 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   field,
   part,
   passthrough,
+  type PassthroughProps,
   radioGroupStyles as styles,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { type FC, useId } from 'react';
 
 export interface RadioOption {
   readonly value: string;
@@ -87,58 +83,66 @@ export const RadioGroup: FC<RadioGroupProps> = ({
   });
   const api = radio.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-radio-group', className),
+    styles.root,
+    orientation === 'horizontal' && styles.horizontal,
+  );
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-field__label',
+    field.label,
+    hideLabel && reset.srOnly,
+  );
+
   return (
     <span {...part('ljd-radio-group-field', styles.field)}>
       <div
         {...described.getDescribedProps()}
         {...passthrough(rest)}
-        {...machinePart(
-          api.getRootProps(),
-          cx('ljd-radio-group', className),
-          styles.root,
-          orientation === 'horizontal' && styles.horizontal,
-        )}
+        {...rootProps}
       >
         <span
-          {...machinePart(
-            api.getLabelProps(),
-            'ljd-field__label',
-            field.label,
-            hideLabel && reset.srOnly,
-          )}
+          {...labelProps}
         >
           {label}
         </span>
-        {options.map((option) => {
-          const state = api.getItemState(option);
+        {options
+          .map((option) => {
+            const state = api.getItemState(option);
 
-          return (
-            <label
-              key={option.value}
-              {...machinePart(
-                api.getItemProps(option),
-                'ljd-radio-group__option',
-                styles.item,
-                state.disabled && styles.itemDisabled,
-              )}
-            >
-              <span
-                {...machinePart(
-                  api.getItemControlProps(option),
-                  'ljd-radio-group__dot',
-                  styles.dot,
-                  state.invalid && styles.dotInvalid,
-                )}
-              />
-              <span
-                {...machinePart(api.getItemTextProps(option), 'ljd-radio-group__name', styles.name)}
+            const itemProps = machinePart(
+              api.getItemProps(option),
+              'ljd-radio-group__option',
+              styles.item,
+              state.disabled && styles.itemDisabled,
+            );
+            const itemControlProps = machinePart(
+              api.getItemControlProps(option),
+              'ljd-radio-group__dot',
+              styles.dot,
+              state.invalid && styles.dotInvalid,
+            );
+            const itemTextProps = machinePart(api.getItemTextProps(option), 'ljd-radio-group__name', styles.name);
+
+            return (
+              <label
+                key={option.value}
+                {...itemProps}
               >
-                {option.label}
-              </span>
-              <input {...api.getItemHiddenInputProps(option)} />
-            </label>
-          );
-        })}
+                <span
+                  {...itemControlProps}
+                />
+                <span
+                  {...itemTextProps}
+                >
+                  {option.label}
+                </span>
+                <input {...api.getItemHiddenInputProps(option)} />
+              </label>
+            );
+          })}
       </div>
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}

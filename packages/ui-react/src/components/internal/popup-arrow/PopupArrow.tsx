@@ -1,5 +1,4 @@
 import { surface } from '@linteljs/design';
-
 import { machinePart } from '@utils/propsUtils.ts';
 
 import type { mergeProps } from '@zag-js/react';

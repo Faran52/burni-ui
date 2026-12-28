@@ -13,8 +13,12 @@ import { typescript } from '@linteljs/eslint-config/typescript';
 import { vitest } from '@linteljs/eslint-config/vitest';
 import stylex from '@stylexjs/eslint-plugin';
 
+interface CompilerOptions {
+  readonly paths: Readonly<Record<string, readonly string[]>>;
+}
+
 interface Paths {
-  readonly compilerOptions: { readonly paths: Readonly<Record<string, readonly string[]>> };
+  readonly compilerOptions: CompilerOptions;
 }
 
 const TSCONFIG = 'packages/ui-react/tsconfig.json';
@@ -27,14 +31,46 @@ const TSCONFIG = 'packages/ui-react/tsconfig.json';
  */
 const aliasMap = (): Readonly<Record<string, string>> => {
   const parsed: Paths = JSON.parse(readFileSync(TSCONFIG, 'utf8')) as Paths;
-  const entries = Object.entries(parsed.compilerOptions.paths).map(([key, targets]) => {
-    const target: string = targets[0] ?? '';
+  const entries = Object.entries(parsed.compilerOptions.paths)
+    .map(([key, targets]): [string, string] => {
+      const target: string = targets[0] ?? '';
 
-    return [key, `packages/ui-react/${target.replace('./', '')}`] as const;
-  });
+      const entry: [string, string] = [key, `packages/ui-react/${target.replace('./', '')}`];
+
+      return entry;
+    });
 
   return Object.fromEntries(entries);
 };
+
+const DROPPED_SHORTHANDS = [
+  'animation',
+  'background',
+  'border',
+  'borderBlock',
+  'borderBlockEnd',
+  'borderBlockStart',
+  'borderBottom',
+  'borderInline',
+  'borderInlineEnd',
+  'borderInlineStart',
+  'borderLeft',
+  'borderRight',
+  'borderTop',
+];
+
+const shorthandLimits = DROPPED_SHORTHANDS
+  .map((prop) => {
+    const limit = {
+      limit: null,
+      reason: 'StyleX drops this shorthand with no error. Use the longhands.',
+    };
+    const entry: [string, typeof limit] = [prop, limit];
+
+    return entry;
+  });
+
+const SHORTHAND_LIMITS = Object.fromEntries(shorthandLimits);
 
 const config = [
   // A rule that needs suppressing in a component is a rule that is wrong for components, and the
@@ -47,6 +83,7 @@ const config = [
     ignores: [
       '**/dist/**',
       '**/coverage/**',
+      '**/storybook-static/**',
       '**/node_modules/**',
       // Agent worktrees are whole copies of this repo, and linting them exhausts the heap.
       '**/.claude/**',
@@ -76,9 +113,13 @@ const config = [
      * `{ return {} }` is not allowed: the compiler evaluates the literal and cannot follow a
      * block. The rule autofixes the one form that works into the one that breaks the build, and
      * its only option is `forceHoisted`, so there is nothing narrower than turning it off here.
+     * Naming that literal first needs the same block, so `name-before-use` goes with it.
      */
     files: ['**/*.stylex.ts'],
-    rules: { '@linteljs/prefer-arrow-functions': 'off' },
+    rules: {
+      '@linteljs/prefer-arrow-functions': 'off',
+      '@linteljs/name-before-use': 'off',
+    },
   },
 
   {
@@ -110,7 +151,7 @@ const config = [
       '**/table/Table.tsx',
     ],
     rules: {
-      'jsx-a11y/no-noninteractive-tabindex': ['error', {
+      'jsx-a11y-x/no-noninteractive-tabindex': ['error', {
         tags: ['pre', 'div'],
         roles: ['tabpanel'],
         allowExpressionValues: true,
@@ -190,26 +231,7 @@ const config = [
          * entirely, and almost every value in this kit contains one. `background: var(--muted)`
          * went through untouched and compiled to nothing at all.
          */
-        propLimits: Object.fromEntries([
-          'animation',
-          'background',
-          'border',
-          'borderBlock',
-          'borderBlockEnd',
-          'borderBlockStart',
-          'borderBottom',
-          'borderInline',
-          'borderInlineEnd',
-          'borderInlineStart',
-          'borderLeft',
-          'borderRight',
-          'borderTop',
-        ].map((prop) => {
-          return [prop, {
-            limit: null,
-            reason: 'StyleX drops this shorthand with no error. Use the longhands.',
-          }];
-        })),
+        propLimits: SHORTHAND_LIMITS,
       }],
       '@stylexjs/valid-shorthands': 'error',
       '@stylexjs/no-conflicting-props': 'error',

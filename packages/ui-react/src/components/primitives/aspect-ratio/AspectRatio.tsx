@@ -3,9 +3,10 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
+  type StyleProp,
 } from '@linteljs/design';
 
-import type { PassthroughProps, StyleProp } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AspectRatioProps extends PassthroughProps {
@@ -17,17 +18,25 @@ export interface AspectRatioProps extends PassthroughProps {
   readonly style?: StyleProp;
 }
 
+const VIDEO = {
+  width: 16,
+  height: 9,
+};
+const VIDEO_RATIO = VIDEO.width / VIDEO.height;
+
 export const AspectRatio: FC<AspectRatioProps> = ({
   children,
-  ratio = 16 / 9,
+  ratio = VIDEO_RATIO,
   className,
   style,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-aspect', className), styles.root, styles.ratio(ratio), style);
+
   return (
     <div
       {...passthrough(rest)}
-      {...part(cx('ljd-aspect', className), styles.root, styles.ratio(ratio), style)}
+      {...rootProps}
     >
       {children}
     </div>

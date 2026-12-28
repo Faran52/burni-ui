@@ -22,7 +22,12 @@ const meta = {
     children: { control: 'text' },
     variant: {
       control: 'inline-radio',
-      options: ['primary', 'subtle', 'ghost', 'destructive'],
+      options: [
+        'primary',
+        'subtle',
+        'ghost',
+        'destructive',
+      ],
     },
     size: {
       control: 'inline-radio',
@@ -39,7 +44,11 @@ const meta = {
     },
     type: {
       control: 'inline-radio',
-      options: ['button', 'submit', 'reset'],
+      options: [
+        'button',
+        'submit',
+        'reset',
+      ],
     },
     onClick: { action: 'click' },
     control: { table: { disable: true } },

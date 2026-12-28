@@ -1,23 +1,23 @@
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   passthrough,
+  type PassthroughProps,
   reset,
   scrollAreaStyles as styles,
 } from '@linteljs/design';
-import { mergeProps, normalizeProps } from '@zag-js/react';
-import * as scrollArea from '@zag-js/scroll-area';
-import { useId } from 'react';
-
 import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { PropTypes } from '@zag-js/react';
-import type {
-  FC,
-  ReactNode,
-  Ref,
+import {
+  mergeProps,
+  normalizeProps,
+  type PropTypes,
+} from '@zag-js/react';
+import * as scrollArea from '@zag-js/scroll-area';
+import {
+  type FC,
+  type ReactNode,
+  type Ref,
+  useId,
 } from 'react';
 
 export interface ScrollAreaProps extends PassthroughProps {
@@ -45,61 +45,71 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   });
   const api = scrollArea.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-scroll-area', className), styles.root);
+  // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
+  const viewportMergedProps = mergeProps(
+    api.getViewportProps(),
+    { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },
+    viewportProps,
+  );
+  const contentProps = machinePart(api.getContentProps(), 'ljd-scroll-area__content');
+  const scrollbarProps = machinePart(
+    api.getScrollbarProps(),
+    'ljd-scroll-area__bar',
+    styles.bar,
+    styles.barVertical,
+  );
+  const thumbProps = machinePart(api.getThumbProps(), 'ljd-scroll-area__thumb', styles.thumb);
+  const horizontalBarProps = machinePart(
+    api.getScrollbarProps({ orientation: 'horizontal' }),
+    'ljd-scroll-area__bar',
+    styles.bar,
+    styles.barHorizontal,
+  );
+  const horizontalThumbProps = machinePart(
+    api.getThumbProps({ orientation: 'horizontal' }),
+    'ljd-scroll-area__thumb',
+    styles.thumb,
+  );
+  const cornerProps = machinePart(api.getCornerProps(), 'ljd-scroll-area__corner', styles.corner);
+  const viewportPartProps = machinePart(
+    viewportMergedProps,
+    'ljd-scroll-area__viewport',
+    // Another machine's element owns its own focus, and its highlighted row is the mark.
+    viewportProps === undefined && reset.focusRing,
+    styles.viewport,
+    styles.bound(maxHeight),
+  );
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('ljd-scroll-area', className), styles.root)}
+      {...rootProps}
     >
       <div
         ref={viewportRef}
-        {...machinePart(
-          // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
-          mergeProps(
-            api.getViewportProps(),
-            { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },
-            viewportProps,
-          ),
-          'ljd-scroll-area__viewport',
-          // Another machine's element owns its own focus, and its highlighted row is the mark.
-          viewportProps === undefined && reset.focusRing,
-          styles.viewport,
-          styles.bound(maxHeight),
-        )}
+        {...viewportPartProps}
       >
-        <div {...machinePart(api.getContentProps(), 'ljd-scroll-area__content')}>
+        <div {...contentProps}>
           {children}
         </div>
       </div>
 
       <div
-        {...machinePart(
-          api.getScrollbarProps(),
-          'ljd-scroll-area__bar',
-          styles.bar,
-          styles.barVertical,
-        )}
+        {...scrollbarProps}
       >
-        <div {...machinePart(api.getThumbProps(), 'ljd-scroll-area__thumb', styles.thumb)} />
+        <div {...thumbProps} />
       </div>
 
       <div
-        {...machinePart(
-          api.getScrollbarProps({ orientation: 'horizontal' }),
-          'ljd-scroll-area__bar',
-          styles.bar,
-          styles.barHorizontal,
-        )}
+        {...horizontalBarProps}
       >
         <div
-          {...machinePart(
-            api.getThumbProps({ orientation: 'horizontal' }),
-            'ljd-scroll-area__thumb',
-            styles.thumb,
-          )}
+          {...horizontalThumbProps}
         />
       </div>
 
-      <div {...machinePart(api.getCornerProps(), 'ljd-scroll-area__corner', styles.corner)} />
+      <div {...cornerProps} />
     </div>
   );
 };

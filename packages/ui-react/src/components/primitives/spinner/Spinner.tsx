@@ -3,10 +3,10 @@ import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   spinnerStyles as styles,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export type SpinnerSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -28,6 +28,13 @@ export const Spinner: FC<SpinnerProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(
+    cx('ljd-spinner', className),
+    styles.root,
+    size !== undefined && styles[size],
+    children !== undefined && styles.hosting,
+  );
+
   return (
     <span
       data-size={size}
@@ -35,12 +42,7 @@ export const Spinner: FC<SpinnerProps> = ({
       aria-label={label}
       aria-hidden={ariaAttr(label === undefined)}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-spinner', className),
-        styles.root,
-        size !== undefined && styles[size],
-        children !== undefined && styles.hosting,
-      )}
+      {...rootProps}
     >
       {children}
     </span>

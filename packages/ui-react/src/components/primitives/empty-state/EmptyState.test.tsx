@@ -11,16 +11,22 @@ describe('EmptyState', () => {
   it('prints the hint when there is one, and no empty line when there is not', () => {
     const { container, rerender } = render(<EmptyState title="No sessions yet" />);
 
-    expect(container.querySelectorAll('p')).toHaveLength(1);
+    const pElements = container.querySelectorAll('p');
+
+    expect(pElements).toHaveLength(1);
 
     rerender(<EmptyState title="No sessions yet" hint="Index a workspace to see them here." />);
 
-    expect(screen.getByText('Index a workspace to see them here.')).not.toBeNull();
+    const indexAWorkspaceToText = screen.getByText('Index a workspace to see them here.');
+
+    expect(indexAWorkspaceToText).not.toBeNull();
   });
 
   it('draws no medallion without a mark to put in it', () => {
     const { container } = render(<EmptyState title="No sessions yet" />);
 
-    expect(container.querySelector('.ljd-empty-state__mark')).toBeNull();
+    const markElement = container.querySelector('.ljd-empty-state__mark');
+
+    expect(markElement).toBeNull();
   });
 });

@@ -18,7 +18,9 @@ describe('CodeLine', () => {
   it('colours only when told a language, since output is not code', () => {
     const { container, rerender } = render(<CodeLine text="if [ -n x ]; then echo; fi" />);
 
-    expect(container.querySelector('[data-token]')).toBeNull();
+    const tokenElement = container.querySelector('[data-token]');
+
+    expect(tokenElement).toBeNull();
 
     rerender(<CodeLine text="if [ -n x ]; then echo; fi" language="sh" />);
 
@@ -31,6 +33,8 @@ describe('CodeLine', () => {
     render(<CodeLine text={'pnpm add @linteljs/design\n'} />);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
-    expect(await navigator.clipboard.readText()).toBe('pnpm add @linteljs/design\n');
+    const copied = await navigator.clipboard.readText();
+
+    expect(copied).toBe('pnpm add @linteljs/design\n');
   });
 });

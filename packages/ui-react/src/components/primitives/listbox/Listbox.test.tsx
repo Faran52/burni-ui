@@ -39,26 +39,32 @@ describe('Listbox', () => {
       />,
     );
 
-    expect(screen.getByRole('listbox', { name: 'Models' })).not.toBeNull();
+    const modelsListbox = screen.getByRole('listbox', { name: 'Models' });
+
+    expect(modelsListbox).not.toBeNull();
   });
 
   it('lists options that belong to no group', () => {
+    const listboxOptions = [{
+      value: 'opus',
+      label: 'Opus',
+    }, {
+      value: 'sonnet',
+      label: 'Sonnet',
+    }];
+
     render(
       <Listbox
-        options={[{
-          value: 'opus',
-          label: 'Opus',
-        }, {
-          value: 'sonnet',
-          label: 'Sonnet',
-        }]}
+        options={listboxOptions}
         value={[]}
         onValueChange={vi.fn()}
         label="Models"
       />,
     );
 
-    expect(screen.getAllByRole('option')).toHaveLength(2);
+    const nextOptions = screen.getAllByRole('option');
+
+    expect(nextOptions).toHaveLength(2);
   });
 
   it('says the whole list is disabled, not only each option', () => {
@@ -72,7 +78,9 @@ describe('Listbox', () => {
       />,
     );
 
-    expect(screen.getByRole('listbox').getAttribute('aria-disabled')).toBe('true');
+    const listboxDisabled = screen.getByRole('listbox').getAttribute('aria-disabled');
+
+    expect(listboxDisabled).toBe('true');
   });
 
   it('reports the option a reader chose', async () => {
@@ -87,6 +95,7 @@ describe('Listbox', () => {
         label="Models"
       />,
     );
+
     await user.click(screen.getByRole('option', { name: 'Sonnet' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['sonnet']);
@@ -96,15 +105,18 @@ describe('Listbox', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['opus'];
+
     render(
       <Listbox
         options={options}
-        value={['opus']}
+        value={value}
         onValueChange={onValueChange}
         label="Models"
         selectionMode="multiple"
       />,
     );
+
     await user.click(screen.getByRole('option', { name: 'Sonnet' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['opus', 'sonnet']);
@@ -114,30 +126,37 @@ describe('Listbox', () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();
 
+    const value = ['opus'];
+
     render(
       <Listbox
         options={options}
-        value={['opus']}
+        value={value}
         onValueChange={onValueChange}
         label="Models"
       />,
     );
+
     await user.click(screen.getByRole('option', { name: 'Sonnet' }));
 
     expect(onValueChange).toHaveBeenCalledWith(['sonnet']);
   });
 
   it('marks the chosen option as selected, which is what a reader is told', () => {
+    const value = ['opus'];
+
     render(
       <Listbox
         options={options}
-        value={['opus']}
+        value={value}
         onValueChange={vi.fn()}
         label="Models"
       />,
     );
 
-    expect(screen.getByRole('option', { name: 'Opus' }).getAttribute('aria-selected')).toBe('true');
+    const opusOptionSelected = screen.getByRole('option', { name: 'Opus' }).getAttribute('aria-selected');
+
+    expect(opusOptionSelected).toBe('true');
   });
 
   it('wraps a run of options in the group they carry', () => {
@@ -150,34 +169,39 @@ describe('Listbox', () => {
       />,
     );
 
-    expect(screen.getByRole('group', { name: 'Anthropic' })).not.toBeNull();
+    const anthropicGroup = screen.getByRole('group', { name: 'Anthropic' });
+
+    expect(anthropicGroup).not.toBeNull();
   });
 
   it('gives a group that reappears an id of its own, not the name shared with the first run', () => {
+    const listboxOptions = [
+      ...options,
+      {
+        value: 'local',
+        label: 'Local runner',
+        group: 'On this machine',
+      },
+      {
+        value: 'opus-legacy',
+        label: 'Opus 4',
+        group: 'Anthropic',
+      },
+    ];
+
     render(
       <Listbox
-        options={[
-          ...options,
-          {
-            value: 'local',
-            label: 'Local runner',
-            group: 'On this machine',
-          },
-          {
-            value: 'opus-legacy',
-            label: 'Opus 4',
-            group: 'Anthropic',
-          },
-        ]}
+        options={listboxOptions}
         value={[]}
         onValueChange={vi.fn()}
         label="Models"
       />,
     );
 
-    const ids = screen.getAllByRole('group', { name: 'Anthropic' }).map((group) => {
-      return group.id;
-    });
+    const ids = screen.getAllByRole('group', { name: 'Anthropic' })
+      .map((group) => {
+        return group.id;
+      });
 
     expect(new Set(ids).size).toBe(2);
   });
@@ -194,6 +218,7 @@ describe('Listbox', () => {
         label="Models"
       />,
     );
+
     await user.click(screen.getByRole('option', { name: 'Haiku' }));
 
     expect(onValueChange).not.toHaveBeenCalled();
@@ -212,6 +237,7 @@ describe('Listbox', () => {
         onHighlightChange={onHighlightChange}
       />,
     );
+
     await user.click(screen.getByRole('option', { name: 'Opus' }));
     await user.keyboard('{ArrowDown}');
 

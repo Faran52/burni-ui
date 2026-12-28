@@ -3,14 +3,12 @@ import {
   eyebrowStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
+  type StyleArg,
+  type StyleProp,
+  type Tone,
 } from '@linteljs/design';
 
-import type {
-  PassthroughProps,
-  StyleArg,
-  StyleProp,
-  Tone,
-} from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 // The element is the caller's, the type is not.
@@ -44,17 +42,19 @@ export const Eyebrow: FC<EyebrowProps> = ({
   style,
   ...rest
 }) => {
+  const rootProps = part(
+    cx('ljd-eyebrow', className),
+    styles.base,
+    styles[size],
+    TONE[tone],
+    style,
+  );
+
   return (
     <Tag
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
-      {...part(
-        cx('ljd-eyebrow', className),
-        styles.base,
-        styles[size],
-        TONE[tone],
-        style,
-      )}
+      {...rootProps}
     >
       {children}
     </Tag>

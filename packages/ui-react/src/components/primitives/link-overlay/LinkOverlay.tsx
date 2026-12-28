@@ -3,10 +3,10 @@ import {
   linkOverlayStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface LinkOverlayProps extends PassthroughProps {
@@ -27,6 +27,8 @@ export const LinkOverlay: FC<LinkOverlayProps> = ({
   className,
   ...rest
 }) => {
+  const rootProps = part(cx('ljd-link-overlay', className), reset.focusRing, styles.root);
+
   return (
     <a
       href={href}
@@ -34,7 +36,7 @@ export const LinkOverlay: FC<LinkOverlayProps> = ({
       rel={external ? 'noreferrer' : undefined}
       onClick={onClick}
       {...passthrough(rest)}
-      {...part(cx('ljd-link-overlay', className), reset.focusRing, styles.root)}
+      {...rootProps}
     >
       {children}
     </a>

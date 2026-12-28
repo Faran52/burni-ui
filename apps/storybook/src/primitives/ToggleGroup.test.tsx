@@ -1,5 +1,5 @@
 import { ToggleGroup } from '@linteljs/design-react';
-import { useState } from 'react';
+import { type FC, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
   describe,
@@ -8,8 +8,6 @@ import {
   vi,
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-
-import type { FC } from 'react';
 
 const ITEMS = [
   {
@@ -41,9 +39,14 @@ const transitionsWhenOn = (element: Element): Promise<string[]> => {
     const observer = new MutationObserver(() => {
       if (element.getAttribute('data-state') === 'on') {
         observer.disconnect();
-        resolve(element.getAnimations().flatMap((animation) => {
-          return animation instanceof CSSTransition ? [animation.transitionProperty] : [];
-        }));
+
+        resolve(element
+          .getAnimations()
+          .flatMap((animation) => {
+            const transitionProperties = animation instanceof CSSTransition ? [animation.transitionProperty] : [];
+
+            return transitionProperties;
+          }));
       }
     });
 
@@ -56,18 +59,22 @@ const transitionsWhenOn = (element: Element): Promise<string[]> => {
 
 describe('ToggleGroup motion', () => {
   it('fades a pressed item in rather than snapping it on', async () => {
-    const root = createRoot(document.body.appendChild(document.createElement('div')));
+    const host = document.body.appendChild(document.createElement('div'));
+    const root = createRoot(host);
 
     root.render(<Owner />);
 
     const item = page.getByRole('radio', { name: 'Italic' });
-    const pressed = transitionsWhenOn(await vi.waitFor(() => {
+    const itemElement = await vi.waitFor(() => {
       return item.element();
-    }));
+    });
+    const pressed = transitionsWhenOn(itemElement);
 
     await userEvent.click(item);
 
-    expect(await pressed).toContain('background-color');
+    const pressedReport = await pressed;
+
+    expect(pressedReport).toContain('background-color');
     root.unmount();
   });
 });

@@ -1,7 +1,6 @@
 import { cx, tabsStyles as styles } from '@linteljs/design';
-import { invariant } from 'es-toolkit';
-
 import { machinePart } from '@utils/propsUtils.ts';
+import { invariant } from 'es-toolkit';
 
 import { useTabs } from '../Tabs.tsx';
 
@@ -22,13 +21,15 @@ export const TabsPanel: FC<TabsPanelProps> = ({
 
   invariant(api !== null, 'TabsPanel must be rendered inside a <Tabs>.');
 
+  const contentProps = machinePart(
+    api.getContentProps({ value }),
+    cx('ljd-tabs__panel', className),
+    styles.panel,
+  );
+
   return (
     <div
-      {...machinePart(
-        api.getContentProps({ value }),
-        cx('ljd-tabs__panel', className),
-        styles.panel,
-      )}
+      {...contentProps}
     >
       {children}
     </div>

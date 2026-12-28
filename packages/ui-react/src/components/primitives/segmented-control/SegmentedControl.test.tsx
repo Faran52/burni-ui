@@ -31,7 +31,9 @@ describe('SegmentedControl', () => {
       />,
     );
 
-    expect(screen.getByRole('radiogroup', { name: 'Material' })).not.toBeNull();
+    const materialRadiogroup = screen.getByRole('radiogroup', { name: 'Material' });
+
+    expect(materialRadiogroup).not.toBeNull();
   });
 
   it('moves the choice with an arrow, which is the radio group contract', async () => {
@@ -46,6 +48,7 @@ describe('SegmentedControl', () => {
         label="Material"
       />,
     );
+
     await user.click(screen.getByRole('radio', { name: 'Chrome' }));
     await user.keyboard('{ArrowRight}');
 
@@ -62,6 +65,8 @@ describe('SegmentedControl', () => {
       />,
     );
 
-    expect(screen.getByRole('radio', { name: 'Flat' }).getAttribute('value')).toBe('flat');
+    const flatRadioValue = screen.getByRole('radio', { name: 'Flat' }).getAttribute('value');
+
+    expect(flatRadioValue).toBe('flat');
   });
 });

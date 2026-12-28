@@ -2,13 +2,12 @@ import {
   cx,
   panelStyles as styles,
   part,
+  type PassthroughProps,
 } from '@linteljs/design';
 
-import { Card } from '@primitives/card/Card.tsx';
-import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
+import { Card } from '../card/Card.tsx';
+import { Eyebrow, type EyebrowElement } from '../eyebrow/Eyebrow.tsx';
 
-import type { PassthroughProps } from '@linteljs/design';
-import type { EyebrowElement } from '@primitives/eyebrow/Eyebrow.tsx';
 import type { FC, ReactNode } from 'react';
 
 export type PanelTitleElement = 'h2' | EyebrowElement;

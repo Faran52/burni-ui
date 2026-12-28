@@ -1,14 +1,12 @@
 import {
+  type IconName,
   iconRegistry,
   iconStyles as styles,
   part,
+  type StyleProp,
 } from '@linteljs/design';
-import { createElement } from 'react';
-
 import { useDirection } from '@primitives/material/Material.tsx';
-
-import type { IconName, StyleProp } from '@linteljs/design';
-import type { FC } from 'react';
+import { createElement, type FC } from 'react';
 
 export interface IconProps {
   readonly name: IconName;
@@ -36,26 +34,29 @@ export const Icon: FC<IconProps> = ({
   const icon = iconRegistry[name];
   const mirrored = useDirection() === 'rtl' && ALONG_LINE.has(name);
 
+  const iconProps = part(
+    className ?? '',
+    styles.base,
+    mirrored && styles.mirrored,
+    styles.size(size),
+    style,
+  );
+
   return (
     <svg
       viewBox={icon.viewBox}
       aria-hidden="true"
       {...icon.attrs}
-      {...part(
-        className ?? '',
-        styles.base,
-        mirrored && styles.mirrored,
-        styles.size(size),
-        style,
-      )}
+      {...iconProps}
     >
-      {icon.shapes.map((shape, index) => {
-        return createElement(shape.tag, {
-          key: `${shape.tag}-${String(index)}`,
-          ...shape.attrs,
-          ...part('ljd-icon__shape', shapeStyle?.(shape.tag)),
-        });
-      })}
+      {icon.shapes
+        .map((shape, index) => {
+          return createElement(shape.tag, {
+            key: `${shape.tag}-${String(index)}`,
+            ...shape.attrs,
+            ...part('ljd-icon__shape', shapeStyle?.(shape.tag)),
+          });
+        })}
     </svg>
   );
 };

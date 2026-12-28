@@ -4,7 +4,7 @@ export * from './components/index.ts';
 // Named by public prop types, so a consumer has to be able to name them too.
 export {
   type ListOption,
-} from './components/internal/index.ts';
+} from '@internal/index.ts';
 
 export {
   type Align,

@@ -41,12 +41,22 @@ const meta = {
     },
     activationMode: {
       control: 'inline-radio',
-      options: ['focus', 'dblclick', 'click', 'none'],
+      options: [
+        'focus',
+        'dblclick',
+        'click',
+        'none',
+      ],
       description: 'What opens the input. none leaves it to the edit prop.',
     },
     submitMode: {
       control: 'inline-radio',
-      options: ['enter', 'blur', 'both', 'none'],
+      options: [
+        'enter',
+        'blur',
+        'both',
+        'none',
+      ],
       description: 'What commits. none leaves it to the save trigger.',
     },
     selectOnFocus: { control: 'boolean' },

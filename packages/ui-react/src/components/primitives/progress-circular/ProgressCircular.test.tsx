@@ -18,7 +18,9 @@ describe('ProgressCircular', () => {
 
     const gauge = screen.getByRole('progressbar', { name: 'Uploading' });
 
-    expect(gauge.getAttribute('aria-valuenow')).toBe('25');
+    const gaugeValuenow = gauge.getAttribute('aria-valuenow');
+
+    expect(gaugeValuenow).toBe('25');
   });
 
   it('carries no value at all while it is indeterminate', () => {
@@ -29,7 +31,9 @@ describe('ProgressCircular', () => {
       />,
     );
 
-    expect(screen.getByRole('progressbar').getAttribute('aria-valuenow')).toBeNull();
+    const progressbarValuenow = screen.getByRole('progressbar').getAttribute('aria-valuenow');
+
+    expect(progressbarValuenow).toBeNull();
   });
 
   it('prints a figure in the middle only when a caller asks for one', () => {
@@ -40,7 +44,9 @@ describe('ProgressCircular', () => {
       />,
     );
 
-    expect(screen.queryByText('25%')).toBeNull();
+    const valueText = screen.queryByText('25%');
+
+    expect(valueText).toBeNull();
 
     rerender(
       <ProgressCircular
@@ -50,6 +56,8 @@ describe('ProgressCircular', () => {
       />,
     );
 
-    expect(screen.getByText('25%')).not.toBeNull();
+    const nextValueText = screen.getByText('25%');
+
+    expect(nextValueText).not.toBeNull();
   });
 });

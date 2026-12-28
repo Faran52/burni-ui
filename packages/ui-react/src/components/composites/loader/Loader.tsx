@@ -3,11 +3,10 @@ import {
   loaderStyles as styles,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
-
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
 export interface LoaderProps extends PassthroughProps {
@@ -26,12 +25,14 @@ export const Loader: FC<LoaderProps> = ({
 }) => {
   const mark = part('ljd-loader__mark', styles.mark);
 
+  const rootProps = part(cx('ljd-loader', className), styles.root);
+
   return (
     <div
       role="status"
       aria-live="polite"
       {...passthrough(rest)}
-      {...part(cx('ljd-loader', className), styles.root)}
+      {...rootProps}
     >
       <Spinner size="xl" className={mark.className}>
         {icon !== undefined && (

@@ -8,14 +8,13 @@ import {
   Stack,
   Switch,
 } from '@linteljs/design-react';
-import { useState } from 'react';
+import { type FC, useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
 import { AGENTS } from '../constants.ts';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import type { FC } from 'react';
 
 type Story = StoryObj<typeof meta>;
 
@@ -57,6 +56,17 @@ const Settings: FC = () => {
 const Popups: FC = () => {
   const [agent, setAgent] = useState<string | null>('cc');
 
+  const items = [
+    {
+      value: 'rename',
+      label: 'Rename',
+    },
+    {
+      value: 'archive',
+      label: 'Archive',
+    },
+  ];
+
   return (
     <Stack gap="md">
       <Select
@@ -71,16 +81,7 @@ const Popups: FC = () => {
         </Popover>
         <Menu
           trigger="Actions"
-          items={[
-            {
-              value: 'rename',
-              label: 'Rename',
-            },
-            {
-              value: 'archive',
-              label: 'Archive',
-            },
-          ]}
+          items={items}
           onSelect={fn()}
         />
       </Stack>
@@ -125,7 +126,11 @@ const meta = {
     },
     size: {
       control: 'inline-radio',
-      options: ['sm', 'md', 'lg'],
+      options: [
+        'sm',
+        'md',
+        'lg',
+      ],
       description: 'A width off the scale, not a class from the caller.',
     },
     dismissable: {
@@ -203,6 +208,7 @@ export const Tall: Story = {
   },
   render: function Render(args) {
     const [, updateArgs] = useArgs();
+
     const close = (): void => {
       updateArgs({ open: false });
     };

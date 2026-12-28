@@ -1,6 +1,5 @@
+import { ramp } from '@internal/ramp/Ramp.stylex.ts';
 import * as stylex from '@stylexjs/stylex';
-
-import { ramp } from '../../internal/ramp/Ramp.stylex.ts';
 
 // Defined here because this is the file that reads it: a marker used as a style key has to resolve
 // in the same module, which is what `@stylexjs/valid-styles` checks.
@@ -71,8 +70,12 @@ export const styles = stylex.create({
     // the rim and the label read as a single move; the press keeps its own, quicker one.
     transitionDuration: {
       'default': [
-        'var(--motion-hover)', 'var(--motion-hover)', 'var(--motion-hover)',
-        'var(--motion-hover)', 'var(--motion-hover)', '90ms',
+        'var(--motion-hover)',
+        'var(--motion-hover)',
+        'var(--motion-hover)',
+        'var(--motion-hover)',
+        'var(--motion-hover)',
+        '90ms',
       ].join(', '),
       '@media (prefers-reduced-motion: reduce)': '0s',
     },

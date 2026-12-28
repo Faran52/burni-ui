@@ -1,11 +1,10 @@
 import * as progress from '@zag-js/progress';
-import { normalizeProps } from '@zag-js/react';
+import { normalizeProps, type PropTypes } from '@zag-js/react';
 import { useId } from 'react';
 
-import { useMachine } from '@hooks/useMachine.ts';
+import { useMachine } from './useMachine.ts';
 
 import type { PassthroughProps } from '@linteljs/design';
-import type { PropTypes } from '@zag-js/react';
 
 export interface ProgressOptions extends PassthroughProps {
   // null is indeterminate: a bar that says it is working without saying how far.

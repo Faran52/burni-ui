@@ -1,8 +1,9 @@
-import { fieldProps } from '@linteljs/design';
-import { useId } from 'react';
-
-import type { FieldParts, FieldState } from '@linteljs/design';
-import type { ReactNode } from 'react';
+import {
+  type FieldParts,
+  fieldProps,
+  type FieldState,
+} from '@linteljs/design';
+import { type ReactNode, useId } from 'react';
 
 export interface FieldOptions extends Omit<FieldState, 'hasHint' | 'hasError'> {
   // Says what is wrong. Its presence is what makes the field invalid.
@@ -16,9 +17,12 @@ export const useField = ({
   hint,
   ...state
 }: FieldOptions): FieldParts => {
-  return fieldProps(useId(), {
+  const id = useId();
+  const field = fieldProps(id, {
     ...state,
     hasHint: hint !== undefined,
     hasError: error !== undefined,
   });
+
+  return field;
 };

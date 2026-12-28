@@ -1,3 +1,6 @@
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
@@ -5,20 +8,16 @@ import {
   dataAttr,
   part,
   passthrough,
+  type PassthroughProps,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
 export type CheckedState = checkbox.CheckedState;
 
@@ -75,38 +74,43 @@ export const Checkbox: FC<CheckboxProps> = ({
   });
   const api = checkbox.connect(service, normalizeProps);
 
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('ljd-checkbox', className),
+    styles.root,
+    styles[size],
+    disabled && styles.disabled,
+  );
+  const hiddenInputProps = machinePart(
+    api.getHiddenInputProps(),
+    'ljd-checkbox__input',
+    styles.input,
+    inputMarker,
+  );
+  const controlProps = machinePart(
+    api.getControlProps(),
+    'ljd-checkbox__box',
+    styles.box,
+    api.checkedState !== false && styles.boxActive,
+    api.checked && styles.boxCheckedMark,
+    api.indeterminate && styles.boxIndeterminateMark,
+    described.invalid && styles.boxInvalid,
+  );
+  const labelProps = machinePart(api.getLabelProps(), 'ljd-checkbox__name');
+
   return (
     <label
-      {...machinePart(
-        api.getRootProps(),
-        cx('ljd-checkbox', className),
-        styles.root,
-        styles[size],
-        disabled && styles.disabled,
-      )}
+      {...rootProps}
       data-size={size}
       data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
     >
       <input
         {...described.getDescribedProps()}
-        {...machinePart(
-          api.getHiddenInputProps(),
-          'ljd-checkbox__input',
-          styles.input,
-          inputMarker,
-        )}
+        {...hiddenInputProps}
       />
       <span
-        {...machinePart(
-          api.getControlProps(),
-          'ljd-checkbox__box',
-          styles.box,
-          api.checkedState !== false && styles.boxActive,
-          api.checked && styles.boxCheckedMark,
-          api.indeterminate && styles.boxIndeterminateMark,
-          described.invalid && styles.boxInvalid,
-        )}
+        {...controlProps}
       >
         <Icon
           name="checkboxMark"
@@ -120,7 +124,7 @@ export const Checkbox: FC<CheckboxProps> = ({
       </span>
       <span {...part('ljd-checkbox__label', styles.label)}>
         {/* The name alone: a description inside the `aria-labelledby` target is read twice. */}
-        <span {...machinePart(api.getLabelProps(), 'ljd-checkbox__name')}>{label}</span>
+        <span {...labelProps}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.detail)}>{detail}</span>
         )}

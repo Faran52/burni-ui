@@ -15,9 +15,11 @@ describe('Eyebrow', () => {
 
     rerender(<Eyebrow as="h3">Overview</Eyebrow>);
 
-    expect(screen.getByRole('heading', {
+    const overviewHeading = screen.getByRole('heading', {
       level: 3,
       name: 'Overview',
-    })).not.toBeNull();
+    });
+
+    expect(overviewHeading).not.toBeNull();
   });
 });

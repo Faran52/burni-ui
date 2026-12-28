@@ -14,7 +14,9 @@ describe('CodeBlock', () => {
   it('captions the language it was told', () => {
     render(<CodeBlock code="const answer = 42;" language="ts" />);
 
-    expect(screen.getByText('ts')).not.toBeNull();
+    const tsText = screen.getByText('ts');
+
+    expect(tsText).not.toBeNull();
   });
 
   it('keeps the whitespace it was given, one line per line, and numbers none of it', () => {
@@ -25,12 +27,15 @@ describe('CodeBlock', () => {
         lineNumbers
       />,
     );
-    const texts = [...container.querySelectorAll('.ljd-code-block__text')].map((text) => {
-      return text.textContent;
-    });
+    const texts = [...container.querySelectorAll('.ljd-code-block__text')]
+      .map((text) => {
+        return text.textContent;
+      });
     const numbers = container.querySelectorAll('.ljd-code-block__number');
 
-    expect(texts.join('\n')).toBe(SOURCE);
+    const joinedTexts = texts.join('\n');
+
+    expect(joinedTexts).toBe(SOURCE);
     expect(numbers).toHaveLength(3);
     expect(numbers[0]?.getAttribute('aria-hidden')).toBe('true');
   });
@@ -45,8 +50,11 @@ describe('CodeBlock', () => {
         lineNumbers
       />,
     );
+
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
-    expect(await navigator.clipboard.readText()).toBe(SOURCE);
+    const copied = await navigator.clipboard.readText();
+
+    expect(copied).toBe(SOURCE);
   });
 });

@@ -22,13 +22,16 @@ interface OpenRun<Item> {
 export const groupBoundaries = <Item extends Groupable>(
   items: readonly Item[],
 ): readonly Grouped<Item>[] => {
-  return items.map((item, index) => {
-    return {
-      item,
-      group: item.group,
-      startsGroup: item.group !== undefined && item.group !== items[index - 1]?.group,
-    };
-  });
+  return items
+    .map((item, index) => {
+      const listRow = {
+        item,
+        group: item.group,
+        startsGroup: item.group !== undefined && item.group !== items[index - 1]?.group,
+      };
+
+      return listRow;
+    });
 };
 
 // Runs rather than boundaries, for `optgroup` and anything else that wraps its group.

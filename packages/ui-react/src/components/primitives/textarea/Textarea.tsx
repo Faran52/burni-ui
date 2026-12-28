@@ -1,16 +1,15 @@
+import { useField } from '@hooks/useField.ts';
 import {
   ariaAttr,
   cx,
   field,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   textareaStyles as styles,
 } from '@linteljs/design';
 
-import { useField } from '@hooks/useField.ts';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { FC } from 'react';
 
 export interface TextareaProps extends PassthroughProps {
@@ -67,8 +66,10 @@ export const Textarea: FC<TextareaProps> = ({
     invalid,
   });
 
+  const rootProps = part(cx('ljd-field', className), field.root);
+
   return (
-    <div {...part(cx('ljd-field', className), field.root)}>
+    <div {...rootProps}>
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps(styles.shell, styles[size])}

@@ -1,19 +1,26 @@
-import { passthrough } from '@linteljs/design';
-import * as menu from '@zag-js/menu';
-import { normalizeProps } from '@zag-js/react';
-import { useId } from 'react';
-
+import { useMachine } from '@hooks/useMachine.ts';
+import {
+  type Intent,
+  passthrough,
+  type PassthroughProps,
+} from '@linteljs/design';
+import {
+  Button,
+  type ButtonSize,
+  type ButtonVariant,
+  useMaterialTier,
+} from '@primitives';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-import { Button, useMaterialTier } from '@primitives';
+import * as menu from '@zag-js/menu';
+import { normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';
-
-import type { Intent, PassthroughProps } from '@linteljs/design';
-import type { ButtonSize, ButtonVariant } from '@primitives';
-import type { FC, ReactNode } from 'react';
 
 export type MenuApi = menu.Api;
 

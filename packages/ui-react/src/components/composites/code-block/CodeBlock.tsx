@@ -1,21 +1,23 @@
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { CodeTokens } from '@internal';
 import {
   code as codeStyles,
   codeBlockStyles as styles,
+  type CodeLineMark,
   codeLines,
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
-import { useMemo, useRef } from 'react';
+import {
+  type FC,
+  useMemo,
+  useRef,
+} from 'react';
 
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-
-import { Clipboard } from '@composites/clipboard/Clipboard.tsx';
-import { CodeTokens } from '@internal';
-
-import type { CodeLineMark, PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import { Clipboard } from '../clipboard/Clipboard.tsx';
 
 export interface CodeBlockProps extends PassthroughProps {
   readonly code: string;
@@ -60,14 +62,22 @@ export const CodeBlock: FC<CodeBlockProps> = ({
       added: addedLines,
       removed: removedLines,
     });
-  }, [addedLines, code, highlightLines, language, removedLines]);
+  }, [
+    addedLines,
+    code,
+    highlightLines,
+    language,
+    removedLines,
+  ]);
   const signs = (addedLines?.length ?? 0) + (removedLines?.length ?? 0) > 0;
+
+  const rootProps = part(cx('ljd-code-block', className), codeStyles.well, styles.root);
 
   return (
     <div
       data-language={language}
       {...passthrough(rest)}
-      {...part(cx('ljd-code-block', className), codeStyles.well, styles.root)}
+      {...rootProps}
     >
       <div {...part('ljd-code-block__head', styles.head)}>
         {language !== undefined && (
@@ -91,37 +101,38 @@ export const CodeBlock: FC<CodeBlockProps> = ({
         )}
       >
         <code {...part('ljd-code-block__code', styles.code)}>
-          {lines.map((line, index) => {
-            return (
-              <span
-                key={`line:${String(index)}`}
-                data-mark={line.mark}
-                {...part('ljd-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
-              >
-                {lineNumbers && (
-                  <span aria-hidden="true" {...part('ljd-code-block__number', styles.number)}>
-                    {index + 1}
+          {lines
+            .map((line, index) => {
+              return (
+                <span
+                  key={`line:${String(index)}`}
+                  data-mark={line.mark}
+                  {...part('ljd-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
+                >
+                  {lineNumbers && (
+                    <span aria-hidden="true" {...part('ljd-code-block__number', styles.number)}>
+                      {index + 1}
+                    </span>
+                  )}
+                  {signs && (
+                    <span
+                      aria-hidden="true"
+                      {...part(
+                        'ljd-code-block__diff-sign',
+                        styles.diffSign,
+                        line.mark === 'added' && styles.addedSign,
+                        line.mark === 'removed' && styles.removedSign,
+                      )}
+                    >
+                      {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}
+                    </span>
+                  )}
+                  <span {...part('ljd-code-block__text', styles.text)}>
+                    <CodeTokens tokens={line.tokens} />
                   </span>
-                )}
-                {signs && (
-                  <span
-                    aria-hidden="true"
-                    {...part(
-                      'ljd-code-block__diff-sign',
-                      styles.diffSign,
-                      line.mark === 'added' && styles.addedSign,
-                      line.mark === 'removed' && styles.removedSign,
-                    )}
-                  >
-                    {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}
-                  </span>
-                )}
-                <span {...part('ljd-code-block__text', styles.text)}>
-                  <CodeTokens tokens={line.tokens} />
                 </span>
-              </span>
-            );
-          })}
+              );
+            })}
         </code>
       </pre>
     </div>

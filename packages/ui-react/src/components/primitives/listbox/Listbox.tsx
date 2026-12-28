@@ -1,3 +1,5 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { type ListOption, Option } from '@internal';
 import {
   ariaAttr,
   cx,
@@ -5,26 +7,21 @@ import {
   listboxStyles as styles,
   optionStyles,
   passthrough,
+  type PassthroughProps,
   reset,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import * as listbox from '@zag-js/listbox';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
+  type FC,
   Fragment,
+  type ReactNode,
   useId,
   useMemo,
 } from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
-
-import { useMachine } from '@hooks/useMachine.ts';
-
-import { Option } from '@internal';
-
-import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/design';
 import type { SelectionMode } from '@zag-js/listbox';
-import type { FC, ReactNode } from 'react';
 
 export interface ListboxProps extends PassthroughProps {
   readonly options: readonly ListOption[];
@@ -93,9 +90,10 @@ export const Listbox: FC<ListboxProps> = ({
   }, [options]);
 
   const twoLine = useMemo(() => {
-    return options.some((option) => {
-      return option.detail !== undefined;
-    });
+    return options
+      .some((option) => {
+        return option.detail !== undefined;
+      });
   }, [options]);
 
   const service = useMachine(listbox.machine, {
@@ -144,66 +142,75 @@ export const Listbox: FC<ListboxProps> = ({
     );
   };
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-listbox', className), styles.root);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'ljd-listbox__label',
+    styles.label,
+    hideLabel && reset.srOnly,
+  );
+  // Zag 1.49 marks only the options disabled, not the listbox.
+  const contentMergedProps = mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) });
+  const contentPartProps = machinePart(
+    contentMergedProps,
+    'ljd-listbox__content',
+    reset.focusRing,
+    styles.content,
+    styles.bound(maxHeight),
+    disabled && styles.disabled,
+  );
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('ljd-listbox', className), styles.root)}
+      {...rootProps}
     >
       <span
-        {...machinePart(
-          api.getLabelProps(),
-          'ljd-listbox__label',
-          styles.label,
-          hideLabel && reset.srOnly,
-        )}
+        {...labelProps}
       >
         {label}
       </span>
       <div
-        {...machinePart(
-          // Zag 1.49 marks only the options disabled, not the listbox.
-          mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) }),
-          'ljd-listbox__content',
-          reset.focusRing,
-          styles.content,
-          styles.bound(maxHeight),
-          disabled && styles.disabled,
-        )}
+        {...contentPartProps}
       >
-        {groupRuns(options).map((run, index) => {
-          if (run.group === undefined) {
-            return (
-              <Fragment key={run.items[0]?.value}>
-                {run.items.map(row)}
-              </Fragment>
+        {groupRuns(options)
+          .map((run, index) => {
+            if (run.group === undefined) {
+              return (
+                <Fragment key={run.items[0]?.value}>
+                  {run.items.map(row)}
+                </Fragment>
+              );
+            }
+
+            // The run, not the name: a non-contiguous group starts one every time it reappears.
+            const groupId = String(index);
+
+            const itemGroupProps = machinePart(
+              api.getItemGroupProps({ id: groupId }),
+              'ljd-listbox__group',
+              styles.group,
             );
-          }
+            const itemGroupLabelProps = machinePart(
+              api.getItemGroupLabelProps({ htmlFor: groupId }),
+              'ljd-optgroup__label',
+              optionStyles.groupLabel,
+            );
 
-          // The run, not the name: a non-contiguous group starts one every time it reappears.
-          const groupId = String(index);
-
-          return (
-            <div
-              key={`group:${groupId}`}
-              {...machinePart(
-                api.getItemGroupProps({ id: groupId }),
-                'ljd-listbox__group',
-                styles.group,
-              )}
-            >
+            return (
               <div
-                {...machinePart(
-                  api.getItemGroupLabelProps({ htmlFor: groupId }),
-                  'ljd-optgroup__label',
-                  optionStyles.groupLabel,
-                )}
+                key={`group:${groupId}`}
+                {...itemGroupProps}
               >
-                {run.group}
+                <div
+                  {...itemGroupLabelProps}
+                >
+                  {run.group}
+                </div>
+                {run.items.map(row)}
               </div>
-              {run.items.map(row)}
-            </div>
-          );
-        })}
+            );
+          })}
       </div>
     </div>
   );

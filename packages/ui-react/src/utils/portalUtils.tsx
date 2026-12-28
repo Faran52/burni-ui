@@ -1,7 +1,10 @@
-import { createContext, use } from 'react';
+import {
+  createContext,
+  type FC,
+  type ReactNode,
+  use,
+} from 'react';
 import { createPortal } from 'react-dom';
-
-import type { FC, ReactNode } from 'react';
 
 interface LayerPortalProps {
   readonly children: ReactNode;

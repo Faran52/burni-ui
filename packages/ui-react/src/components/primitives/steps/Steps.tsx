@@ -1,25 +1,26 @@
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import {
   cx,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   stepsStyles as styles,
 } from '@linteljs/design';
+import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as steps from '@zag-js/steps';
 import { omit } from 'es-toolkit';
-import { useId } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useId,
+} from 'react';
 
-import { machinePart } from '@utils/propsUtils.ts';
+import { Button } from '../button/Button.tsx';
 
-import { useMachine } from '@hooks/useMachine.ts';
-import { Button } from '@primitives/button/Button.tsx';
-
-import { Icon } from '@internal';
-
-import type { PassthroughProps } from '@linteljs/design';
 import type { StepInvalidDetails } from '@zag-js/steps';
-import type { FC, ReactNode } from 'react';
 
 export interface Step {
   readonly title: string;
@@ -87,90 +88,106 @@ export const Steps: FC<StepsProps> = ({
 
   const api = steps.connect(service, normalizeProps);
 
+  const rootProps = machinePart(api.getRootProps(), cx('ljd-steps', className), styles.root);
+  const listProps = machinePart(
+    api.getListProps(),
+    'ljd-steps__list',
+    styles.list,
+    vertical && styles.listVertical,
+  );
+
   return (
     <div
       {...passthrough(rest)}
-      {...machinePart(api.getRootProps(), cx('ljd-steps', className), styles.root)}
+      {...rootProps}
     >
       <div
-        {...machinePart(
-          api.getListProps(),
-          'ljd-steps__list',
-          styles.list,
-          vertical && styles.listVertical,
-        )}
+        {...listProps}
       >
-        {items.map((item, index) => {
-          const state = api.getItemState({ index });
+        {items
+          .map((item, index) => {
+            const state = api.getItemState({ index });
+
+            const itemPartProps = omit(api.getItemProps({ index }), ['aria-current']);
+            const triggerMergedProps = mergeProps(
+              api.getTriggerProps({ index }),
+              { 'aria-current': state.current ? 'step' : undefined },
+            );
+            const indicatorProps = machinePart(
+              api.getIndicatorProps({ index }),
+              'ljd-steps__mark',
+              styles.mark,
+              state.current && styles.markCurrent,
+              state.completed && styles.markComplete,
+            );
+            const separatorProps = machinePart(
+              api.getSeparatorProps({ index }),
+              'ljd-steps__separator',
+              styles.separator,
+              vertical && styles.separatorVertical,
+              state.completed && styles.separatorComplete,
+            );
+
+            return (
+              <div
+                key={item.title}
+                {...machinePart(
+                  // Zag 1.49 puts `aria-current` here, exposing a child of the tablist that is not a tab.
+                  itemPartProps,
+                  'ljd-steps__item',
+                  styles.item,
+                  vertical && styles.itemVertical,
+                  !vertical && !state.last && styles.itemStretched,
+                )}
+              >
+                <button
+                  type="button"
+                  {...machinePart(
+                    triggerMergedProps,
+                    'ljd-steps__trigger',
+                    reset.bareButton,
+                    reset.focusRing,
+                    styles.trigger,
+                    linear && styles.triggerLinear,
+                  )}
+                >
+                  <span
+                    {...indicatorProps}
+                  >
+                    {state.completed ? <Icon name="check" size={12} /> : index + 1}
+                  </span>
+                  <span {...part('ljd-steps__text', styles.text)}>
+                    <span {...part('ljd-steps__title', styles.title, state.current && styles.titleCurrent)}>
+                      {item.title}
+                    </span>
+                    {item.note !== undefined && (
+                      <span {...part('ljd-steps__note', styles.note)}>{item.note}</span>
+                    )}
+                  </span>
+                </button>
+                {!state.last && (
+                  <span
+                    {...separatorProps}
+                  />
+                )}
+              </div>
+            );
+          })}
+      </div>
+
+      {items
+        .map((item, index) => {
+          const contentProps = machinePart(api.getContentProps({ index }), 'ljd-steps__panel', styles.panel);
 
           return (
             <div
               key={item.title}
-              {...machinePart(
-                // Zag 1.49 puts `aria-current` here, exposing a child of the tablist that is not a tab.
-                omit(api.getItemProps({ index }), ['aria-current']),
-                'ljd-steps__item',
-                styles.item,
-                vertical && styles.itemVertical,
-                !vertical && !state.last && styles.itemStretched,
-              )}
+              {...contentProps}
             >
-              <button
-                {...machinePart(
-                  mergeProps(api.getTriggerProps({ index }), { 'aria-current': state.current ? 'step' : undefined }),
-                  'ljd-steps__trigger',
-                  reset.bareButton,
-                  reset.focusRing,
-                  styles.trigger,
-                  linear && styles.triggerLinear,
-                )}
-              >
-                <span
-                  {...machinePart(
-                    api.getIndicatorProps({ index }),
-                    'ljd-steps__mark',
-                    styles.mark,
-                    state.current && styles.markCurrent,
-                    state.completed && styles.markComplete,
-                  )}
-                >
-                  {state.completed ? <Icon name="check" size={12} /> : index + 1}
-                </span>
-                <span {...part('ljd-steps__text', styles.text)}>
-                  <span {...part('ljd-steps__title', styles.title, state.current && styles.titleCurrent)}>
-                    {item.title}
-                  </span>
-                  {item.note !== undefined && (
-                    <span {...part('ljd-steps__note', styles.note)}>{item.note}</span>
-                  )}
-                </span>
-              </button>
-              {!state.last && (
-                <span
-                  {...machinePart(
-                    api.getSeparatorProps({ index }),
-                    'ljd-steps__separator',
-                    styles.separator,
-                    vertical && styles.separatorVertical,
-                    state.completed && styles.separatorComplete,
-                  )}
-                />
-              )}
+              {item.content}
             </div>
           );
         })}
-      </div>
-
-      {items.map((item, index) => {
-        return (
-          <div
-            key={item.title}
-            {...machinePart(api.getContentProps({ index }), 'ljd-steps__panel', styles.panel)}
-          >
-            {item.content}
-          </div>
-        );
-      })}
 
       <div {...part('ljd-steps__nav', styles.nav)}>
         <Button

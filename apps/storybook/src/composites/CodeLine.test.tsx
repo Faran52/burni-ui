@@ -17,7 +17,9 @@ const painted = (): Promise<void> => {
 };
 
 const tabIndexOf = (root: ParentNode): string | null | undefined => {
-  return root.querySelector('pre')?.getAttribute('tabindex');
+  return root
+    .querySelector('pre')
+    ?.getAttribute('tabindex');
 };
 
 it('takes a place in the tab order only while its text overflows', async () => {
@@ -30,7 +32,9 @@ it('takes a place in the tab order only while its text overflows', async () => {
   await Playground.run();
   await painted();
 
-  expect(tabIndexOf(document)).toBeNull();
+  const documentTabIndex = tabIndexOf(document);
+
+  expect(documentTabIndex).toBeNull();
 });
 
 it('takes one when its text grows past the edge', async () => {
@@ -42,7 +46,9 @@ it('takes one when its text grows past the edge', async () => {
 
   await painted();
 
-  expect(tabIndexOf(container)).toBeNull();
+  const containerTabIndex = tabIndexOf(container);
+
+  expect(containerTabIndex).toBeNull();
 
   rerender(<Playground {...Wide.args} />);
 

@@ -67,6 +67,7 @@ export const toastTone = (type: string): ToastTone => {
 };
 
 const DISMISS_MS = 4000;
+const MS_PER_SECOND = 1000;
 
 // The store every binding renders: vanilla Zag, so the kit's defaults are stated once.
 export const toastStore = (position: ToastPosition, max: number): toast.Store => {
@@ -75,7 +76,7 @@ export const toastStore = (position: ToastPosition, max: number): toast.Store =>
     max,
     duration: DISMISS_MS,
     // Held in the DOM for exactly the leave, or the exit is cut off before it lands.
-    removeDelay: leave.duration * 1000,
+    removeDelay: leave.duration * MS_PER_SECOND,
     // The gesture the hand-rolled version could not express: a toast carrying an Undo used to
     // expire at four seconds whether or not the pointer was on it.
     pauseOnPageIdle: true,

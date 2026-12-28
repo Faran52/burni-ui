@@ -8,8 +8,18 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
 
-const GAPS = ['xs', 'sm', 'md', 'lg'] as const;
-const ALIGNS = ['start', 'center', 'end', 'stretch'] as const;
+const GAPS = [
+  'xs',
+  'sm',
+  'md',
+  'lg',
+] as const;
+const ALIGNS = [
+  'start',
+  'center',
+  'end',
+  'stretch',
+] as const;
 
 const meta = {
   title: 'Primitives/Stack',
@@ -65,20 +75,21 @@ export const Gaps: Story = {
   render: (args) => {
     return (
       <Stack gap="lg">
-        {GAPS.map((gap) => {
-          return (
-            <Stack
-              key={gap}
-              {...args}
-              direction="row"
-              gap={gap}
-            >
-              <Status>{gap}</Status>
-              <Button size="sm">One</Button>
-              <Button size="sm">Two</Button>
-            </Stack>
-          );
-        })}
+        {GAPS
+          .map((gap) => {
+            return (
+              <Stack
+                key={gap}
+                {...args}
+                direction="row"
+                gap={gap}
+              >
+                <Status>{gap}</Status>
+                <Button size="sm">One</Button>
+                <Button size="sm">Two</Button>
+              </Stack>
+            );
+          })}
       </Stack>
     );
   },
@@ -89,19 +100,20 @@ export const Aligns: Story = {
   render: (args) => {
     return (
       <div className="pane">
-        {ALIGNS.map((align) => {
-          return (
-            <Stack
-              key={align}
-              {...args}
-              align={align}
-            >
-              <Status>{align}</Status>
-              <Button size="sm">A short one</Button>
-              <Button size="sm">A considerably longer one</Button>
-            </Stack>
-          );
-        })}
+        {ALIGNS
+          .map((align) => {
+            return (
+              <Stack
+                key={align}
+                {...args}
+                align={align}
+              >
+                <Status>{align}</Status>
+                <Button size="sm">A short one</Button>
+                <Button size="sm">A considerably longer one</Button>
+              </Stack>
+            );
+          })}
       </div>
     );
   },

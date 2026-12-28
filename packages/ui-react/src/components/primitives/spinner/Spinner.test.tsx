@@ -11,7 +11,9 @@ describe('Spinner', () => {
   it('announces itself only when it stands alone', () => {
     render(<Spinner label="Loading sessions" />);
 
-    expect(screen.getByRole('status', { name: 'Loading sessions' })).not.toBeNull();
+    const loadingSessionsStatus = screen.getByRole('status', { name: 'Loading sessions' });
+
+    expect(loadingSessionsStatus).not.toBeNull();
   });
 
   it('stays decorative beside a word that already says it', () => {

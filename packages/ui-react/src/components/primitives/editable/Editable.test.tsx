@@ -19,8 +19,13 @@ describe('Editable', () => {
       />,
     );
 
-    expect(screen.getByText('Indexing run')).not.toBeNull();
-    expect(screen.queryByRole('textbox')).toBeNull();
+    const indexingRunText = screen.getByText('Indexing run');
+
+    expect(indexingRunText).not.toBeNull();
+
+    const textbox = screen.queryByRole('textbox');
+
+    expect(textbox).toBeNull();
   });
 
   it('opens the input under the field name, not under the machine default', async () => {
@@ -33,9 +38,12 @@ describe('Editable', () => {
         label="Run name"
       />,
     );
+
     await user.click(screen.getByText('Indexing run'));
 
-    expect(await screen.findByRole('textbox', { name: 'Run name' })).not.toBeNull();
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    expect(runNameTextbox).not.toBeNull();
   });
 
   it('commits on Enter, which is a different event to typing', async () => {
@@ -51,7 +59,10 @@ describe('Editable', () => {
         defaultEdit
       />,
     );
-    await user.type(await screen.findByRole('textbox', { name: 'Run name' }), '{Enter}');
+
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    await user.type(runNameTextbox, '{Enter}');
 
     expect(onValueCommit).toHaveBeenCalledWith('Indexing run');
   });
@@ -68,8 +79,12 @@ describe('Editable', () => {
         label="Run name"
       />,
     );
+
     await user.click(screen.getByText('Indexing run'));
-    await user.type(await screen.findByRole('textbox', { name: 'Run name' }), '{Escape}');
+
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    await user.type(runNameTextbox, '{Escape}');
 
     expect(onValueRevert).toHaveBeenCalledWith('Indexing run');
   });
@@ -88,7 +103,10 @@ describe('Editable', () => {
         cancelLabel="Discard"
       />,
     );
-    await user.click(await screen.findByRole('button', { name: 'Discard' }));
+
+    const discardButton = await screen.findByRole('button', { name: 'Discard' });
+
+    await user.click(discardButton);
 
     expect(onEditChange).toHaveBeenCalledWith(false);
   });
@@ -104,7 +122,9 @@ describe('Editable', () => {
       />,
     );
 
-    expect(screen.getByRole('textbox', { name: 'Run name' }).getAttribute('name')).toBe('run');
+    const runNameTextboxName = screen.getByRole('textbox', { name: 'Run name' }).getAttribute('name');
+
+    expect(runNameTextboxName).toBe('run');
   });
 
   it('is invalid and points at the error it renders', () => {
@@ -121,7 +141,12 @@ describe('Editable', () => {
     const control = screen.getByRole('textbox', { name: 'Run name' });
     const alert = screen.getByRole('alert');
 
-    expect(control.getAttribute('aria-invalid')).toBe('true');
-    expect(control.getAttribute('aria-errormessage')).toBe(alert.id);
+    const controlInvalid = control.getAttribute('aria-invalid');
+
+    expect(controlInvalid).toBe('true');
+
+    const controlErrormessage = control.getAttribute('aria-errormessage');
+
+    expect(controlErrormessage).toBe(alert.id);
   });
 });

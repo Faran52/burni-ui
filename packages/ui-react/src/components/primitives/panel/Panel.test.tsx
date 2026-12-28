@@ -11,13 +11,17 @@ describe('Panel', () => {
   it('heads the surface with a heading, so the page can be navigated by its sections', () => {
     render(<Panel title="Usage"><p>Body</p></Panel>);
 
-    expect(screen.getByRole('heading', { name: 'Usage' })).not.toBeNull();
+    const usageHeading = screen.getByRole('heading', { name: 'Usage' });
+
+    expect(usageHeading).not.toBeNull();
   });
 
   it('leaves no empty heading behind when it has no title', () => {
     render(<Panel><p>Body</p></Panel>);
 
-    expect(screen.queryByRole('heading')).toBeNull();
+    const heading = screen.queryByRole('heading');
+
+    expect(heading).toBeNull();
   });
 
   it('draws a higher heading as a title rather than an eyebrow', () => {

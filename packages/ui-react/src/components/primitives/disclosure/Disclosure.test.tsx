@@ -13,7 +13,10 @@ describe('Disclosure', () => {
   it('draws its panel closed without anything having run', () => {
     render(<Disclosure summary="What it reads">Body</Disclosure>);
 
-    expect(screen.getByRole('button', { name: /What it reads/ }).getAttribute('aria-expanded'))
+    const trigger = screen.getByRole('button', { name: /What it reads/ });
+    const expanded = trigger.getAttribute('aria-expanded');
+
+    expect(expanded)
       .toBe('false');
   });
 
@@ -27,7 +30,9 @@ describe('Disclosure', () => {
       </Disclosure>,
     );
 
-    expect(screen.getByRole('button', { name: 'What it reads 4 paths' })).not.toBeNull();
+    const whatItReadsButton = screen.getByRole('button', { name: 'What it reads 4 paths' });
+
+    expect(whatItReadsButton).not.toBeNull();
   });
 
   it('holds a mark still when it means two things rather than one turned', () => {
@@ -52,14 +57,20 @@ describe('Disclosure', () => {
     render(<Disclosure summary="What it reads">Body</Disclosure>);
     await user.click(screen.getByRole('button', { name: /What it reads/ }));
 
-    expect(screen.getByRole('button', { name: /What it reads/ }).getAttribute('aria-expanded'))
+    const trigger = screen.getByRole('button', { name: /What it reads/ });
+    const expanded = trigger.getAttribute('aria-expanded');
+
+    expect(expanded)
       .toBe('true');
   });
 
   it('starts open when a caller says a failure should not need finding', () => {
     render(<Disclosure summary="Why it failed" defaultOpen>Body</Disclosure>);
 
-    expect(screen.getByRole('button', { name: /Why it failed/ }).getAttribute('aria-expanded'))
+    const trigger = screen.getByRole('button', { name: /Why it failed/ });
+    const expanded = trigger.getAttribute('aria-expanded');
+
+    expect(expanded)
       .toBe('true');
   });
 
@@ -76,6 +87,7 @@ describe('Disclosure', () => {
         Body
       </Disclosure>,
     );
+
     await user.click(screen.getByRole('button', { name: /Open me/ }));
 
     expect(onOpenChange).toHaveBeenCalledWith(true);

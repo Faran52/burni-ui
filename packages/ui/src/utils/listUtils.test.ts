@@ -33,20 +33,39 @@ const rows: readonly Row[] = [
 
 describe('groupBoundaries', () => {
   it('starts a group at the first item carrying it, and again where it reappears', () => {
-    const starts = groupBoundaries(rows).filter((row) => {
-      return row.startsGroup;
-    });
+    const starts = groupBoundaries(rows)
+      .filter((row) => {
+        return row.startsGroup;
+      });
 
-    expect(starts.map((row) => {
-      return row.item.id;
-    })).toStrictEqual(['a', 'c', 'e']);
+    const startList = starts
+      .map((row) => {
+        return row.item.id;
+      });
+
+    expect(startList).toStrictEqual([
+      'a',
+      'c',
+      'e',
+    ]);
   });
 });
 
 describe('groupRuns', () => {
   it('keeps a run per stretch, so an ungrouped stretch is its own run', () => {
-    expect(groupRuns(rows).map((run) => {
-      return [run.group, run.items.length];
-    })).toStrictEqual([['one', 2], ['two', 1], [undefined, 1], ['one', 1]]);
+    const runSizes = groupRuns(rows)
+      .map((run) => {
+        const runSize = [run.group, run.items.length];
+
+        return runSize;
+      });
+
+    expect(runSizes).toStrictEqual([
+
+      ['one', 2],
+      ['two', 1],
+      [undefined, 1],
+      ['one', 1],
+    ]);
   });
 });

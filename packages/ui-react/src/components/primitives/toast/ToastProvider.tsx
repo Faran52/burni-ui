@@ -1,19 +1,20 @@
-import { pushToast, toastStore } from '@linteljs/design';
+import {
+  pushToast,
+  type ToastPosition,
+  type ToastRequest,
+  toastStore,
+  type ToastTone,
+} from '@linteljs/design';
 import { invariant } from 'es-toolkit';
 import {
   createContext,
+  type FC,
+  type ReactNode,
   use,
   useMemo,
 } from 'react';
 
 import { ToastStack } from './partials/ToastStack.tsx';
-
-import type {
-  ToastPosition,
-  ToastRequest,
-  ToastTone,
-} from '@linteljs/design';
-import type { FC, ReactNode } from 'react';
 
 export interface ToastApi {
   readonly push: (request: ToastRequest) => void;
@@ -46,7 +47,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   }, [max, position]);
 
   const api = useMemo<ToastApi>(() => {
-    return {
+    const toastApi: ToastApi = {
       push: (request) => {
         pushToast(store, request);
       },
@@ -54,6 +55,8 @@ export const ToastProvider: FC<ToastProviderProps> = ({
         store.dismiss(toastId);
       },
     };
+
+    return toastApi;
   }, [store]);
 
   return (

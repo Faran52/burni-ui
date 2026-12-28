@@ -1,21 +1,20 @@
+import { useField } from '@hooks/useField.ts';
+import { Icon, type ListOption } from '@internal';
 import {
   cx,
   dataAttr,
   groupRuns,
   part,
   passthrough,
+  type PassthroughProps,
   reset,
   selectStyles as styles,
 } from '@linteljs/design';
-import { Fragment, useId } from 'react';
-
-import { useField } from '@hooks/useField.ts';
-
-import { Icon } from '@internal';
-
-import type { ListOption } from '@internal';
-import type { PassthroughProps } from '@linteljs/design';
-import type { FC } from 'react';
+import {
+  type FC,
+  Fragment,
+  useId,
+} from 'react';
 
 export interface NativeSelectProps extends PassthroughProps {
   readonly options: readonly ListOption[];
@@ -55,12 +54,14 @@ export const NativeSelect: FC<NativeSelectProps> = ({
     invalid,
   });
 
+  const rootProps = part(cx('ljd-select', className), styles.select);
+
   return (
     <span
       data-size={size}
       data-invalid={dataAttr(described.invalid)}
       {...passthrough(rest)}
-      {...part(cx('ljd-select', className), styles.select)}
+      {...rootProps}
     >
       <label htmlFor={id} {...part('ljd-select__label', reset.srOnly)}>{label}</label>
       <select
@@ -92,24 +93,26 @@ export const NativeSelect: FC<NativeSelectProps> = ({
             {placeholder}
           </option>
         )}
-        {groupRuns(options).map(({ group, items }, index) => {
-          const run = items.map((option) => {
-            return (
-              <option
-                key={option.value}
-                value={option.value}
-                disabled={option.disabled}
-                {...part('ljd-select__option', styles.nativeOption)}
-              >
-                {option.label}
-              </option>
-            );
-          });
+        {groupRuns(options)
+          .map(({ group, items }, index) => {
+            const run = items
+              .map((option) => {
+                return (
+                  <option
+                    key={option.value}
+                    value={option.value}
+                    disabled={option.disabled}
+                    {...part('ljd-select__option', styles.nativeOption)}
+                  >
+                    {option.label}
+                  </option>
+                );
+              });
 
-          return group === undefined
-            ? <Fragment key={`run-${String(index)}`}>{run}</Fragment>
-            : <optgroup key={group} label={group}>{run}</optgroup>;
-        })}
+            return group === undefined
+              ? <Fragment key={`run-${String(index)}`}>{run}</Fragment>
+              : <optgroup key={group} label={group}>{run}</optgroup>;
+          })}
       </select>
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}

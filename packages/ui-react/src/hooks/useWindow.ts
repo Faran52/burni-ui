@@ -1,7 +1,5 @@
-import { useVirtualizer } from '@tanstack/react-virtual';
+import { useVirtualizer, type VirtualItem } from '@tanstack/react-virtual';
 import { useState } from 'react';
-
-import type { VirtualItem } from '@tanstack/react-virtual';
 
 export interface Windowed {
   readonly items: readonly VirtualItem[];
@@ -49,7 +47,7 @@ export const useWindow = (
   const last = items.at(-1);
   const total = virtualizer.getTotalSize();
 
-  return {
+  const windowed: Windowed = {
     items,
     active: enabled && node !== null && items.length > 0,
     total,
@@ -66,4 +64,6 @@ export const useWindow = (
       });
     },
   };
+
+  return windowed;
 };
