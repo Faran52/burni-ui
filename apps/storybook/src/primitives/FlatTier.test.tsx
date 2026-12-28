@@ -47,6 +47,19 @@ const styleOf = (selector: string): CSSStyleDeclaration => {
   return getComputedStyle(element);
 };
 
+// The token as the browser resolves it.
+const faint = (): string => {
+  const probe = document.body.appendChild(document.createElement('i'));
+
+  probe.style.color = 'var(--faint)';
+
+  const { color } = getComputedStyle(probe);
+
+  probe.remove();
+
+  return color;
+};
+
 // The class of everything that blurs what is behind it, pseudo-elements included.
 const glass = (): string[] => {
   const elements = [...document.body.querySelectorAll('[class*="ljd-"]')];
@@ -158,6 +171,29 @@ describe('the flat tier', () => {
       return getComputedStyle(card).boxShadow;
     }).toMatch(/^rgb\(\d+, \d+, \d+\) 0px 0px 0px 1px inset$/);
   });
+});
+
+it.each(['chrome', 'flat'])('dims a disabled SegmentedControl on %s and keeps its fill', async (tier) => {
+  const { Disabled } = composeStories(segmentedStories);
+
+  await Segmented.run({ globals: { tier } });
+
+  const fill = styleOf('[data-part="indicator"]').backgroundColor;
+
+  await Disabled.run({ globals: { tier } });
+
+  const root = styleOf('.ljd-segmented');
+  const thumb = styleOf('[data-part="indicator"]');
+  const labels = [...document.querySelectorAll('.ljd-segmented__option')]
+    .map((option) => {
+      return getComputedStyle(option).color;
+    });
+  const colours = new Set(labels);
+
+  expect(colours).toEqual(new Set([faint()]));
+  expect(root.opacity).toBe('1');
+  expect(thumb.opacity).toBe('1');
+  expect(thumb.backgroundColor).toBe(fill);
 });
 
 it('turns the mark of a horizontal DisclosureCard when it opens', async () => {

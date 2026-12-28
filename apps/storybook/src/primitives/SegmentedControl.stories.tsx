@@ -20,6 +20,7 @@ const meta = {
     value: 'all',
     animated: true,
     fill: false,
+    disabled: false,
     options: [
       {
         value: 'all',
@@ -54,6 +55,10 @@ const meta = {
     fill: {
       control: 'boolean',
       description: 'Takes the container width and shares it between the options, rather than hugging them.',
+    },
+    disabled: {
+      control: 'boolean',
+      description: 'Dims the labels and keeps the selected fill, so what is chosen can still be read.',
     },
     options: {
       control: 'object',
@@ -100,6 +105,10 @@ export const Fill: Story = {
 
 export const Static: Story = {
   args: { animated: false },
+};
+
+export const Disabled: Story = {
+  args: { disabled: true },
 };
 
 export const TwoOptions: Story = {

@@ -29,6 +29,8 @@ export interface SegmentedControlProps<T extends string> extends PassthroughProp
   readonly animated?: boolean | undefined;
   // Takes the container's width and shares it between the options, rather than hugging them.
   readonly fill?: boolean | undefined;
+  // The labels dim and the selected fill stays, so what is chosen can still be read.
+  readonly disabled?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -39,6 +41,7 @@ export const SegmentedControl = <T extends string>({
   label,
   animated = false,
   fill = false,
+  disabled = false,
   className,
   ...rest
 }: SegmentedControlProps<T>): ReactNode => {
@@ -50,6 +53,7 @@ export const SegmentedControl = <T extends string>({
   const service = useMachine(radio.machine, {
     id,
     value,
+    disabled,
     orientation: 'horizontal',
     onValueChange: (details) => {
       // The machine speaks strings; the caller's own option keeps its type.
@@ -99,6 +103,7 @@ export const SegmentedControl = <T extends string>({
             selected && track.itemSelected,
             selected && !animated && track.itemStill,
             selected && !animated && flat && track.itemStillFlat,
+            disabled && track.itemDisabled,
           );
 
           return (

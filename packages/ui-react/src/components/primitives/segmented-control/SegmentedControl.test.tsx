@@ -65,8 +65,29 @@ describe('SegmentedControl', () => {
       />,
     );
 
-    const flatRadioValue = screen.getByRole('radio', { name: 'Flat' }).getAttribute('value');
+    const chosen = screen.getByRole<HTMLInputElement>('radio', { checked: true });
 
-    expect(flatRadioValue).toBe('flat');
+    expect(chosen.value).toBe('flat');
+  });
+
+  it('stays where it is while it is disabled, and takes no focus', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <SegmentedControl
+        options={options}
+        value="chrome"
+        onChange={onChange}
+        label="Material"
+        disabled
+      />,
+    );
+
+    await user.click(screen.getByText('Flat'));
+    await user.tab();
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(document.body);
   });
 });
