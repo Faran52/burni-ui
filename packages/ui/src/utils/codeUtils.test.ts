@@ -196,4 +196,162 @@ describe('codeLines', () => {
       expect(text, language).toBe(source);
     }
   });
+
+  it.each([
+    [
+      'an indented command on a later line',
+      'sh',
+      'echo a\n  ls b',
+      ['entity:echo', 'entity:ls'],
+    ],
+    [
+      'an indented command on the first line',
+      'sh',
+      '  ls b',
+      ['entity:ls'],
+    ],
+    [
+      'only the first word of a line as its command',
+      'sh',
+      'x ls',
+      ['entity:x'],
+    ],
+    [
+      'a variable at the head of a line',
+      'sh',
+      '$HOME',
+      ['property:$HOME'],
+    ],
+    [
+      'a dollar that is no variable outside a shell',
+      'ts',
+      '$el',
+      [],
+    ],
+    [
+      'a call with a space before its bracket',
+      'ts',
+      'f (x)',
+      [
+        'entity:f',
+        'sign:(',
+        'sign:)',
+      ],
+    ],
+    [
+      'a bracket on the next line as no call',
+      'ts',
+      'f\n(x)',
+      ['sign:(', 'sign:)'],
+    ],
+    [
+      'a digit in a name as part of the name',
+      'ts',
+      'v1.5',
+      ['sign:.', 'class:5'],
+    ],
+    [
+      'a method of a number',
+      'ts',
+      '3.toFixed',
+      [
+        'class:3',
+        'sign:.',
+        'property:toFixed',
+      ],
+    ],
+    [
+      'a capital as a class, not as the keyword it resembles',
+      'ts',
+      'Const',
+      ['class:Const'],
+    ],
+    [
+      'a word before a colon as no key',
+      'ts',
+      'a ? b : c',
+      ['sign:?', 'sign::'],
+    ],
+    [
+      'a string before a colon as no key',
+      'ts',
+      "a ? 'b' : c",
+      [
+        'sign:?',
+        "string:'b'",
+        'sign::',
+      ],
+    ],
+    [
+      'a comment to the end of its own line',
+      'ts',
+      '// a\nconst',
+      ['comment:// a', 'keyword:const'],
+    ],
+    [
+      'a comment that opens on a slash',
+      'ts',
+      '/*/ a */ const',
+      ['comment:/*/ a */', 'keyword:const'],
+    ],
+    [
+      'no block comment in a shell',
+      'sh',
+      'ls /*',
+      [
+        'entity:ls',
+        'sign:/',
+        'sign:*',
+      ],
+    ],
+    [
+      'a block comment in CSS',
+      'css',
+      '/* a */',
+      ['comment:/* a */'],
+    ],
+    [
+      'a key in CSS',
+      'css',
+      'color: red',
+      ['property:color', 'sign::'],
+    ],
+    [
+      'a block comment in SQL',
+      'sql',
+      '/* a */',
+      ['comment:/* a */'],
+    ],
+    [
+      'a block comment in JSON',
+      'json',
+      '/* a */',
+      ['comment:/* a */'],
+    ],
+    [
+      'the file lines of a diff as asides',
+      'diff',
+      '--- a\n+b',
+      ['comment:--- a'],
+    ],
+  ])('reads %s', (_, language, source, expected) => {
+    const lineKinds = codeLines(source, language).flatMap(kinds);
+
+    expect(lineKinds).toEqual(expected);
+  });
+
+  it('holds nothing in an empty line of a language it does not colour', () => {
+    const [, blank] = codeLines('a\n\nb', 'text');
+
+    expect(blank?.tokens).toEqual([]);
+  });
+
+  it('marks no line of code for the sign it starts with', () => {
+    const marks = codeLines('+a\n-b', 'ts')
+      .map((line) => {
+        return line.mark;
+      });
+
+    expect(marks).toEqual([undefined, undefined]);
+  });
 });

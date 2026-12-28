@@ -1,4 +1,10 @@
-import { collapse, motionCss } from '@linteljs/design-tokens';
+import {
+  collapse,
+  grab,
+  motionCss,
+  release,
+  stagger,
+} from '@linteljs/design-tokens';
 import { animate, spring } from 'motion';
 import {
   beforeEach,
@@ -12,6 +18,7 @@ import {
   fillBars,
   flipRows,
   morphThumb,
+  prefersReducedMotion,
   recordRows,
   travel,
 } from './motionUtils.ts';
@@ -103,6 +110,18 @@ describe('flipRows', () => {
     expect(animate).toHaveBeenCalledExactlyOnceWith(moved, { y: [-80, 0] }, expect.anything());
   });
 
+  it('takes the places down again after each move, so the next starts from there', () => {
+    const row = rowAt(0);
+    const list = listOf(row);
+
+    recordRows(list);
+    vi.spyOn(row, 'offsetTop', 'get').mockReturnValue(80);
+    flipRows(list);
+    flipRows(list);
+
+    expect(animate).toHaveBeenCalledOnce();
+  });
+
   it('moves nothing for a reader who asked for less motion', () => {
     const row = rowAt(0);
     const list = listOf(row);
@@ -119,7 +138,7 @@ describe('flipRows', () => {
 describe('travel', () => {
   const REFERENCE = 'var(--gap)';
 
-  // Reads as the stylesheet would: one length per state of the attribute.
+  // Reads as a browser would: the inline length, or the stylesheet's for the state of the attribute.
   const elementReading = (closed: string, open: string): HTMLElement => {
     const element = document.body.appendChild(document.createElement('div'));
 
@@ -127,7 +146,10 @@ describe('travel', () => {
       .mockImplementation(() => {
         const { style } = document.createElement('div');
 
-        style.setProperty('--gap', element.hasAttribute('data-open') ? open : closed);
+        const ruled = element.hasAttribute('data-open') ? open : closed;
+        const inline = element.style.getPropertyValue('--gap');
+
+        style.setProperty('--gap', inline === '' ? ruled : inline);
 
         return style;
       });
@@ -244,6 +266,21 @@ describe('travel', () => {
   });
 });
 
+describe('prefersReducedMotion', () => {
+  it.each([
+    ['on a server, which has no window', undefined],
+    ['in a window that cannot be asked', {}],
+  ])('takes motion as wanted %s', (_, window) => {
+    vi.stubGlobal('window', window);
+
+    const reduced = prefersReducedMotion();
+
+    vi.unstubAllGlobals();
+
+    expect(reduced).toBe(false);
+  });
+});
+
 describe('fillBars and morphThumb', () => {
   const control = (): HTMLElement => {
     const element = document.createElement('div');
@@ -252,6 +289,107 @@ describe('fillBars and morphThumb', () => {
 
     return element;
   };
+
+  it('fills each bar to where it stands, a little after the one before it, up to the thirteenth', () => {
+    const list = document.createElement('div');
+    const bars = Array.from({ length: 15 }, () => {
+      const bar = list.appendChild(document.createElement('i'));
+
+      bar.dataset.part = 'fill';
+      bar.style.transform = 'scaleX(0.4)';
+
+      return bar;
+    });
+
+    fillBars(list);
+
+    const { calls } = vi.mocked(animate).mock;
+    const drawn = calls
+      .map(([bar]) => {
+        return bar;
+      });
+    const targets = calls
+      .map(([, target]) => {
+        return target;
+      });
+    const delays = calls
+      .map(([
+        ,
+        ,
+        options,
+      ]) => {
+        return options?.delay;
+      });
+    const expected = bars
+      .map((_, index) => {
+        return Math.min(index, 12) * stagger;
+      });
+
+    const target = { transform: ['scaleX(0)', 'scaleX(0.4)'] };
+    const filled = bars
+      .map(() => {
+        return target;
+      });
+
+    expect(drawn).toEqual(bars);
+    expect(targets).toEqual(filled);
+    expect(delays).toEqual(expected);
+  });
+
+  it('grows the thumb and thickens the rail while it is held, and puts both back', () => {
+    const element = document.createElement('div');
+
+    element.innerHTML = '<i data-part="thumb"></i><i data-part="track"></i><i data-part="range"></i>';
+
+    const [
+      thumb,
+      rail,
+      range,
+    ] = element.children;
+    const thick = { height: '7px' };
+    const thin = { height: '6px' };
+
+    morphThumb(element, true);
+
+    expect(vi.mocked(animate).mock.calls).toEqual([
+      [
+        thumb,
+        expect.objectContaining({ width: '46px' }),
+        grab,
+      ],
+      [
+        rail,
+        thick,
+        grab,
+      ],
+      [
+        range,
+        thick,
+        grab,
+      ],
+    ]);
+
+    vi.mocked(animate).mockClear();
+    morphThumb(element, false);
+
+    expect(vi.mocked(animate).mock.calls).toEqual([
+      [
+        thumb,
+        expect.objectContaining({ width: '28px' }),
+        release,
+      ],
+      [
+        rail,
+        thin,
+        release,
+      ],
+      [
+        range,
+        thin,
+        release,
+      ],
+    ]);
+  });
 
   it('morphs the rail of a control that has no thumb', () => {
     morphThumb(control(), true);
@@ -274,11 +412,15 @@ describe('fillBars and morphThumb', () => {
     fillBars(null);
     morphThumb(null, true);
 
-    travel(null, {
-      reference: '--gap',
-      attribute: 'data-open',
-      open: true,
-    });
+    const absent = [null, undefined];
+
+    for (const missing of absent) {
+      travel(missing, {
+        reference: '--gap',
+        attribute: 'data-open',
+        open: true,
+      });
+    }
 
     expect(animate).not.toHaveBeenCalled();
   });
