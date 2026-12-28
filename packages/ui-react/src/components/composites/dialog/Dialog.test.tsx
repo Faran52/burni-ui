@@ -63,7 +63,7 @@ describe('Dialog', () => {
 
     expect(onClose).not.toHaveBeenCalled();
   });
-  it('gives a sheet a close button that closes it', async () => {
+  it('gives a tall dialog a close button that closes it', async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
 
@@ -72,7 +72,7 @@ describe('Dialog', () => {
         open
         onClose={onClose}
         title="Settings"
-        variant="sheet"
+        variant="tall"
       >
         Body
       </Dialog>,
@@ -82,13 +82,13 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('offers no way out of a sheet that must be answered', () => {
+  it('offers no way out of a tall dialog that must be answered', () => {
     render(
       <Dialog
         open
         onClose={vi.fn()}
         title="Settings"
-        variant="sheet"
+        variant="tall"
         dismissable={false}
       >
         Body

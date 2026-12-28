@@ -46,7 +46,7 @@ const Settings: FC = () => {
         showLabel
       />
       <p>
-        The body scrolls and the head and foot stay pinned, which is the whole reason the sheet
+        The body scrolls and the head and foot stay pinned, which is the whole reason the tall variant
         variant exists. Tab through: focus cycles inside this surface and never reaches the page
         behind it.
       </p>
@@ -121,7 +121,7 @@ const meta = {
     note: { control: 'text' },
     variant: {
       control: 'inline-radio',
-      options: ['dialog', 'sheet'],
+      options: ['dialog', 'tall'],
     },
     size: {
       control: 'inline-radio',
@@ -134,7 +134,7 @@ const meta = {
     },
     closeLabel: {
       control: 'text',
-      description: 'The accessible name of a sheet\'s close button.',
+      description: 'The accessible name of a tall dialog\'s close button.',
     },
     footer: { table: { disable: true } },
     children: { table: { disable: true } },
@@ -193,10 +193,10 @@ export const Open: Story = {
   args: { open: true },
 };
 
-export const Sheet: Story = {
+export const Tall: Story = {
   args: {
     open: true,
-    variant: 'sheet',
+    variant: 'tall',
     title: 'Settings',
     note: 'Applies to every workspace on this machine.',
     children: null,

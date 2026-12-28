@@ -23,7 +23,7 @@ import { Icon } from '@internal';
 import type { PassthroughProps } from '@linteljs/design';
 import type { FC, ReactNode } from 'react';
 
-export type DialogVariant = 'dialog' | 'sheet';
+export type DialogVariant = 'dialog' | 'tall';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
@@ -46,7 +46,7 @@ export interface DialogProps extends PassthroughProps {
   readonly dismissable?: boolean | undefined;
   // An alertdialog interrupts: assistive tech announces it whole rather than on arrival of focus.
   readonly role?: DialogRole | undefined;
-  // A sheet's close button, drawn only when it can be dismissed.
+  // A tall dialog's close button, drawn only when it can be dismissed.
   readonly closeLabel?: string | undefined;
   readonly className?: string | undefined;
 }
@@ -75,7 +75,7 @@ export const Dialog: FC<DialogProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
-  const sheet = variant === 'sheet';
+  const tall = variant === 'tall';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
 
   const service = useMachine(dialog.machine, {
@@ -128,13 +128,13 @@ export const Dialog: FC<DialogProps> = ({
             exiting && surface.leaving,
             styles.root,
             WIDTH[size],
-            sheet && styles.sheet,
+            tall && styles.tall,
           )}
           hidden={!mounted}
           data-variant={variant}
         >
           <LayerContext value={layer}>
-            <div {...part('ljd-dialog__head', styles.head, sheet && styles.headSheet)}>
+            <div {...part('ljd-dialog__head', styles.head, tall && styles.headTall)}>
               <div {...part('ljd-dialog__heading', styles.heading)}>
                 <h2 {...machinePart(api.getTitleProps(), 'ljd-dialog__title', styles.title, hideTitle && reset.srOnly)}>
                   {title}
@@ -145,7 +145,7 @@ export const Dialog: FC<DialogProps> = ({
                   </p>
                 )}
               </div>
-              {sheet && dismissable && (
+              {tall && dismissable && (
                 <IconButton
                   label={closeLabel}
                   size="sm"
@@ -156,9 +156,9 @@ export const Dialog: FC<DialogProps> = ({
                 </IconButton>
               )}
             </div>
-            <div {...part('ljd-dialog__body', sheet && styles.bodySheet)}>{children}</div>
+            <div {...part('ljd-dialog__body', tall && styles.bodyTall)}>{children}</div>
             {footer !== undefined && (
-              <div {...part('ljd-dialog__foot', styles.foot, sheet && styles.footSheet)}>{footer}</div>
+              <div {...part('ljd-dialog__foot', styles.foot, tall && styles.footTall)}>{footer}</div>
             )}
           </LayerContext>
         </div>

@@ -45,9 +45,9 @@ export const styles = stylex.create({
   lg: {
     width: 'min(640px, 100%)',
   },
-  // A sheet pins its head and foot and scrolls only the body, so the actions never leave the
+  // A tall dialog pins its head and foot and scrolls only the body, so the actions never leave the
   // screen no matter how long the content is.
-  sheet: {
+  tall: {
     display: 'flex',
     flexDirection: 'column',
     width: 'min(560px, 100%)',
@@ -59,7 +59,7 @@ export const styles = stylex.create({
     gap: '12px',
     alignItems: 'flex-start',
   },
-  headSheet: {
+  headTall: {
     paddingTop: '18px',
     paddingRight: '20px',
     paddingBottom: '14px',
@@ -80,7 +80,7 @@ export const styles = stylex.create({
     lineHeight: 1.55,
     color: 'var(--muted-foreground)',
   },
-  bodySheet: {
+  bodyTall: {
     flexGrow: 1,
     minHeight: 0,
     paddingBlock: 0,
@@ -93,7 +93,7 @@ export const styles = stylex.create({
     justifyContent: 'flex-end',
     marginTop: '18px',
   },
-  footSheet: {
+  footTall: {
     paddingTop: '14px',
     paddingRight: '20px',
     paddingBottom: '18px',
