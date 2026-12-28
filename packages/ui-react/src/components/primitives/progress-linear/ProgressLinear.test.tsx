@@ -60,9 +60,9 @@ describe('ProgressLinear', () => {
       />,
     );
 
-    const nextValueText = screen.getByText('40%');
+    const shownFigure = screen.getByText('40%');
 
-    expect(nextValueText).not.toBeNull();
+    expect(shownFigure).not.toBeNull();
   });
 
   it('counts against the range it was given, not against a hundred', () => {

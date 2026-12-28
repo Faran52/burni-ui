@@ -56,9 +56,9 @@ describe('ProgressCircular', () => {
       />,
     );
 
-    const nextValueText = screen.getByText('25%');
+    const shownFigure = screen.getByText('25%');
 
-    expect(nextValueText).not.toBeNull();
+    expect(shownFigure).not.toBeNull();
   });
 
   it('points at no label when it was given none, and still prints its figure', () => {

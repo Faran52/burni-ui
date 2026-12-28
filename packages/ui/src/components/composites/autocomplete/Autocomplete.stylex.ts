@@ -29,24 +29,6 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
-  listbox: {
-    width: '100%',
-    padding: '5px',
-    margin: 0,
-    borderRadius: 'var(--radius-xl)',
-    listStyle: 'none',
-    maxHeight: 'var(--ljd-listbox-max, 15.5rem)',
-    overflowY: 'auto',
-    overscrollBehavior: 'contain',
-    transformOrigin: {
-      'default': 'top center',
-      ':is([data-side="top"])': 'bottom center',
-    },
-    display: {
-      'default': 'block',
-      ':is([hidden])': 'none',
-    },
-  },
   // Offering what was typed rather than something that already existed, so it reads quieter than
   // a real match until the eye reaches the text it names.
   create: {

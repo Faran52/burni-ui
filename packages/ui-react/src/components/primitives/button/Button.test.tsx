@@ -66,9 +66,9 @@ describe('Button', () => {
 
     rerender(<Button>Archive</Button>);
 
-    const nextSpinnerElement = container.querySelector('.ljd-spinner');
+    const busySpinner = container.querySelector('.ljd-spinner');
 
-    expect(nextSpinnerElement).toBeNull();
+    expect(busySpinner).toBeNull();
   });
 
   it('stands the spinner over the label at any size, so the width holds', () => {
@@ -85,9 +85,9 @@ describe('Button', () => {
 
     rerender(<Button busy size="md">Archive</Button>);
 
-    const nextLabelElement = container.querySelector('.ljd-button__label');
+    const busyLabel = container.querySelector('.ljd-button__label');
 
-    expect(nextLabelElement).not.toBeNull();
+    expect(busyLabel).not.toBeNull();
 
     rerender(<Button size="md">Archive</Button>);
 

@@ -28,9 +28,9 @@ describe('IconButton', () => {
 
     rerender(<IconButton label="Navigator" pressed><span>n</span></IconButton>);
 
-    const nextButtonPressed = screen.getByRole('button').getAttribute('aria-pressed');
+    const pressedAfter = screen.getByRole('button').getAttribute('aria-pressed');
 
-    expect(nextButtonPressed).toBe('true');
+    expect(pressedAfter).toBe('true');
   });
 
   it('describes itself with a tooltip, because the name has to reach a pointer too', async () => {

@@ -89,4 +89,32 @@ describe('HoverCard', () => {
 
     expect(isInside).toBe(false);
   });
+
+  it('shows the card to a reader who tabs to the trigger, and hides it when they leave', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <HoverCard
+        trigger={<a href="/runs/4128">Session 4128</a>}
+        openDelay={0}
+        closeDelay={0}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    const card = screen.getByText('Indexed an hour ago');
+
+    await user.tab();
+
+    await waitFor(() => {
+      expect(card.hidden).toBe(false);
+    });
+
+    await user.tab();
+
+    await waitFor(() => {
+      expect(card.hidden).toBe(true);
+    });
+  });
 });

@@ -79,9 +79,9 @@ describe('Slider', () => {
       />,
     );
 
-    const nextValueText = screen.getByText('62%');
+    const shownFigure = screen.getByText('62%');
 
-    expect(nextValueText).not.toBeNull();
+    expect(shownFigure).not.toBeNull();
   });
 
   it('jumps ten steps on Page Up, or by the large step it was given', async () => {

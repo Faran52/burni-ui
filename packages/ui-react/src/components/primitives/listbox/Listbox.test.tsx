@@ -62,9 +62,9 @@ describe('Listbox', () => {
       />,
     );
 
-    const nextOptions = screen.getAllByRole('option');
+    const optionsAfter = screen.getAllByRole('option');
 
-    expect(nextOptions).toHaveLength(2);
+    expect(optionsAfter).toHaveLength(2);
   });
 
   it('says the whole list is disabled, not only each option', () => {

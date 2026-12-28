@@ -121,9 +121,9 @@ describe('Toggle', () => {
       </form>,
     );
 
-    const nextReadValue = read();
+    const readAfter = read();
 
-    expect(nextReadValue).toEqual([]);
+    expect(readAfter).toEqual([]);
   });
 
   it('posts nothing when nobody named it', () => {

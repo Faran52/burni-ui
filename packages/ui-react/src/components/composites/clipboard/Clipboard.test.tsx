@@ -18,9 +18,9 @@ describe('Clipboard', () => {
 
     const copied = screen.getByRole('button', { name: 'Copied to clipboard' });
 
-    const nextCopied = await navigator.clipboard.readText();
+    const written = await navigator.clipboard.readText();
 
-    expect(nextCopied).toBe('pnpm add @linteljs/design');
+    expect(written).toBe('pnpm add @linteljs/design');
 
     const copiedDisabled = copied.getAttribute('aria-disabled');
 

@@ -48,9 +48,9 @@ describe('codeLines', () => {
 
     expect(lineKinds).toEqual(['comment:/* one']);
 
-    const nextLineKinds = kinds(lines[1]);
+    const secondLineKinds = kinds(lines[1]);
 
-    expect(nextLineKinds).toEqual(['comment:two */']);
+    expect(secondLineKinds).toEqual(['comment:two */']);
   });
 
   it('reads a shell script by its keywords, commands, variables, strings and comments', () => {

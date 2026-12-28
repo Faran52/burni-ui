@@ -44,9 +44,9 @@ describe('ButtonGroup', () => {
       </ButtonGroup>,
     );
 
-    const nextGroupJoined = screen.getByRole('group').getAttribute('data-joined');
+    const joinedAfter = screen.getByRole('group').getAttribute('data-joined');
 
-    expect(nextGroupJoined).toBe('horizontal');
+    expect(joinedAfter).toBe('horizontal');
   });
 
   it('tells the run which way it runs, because the corners differ', () => {

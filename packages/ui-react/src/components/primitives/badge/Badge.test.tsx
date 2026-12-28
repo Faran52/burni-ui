@@ -17,8 +17,8 @@ describe('Badge', () => {
 
     rerender(<Badge tone="error">12</Badge>);
 
-    const nextBadgeTone = screen.getByText('12').getAttribute('data-tone');
+    const toneAfter = screen.getByText('12').getAttribute('data-tone');
 
-    expect(nextBadgeTone).toBe('error');
+    expect(toneAfter).toBe('error');
   });
 });

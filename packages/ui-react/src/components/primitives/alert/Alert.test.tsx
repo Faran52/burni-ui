@@ -17,9 +17,9 @@ describe('Alert', () => {
 
     rerender(<Alert tone="neutral">read only</Alert>);
 
-    const nextSvgElement = screen.getByText(/read only/u).querySelector('svg');
+    const iconAfter = screen.getByText(/read only/u).querySelector('svg');
 
-    expect(nextSvgElement).toBeNull();
+    expect(iconAfter).toBeNull();
   });
 
   it('reads as an error when nothing says otherwise', () => {

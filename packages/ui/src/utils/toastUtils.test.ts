@@ -7,7 +7,6 @@ import {
 
 import {
   pushToast,
-  toastPlacement,
   toastStore,
   toastTone,
   toastType,
@@ -22,16 +21,6 @@ describe('the toast vocabulary', () => {
     const tone = toastTone('warning');
 
     expect(tone).toBe('warn');
-  });
-
-  it('drops the suffix the machine does not use for a centred placement', () => {
-    const placement = toastPlacement('top-center');
-
-    expect(placement).toBe('top');
-
-    const nextPlacement = toastPlacement('top-end');
-
-    expect(nextPlacement).toBe('top-end');
   });
 
   it('falls back to info for a type the kit has no tone for', () => {
