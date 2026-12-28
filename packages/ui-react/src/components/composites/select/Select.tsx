@@ -21,6 +21,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as select from '@zag-js/select';
+import { omit } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -28,9 +29,26 @@ import {
   useMemo,
 } from 'react';
 
+import type { Props as MachineProps } from '@zag-js/select';
+
 export type SelectOption = ListOption;
 
-export interface SelectProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'composite'
+    | 'dir'
+    | 'ids'
+    | 'collection'
+    | 'positioning'
+    | 'scrollToIndexFn'
+    | 'value'
+    | 'defaultValue'
+    | 'multiple'
+    | 'onValueChange'
+    | 'onOpenChange'
+    | 'translations';
+
+export interface SelectProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly options: readonly SelectOption[];
   readonly value: string | null;
   readonly onValueChange: (value: string | null) => void;
@@ -48,6 +66,8 @@ export interface SelectProps extends PassthroughProps {
   // Windows the list instead of drawing it whole. For a list that arrives from somewhere and can
   // be long; a list you can count is cheaper drawn.
   readonly async?: boolean | undefined;
+  readonly onOpenChange?: ((open: boolean) => void)
+    | undefined;
   readonly className?: string | undefined;
 }
 
@@ -67,6 +87,11 @@ export const Select: FC<SelectProps> = ({
   loading,
   async = false,
   className,
+  onOpenChange,
+  closeOnSelect = true,
+  loopFocus = false,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -100,8 +125,16 @@ export const Select: FC<SelectProps> = ({
   }, [options]);
 
   const list = useOptionList(options, async);
+  const [machineProps, elementProps] = select.splitProps(rest);
+
   const service = useMachine(select.machine, {
+    ...omit(machineProps, ['composite']),
     id,
+    closeOnSelect,
+    loopFocus,
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
     collection,
     positioning: LIST_POSITIONING,
     scrollToIndexFn: list.scrollToIndex,
@@ -146,7 +179,10 @@ export const Select: FC<SelectProps> = ({
       data-size={size}
       data-open={dataAttr(api.open)}
       data-invalid={dataAttr(described.invalid)}
-      {...passthrough(rest)}
+      {...passthrough({
+        ...elementProps,
+        id: elementId,
+      })}
     >
       <span
         {...labelProps}

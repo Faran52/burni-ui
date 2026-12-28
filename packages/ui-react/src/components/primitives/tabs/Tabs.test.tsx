@@ -144,4 +144,36 @@ describe('Tabs', () => {
 
     expect(markerElement).not.toBe(chrome);
   });
+
+  it('stops at the last tab when it was told not to loop', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const items = [
+      {
+        value: 'all',
+        label: 'All',
+      },
+      {
+        value: 'mine',
+        label: 'Mine',
+      },
+    ];
+
+    render(
+      <Tabs
+        items={items}
+        value="mine"
+        onChange={onChange}
+        label="Scope"
+        loopFocus={false}
+      >
+        {null}
+      </Tabs>,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

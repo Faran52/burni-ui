@@ -13,9 +13,25 @@ import {
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
+import { omit } from 'es-toolkit';
 import { type FC, useId } from 'react';
 
-export interface TagsInputProps extends PassthroughProps {
+import type { Props as MachineProps } from '@zag-js/tags-input';
+
+type Reshaped
+  = | 'id'
+    // Zag hands back a tag's DOM id here, which is nothing a caller can use.
+    | 'onHighlightChange'
+    | 'dir'
+    | 'ids'
+    | 'value'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'onInputValueChange'
+    | 'onValueInvalid'
+    | 'translations';
+
+export interface TagsInputProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. The tags are the caller's; what is half typed is the machine's.
   readonly value: readonly string[];
   readonly onValueChange: (value: string[]) => void;
@@ -90,6 +106,8 @@ export const TagsInput: FC<TagsInputProps> = ({
   clearLabel = 'Clear all',
   removeLabel,
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -102,7 +120,15 @@ export const TagsInput: FC<TagsInputProps> = ({
     invalid,
   });
 
+  const [machineProps, elementProps] = tagsInput.splitProps(rest);
+
   const service = useMachine(tagsInput.machine, {
+    ...omit(machineProps, [
+      'dir',
+      'defaultValue',
+      'validate',
+      'sanitizeValue',
+    ]),
     id,
     value: [...value],
     allowOverflow,
@@ -175,7 +201,10 @@ export const TagsInput: FC<TagsInputProps> = ({
         {label}
       </label>
       <div
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
         {...controlMergedProps}
       >
         {api.value

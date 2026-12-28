@@ -15,12 +15,25 @@ import * as editable from '@zag-js/editable';
 import { normalizeProps } from '@zag-js/react';
 import { type FC, useId } from 'react';
 
+import type { Props as MachineProps } from '@zag-js/editable';
+
 export interface EditablePlaceholders {
   readonly edit: string;
   readonly preview: string;
 }
 
-export interface EditableProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'dir'
+    | 'ids'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'onValueCommit'
+    | 'onValueRevert'
+    | 'onEditChange'
+    | 'translations';
+
+export interface EditableProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Fires through the typing, which is not the same as committing.
   readonly value: string;
   readonly onValueChange: (value: string) => void;
@@ -86,6 +99,8 @@ export const Editable: FC<EditableProps> = ({
   submitLabel = 'Save',
   cancelLabel = 'Cancel',
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -97,7 +112,10 @@ export const Editable: FC<EditableProps> = ({
     invalid,
   });
 
+  const [machineProps, elementProps] = editable.splitProps(rest);
+
   const service = useMachine(editable.machine, {
+    ...machineProps,
     id,
     value,
     placeholder,
@@ -183,7 +201,10 @@ export const Editable: FC<EditableProps> = ({
         {label}
       </label>
       <div
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
         {...part('ljd-editable', styles.row, disabled && styles.disabled)}
       >
         <div {...areaProps}>

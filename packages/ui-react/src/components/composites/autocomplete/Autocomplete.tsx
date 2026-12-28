@@ -25,6 +25,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps } from '@zag-js/react';
+import { omit } from 'es-toolkit';
 import {
   type FC,
   useEffect,
@@ -35,7 +36,28 @@ import {
   useState,
 } from 'react';
 
-export interface AutocompleteProps extends PassthroughProps {
+import type { Props as MachineProps } from '@zag-js/combobox';
+
+type Reshaped
+  = | 'id'
+    | 'composite'
+    | 'dir'
+    | 'ids'
+    | 'collection'
+    | 'positioning'
+    | 'scrollToIndexFn'
+    | 'value'
+    | 'defaultValue'
+    | 'multiple'
+    | 'onValueChange'
+    | 'inputValue'
+    | 'defaultInputValue'
+    | 'onInputValueChange'
+    | 'allowCustomValue'
+    | 'onOpenChange'
+    | 'translations';
+
+export interface AutocompleteProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly options: readonly ListOption[];
   readonly value: string | null;
   readonly onValueChange: (value: string | null) => void;
@@ -65,6 +87,8 @@ export interface AutocompleteProps extends PassthroughProps {
   // Windows the list instead of drawing it whole. For a list that arrives from somewhere and can
   // be long; a list you can count is cheaper drawn.
   readonly async?: boolean | undefined;
+  readonly onOpenChange?: ((open: boolean) => void)
+    | undefined;
   readonly className?: string | undefined;
 }
 
@@ -95,6 +119,16 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   error,
   async = false,
   className,
+  onOpenChange,
+  closeOnSelect = true,
+  loopFocus = true,
+  openOnClick = false,
+  openOnChange = true,
+  openOnKeyPress = true,
+  inputBehavior = 'none',
+  selectionBehavior = 'replace',
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -156,8 +190,25 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   }, [custom, options]);
 
   const list = useOptionList(options, async);
+  const [machineProps, elementProps] = combobox.splitProps(rest);
+
   const service = useMachine(combobox.machine, {
+    ...omit(machineProps, [
+      'composite',
+      'defaultValue',
+      'defaultInputValue',
+    ]),
     id,
+    closeOnSelect,
+    loopFocus,
+    openOnClick,
+    openOnChange,
+    openOnKeyPress,
+    inputBehavior,
+    selectionBehavior,
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
     collection,
     positioning: LIST_POSITIONING,
     scrollToIndexFn: list.scrollToIndex,
@@ -232,7 +283,10 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     <div
       {...rootProps}
       data-open={dataAttr(api.open)}
-      {...passthrough(rest)}
+      {...passthrough({
+        ...elementProps,
+        id: elementId,
+      })}
     >
       <label
         {...labelProps}

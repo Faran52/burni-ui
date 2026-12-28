@@ -19,9 +19,18 @@ import {
   useId,
 } from 'react';
 
+import type { Props as MachineProps } from '@zag-js/checkbox';
+
 export type CheckedState = checkbox.CheckedState;
 
-export interface CheckboxProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'dir'
+    | 'ids'
+    | 'defaultChecked'
+    | 'onCheckedChange';
+
+export interface CheckboxProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly label: ReactNode;
   readonly checked: CheckedState;
   // Takes the whole state, so a caller can be handed back to indeterminate. A boolean here made
@@ -51,6 +60,8 @@ export const Checkbox: FC<CheckboxProps> = ({
   value = 'on',
   form,
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -60,7 +71,10 @@ export const Checkbox: FC<CheckboxProps> = ({
     error,
     invalid,
   });
+  const [machineProps, elementProps] = checkbox.splitProps(rest);
+
   const service = useMachine(checkbox.machine, {
+    ...machineProps,
     id,
     checked,
     disabled,
@@ -103,7 +117,10 @@ export const Checkbox: FC<CheckboxProps> = ({
       {...rootProps}
       data-size={size}
       data-invalid={dataAttr(described.invalid)}
-      {...passthrough(rest)}
+      {...passthrough({
+        ...elementProps,
+        id: elementId,
+      })}
     >
       <input
         {...described.getDescribedProps()}

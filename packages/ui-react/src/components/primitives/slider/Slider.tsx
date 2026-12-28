@@ -12,6 +12,7 @@ import {
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
+import { omit } from 'es-toolkit';
 import {
   type FC,
   useEffect,
@@ -22,7 +23,23 @@ import {
 
 import { useMaterialTier } from '../material/Material.tsx';
 
-export interface SliderProps extends PassthroughProps {
+import type { Props as MachineProps } from '@zag-js/slider';
+
+type Reshaped
+  = | 'id'
+    | 'dir'
+    | 'ids'
+    | 'value'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'onValueChangeEnd'
+    | 'orientation'
+    | 'aria-label'
+    | 'aria-labelledby'
+    | 'minStepsBetweenThumbs'
+    | 'thumbCollisionBehavior';
+
+export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. The component holds no state of its own.
   readonly value: number;
   // Fires through the drag.
@@ -46,6 +63,9 @@ export interface SliderProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+// What the machine jumps by on PageUp when nobody says.
+const STEPS_PER_PAGE = 10;
+
 export const Slider: FC<SliderProps> = ({
   value,
   onChange,
@@ -61,7 +81,12 @@ export const Slider: FC<SliderProps> = ({
   formatValue,
   hint,
   error,
+  origin = 'start',
+  thumbAlignment = 'contain',
   className,
+  largeStep = STEPS_PER_PAGE * step,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -80,8 +105,20 @@ export const Slider: FC<SliderProps> = ({
     return thumbValues;
   }, [value]);
 
+  const [machineProps, elementProps] = slider.splitProps(rest);
+
   const service = useMachine(slider.machine, {
+    ...omit(machineProps, [
+      'dir',
+      'defaultValue',
+      'orientation',
+      'minStepsBetweenThumbs',
+      'thumbCollisionBehavior',
+    ]),
     id,
+    origin,
+    thumbAlignment,
+    largeStep,
     min,
     max,
     step,
@@ -134,7 +171,10 @@ export const Slider: FC<SliderProps> = ({
       <span {...labelProps}>{label}</span>
       <div
         ref={controlRef}
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
         {...controlProps}
       >
         <div {...trackProps}>

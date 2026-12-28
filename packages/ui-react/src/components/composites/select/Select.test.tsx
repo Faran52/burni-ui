@@ -141,4 +141,39 @@ describe('Select', () => {
 
     expect(onValueChange).toHaveBeenCalledWith(null);
   });
+
+  it('posts with the form it was told about, and says when its list opens', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const options = [
+      {
+        value: 'codex',
+        label: 'Codex',
+      },
+    ];
+
+    render(
+      <>
+        <form id="filters" />
+        <Select
+          options={options}
+          value="codex"
+          onValueChange={vi.fn()}
+          label="Agent"
+          name="agent"
+          form="filters"
+          onOpenChange={onOpenChange}
+        />
+      </>,
+    );
+
+    const form = document.querySelector<HTMLFormElement>('#filters');
+    const posted = form === null ? undefined : new FormData(form).get('agent');
+
+    expect(posted).toBe('codex');
+
+    await user.click(screen.getByRole('combobox', { name: 'Agent' }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
 });

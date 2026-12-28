@@ -232,4 +232,33 @@ describe('TagsInput', () => {
 
     expect(topicsField).not.toBeNull();
   });
+
+  it('starts with the text it was handed, and asks before a press outside counts', async () => {
+    const user = userEvent.setup();
+    const onInteractOutside = vi.fn();
+    const value = ['alpha'];
+
+    render(
+      <>
+        <TagsInput
+          value={value}
+          onValueChange={vi.fn()}
+          label="Tags"
+          defaultInputValue="be"
+          onInteractOutside={onInteractOutside}
+        />
+        <button type="button">Outside</button>
+      </>,
+    );
+
+    const field = screen.getByRole('textbox', { name: 'Tags' });
+    const text = field instanceof HTMLInputElement ? field.value : undefined;
+
+    expect(text).toBe('be');
+
+    await user.click(field);
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+
+    expect(onInteractOutside).toHaveBeenCalledOnce();
+  });
 });

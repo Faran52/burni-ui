@@ -1,5 +1,9 @@
 import { Popover } from '@primitives/popover/Popover.tsx';
-import { render, screen } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -130,5 +134,72 @@ describe('Dialog', () => {
     const isInside = screen.getByRole('dialog', { name: 'Settings' }).contains(panel);
 
     expect(isInside).toBe(true);
+  });
+
+  it('hands focus to the element its caller chose, and says when Escape was pressed', async () => {
+    const user = userEvent.setup();
+    const onEscapeKeyDown = vi.fn();
+
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Rename"
+        initialFocusEl={() => {
+          return screen.getByRole('textbox', { name: 'Name' });
+        }}
+        onEscapeKeyDown={onEscapeKeyDown}
+      >
+        <button type="button">First</button>
+        <input aria-label="Name" />
+      </Dialog>,
+    );
+
+    const name = screen.getByRole('textbox', { name: 'Name' });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(name);
+    });
+
+    await user.keyboard('{Escape}');
+
+    expect(onEscapeKeyDown).toHaveBeenCalledOnce();
+  });
+
+  it('puts its caller\'s id on the dialog, not on the machine', () => {
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Rename"
+        id="rename"
+      >
+        Body
+      </Dialog>,
+    );
+
+    const { id } = screen.getByRole('dialog', { name: 'Rename' });
+
+    expect(id).toBe('rename');
+  });
+
+  it('starts an alertdialog on its close button, as the machine chooses', async () => {
+    render(
+      <Dialog
+        open
+        onClose={vi.fn()}
+        title="Delete"
+        variant="tall"
+        role="alertdialog"
+      >
+        <button type="button">First</button>
+      </Dialog>,
+    );
+
+    const close = screen.getByRole('button', { name: 'Close' });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(close);
+    });
   });
 });

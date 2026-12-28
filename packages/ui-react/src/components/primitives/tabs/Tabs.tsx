@@ -22,6 +22,8 @@ import {
 
 import { useMaterialTier } from '../material/Material.tsx';
 
+import type { Props as MachineProps } from '@zag-js/tabs';
+
 export type TabsApi = tabs.Api;
 
 export interface TabItem {
@@ -31,7 +33,17 @@ export interface TabItem {
   readonly disabled?: boolean | undefined;
 }
 
-export interface TabsProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'composite'
+    | 'dir'
+    | 'ids'
+    | 'defaultValue'
+    | 'onValueChange'
+    | 'translations'
+    | 'value';
+
+export interface TabsProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly items: readonly TabItem[];
   // Controlled, and always one of them.
   readonly value: string;
@@ -63,13 +75,20 @@ export const Tabs: FC<TabsProps> = ({
   orientation = 'horizontal',
   activationMode = 'automatic',
   children,
+  loopFocus = true,
   className,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const [machineProps, elementProps] = tabs.splitProps(rest);
+
   const service = useMachine(tabs.machine, {
+    ...machineProps,
     id,
+    loopFocus,
     value,
     orientation,
     activationMode,
@@ -102,7 +121,10 @@ export const Tabs: FC<TabsProps> = ({
   return (
     <TabsContext value={api}>
       <div
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
         {...rootProps}
       >
         <div {...listProps}>

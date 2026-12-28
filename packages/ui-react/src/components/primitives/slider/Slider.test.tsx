@@ -83,4 +83,33 @@ describe('Slider', () => {
 
     expect(nextValueText).not.toBeNull();
   });
+
+  it('jumps ten steps on Page Up, or by the large step it was given', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    const slider = (largeStep?: number) => {
+      return (
+        <Slider
+          value={60}
+          onChange={onChange}
+          label="Density"
+          step={2}
+          largeStep={largeStep}
+        />
+      );
+    };
+
+    const { rerender } = render(slider());
+
+    await user.tab();
+    await user.keyboard('{PageUp}');
+
+    expect(onChange).toHaveBeenLastCalledWith(80);
+
+    rerender(slider(30));
+    await user.keyboard('{PageUp}');
+
+    expect(onChange).toHaveBeenLastCalledWith(90);
+  });
 });

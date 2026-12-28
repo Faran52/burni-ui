@@ -16,6 +16,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as dialog from '@zag-js/dialog';
 import { normalizeProps } from '@zag-js/react';
+import { omit } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -23,13 +24,29 @@ import {
   useState,
 } from 'react';
 
+import type { Props as MachineProps } from '@zag-js/dialog';
+
 export type DialogVariant = 'dialog' | 'tall';
 
 export type DialogSize = 'sm' | 'md' | 'lg';
 
 export type DialogRole = 'dialog' | 'alertdialog';
 
-export interface DialogProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'dir'
+    | 'ids'
+    | 'open'
+    | 'defaultOpen'
+    | 'onOpenChange'
+    | 'modal'
+    | 'closeOnEscape'
+    | 'closeOnInteractOutside'
+    | 'triggerValue'
+    | 'defaultTriggerValue'
+    | 'onTriggerValueChange';
+
+export interface DialogProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Nothing inside owns it.
   readonly open: boolean;
   readonly onClose: () => void;
@@ -69,8 +86,12 @@ export const Dialog: FC<DialogProps> = ({
   size = 'md',
   dismissable = true,
   role = 'dialog',
+  trapFocus = true,
+  preventScroll = true,
+  restoreFocus = true,
   closeLabel = 'Close',
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -78,10 +99,22 @@ export const Dialog: FC<DialogProps> = ({
   const tall = variant === 'tall';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
 
+  const [machineProps, elementProps] = dialog.splitProps(rest);
+  const { initialFocusEl } = machineProps;
+
   const service = useMachine(dialog.machine, {
+    ...omit(machineProps, ['initialFocusEl']),
     id,
+    // Through the machine, so what it points at the content follows the caller's id.
+    ids: elementId === undefined ? {} : { content: elementId },
     open,
     role,
+    modal: true,
+    trapFocus,
+    preventScroll,
+    restoreFocus,
+    // Left out when unset, or an alertdialog loses the machine's choice of its close button.
+    ...(initialFocusEl !== undefined && { initialFocusEl }),
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
     // The caller opens it, so the only change the machine reports is a close.
@@ -133,7 +166,7 @@ export const Dialog: FC<DialogProps> = ({
       <div {...positionerProps}>
         <div
           ref={setLayer}
-          {...passthrough(rest)}
+          {...passthrough(elementProps)}
           {...contentProps}
           hidden={!mounted}
           data-variant={variant}

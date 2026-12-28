@@ -186,4 +186,30 @@ describe('Autocomplete', () => {
       expect(onValueChange).toHaveBeenCalledWith(null);
     });
   });
+
+  it('opens on a click when told to, and says so', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const options = [
+      {
+        value: 'codex',
+        label: 'Codex',
+      },
+    ];
+
+    render(
+      <Autocomplete
+        options={options}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Agent"
+        openOnClick
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('combobox', { name: 'Agent' }));
+
+    expect(onOpenChange).toHaveBeenCalledWith(true);
+  });
 });

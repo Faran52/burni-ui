@@ -14,6 +14,7 @@ import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import * as menu from '@zag-js/menu';
 import { normalizeProps } from '@zag-js/react';
+import { omit } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -21,6 +22,8 @@ import {
 } from 'react';
 
 import { MenuPanel } from './partials/MenuPanel.tsx';
+
+import type { Props as MachineProps } from '@zag-js/menu';
 
 export type MenuApi = menu.Api;
 
@@ -44,7 +47,21 @@ export interface MenuItem {
   readonly items?: readonly MenuItem[] | undefined;
 }
 
-export interface MenuProps extends PassthroughProps {
+type Reshaped
+  = | 'id'
+    | 'composite'
+    | 'dir'
+    | 'ids'
+    | 'positioning'
+    | 'onSelect'
+    | 'onOpenChange'
+    | 'anchorPoint'
+    | 'aria-label'
+    | 'triggerValue'
+    | 'defaultTriggerValue'
+    | 'onTriggerValueChange';
+
+export interface MenuProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly items: readonly MenuItem[];
   readonly onSelect: (value: string) => void;
   // Content, not the button: the machine props have to land on the control.
@@ -55,6 +72,8 @@ export interface MenuProps extends PassthroughProps {
   readonly label?: string | undefined;
   // Logical, so it flips in Arabic.
   readonly align?: 'start' | 'end' | undefined;
+  readonly onOpenChange?: ((open: boolean) => void)
+    | undefined;
   readonly className?: string | undefined;
 }
 
@@ -67,13 +86,28 @@ export const Menu: FC<MenuProps> = ({
   label,
   align = 'start',
   className,
+  onOpenChange,
+  closeOnSelect = true,
+  typeahead = true,
+  loopFocus = false,
+  // The element's id, which the machine would otherwise take for its own.
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
 
+  const [machineProps, elementProps] = menu.splitProps(rest);
+
   const service = useMachine(menu.machine, {
+    ...omit(machineProps, ['composite']),
     id,
+    closeOnSelect,
+    typeahead,
+    loopFocus,
+    onOpenChange: (details) => {
+      onOpenChange?.(details.open);
+    },
     positioning: {
       placement: align === 'end' ? 'bottom-end' : 'bottom-start',
       gutter: 6,
@@ -99,7 +133,10 @@ export const Menu: FC<MenuProps> = ({
         size={size}
         variant={variant}
         aria-label={label}
-        {...passthrough(rest)}
+        {...passthrough({
+          ...elementProps,
+          id: elementId,
+        })}
       >
         {trigger}
       </Button>

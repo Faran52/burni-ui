@@ -57,4 +57,25 @@ describe('Checkbox', () => {
 
     expect(onCheckedChange).toHaveBeenCalledWith(true);
   });
+
+  it('will not change while it is read only, and still takes focus', async () => {
+    const user = userEvent.setup();
+    const onCheckedChange = vi.fn();
+
+    render(
+      <Checkbox
+        checked={false}
+        onCheckedChange={onCheckedChange}
+        label="Index"
+        readOnly
+      />,
+    );
+
+    const box = screen.getByRole('checkbox', { name: 'Index' });
+
+    await user.click(box);
+
+    expect(onCheckedChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(box);
+  });
 });

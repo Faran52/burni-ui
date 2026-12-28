@@ -148,4 +148,33 @@ describe('Menu', () => {
 
     expect(menuRule).not.toBe(chrome);
   });
+
+  it('stays open after a choice when told to, and says when it opens', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    const items = [
+      {
+        value: 'rename',
+        label: 'Rename',
+      },
+    ];
+
+    render(
+      <Menu
+        items={items}
+        onSelect={vi.fn()}
+        trigger="Actions"
+        closeOnSelect={false}
+        onOpenChange={onOpenChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+    const rename = await screen.findByRole('menuitem', { name: 'Rename' });
+
+    await user.click(rename);
+
+    expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
 });

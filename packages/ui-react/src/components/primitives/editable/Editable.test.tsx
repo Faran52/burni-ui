@@ -167,4 +167,29 @@ describe('Editable', () => {
 
     expect(onValueChange).toHaveBeenCalledWith('n');
   });
+
+  it('keeps editing when its caller refuses a press outside it', async () => {
+    const user = userEvent.setup();
+    const onEditChange = vi.fn();
+
+    render(
+      <>
+        <Editable
+          value="Nightly"
+          onValueChange={vi.fn()}
+          label="Run name"
+          defaultEdit
+          onEditChange={onEditChange}
+          onInteractOutside={(event) => {
+            event.preventDefault();
+          }}
+        />
+        <button type="button">Outside</button>
+      </>,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Outside' }));
+
+    expect(onEditChange).not.toHaveBeenCalled();
+  });
 });
