@@ -204,6 +204,7 @@ export const styles = stylex.create({
   },
 
   flatBase: {
+    backdropFilter: 'none',
     translate: {
       'default': null,
       ':active': '0',
