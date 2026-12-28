@@ -15,14 +15,14 @@
     "react-dom": "catalog:"
   },
   "devDependencies": {
-    "@storybook/addon-a11y": "^10.6.11",
-    "@storybook/addon-docs": "^10.6.11",
-    "@storybook/react-vite": "^10.6.11",
+    "@storybook/addon-a11y": "^11.1.0",
+    "@storybook/addon-docs": "^11.1.0",
+    "@storybook/react-vite": "^11.1.0",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "axe-core": "^4.14.1",
-    "storybook": "^10.6.11",
+    "storybook": "^11.1.0",
     "typescript": "catalog:",
-    "vite": "^7.3.8"
+    "vite": "^8.4.6"
   }
 }

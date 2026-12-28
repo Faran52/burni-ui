@@ -12,13 +12,23 @@ catalog:
   es-toolkit: ^1.54.0
   eslint: ^10.17.0
   jiti: ^2.7.0
-  motion: ^13.5.1
+  motion: ^15.0.3
   playwright: ^1.66.1
   react: ^19.3.1
   react-dom: ^19.3.1
   tsdown: ^0.23.13
   typescript: ~6.0.3
   vitest: ^5.1.2
+
+minimumReleaseAge: 2880
+minimumReleaseAgeExclude:
+  - '@linteljs/*'
+
+# The plugin's types import rollup without declaring it.
+packageExtensions:
+  '@stylexjs/rollup-plugin':
+    dependencies:
+      rollup: ^4.71.1
 
 packages:
   - 'packages/*'

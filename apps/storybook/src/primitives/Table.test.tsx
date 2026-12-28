@@ -10,13 +10,16 @@ const {
   Sorting,
 } = composeStories(stories);
 
+// Past what a row's own entrance moves it.
+const ROW_RISE_PX = 10;
+
 it('carries its rows to their new places when it is sorted', async () => {
   await Sorting.run();
   await userEvent.click(page.getByRole('button', { name: /Turns/ }));
 
   await expect.poll(() => {
     return [...document.querySelectorAll<HTMLElement>('tbody > tr')].some((row) => {
-      return row.style.transform !== '' && row.style.transform !== 'none';
+      return Math.abs(new DOMMatrix(getComputedStyle(row).transform).m42) > ROW_RISE_PX;
     });
   }, { interval: 16 }).toBe(true);
 });
