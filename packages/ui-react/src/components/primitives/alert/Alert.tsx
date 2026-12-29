@@ -47,7 +47,7 @@ export const Alert: FC<AlertProps> = ({
           className="burni-alert__mark"
         />
       )}
-      {children}
+      <span {...part('burni-alert__text', styles.text)}>{children}</span>
     </p>
   );
 };

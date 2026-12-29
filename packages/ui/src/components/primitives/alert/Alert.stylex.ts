@@ -18,6 +18,10 @@ export const styles = stylex.create({
     '--burni-alert-ink': 'var(--muted-foreground)',
     '--burni-alert-text': 'var(--burni-alert-ink)',
   },
+  text: {
+    minWidth: 0,
+    overflowWrap: 'anywhere',
+  },
   info: {
     '--burni-alert-ink': 'var(--primary)',
     '--burni-alert-text': 'var(--primary-text)',

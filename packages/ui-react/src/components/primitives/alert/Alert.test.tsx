@@ -11,13 +11,17 @@ describe('Alert', () => {
   it('marks the tone in shape as well as colour, and leaves neutral unmarked', () => {
     const { rerender } = render(<Alert tone="warn">read only</Alert>);
 
-    const svgElement = screen.getByText(/read only/u).querySelector('svg');
+    const svgElement = screen.getByText(/read only/u)
+      .closest('p')
+      ?.querySelector('svg');
 
-    expect(svgElement).not.toBeNull();
+    expect(svgElement).toBeTruthy();
 
     rerender(<Alert tone="neutral">read only</Alert>);
 
-    const iconAfter = screen.getByText(/read only/u).querySelector('svg');
+    const iconAfter = screen.getByText(/read only/u)
+      .closest('p')
+      ?.querySelector('svg');
 
     expect(iconAfter).toBeNull();
   });
@@ -25,7 +29,9 @@ describe('Alert', () => {
   it('reads as an error when nothing says otherwise', () => {
     render(<Alert>disk full</Alert>);
 
-    const diskFullTextTone = screen.getByText(/disk full/u).getAttribute('data-tone');
+    const diskFullTextTone = screen.getByText(/disk full/u)
+      .closest('p')
+      ?.getAttribute('data-tone');
 
     expect(diskFullTextTone).toBe('error');
   });

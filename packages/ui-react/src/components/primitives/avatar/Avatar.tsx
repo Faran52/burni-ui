@@ -38,8 +38,9 @@ const initials = (name: string): string => {
     .filter((_, index) => {
       return index === 0 || index === words.length - 1;
     })
-    .map((word) => {
-      return word.charAt(0);
+    .flatMap((word) => {
+      // By character: `charAt` cuts an emoji in half.
+      return Array.from(word).slice(0, 1);
     })
     .join('');
 };

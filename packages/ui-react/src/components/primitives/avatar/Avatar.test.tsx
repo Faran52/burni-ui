@@ -14,6 +14,12 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Faran Ali' }).textContent).toBe('FA');
   });
 
+  it('keeps an emoji whole', () => {
+    render(<Avatar name="🦊 Fox" />);
+
+    expect(screen.getByRole('img', { name: '🦊 Fox' }).textContent).toBe('🦊F');
+  });
+
   it('takes a fallback over the initials it would have derived', () => {
     render(<Avatar name="Claude Code" fallback="CC" />);
 
