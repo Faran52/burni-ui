@@ -1,0 +1,276 @@
+import { Pagination } from '@linteljs/design-react';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import {
+  all,
+  createStage,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
+
+const stage = createStage();
+
+// The first page, one between, the last, and an empty list.
+const PLACES = [
+  [1, 90],
+  [2, 90],
+  [4, 90],
+  [1, 0],
+] as const;
+
+const PREVIOUS = '[aria-label="Previous page"]';
+const NEXT = '[aria-label="Next page"]';
+
+const shown = (): string => {
+  const [previous] = styles(PREVIOUS, 'visibility');
+  const [next] = styles(NEXT, 'visibility');
+
+  return `${String(previous)} ${String(next)}`;
+};
+
+describe('the range', () => {
+  it('ends on the last row of the page, and of the list', async () => {
+    const readings: (string | null)[] = [];
+
+    for (const [page, count] of PLACES) {
+      await stage.draw(
+        <Pagination
+          key={`${String(page)}-${String(count)}`}
+          label="Rows"
+          page={page}
+          count={count}
+          onPageChange={vi.fn()}
+        />,
+      );
+
+      const { textContent } = one('.ljd-pagination__range');
+
+      readings.push(textContent);
+    }
+
+    expect(readings).toEqual([
+      '1–25 of 90',
+      '26–50 of 90',
+      '76–90 of 90',
+      '0–0 of 0',
+    ]);
+  });
+
+  it('is worded by the caller, or not drawn', async () => {
+    const wording = (from: number, to: number, count: number): string => {
+      return `${String(from)}/${String(to)}/${String(count)}`;
+    };
+
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={1}
+        count={90}
+        onPageChange={vi.fn()}
+        formatRange={wording}
+      />,
+    );
+
+    const { textContent } = one('.ljd-pagination__range');
+
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={1}
+        count={90}
+        onPageChange={vi.fn()}
+        showRange={false}
+      />,
+    );
+
+    const ranges = all('.ljd-pagination__range');
+
+    expect(textContent).toBe('1/25/90');
+    expect(ranges).toHaveLength(0);
+  });
+});
+
+describe('the steps', () => {
+  it('hide where there is nowhere to go, and keep their space', async () => {
+    const readings: string[] = [];
+
+    for (const [page, count] of PLACES) {
+      await stage.draw(
+        <Pagination
+          key={`${String(page)}-${String(count)}`}
+          label="Rows"
+          page={page}
+          count={count}
+          onPageChange={vi.fn()}
+        />,
+      );
+
+      const reading = shown();
+
+      readings.push(reading);
+    }
+
+    const { offsetWidth } = one(NEXT);
+
+    expect(readings).toEqual([
+      'hidden visible',
+      'visible visible',
+      'visible hidden',
+      'hidden hidden',
+    ]);
+
+    expect(offsetWidth).toBeGreaterThan(0);
+  });
+
+  it('point opposite ways, in the small ghost button', async () => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={2}
+        count={90}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const steps = [PREVIOUS, NEXT].map(one);
+    const drawings = steps
+      .map((button) => {
+        return button.querySelector('svg')?.innerHTML;
+      });
+    const looks = steps
+      .map((button) => {
+        return `${String(button.dataset.variant)} ${String(button.dataset.size)}`;
+      });
+
+    expect(drawings[0]).not.toBe(drawings[1]);
+    expect(looks).toEqual(['ghost sm', 'ghost sm']);
+  });
+});
+
+describe('the pages', () => {
+  it('mark the one you are on, at one size with the rest', async () => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={5}
+        count={500}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const current = one('[aria-current="page"]');
+    const rest = all('.ljd-button[data-index]:not([aria-current])');
+    const [other] = rest;
+    const background = getComputedStyle(current).backgroundColor;
+    const plain = other === undefined ? undefined : getComputedStyle(other).backgroundColor;
+    const raised = getComputedStyle(current).backgroundImage;
+    const widths = [current, ...rest]
+      .map((button) => {
+        return button.offsetWidth >= 28;
+      });
+    const heights = [current, ...rest]
+      .map((button) => {
+        return button.offsetHeight;
+      });
+    const distinct = new Set(heights);
+    const variants = [current.dataset.variant, other?.dataset.variant];
+
+    expect(current.textContent).toBe('5');
+    expect(background).not.toBe(plain);
+    expect(raised).toBe('none');
+    expect(widths).not.toContain(false);
+    expect(distinct.size).toBe(1);
+    expect(variants).toEqual(['subtle', 'ghost']);
+  });
+
+  it('leave a gap for the ones not drawn, silent to a reader', async () => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={10}
+        count={500}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const gaps = all('.ljd-pagination__gap');
+    const spoken = gaps
+      .map((gap) => {
+        const hidden = gap.getAttribute('aria-hidden');
+
+        return `${gap.textContent} ${String(hidden)}`;
+      });
+
+    expect(spoken).toEqual(['… true', '… true']);
+  });
+
+  it('give way to a count when compact', async () => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={2}
+        count={90}
+        onPageChange={vi.fn()}
+        compact
+      />,
+    );
+
+    const { textContent } = one('.ljd-pagination__count');
+    const pages = all('.ljd-button[data-index]');
+
+    await stage.draw(
+      <Pagination
+        key="none"
+        label="Rows"
+        page={1}
+        count={0}
+        onPageChange={vi.fn()}
+        compact
+      />,
+    );
+
+    const empty = one('.ljd-pagination__count').textContent;
+
+    expect(textContent).toBe('2 / 4');
+    expect(pages).toHaveLength(0);
+    expect(empty).toBe('1 / 1');
+  });
+});
+
+describe('the size control', () => {
+  it('is drawn only for a caller who listens, small, and reads the size in use', async () => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={1}
+        count={90}
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const none = all('.ljd-pagination__size');
+
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={1}
+        count={90}
+        pageSize={50}
+        onPageChange={vi.fn()}
+        onPageSizeChange={vi.fn()}
+      />,
+    );
+
+    const { textContent } = one('.ljd-select__control');
+    const small = all('.ljd-pagination__size [data-size="sm"]');
+
+    expect(none).toHaveLength(0);
+    expect(textContent).toContain('50');
+    expect(small.length).toBeGreaterThan(0);
+  });
+});

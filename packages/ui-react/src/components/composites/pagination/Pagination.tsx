@@ -1,7 +1,6 @@
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
 import {
-  ariaAttr,
   cx,
   paginationStyles as styles,
   part,
@@ -90,10 +89,11 @@ export const Pagination: FC<PaginationProps> = ({
   const api = pagination.connect(service, normalizeProps);
   const { start, end } = api.pageRange;
   const from = count === 0 ? 0 : start + 1;
-  const to = Math.min(end + 1, count);
+  // An empty list is still one page, though Zag counts none.
+  const totalPages = Math.max(api.totalPages, 1);
 
   const step = (control: ButtonProps['control'], back: boolean, ariaLabel: string): ReactNode => {
-    const spent = back ? api.previousPage === null : api.nextPage === null;
+    const spent = back ? api.page === 1 : api.page >= totalPages;
 
     return (
       <Button
@@ -101,7 +101,6 @@ export const Pagination: FC<PaginationProps> = ({
         variant="ghost"
         size="sm"
         aria-label={ariaLabel}
-        aria-disabled={ariaAttr(spent)}
         style={spent ? styles.stepSpent : undefined}
       >
         <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={14} />
@@ -123,8 +122,8 @@ export const Pagination: FC<PaginationProps> = ({
         {showRange && (
           <span {...part('ljd-pagination__range', styles.range)}>
             {formatRange === undefined
-              ? `${String(from)}–${String(to)} of ${String(count)}`
-              : formatRange(from, to, count)}
+              ? `${String(from)}–${String(end)} of ${String(count)}`
+              : formatRange(from, end, count)}
           </span>
         )}
         {onPageSizeChange !== undefined && (
@@ -157,7 +156,7 @@ export const Pagination: FC<PaginationProps> = ({
               <span {...part('ljd-pagination__count', styles.count)}>
                 {String(page)}
                 {' / '}
-                {String(api.totalPages)}
+                {String(totalPages)}
               </span>
             )
           : api.pages
