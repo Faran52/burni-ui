@@ -21,9 +21,12 @@ export const styles = stylex.create({
     height: '30px',
     touchAction: 'none',
     cursor: {
-      default: 'grab',
-      [stylex.when.ancestor('[data-dragging]', draggingMarker)]: 'grabbing',
+      'default': 'grab',
+      ':is([data-dragging])': 'grabbing',
     },
+  },
+  readOnly: {
+    cursor: 'default',
   },
   disabled: {
     pointerEvents: 'none',
