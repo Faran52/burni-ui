@@ -24,6 +24,12 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
   const api = useProgress(props);
   const vertical = orientation === 'vertical';
   const labelProps = api.getLabelProps();
+  // Out of the flow with nothing in it to see, or its gap would push the bar down.
+  const headProps = part(
+    'ljd-progress__head',
+    !hideLabel && styles.head,
+    hideLabel && !showValue && reset.srOnly,
+  );
 
   const rootProps = machinePart(
     api.getRootProps(),
@@ -54,7 +60,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
       {...rootProps}
     >
       {(label !== undefined || showValue) && (
-        <div {...part('ljd-progress__head', !hideLabel && styles.head)}>
+        <div {...headProps}>
           {label !== undefined && (
             <span
               {...machinePart(
