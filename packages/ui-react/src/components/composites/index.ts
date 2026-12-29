@@ -34,6 +34,13 @@ export {
 } from './dialog/Dialog.tsx';
 
 export {
+  type DrawerProps,
+  type DrawerSide,
+  type DrawerSize,
+  Drawer,
+} from './drawer/Drawer.tsx';
+
+export {
   type LoaderProps,
   Loader,
 } from './loader/Loader.tsx';

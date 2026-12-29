@@ -88,6 +88,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'Overlays': {
     'dialog': 'Asks for attention before anything else goes on.',
     'alert-dialog': 'Confirms something that is hard to undo.',
+    'drawer': 'A panel that slides in from an edge of the screen.',
     'popover': 'A small panel beside the button that opened it.',
     'hover-card': 'A preview of what a link leads to.',
     'tooltip': 'A few words about a control.',

@@ -11,6 +11,7 @@ import {
   Autocomplete,
   Avatar,
   Checkbox,
+  Drawer,
   HoverCard,
   Listbox,
   Menu,
@@ -105,6 +106,19 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-hover-card__trigger',
     element: <HoverCard id="mine" trigger="Ada">Wrote notes</HoverCard>,
+  },
+  {
+    part: 'burni-drawer',
+    element: (
+      <Drawer
+        id="mine"
+        open
+        title="Runs"
+        onClose={noop}
+      >
+        Body
+      </Drawer>
+    ),
   },
   {
     part: 'burni-listbox',

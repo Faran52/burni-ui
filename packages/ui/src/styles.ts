@@ -22,6 +22,10 @@ export {
 } from './components/composites/dialog/Dialog.stylex.ts';
 
 export {
+  styles as drawerStyles,
+} from './components/composites/drawer/Drawer.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 
