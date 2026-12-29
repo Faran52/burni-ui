@@ -60,7 +60,12 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
   });
   const api = toast.group.connect(service, normalizeProps);
 
-  const groupProps = machinePart(api.getGroupProps(), 'burni-toast-stack', styles.stack);
+  const groupProps = machinePart(
+    api.getGroupProps(),
+    'burni-toast-stack',
+    reset.focusRing,
+    styles.stack,
+  );
 
   return (
     <div
@@ -102,6 +107,7 @@ const ToastRow: FC<ToastRowProps> = ({
   const rootProps = machinePart(
     api.getRootProps(),
     'burni-toast',
+    reset.focusRing,
     styles.toast,
     TONE_TINT[type],
     flat && styles.toastFlat,

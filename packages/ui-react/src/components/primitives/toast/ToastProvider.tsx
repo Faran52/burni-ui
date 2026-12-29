@@ -1,8 +1,9 @@
 import {
+  dismissToast,
   pushToast,
   type ToastPosition,
   type ToastRequest,
-  toastStore,
+  toastShelf,
   type ToastTone,
 } from '@burni-ui/design';
 import { invariant } from 'es-toolkit';
@@ -42,29 +43,29 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   max = 5,
 }) => {
   // Rebuilt when the placement changes: the store reads it once, at creation.
-  const store = useMemo(() => {
-    return toastStore(position, max);
-  }, [max, position]);
+  const shelf = useMemo(() => {
+    return toastShelf(position);
+  }, [position]);
 
   const api = useMemo<ToastApi>(() => {
     const toastApi: ToastApi = {
       push: (request) => {
-        pushToast(store, request);
+        pushToast(shelf, request, max);
       },
       dismiss: (toastId) => {
-        store.dismiss(toastId);
+        dismissToast(shelf, toastId);
       },
     };
 
     return toastApi;
-  }, [store]);
+  }, [max, shelf]);
 
   return (
     <ToastContext value={api}>
       {children}
       <ToastStack
         key={position}
-        store={store}
+        store={shelf.store}
         position={position}
       />
     </ToastContext>

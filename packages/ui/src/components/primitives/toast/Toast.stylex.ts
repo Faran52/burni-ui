@@ -1,11 +1,7 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  /**
-   * One direction for both edges.
-   * Placement, stacking and gap are the machine's, written inline off the store. This is only
-   * what it does not own.
-   */
+  // Placement, stacking and gap are the machine's, written inline off the store.
   stack: {
     padding: '14px',
     pointerEvents: 'none',
@@ -80,6 +76,7 @@ export const styles = stylex.create({
     flex: '1',
     gap: '2px',
     minWidth: '0',
+    overflowWrap: 'anywhere',
   },
   text: {
     lineHeight: 1.45,
