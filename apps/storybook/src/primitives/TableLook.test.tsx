@@ -8,16 +8,21 @@ import {
   useLayoutEffect,
   useRef,
 } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
+
+import {
+  all,
+  createStage,
+  nextFrame,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
 
 interface Run {
   readonly id: string;
@@ -92,23 +97,10 @@ const keyOf = (run: Run): string => {
   return run.id;
 };
 
-let host: HTMLElement;
-let root: Root;
-
-beforeEach(() => {
-  host = document.body.appendChild(document.createElement('div'));
-  host.style.width = '600px';
-  root = createRoot(host);
-});
-
-afterEach(async () => {
-  root.unmount();
-  host.remove();
-  await userEvent.unhover(document.body);
-});
+const stage = createStage();
 
 const draw = async (props: LookProps = {}): Promise<void> => {
-  root.render(
+  await stage.draw(
     <Table
       columns={COLUMNS}
       rows={RUNS}
@@ -116,34 +108,6 @@ const draw = async (props: LookProps = {}): Promise<void> => {
       {...props}
     />,
   );
-
-  const table = page.getByRole('table');
-
-  await expect.element(table).toBeInTheDocument();
-  await new Promise(requestAnimationFrame);
-};
-
-const all = (selector: string): HTMLElement[] => {
-  const found = host.querySelectorAll<HTMLElement>(selector);
-
-  return Array.from(found);
-};
-
-const one = (selector: string): HTMLElement => {
-  const [element] = all(selector);
-
-  if (element === undefined) {
-    throw new Error(`Nothing matches ${selector}.`);
-  }
-
-  return element;
-};
-
-const styles = (selector: string, property: string): string[] => {
-  return all(selector)
-    .map((element) => {
-      return getComputedStyle(element).getPropertyValue(property);
-    });
 };
 
 const spacerSides = (): (string | undefined)[] => {
@@ -356,7 +320,7 @@ it('carries rows to new places when they are put in order, and not when some lea
     const moved = carried();
 
     expect(moved).toBe(0);
-    await new Promise(requestAnimationFrame);
+    await nextFrame();
   }
 
   await draw(rowsOf(third, second));
@@ -476,12 +440,7 @@ describe('a bounded table', () => {
       );
     };
 
-    root.render(<Restored />);
-
-    const table = page.getByRole('table');
-
-    await expect.element(table).toBeInTheDocument();
-    await new Promise(requestAnimationFrame);
+    await stage.draw(<Restored />);
 
     expect(one('table').parentElement?.scrollTop).toBe(60);
   });
@@ -592,7 +551,7 @@ describe('a bounded table', () => {
           frozen: true,
         }];
 
-    host.style.width = '160px';
+    stage.host().style.width = '160px';
 
     await draw({
       columns: [...frozen, ...others],
@@ -664,7 +623,7 @@ describe('a busy table', () => {
 
     const unnamedMarks = all('.ljd-table__loading, .ljd-table__busy');
 
-    expect(unnamedMarks).toEqual([]);
+    expect(unnamedMarks).toHaveLength(0);
   });
 });
 
@@ -968,7 +927,7 @@ describe('the children of a row', () => {
     const frames: number[][] = [];
 
     while (!landed()) {
-      await new Promise(requestAnimationFrame);
+      await nextFrame();
       frames.push(heights());
     }
 
