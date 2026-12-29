@@ -13,6 +13,7 @@ export const field = stylex.create({
   column: {
     display: 'flex',
     flexDirection: 'column',
+    minWidth: 0,
   },
   notes: {
     '--note-gap': '5px',

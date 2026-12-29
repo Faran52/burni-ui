@@ -17,6 +17,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -154,6 +155,7 @@ describe.each(KINDS)('$kind', ({
     const ready = styles(control, 'opacity');
 
     await stage.draw(<Choice disabled />);
+    await still(control);
 
     const disabled = styles(control, 'opacity');
 
