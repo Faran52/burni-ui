@@ -10,7 +10,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pinInput from '@zag-js/pin-input';
-import { normalizeProps } from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import { type FC, useId } from 'react';
 
 export interface PinInputProps extends PassthroughProps {
@@ -52,7 +52,7 @@ export interface PinInputProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-export const PinInput: FC<PinInputProps> = ({
+const Pin: FC<PinInputProps> = ({
   value,
   onValueChange,
   onValueComplete,
@@ -152,8 +152,12 @@ export const PinInput: FC<PinInputProps> = ({
       >
         {api.items
           .map((index) => {
+            // Zag 1.49 offers digits alone for any one-time code, letters in it or not.
+            const cellProps = mergeProps(api.getInputProps({ index }), {
+              inputMode: type === 'numeric' ? 'numeric' : 'text',
+            });
             const inputProps = machinePart(
-              api.getInputProps({ index }),
+              cellProps,
               'burni-pin-input__cell',
               reset.bareInput,
               styles.cell,
@@ -174,4 +178,9 @@ export const PinInput: FC<PinInputProps> = ({
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
     </div>
   );
+};
+
+// Zag 1.49 reads the count once, so another count is another machine.
+export const PinInput: FC<PinInputProps> = (props) => {
+  return <Pin key={props.count} {...props} />;
 };
