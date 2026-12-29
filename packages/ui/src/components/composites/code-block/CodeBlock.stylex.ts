@@ -62,7 +62,7 @@ export const styles = stylex.create({
     whiteSpace: 'pre',
   },
   highlighted: {
-    backgroundColor: 'rgb(255 255 255 / .06)',
+    backgroundColor: 'rgb(var(--veil) / .06)',
   },
   added: {
     backgroundColor: 'color-mix(in oklab, var(--ok) 14%, transparent)',

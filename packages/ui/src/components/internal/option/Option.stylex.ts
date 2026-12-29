@@ -52,7 +52,7 @@ export const styles = stylex.create({
   rowDestructive: {
     color: {
       default: 'var(--destructive-text)',
-      [LIT]: 'color-mix(in oklab, var(--destructive-text) 82%, #fff)',
+      [LIT]: 'color-mix(in oklab, var(--destructive-text) 82%, var(--lift))',
     },
     backgroundColor: {
       default: 'transparent',
@@ -124,7 +124,7 @@ export const styles = stylex.create({
     fontWeight: 500,
     color: {
       default: 'var(--primary-text)',
-      [stylex.when.ancestor('[data-highlighted]', rowMarker)]: 'color-mix(in oklab, var(--primary) 55%, #fff)',
+      [stylex.when.ancestor('[data-highlighted]', rowMarker)]: 'color-mix(in oklab, var(--primary) 55%, var(--lift))',
     },
     backgroundColor: 'transparent',
   },
@@ -142,7 +142,7 @@ export const styles = stylex.create({
     height: '1px',
     marginBlock: '5px',
     marginInline: '4px',
-    backgroundColor: 'rgb(255 255 255 / .08)',
+    backgroundColor: 'rgb(var(--veil) / .08)',
   },
   separatorFlat: {
     backgroundColor: 'var(--hair)',

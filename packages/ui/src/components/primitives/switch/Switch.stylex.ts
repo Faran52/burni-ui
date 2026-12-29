@@ -36,7 +36,7 @@ export const styles = stylex.create({
     boxShadow: {
       'default': 'var(--sink-edge)',
       ':is([data-state="checked"])':
-        'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12)',
+        'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(var(--veil) / .12)',
     },
     transition: {
       'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',

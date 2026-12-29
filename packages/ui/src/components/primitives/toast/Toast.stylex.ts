@@ -44,7 +44,7 @@ export const styles = stylex.create({
   },
   toastFlat: {
     backgroundColor: 'var(--burni-toast-tint, var(--popover))',
-    boxShadow: 'inset 0 0 0 1px var(--raised), 0 10px 30px rgb(0 0 0 / .34)',
+    boxShadow: 'inset 0 0 0 1px var(--raised), var(--shadow-panel)',
     backdropFilter: 'none',
   },
   toneSuccess: {
@@ -119,7 +119,7 @@ export const styles = stylex.create({
     },
     backgroundColor: {
       'default': 'transparent',
-      ':hover': 'rgb(255 255 255 / .08)',
+      ':hover': 'rgb(var(--veil) / .08)',
     },
     outlineOffset: '1px',
   },

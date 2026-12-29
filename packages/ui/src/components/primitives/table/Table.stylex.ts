@@ -18,7 +18,7 @@ export const vars = stylex.defineVars({
 
 const FROSTED = 'color-mix(in oklab, var(--card) 88%, transparent)';
 // Light over whatever is behind: an opaque --hair is 1.13:1 on a card and vanishes there.
-const RULE = 'rgb(255 255 255 / .08)';
+const RULE = 'rgb(var(--veil) / .08)';
 
 const rowIn = stylex.keyframes({
   from: {

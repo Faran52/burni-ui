@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 
 import { colour } from './colour.ts';
+import { light } from './light.ts';
 import { motionCss } from './motion.ts';
 import { scale } from './scale.ts';
 
@@ -26,6 +27,22 @@ const EDGES = `
   --sink-edge:
     inset 0 1px 2px rgb(0 0 0 / .22),
     inset 0 0 0 1px rgb(255 255 255 / .06);`;
+
+const LIGHT_EDGES = `
+  --sink-edge:
+    inset 0 1px 1px rgb(0 0 0 / .05),
+    inset 0 0 0 1px rgb(0 0 0 / .09);`;
+
+// On the page itself and nowhere below it: a role made of others is worked out where it is declared.
+const LIGHT = `
+:root[data-theme="light"] {
+  color-scheme: light;
+${block(light)}
+${LIGHT_EDGES}
+}
+
+:root[data-theme="light"] [data-material="flat"] [data-material="chrome"] {${LIGHT_EDGES}
+}`;
 
 // The flat tier redefines the role rather than every component redefining itself, so nothing
 // downstream needs to know which surface it is on.
@@ -55,6 +72,7 @@ export const emitCss = (): string => {
     block(motionCss),
     '}',
     FLAT,
+    LIGHT,
     '',
   ];
 

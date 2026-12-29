@@ -38,7 +38,7 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     color: {
       'default': 'var(--foreground-2)',
-      ':is([data-highlighted])': '#fff',
+      ':is([data-highlighted])': 'var(--primary-foreground)',
     },
     backgroundColor: {
       'default': 'var(--accent)',

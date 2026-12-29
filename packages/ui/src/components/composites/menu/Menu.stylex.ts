@@ -34,7 +34,7 @@ export const styles = stylex.create({
     height: '1px',
     marginBlock: '5px',
     marginInline: '4px',
-    backgroundColor: 'rgb(255 255 255 / .08)',
+    backgroundColor: 'rgb(var(--veil) / .08)',
   },
   separatorFlat: {
     backgroundColor: 'var(--hair)',
