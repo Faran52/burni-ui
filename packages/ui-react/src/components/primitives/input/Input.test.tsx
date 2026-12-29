@@ -60,6 +60,7 @@ describe('Input', () => {
     await user.click(screen.getByRole('button', { name: 'Clear' }));
 
     expect(onClear).toHaveBeenCalledOnce();
+    expect(document.activeElement).toBe(screen.getByRole('textbox'));
   });
 
   it('answers Enter when a caller is listening for it', async () => {

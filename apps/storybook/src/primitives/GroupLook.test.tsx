@@ -150,6 +150,36 @@ describe('InputGroup', () => {
     expect([after?.top, after?.bottom]).toEqual([field?.top, field?.bottom]);
   });
 
+  it('keeps its addons on the line of the field when it has something to say', async () => {
+    await stage.draw(
+      <InputGroup
+        label="Address"
+        before="https://"
+        after=".dev"
+      >
+        <Input
+          label="Subdomain"
+          value="burni"
+          onInput={vi.fn()}
+          hint="Shown to everyone"
+          error="Taken already"
+        />
+      </InputGroup>,
+    );
+
+    const shell = one('.burni-field__shell').getBoundingClientRect();
+    const tops = rects(ADDONS)
+      .map((addon) => {
+        return addon.top;
+      });
+    const [hint, error] = rects('.burni-field__hint, .burni-field__error');
+
+    expect(tops).toEqual([shell.top, shell.top]);
+    expect(hint?.top).toBe(shell.bottom + 5);
+    expect(hint?.left).toBe(shell.left);
+    expect(error?.top).toBeGreaterThanOrEqual(hint?.bottom ?? 0);
+  });
+
   it('narrows the field, never the addons, where there is little room', async () => {
     stage.host().style.width = '140px';
 

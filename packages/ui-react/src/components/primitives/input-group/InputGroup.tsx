@@ -5,8 +5,12 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
-
-import type { FC, ReactNode } from 'react';
+import { NotesSlotContext } from '@internal';
+import {
+  type FC,
+  type ReactNode,
+  useState,
+} from 'react';
 
 export interface InputGroupProps extends PassthroughProps {
   // The field. It takes the free column, so an addon never squeezes it.
@@ -34,7 +38,8 @@ export const InputGroup: FC<InputGroupProps> = ({
   className,
   ...rest
 }) => {
-  const columns = `${before === undefined ? '' : 'auto '}1fr${after === undefined ? '' : ' auto'}`;
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  const columns = `${before === undefined ? '' : 'auto '}minmax(0, 1fr)${after === undefined ? '' : ' auto'}`;
 
   const rootProps = part(cx('burni-input-group', className), styles.root, styles.columns(columns));
 
@@ -48,10 +53,14 @@ export const InputGroup: FC<InputGroupProps> = ({
       {before !== undefined && (
         <span {...part('burni-input-group__before', styles.addon, ADDON[size])}>{before}</span>
       )}
-      {children}
+      <NotesSlotContext value={slot}>{children}</NotesSlotContext>
       {after !== undefined && (
         <span {...part('burni-input-group__after', styles.addon, ADDON[size])}>{after}</span>
       )}
+      <div
+        ref={setSlot}
+        {...part('burni-input-group__notes', styles.notes, before !== undefined && styles.notesSecond)}
+      />
     </div>
   );
 };

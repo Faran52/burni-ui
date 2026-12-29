@@ -14,6 +14,7 @@ export {
 export {
   type FieldNotesProps,
   FieldNotes,
+  NotesSlotContext,
 } from './field-notes/FieldNotes.tsx';
 
 export {

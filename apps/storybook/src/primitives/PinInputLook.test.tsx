@@ -82,6 +82,25 @@ const settled = async (property: string): Promise<string | undefined> => {
   return look(property);
 };
 
+// What moves in the character of each cell, its ring aside.
+const settling = (): string[] => {
+  const moving = all(CELL)
+    .map((cell) => {
+      const names = cell
+        .getAnimations()
+        .map((animation) => {
+          return animation instanceof CSSTransition ? animation.transitionProperty : '';
+        })
+        .filter((name) => {
+          return name === 'color' || name === 'font-size';
+        });
+
+      return names.join(' ');
+    });
+
+  return moving;
+};
+
 const cells = (): string[] => {
   const drawnCells = document.querySelectorAll<HTMLInputElement>(CELL);
   const typed = Array.from(drawnCells)
@@ -293,7 +312,7 @@ describe('PinInput', () => {
     expect(finalOutlineStyle).toBe('none');
     const finalTransitionProperty = look('transition-property');
 
-    expect(finalTransitionProperty).toBe('box-shadow, opacity');
+    expect(finalTransitionProperty).toBe('box-shadow, opacity, color, font-size');
   });
 
   it('is dim and out of reach of a pointer and the keyboard while disabled', async () => {
@@ -354,5 +373,46 @@ describe('PinInput', () => {
 
     expect(notes).toHaveLength(0);
     expect(mine).toHaveLength(1);
+  });
+
+  it('lets a character settle into its cell, and takes one away at once', async () => {
+    await draw({ value: ['1'] });
+
+    const opened = settling();
+
+    await userEvent.click(all(CELL)[1] ?? document.body);
+    await userEvent.keyboard('2');
+
+    const filled = settling();
+
+    await draw({ value: FULL });
+    await userEvent.click(all(CELL)[2] ?? document.body);
+    await userEvent.keyboard('{Backspace}');
+
+    await expect.poll(cells).toEqual([
+      '1',
+      '2',
+      '',
+    ]);
+
+    const emptied = settling();
+
+    expect(opened).toEqual([
+      '',
+      '',
+      '',
+    ]);
+
+    expect(filled).toEqual([
+      '',
+      'color font-size',
+      '',
+    ]);
+
+    expect(emptied).toEqual([
+      '',
+      '',
+      '',
+    ]);
   });
 });

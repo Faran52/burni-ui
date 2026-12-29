@@ -10,10 +10,13 @@ import {
 import { machinePart } from '@utils/propsUtils.ts';
 import { omit } from 'es-toolkit';
 import {
+  createContext,
   type FC,
   type ReactNode,
+  use,
   useState,
 } from 'react';
+import { createPortal } from 'react-dom';
 
 import { Collapsible } from '../collapsible/Collapsible.tsx';
 
@@ -29,6 +32,9 @@ export interface FieldNotesProps {
   readonly error: ReactNode;
   readonly style?: StyleArg;
 }
+
+// Where an InputGroup shows the notes of its field, clear of the row its add-ons stand in.
+export const NotesSlotContext = createContext<HTMLElement | null>(null);
 
 const Note: FC<NoteProps> = ({
   text,
@@ -69,7 +75,8 @@ export const FieldNotes: FC<FieldNotesProps> = ({
   error,
   style,
 }) => {
-  return (
+  const slot = use(NotesSlotContext);
+  const notes = (
     <div {...part('burni-field__notes', field.notes, style)}>
       <Note text={hint} look={api.getHintProps(field.note)} />
       <Note
@@ -79,4 +86,6 @@ export const FieldNotes: FC<FieldNotesProps> = ({
       />
     </div>
   );
+
+  return slot === null ? notes : createPortal(notes, slot);
 };

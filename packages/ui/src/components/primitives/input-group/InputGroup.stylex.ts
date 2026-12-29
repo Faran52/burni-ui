@@ -4,7 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 export const styles = stylex.create({
   root: {
     display: 'grid',
-    gap: '8px',
+    columnGap: '8px',
     alignItems: 'end',
   },
   columns: (value: string) => ({
@@ -24,5 +24,16 @@ export const styles = stylex.create({
   },
   addonMd: {
     height: '36px',
+  },
+  // Gives back the gap that the notes take from the field they are drawn for.
+  notes: {
+    gridColumnStart: '1',
+    paddingBlockStart: {
+      'default': '5px',
+      ':empty': 0,
+    },
+  },
+  notesSecond: {
+    gridColumnStart: '2',
   },
 });

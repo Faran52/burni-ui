@@ -20,6 +20,11 @@ const stage = createStage();
 const SHELL = '.burni-field__shell';
 const CONTROL = '.burni-input__control';
 const CLEAR = '.burni-input__clear';
+const VALUES = [
+  '',
+  'Ada',
+  '',
+];
 
 const draw = async (props: Partial<InputProps> = {}): Promise<void> => {
   await stage.draw(
@@ -168,7 +173,12 @@ describe('Input', () => {
         ...props,
       });
 
-      const { length } = all(CLEAR);
+      await still(CLEAR);
+
+      const { length } = all(CLEAR)
+        .filter((clear) => {
+          return clear.checkVisibility({ visibilityProperty: true });
+        });
 
       counts.push(length);
     }
@@ -195,5 +205,55 @@ describe('Input', () => {
 
     expect([ready, dim]).toEqual(['1', '0.5']);
     expect(disabled).toBe(true);
+  });
+
+  it('fades its clear button in and out, and leaves the text its width', async () => {
+    const onClear = vi.fn();
+    const seen: string[][] = [];
+    const widths: number[] = [];
+
+    for (const value of VALUES) {
+      await draw({
+        value,
+        onClear,
+      });
+
+      const { offsetWidth } = control();
+      const moving = one(CLEAR)
+        .getAnimations()
+        .map((animation) => {
+          return animation instanceof CSSTransition ? animation.transitionProperty : '';
+        });
+
+      widths.push(offsetWidth);
+      seen.push(moving);
+      await still(CLEAR);
+    }
+
+    const width = new Set(widths);
+    const motion = [
+      'opacity',
+      'scale',
+      'visibility',
+    ];
+
+    expect(seen).toEqual([
+      [],
+      motion,
+      motion,
+    ]);
+
+    expect(width.size).toBe(1);
+  });
+
+  it('draws its clear button as a disc of 16px, with room around it for a hand', async () => {
+    await draw({ onClear: vi.fn() });
+
+    const { width, height } = one('.burni-input__clear-disc').getBoundingClientRect();
+    const hand = one(CLEAR).getBoundingClientRect();
+
+    expect([width, height]).toEqual([16, 16]);
+    expect(hand.width).toBeGreaterThanOrEqual(24);
+    expect(hand.height).toBeGreaterThanOrEqual(24);
   });
 });

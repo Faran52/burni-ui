@@ -10,8 +10,11 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { FieldNotes, Icon } from '@internal';
-
-import type { FC, ReactNode } from 'react';
+import {
+  type FC,
+  type ReactNode,
+  useRef,
+} from 'react';
 
 export type InputSize = 'sm' | 'md';
 
@@ -80,6 +83,7 @@ export const Input: FC<InputProps> = ({
     invalid,
   });
 
+  const controlRef = useRef<HTMLInputElement>(null);
   const clearable = value !== '' && !disabled && !readOnly;
   const rootProps = part(cx('burni-field', className), field.root, field.column);
 
@@ -97,6 +101,7 @@ export const Input: FC<InputProps> = ({
         )}
         <input
           {...api.getControlProps()}
+          ref={controlRef}
           value={value}
           placeholder={placeholder}
           name={name}
@@ -116,14 +121,24 @@ export const Input: FC<InputProps> = ({
           }}
           {...part('burni-input__control', reset.bareInput, field.control, literal && styles.literal)}
         />
-        {onClear !== undefined && clearable && (
+        {onClear !== undefined && (
           <button
             type="button"
             aria-label={clearLabel}
-            onClick={onClear}
+            disabled={!clearable}
+            onClick={() => {
+              onClear();
+              controlRef.current?.focus();
+            }}
             {...part('burni-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
           >
-            <Icon name="close" size={12} />
+            <span {...part('burni-input__clear-disc', styles.disc)}>
+              <Icon
+                name="close"
+                size={10}
+                style={styles.cross}
+              />
+            </span>
           </button>
         )}
       </div>

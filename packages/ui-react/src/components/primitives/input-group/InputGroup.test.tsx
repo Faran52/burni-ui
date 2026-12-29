@@ -33,6 +33,6 @@ describe('InputGroup', () => {
 
     const groupStyle = screen.getByRole('group').getAttribute('style');
 
-    expect(groupStyle).toContain('auto 1fr auto');
+    expect(groupStyle).toContain('auto minmax(0, 1fr) auto');
   });
 });

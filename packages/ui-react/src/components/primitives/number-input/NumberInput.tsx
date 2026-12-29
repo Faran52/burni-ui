@@ -8,6 +8,7 @@ import {
   reset,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
+import { useFigureTurn } from '@hooks/useFigureTurn.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -139,6 +140,10 @@ export const NumberInput: FC<NumberInputProps> = ({
     ...(clampValueOnBlur !== undefined && { clampValueOnBlur }),
   });
   const api = numberInput.connect(service, normalizeProps);
+  const { figureRef, handlers } = useFigureTurn({
+    value: api.valueAsNumber,
+    pressed: service.state.matches('before:spin'),
+  });
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root, field.column);
   const labelProps = machinePart(
@@ -148,8 +153,9 @@ export const NumberInput: FC<NumberInputProps> = ({
     hideLabel && reset.srOnly,
   );
   const controlMergedProps = mergeProps(api.getControlProps(), described.getShellProps(styles.shell));
+  const inputMergedProps = mergeProps(api.getInputProps(), handlers);
   const inputProps = machinePart(
-    api.getInputProps(),
+    inputMergedProps,
     'burni-number-input__control',
     reset.bareInput,
     field.control,
@@ -161,6 +167,7 @@ export const NumberInput: FC<NumberInputProps> = ({
     reset.bareButton,
     reset.focusRing,
     styles.step,
+    styles.up,
   );
   const decrementTriggerProps = machinePart(
     api.getDecrementTriggerProps(),
@@ -168,6 +175,7 @@ export const NumberInput: FC<NumberInputProps> = ({
     reset.bareButton,
     reset.focusRing,
     styles.step,
+    styles.down,
   );
 
   return (
@@ -182,6 +190,7 @@ export const NumberInput: FC<NumberInputProps> = ({
         {...controlMergedProps}
       >
         <input
+          ref={figureRef}
           placeholder={placeholder}
           {...described.getDescribedProps()}
           {...inputProps}
@@ -191,13 +200,17 @@ export const NumberInput: FC<NumberInputProps> = ({
             type="button"
             {...incrementTriggerProps}
           >
-            <Icon name="plus" size={10} />
+            <span {...part('burni-number-input__chevron', styles.chevron, styles.chevronUp)}>
+              <Icon name="chevronDown" size={12} />
+            </span>
           </button>
           <button
             type="button"
             {...decrementTriggerProps}
           >
-            <Icon name="minus" size={10} />
+            <span {...part('burni-number-input__chevron', styles.chevron)}>
+              <Icon name="chevronDown" size={12} />
+            </span>
           </button>
         </span>
       </div>
