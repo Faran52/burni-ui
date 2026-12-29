@@ -59,6 +59,19 @@ describe('Select list', () => {
   });
 
   it('draws a window of five thousand options, not all of them', async () => {
+    let most = 0;
+
+    const watcher = new MutationObserver(() => {
+      const rows = document.querySelectorAll('[role="option"]').length;
+
+      most = Math.max(most, rows);
+    });
+
+    watcher.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+
     await Virtualised.run();
     await userEvent.click(page.getByRole('combobox'));
 
@@ -70,7 +83,11 @@ describe('Select list', () => {
       return rows;
     });
 
+    watcher.disconnect();
+
     expect(drawn).toBeLessThan(100);
+    // Closed, opening or open: drawing them all even once stalls the page.
+    expect(most).toBeLessThan(100);
   });
 });
 

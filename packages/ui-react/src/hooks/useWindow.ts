@@ -21,6 +21,12 @@ export interface Windowed {
 
 const OVERSCAN = 8;
 
+// Until the scroller is measured. Without a height the window is empty, and every row is drawn.
+const UNMEASURED = {
+  width: 0,
+  height: 400,
+};
+
 export const useWindow = (
   keys: readonly string[],
   estimate: number,
@@ -45,6 +51,7 @@ export const useWindow = (
       return key;
     },
     overscan: OVERSCAN,
+    initialRect: UNMEASURED,
     enabled,
   });
 

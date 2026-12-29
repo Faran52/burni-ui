@@ -1,7 +1,11 @@
 import { type Column, Table } from '@burni-ui/react';
 import { composeStories } from '@storybook/react-vite';
 import { createRoot } from 'react-dom/client';
-import { expect, it } from 'vitest';
+import {
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
 import * as stories from './Table.stories.tsx';
@@ -136,17 +140,25 @@ it('survives losing most of its rows while it is scrolled to the last of them', 
 
   draw(400);
 
-  const table = page.getByRole('table');
+  // Its own table: an earlier story's can still be on the page.
+  const scroller = await vi.waitFor(() => {
+    const found = host.querySelector('table')?.parentElement;
 
-  await expect.element(table).toBeInTheDocument();
+    if (found === null || found === undefined) {
+      throw new Error('The table is not drawn yet.');
+    }
 
-  const scroller = scrollerOf();
+    return found;
+  });
 
-  scroller.scrollTop = scroller.scrollHeight;
+  // Rows are measured as they come into view, so the end moves until the last one is there.
+  await vi.waitFor(() => {
+    scroller.scrollTop = scroller.scrollHeight;
 
-  const last = page.getByText('399', { exact: true });
+    const last = page.getByText('399', { exact: true }).query();
 
-  await expect.element(last).toBeInTheDocument();
+    expect(last).not.toBeNull();
+  }, { timeout: 5000 });
 
   draw(3);
 

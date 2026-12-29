@@ -25,6 +25,7 @@ export interface OptionList {
   // One option with a detail line gives every row one, so the rows keep one height.
   readonly twoLine: boolean;
   readonly window: Windowed;
+  readonly windowed: boolean;
   // Only for a windowed list; a whole one is the machine's own content, which Zag scrolls itself.
   readonly scrollToIndex: ((details: ScrollToIndexDetails) => void)
     | undefined;
@@ -117,6 +118,7 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     rows,
     twoLine,
     window,
+    windowed: enabled,
     scrollToIndex: enabled ? scrollToIndex : undefined,
   };
 

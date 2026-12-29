@@ -63,6 +63,8 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const { setScrollNode } = list.window;
+  // Hidden rows measure as nothing, so a window over them would never fill.
+  const drawn = mounted || !list.windowed;
 
   /**
    * The virtualizer observes the scroller once and caches its rect. Behind `hidden` that rect is
@@ -122,7 +124,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
           {loading !== undefined && (
             <div {...part('burni-listbox__loading', styles.listboxBusy)}>{loading}</div>
           )}
-          {loading === undefined && (list.window.active
+          {loading === undefined && drawn && (list.window.active
             ? (
                 <div
                   {...sizerProps}
