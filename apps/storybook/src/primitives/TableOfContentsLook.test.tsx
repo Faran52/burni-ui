@@ -42,6 +42,13 @@ const MARK = `${ROOT}__mark`;
 const RAIL = `${ROOT}__rail`;
 const BOX = '.burni-scroll-area__viewport';
 
+// It is hidden, and measures nothing, until it has a place.
+const markPlaced = async (): Promise<void> => {
+  await expect.poll(() => {
+    return one(MARK).checkVisibility();
+  }).toBe(true);
+};
+
 const ITEMS: readonly TableOfContentsItem[] = [
   {
     value: 'install',
@@ -276,6 +283,8 @@ describe('the look of a TableOfContents', () => {
     );
 
     await expect.poll(current).toEqual(['Install']);
+
+    await markPlaced();
 
     const rail = one(RAIL).getBoundingClientRect();
     const mark = one(MARK).getBoundingClientRect();

@@ -336,19 +336,28 @@ describe('a floating panel', () => {
     await stage.draw(<Owner defaultPosition={CORNER} />);
     await settle();
     await drag(one(DRAG), 200, 100);
-    await userEvent.click(page.getByRole('button', { name: 'Close' }));
 
     const places = new Set<string>();
 
-    await expect.poll(() => {
+    const watch = (): void => {
       const root = one(ROOT);
 
       if (root.checkVisibility()) {
         places.add(one(PLACE).style.getPropertyValue('--x'));
+        requestAnimationFrame(watch);
       }
+    };
 
-      return root.hidden;
-    }, { interval: 5 }).toBe(true);
+    // From the page itself, since a slow machine hears of the press only once the panel has gone.
+    document.addEventListener('click', () => {
+      requestAnimationFrame(watch);
+    }, { once: true });
+
+    await userEvent.click(page.getByRole('button', { name: 'Close' }));
+
+    await expect.poll(() => {
+      return one(ROOT).hidden;
+    }).toBe(true);
 
     const seen = [...places];
 
