@@ -1,0 +1,283 @@
+import { Fieldset } from '@primitives/fieldset/Fieldset.tsx';
+import {
+  render,
+  screen,
+  within,
+} from '@testing-library/react';
+import { userEvent } from '@testing-library/user-event';
+import { type FC, useState } from 'react';
+import {
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+
+import { FileUpload, type FileUploadProps } from './FileUpload.tsx';
+
+type OwnerProps = Partial<FileUploadProps>;
+
+const log = new File(['started'], 'build.log', { type: 'text/plain' });
+const notes = new File(['read me'], 'notes.txt', { type: 'text/plain' });
+const photo = new File(['pixels'], 'photo.png', { type: 'image/png' });
+
+const one = [log];
+const two = [log, notes];
+const none: readonly File[] = [];
+
+const Owner: FC<OwnerProps> = ({ value: initial = none, ...props }) => {
+  const [value, setValue] = useState(initial);
+
+  return (
+    <form aria-label="Report">
+      <FileUpload
+        label="Logs"
+        name="logs"
+        {...props}
+        value={value}
+        onValueChange={setValue}
+      />
+    </form>
+  );
+};
+
+const posted = (): string[] => {
+  const form = screen.getByRole<HTMLFormElement>('form');
+
+  return new FormData(form)
+    .getAll('logs')
+    .map((entry) => {
+      return entry instanceof File ? entry.name : entry;
+    })
+    .filter(Boolean);
+};
+
+const listed = (): (string | null)[] => {
+  return screen.queryAllByRole('listitem')
+    .map((row) => {
+      return row.textContent;
+    });
+};
+
+// The label opens the picker, so it is what the files are given to.
+const choose = async (...files: File[]): Promise<void> => {
+  const input = { selector: 'input' };
+  const picker = screen.getByLabelText<HTMLInputElement>('Logs', input);
+  const user = userEvent.setup({ applyAccept: false });
+
+  await user.upload(picker, files);
+};
+
+describe('FileUpload', () => {
+  it('lists the file that is chosen, and posts it', async () => {
+    render(<Owner hint="The last run" />);
+
+    await choose(log);
+
+    const group = screen.getByRole('group', { name: 'Logs' });
+    const hint = screen.getByText('The last run');
+    const describedBy = group.getAttribute('aria-describedby');
+    const rows = listed();
+    const files = posted();
+
+    expect(describedBy).toBe(hint.id);
+    expect(rows).toEqual(['build.log7 byte']);
+    expect(files).toEqual(['build.log']);
+  });
+
+  it('posts the files it is first drawn with', () => {
+    render(<Owner maxFiles={3} value={two} />);
+
+    const files = posted();
+
+    expect(files).toEqual(['build.log', 'notes.txt']);
+  });
+
+  it('says why each file was refused, and does not post it', async () => {
+    render(
+      <Owner
+        maxFiles={2}
+        maxFileSize={10}
+        accept="text/plain"
+        value={one}
+      />,
+    );
+
+    const heavy = new File(['far too much to read'], 'heavy.txt', { type: 'text/plain' });
+    const third = new File(['three'], 'third.txt', { type: 'text/plain' });
+
+    await choose(
+      log,
+      photo,
+      photo,
+      heavy,
+      notes,
+      third,
+    );
+
+    const rows = listed();
+    const files = posted();
+
+    expect(rows).toEqual([
+      'build.log7 byte',
+      'notes.txt7 byte',
+      'build.logAlready added',
+      'photo.pngThis type is not accepted',
+      'heavy.txtToo large',
+      'third.txtToo many files',
+    ]);
+
+    expect(files).toEqual(['build.log', 'notes.txt']);
+  });
+
+  it('keeps posting its file when a new one is refused', async () => {
+    render(
+      <Owner
+        accept="text/plain"
+        value={one}
+        refusalLabel={(reason) => {
+          return `No: ${reason}`;
+        }}
+      />,
+    );
+
+    await choose(photo);
+
+    const refused = screen.getByText('No: type');
+    const files = posted();
+
+    expect(refused.textContent).toBe('No: type');
+    expect(files).toEqual(['build.log']);
+  });
+
+  it('draws and posts what the owner kept when it turns a file down', async () => {
+    const onValueChange = vi.fn();
+
+    render(
+      <form aria-label="Report">
+        <FileUpload
+          label="Logs"
+          name="logs"
+          value={one}
+          onValueChange={onValueChange}
+        />
+      </form>,
+    );
+
+    await choose(notes);
+
+    const rows = listed();
+    const files = posted();
+
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith([notes]);
+    expect(rows).toEqual(['build.log7 byte']);
+    expect(files).toEqual(['build.log']);
+  });
+
+  it('removes a file, or a refusal, and leaves focus on the button', async () => {
+    render(<Owner accept="text/plain" value={one} />);
+
+    await choose(photo);
+
+    const refusal = screen.getByRole('button', { name: 'Remove photo.png' });
+
+    await userEvent.click(refusal);
+
+    const left = listed();
+    const file = screen.getByRole('button', { name: 'Remove build.log' });
+
+    await userEvent.click(file);
+
+    const empty = listed();
+    const files = posted();
+    const button = screen.getByRole('button', { name: 'Choose file' });
+    const focused = button === document.activeElement;
+
+    expect(left).toEqual(['build.log7 byte']);
+    expect(empty).toEqual([]);
+    expect(files).toEqual([]);
+    expect(focused).toBe(true);
+  });
+
+  it('stops a form without a file, and takes the reader to the button', async () => {
+    render(<Owner required error="Add the log" />);
+
+    const form = screen.getByRole<HTMLFormElement>('form');
+    const group = screen.getByRole('group');
+    const error = screen.getByRole('alert');
+    const errorMessage = group.getAttribute('aria-errormessage');
+    const passes = form.checkValidity();
+
+    form
+      .querySelector<HTMLInputElement>('input[name="logs"]')
+      ?.focus();
+
+    const button = screen.getByRole('button', { name: 'Choose file' });
+    const focused = button === document.activeElement;
+
+    await choose(log);
+
+    const passesNow = form.checkValidity();
+
+    expect(errorMessage).toBe(error.id);
+    expect(passes).toBe(false);
+    expect(focused).toBe(true);
+    expect(passesNow).toBe(true);
+  });
+
+  it('is only a list while read-only, and still posts', () => {
+    render(
+      <Owner
+        readOnly
+        required
+        value={one}
+      />,
+    );
+
+    const buttons = screen.queryAllByRole('button');
+    const rows = listed();
+    const files = posted();
+
+    expect(buttons).toEqual([]);
+    expect(rows).toEqual(['build.log7 byte']);
+    expect(files).toEqual(['build.log']);
+  });
+
+  it.each([
+    {
+      by: 'itself',
+      own: true,
+      group: false,
+    },
+    {
+      by: 'its fieldset',
+      own: false,
+      group: true,
+    },
+  ])('takes nothing and posts nothing when disabled by $by', ({ own, group }) => {
+    render(
+      <form aria-label="Report">
+        <Fieldset label="Run" disabled={group}>
+          <FileUpload
+            label="Logs"
+            name="logs"
+            disabled={own}
+            value={one}
+            onValueChange={vi.fn()}
+          />
+        </Fieldset>
+      </form>,
+    );
+
+    const control = screen.getByRole('group', { name: 'Logs' });
+    const disabled = within(control)
+      .getAllByRole<HTMLButtonElement>('button')
+      .map((button) => {
+        return button.disabled;
+      });
+    const files = posted();
+
+    expect(disabled).toEqual([true, true]);
+    expect(files).toEqual([]);
+  });
+});

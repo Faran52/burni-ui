@@ -8,12 +8,14 @@ import {
 
 import {
   Accordion,
+  AngleSlider,
   Autocomplete,
   Avatar,
   Checkbox,
   Drawer,
   Field,
   Fieldset,
+  FileUpload,
   FloatingPanel,
   HoverCard,
   Listbox,
@@ -82,6 +84,17 @@ const placed: readonly Placed[] = [
     element: <Accordion id="mine" items={sections} />,
   },
   {
+    part: 'burni-angle-slider',
+    element: (
+      <AngleSlider
+        id="mine"
+        label="Angle"
+        value={45}
+        onChange={noop}
+      />
+    ),
+  },
+  {
     part: 'burni-autocomplete',
     element: (
       <Autocomplete
@@ -121,6 +134,17 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-fieldset',
     element: <Fieldset id="mine" label="Range">Daily</Fieldset>,
+  },
+  {
+    part: 'burni-file-upload',
+    element: (
+      <FileUpload
+        id="mine"
+        label="Logs"
+        value={[]}
+        onValueChange={noop}
+      />
+    ),
   },
   {
     part: 'burni-hover-card__trigger',

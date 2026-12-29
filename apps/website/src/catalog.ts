@@ -64,6 +64,8 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'toggle-group': 'A set of toggles that work as one control.',
     'switch': 'Turns a setting on or off at once.',
     'slider': 'Picks a value by feel from a range.',
+    'file-upload': 'Takes files, dropped in or chosen.',
+    'angle-slider': 'Sets an angle by turning a dial.',
   },
   'Data display': {
     'table': 'Rows and columns, from a handful to thousands.',

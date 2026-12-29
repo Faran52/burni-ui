@@ -12,6 +12,11 @@ export {
 } from './alert/Alert.tsx';
 
 export {
+  type AngleSliderProps,
+  AngleSlider,
+} from './angle-slider/AngleSlider.tsx';
+
+export {
   type AspectRatioProps,
   AspectRatio,
 } from './aspect-ratio/AspectRatio.tsx';

@@ -40,6 +40,13 @@ export {
   Drawer,
 } from './drawer/Drawer.tsx';
 
+export { type FileRefusal } from './file-upload/utils/refusalUtils.ts';
+
+export {
+  type FileUploadProps,
+  FileUpload,
+} from './file-upload/FileUpload.tsx';
+
 export {
   type FloatingPanelProps,
   FloatingPanel,

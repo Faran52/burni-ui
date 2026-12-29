@@ -26,6 +26,10 @@ export {
 } from './components/composites/drawer/Drawer.stylex.ts';
 
 export {
+  styles as fileUploadStyles,
+} from './components/composites/file-upload/FileUpload.stylex.ts';
+
+export {
   styles as floatingPanelStyles,
 } from './components/composites/floating-panel/FloatingPanel.stylex.ts';
 
@@ -105,6 +109,10 @@ export {
 export {
   styles as alertStyles,
 } from './components/primitives/alert/Alert.stylex.ts';
+
+export {
+  styles as angleSliderStyles,
+} from './components/primitives/angle-slider/AngleSlider.stylex.ts';
 
 export {
   styles as aspectRatioStyles,
