@@ -44,10 +44,13 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
         {items
           .map((item, index) => {
             const last = index === items.length - 1;
+            const { href, onClick } = item;
+            // By place, not by name: a path can pass through the same name twice.
+            const key = `crumb-${String(index)}`;
 
             return (
               <li
-                key={`${item.href ?? ''}${item.label}`}
+                key={key}
                 {...part('ljd-breadcrumb__crumb', styles.crumb)}
               >
                 {last && (
@@ -58,19 +61,22 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                     {item.label}
                   </span>
                 )}
-                {!last && item.href !== undefined && (
+                {!last && href !== undefined && (
                   <a
-                    href={item.href}
-                    onClick={item.onClick}
+                    href={href}
+                    onClick={onClick}
                     {...part('ljd-breadcrumb__link', reset.focusRing, styles.link, styles.truncate)}
                   >
                     {item.label}
                   </a>
                 )}
-                {!last && item.href === undefined && (
+                {!last && href === undefined && onClick === undefined && (
+                  <span {...part('ljd-breadcrumb__step', styles.still, styles.truncate)}>{item.label}</span>
+                )}
+                {!last && href === undefined && onClick !== undefined && (
                   <button
                     type="button"
-                    onClick={item.onClick}
+                    onClick={onClick}
                     {...part(
                       'ljd-breadcrumb__link',
                       reset.bareButton,

@@ -30,6 +30,9 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-xs)',
     outlineOffset: '2px',
   },
+  still: {
+    color: 'var(--muted-foreground)',
+  },
   current: {
     color: 'var(--foreground)',
   },
