@@ -121,7 +121,7 @@ describe('the flat tier', () => {
         globals: { tier },
       });
 
-      return styleOf('.burni-switch[data-state="checked"]').boxShadow;
+      return styleOf('.burni-switch__rail[data-state="checked"]').boxShadow;
     };
 
     const chrome = await shadowIn('chrome');
