@@ -29,12 +29,10 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
   className,
   ...rest
 }) => {
-  const eyebrow = casing === 'eyebrow';
-
   const rootProps = part(
     cx('burni-section-header', className),
     styles.root,
-    eyebrow ? styles.eyebrow : styles.plain,
+    styles[casing],
   );
 
   return (
@@ -58,7 +56,7 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
         </span>
       )}
       {action !== undefined && (
-        <span {...part('burni-section-header__action', styles.action, eyebrow && styles.actionReset)}>
+        <span {...part('burni-section-header__action', styles.action)}>
           {action}
         </span>
       )}

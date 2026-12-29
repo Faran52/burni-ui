@@ -37,9 +37,7 @@ export const styles = stylex.create({
   action: {
     marginInlineStart: 'auto',
     fontWeight: 400,
-  },
-  // The header's tracking and casing are for the label, not for a button sitting in the same row.
-  actionReset: {
+    // The header's tracking and casing are for the label, not for a button sitting in the same row.
     letterSpacing: 'normal',
     textTransform: 'none',
   },
