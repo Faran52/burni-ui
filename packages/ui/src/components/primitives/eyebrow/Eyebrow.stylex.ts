@@ -19,7 +19,7 @@ export const styles = stylex.create({
     '--burni-eyebrow-ink': 'var(--primary-text)',
   },
   success: {
-    '--burni-eyebrow-ink': 'var(--ok)',
+    '--burni-eyebrow-ink': 'var(--ok-text)',
   },
   warn: {
     '--burni-eyebrow-ink': 'var(--warn)',

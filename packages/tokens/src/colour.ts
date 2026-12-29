@@ -44,6 +44,8 @@ export const accents = {
 
 export const status = {
   'ok': '#2aa198',
+  // As text: the fill is 3.8:1 on its own tint over a popover.
+  'ok-text': 'color-mix(in oklab, var(--ok) 85%, #fff)',
   'warn': '#d9a441',
   'destructive': '#d9614c',
   // As text: the fill is 4.2:1 on its own tint.

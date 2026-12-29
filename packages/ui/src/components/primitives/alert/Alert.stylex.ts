@@ -24,6 +24,7 @@ export const styles = stylex.create({
   },
   success: {
     '--burni-alert-ink': 'var(--ok)',
+    '--burni-alert-text': 'var(--ok-text)',
   },
   warn: {
     '--burni-alert-ink': 'var(--warn)',

@@ -10,7 +10,7 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
   },
   success: {
-    color: 'var(--ok)',
+    color: 'var(--ok-text)',
   },
   warn: {
     color: 'var(--warn)',

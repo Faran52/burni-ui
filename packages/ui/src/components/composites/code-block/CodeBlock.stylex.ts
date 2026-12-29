@@ -71,7 +71,7 @@ export const styles = stylex.create({
     backgroundColor: 'color-mix(in oklab, var(--destructive) 14%, transparent)',
   },
   addedSign: {
-    color: 'var(--ok)',
+    color: 'var(--ok-text)',
   },
   removedSign: {
     color: 'var(--destructive-text)',

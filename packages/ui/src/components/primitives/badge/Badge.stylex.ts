@@ -25,6 +25,7 @@ export const styles = stylex.create({
   },
   success: {
     '--burni-badge-ink': 'var(--ok)',
+    '--burni-badge-text': 'var(--ok-text)',
   },
   warn: {
     '--burni-badge-ink': 'var(--warn)',
