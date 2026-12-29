@@ -84,6 +84,10 @@ const many = (count: number): readonly Run[] => {
   });
 };
 
+const runsOf = (run: Run): readonly Run[] | undefined => {
+  return run.runs;
+};
+
 const keyOf = (run: Run): string => {
   return run.id;
 };
@@ -258,7 +262,34 @@ describe('a sized column', () => {
   });
 });
 
+describe('a cell', () => {
+  it('is clipped in a fixed table and only there', async () => {
+    await draw({ layout: 'fixed' });
+
+    const fixed = new Set([...styles('th', 'overflow-x'), ...styles('td', 'overflow-x')]);
+
+    await draw({ layout: 'auto' });
+
+    const auto = new Set([...styles('th', 'overflow-x'), ...styles('td', 'overflow-x')]);
+
+    expect([...fixed]).toEqual(['hidden']);
+    expect([...auto]).toEqual(['visible']);
+  });
+});
+
 describe('a row', () => {
+  it('ends a page unruled, however many pages follow', async () => {
+    await draw({
+      paging: 'pages',
+      pageSize: 2,
+      count: 9,
+    });
+
+    const rules = styles('td:first-child', 'border-block-end-width');
+
+    expect(rules).toEqual(['1px', '0px']);
+  });
+
   it('is ruled off from the next, and the last one is not', async () => {
     await draw();
 
@@ -288,6 +319,49 @@ describe('a row', () => {
 
     expect(beforeEnd).toEqual(['0px', '0px']);
   });
+});
+
+it('carries rows to new places when they are put in order, and not when some leave', async () => {
+  const [
+    first,
+    second,
+    third,
+  ] = many(3);
+
+  const rowsOf = (...held: readonly (Run | undefined)[]): LookProps => {
+    const present: LookProps = {
+      rows: held
+        .filter((run) => {
+          return run !== undefined;
+        }),
+    };
+
+    return present;
+  };
+
+  // Past what a row's own entrance moves it.
+  const carried = (): number => {
+    return all('tbody > tr')
+      .filter((row) => {
+        const { m42 } = new DOMMatrix(getComputedStyle(row).transform);
+
+        return Math.abs(m42) > 10;
+      }).length;
+  };
+
+  await draw(rowsOf(first, second, third));
+  await draw(rowsOf(second, third));
+
+  for (let frame = 0; frame < 5; frame += 1) {
+    const moved = carried();
+
+    expect(moved).toBe(0);
+    await new Promise(requestAnimationFrame);
+  }
+
+  await draw(rowsOf(third, second));
+
+  await expect.poll(carried, { interval: 16 }).toBeGreaterThan(0);
 });
 
 describe('a sorted head', () => {
@@ -322,6 +396,9 @@ describe('a sorted head', () => {
     ] = styles('th', 'color');
     const [idleButton, litButton] = styles('th button', 'color');
 
+    const [ink] = styles('td:nth-child(3)', 'color');
+
+    expect(lit).toBe(ink);
     expect(lit).not.toBe(idle);
     expect(other).toBe(idle);
     expect(litButton).not.toBe(idleButton);
@@ -477,8 +554,25 @@ describe('a bounded table', () => {
     expect(scroller?.scrollTop).toBe(60);
   });
 
-  it('leaves its head in the flow when it has no bound', async () => {
+  it('can be reached and scrolled from the keyboard', async () => {
+    await draw({
+      rows: many(40),
+      maxHeight: '10rem',
+    });
+
+    const scroller = one('table').parentElement;
+
+    await expect.poll(() => {
+      return scroller?.tabIndex;
+    }).toBe(0);
+  });
+
+  it('leaves its head in the flow when it has no bound, and draws no scroller', async () => {
     await draw();
+
+    const holder = one('table').parentElement;
+
+    expect(holder?.className).toContain('ljd-table__frame');
 
     const positions = styles('th', 'position');
 
@@ -660,6 +754,316 @@ describe('a table with no rows', () => {
   });
 });
 
+describe('a row still on its way', () => {
+  const [first, ...others] = COLUMNS;
+  const frozen = first === undefined
+    ? []
+    : [{
+        ...first,
+        frozen: true,
+      }];
+  const waiting: LookProps = {
+    columns: [...frozen, ...others],
+    rows: many(3),
+    count: 4,
+    hasMore: true,
+    moreLabel: 'Loading more',
+    async: true,
+    maxHeight: '20rem',
+  };
+
+  it('stands in for the row to come, each bar where its figure would be', async () => {
+    await draw({
+      ...waiting,
+      layout: 'fixed',
+    });
+
+    await expect.poll(() => {
+      return all('tr[data-pending]').length;
+    }).toBe(1);
+
+    const marks = all('tr:not([data-loading])')
+      .map((line) => {
+        const cells = Array.from(line.children, (cell) => {
+          const held = cell.hasAttribute('data-frozen');
+          const align = cell.getAttribute('data-align');
+
+          return `${String(align)} ${String(held)}`;
+        });
+
+        return cells.join(', ');
+      });
+    const alike = new Set(marks);
+
+    expect(marks).toHaveLength(5);
+    expect([...alike]).toEqual(['null true, end false, null false']);
+
+    const gaps = all('.ljd-table__pending')
+      .map((bar) => {
+        const outer = bar
+          .closest('td')
+          ?.getBoundingClientRect();
+        const inner = bar.getBoundingClientRect();
+        const before = inner.left - (outer?.left ?? 0);
+        const after = (outer?.right ?? 0) - inner.right;
+
+        const lean = Math.round(before - after);
+
+        return Math.sign(lean);
+      });
+
+    expect(gaps).toEqual([
+      -1,
+      1,
+      -1,
+    ]);
+
+    const held = styles('tr[data-pending] > td', 'position');
+    const clipped = styles('tr[data-pending] > td', 'overflow-x');
+
+    expect(held).toEqual([
+      'sticky',
+      'static',
+      'static',
+    ]);
+
+    expect(clipped).toEqual([
+      'hidden',
+      'hidden',
+      'hidden',
+    ]);
+
+    await draw({
+      ...waiting,
+      layout: 'auto',
+    });
+
+    const loose = styles('tr[data-pending] > td', 'overflow-x');
+
+    expect(loose).toEqual([
+      'visible',
+      'visible',
+      'visible',
+    ]);
+  });
+
+  it('is numbered after the rows it has, and so is the one that loads more', async () => {
+    await draw(waiting);
+
+    await expect.poll(() => {
+      return all('tr[data-loading]').length;
+    }).toBe(1);
+
+    const pending = one('tr[data-pending]').getAttribute('aria-rowindex');
+    const more = one('tr[data-loading]');
+    const moreCell = one('tr[data-loading] > td');
+    const table = one('table');
+
+    const count = table.getAttribute('aria-rowcount');
+    const moreIndex = more.getAttribute('aria-rowindex');
+
+    expect(pending).toBe('5');
+    expect(moreIndex).toBe('6');
+    expect(more.textContent).toBe('Loading more');
+    expect(moreCell.offsetWidth).toBe(table.offsetWidth);
+    // Four rows, the one that loads more, and the head: not only the ones it was told to count.
+    expect(count).toBe('6');
+  });
+});
+
+describe('a column being dragged', () => {
+  it('keeps its own bar lit and the drag cursor on, until it is let go or taken away', async () => {
+    const sized = COLUMNS
+      .map((column) => {
+        const sizedColumn: Column<Run> = {
+          ...column,
+          resizable: true,
+        };
+
+        return sizedColumn;
+      });
+
+    await draw({
+      columns: sized,
+      layout: 'fixed',
+      onColumnResize: vi.fn(),
+    });
+
+    const [handle, other] = all('.ljd-table__resize');
+
+    const lit = (): string[] => {
+      const bars = [handle, other];
+
+      return bars
+        .map((bar) => {
+          return bar === undefined ? '' : getComputedStyle(bar, '::before').opacity;
+        });
+    };
+
+    const dragging = (): string => {
+      const { cursor } = getComputedStyle(one('table'));
+      const active = all('[data-active]').length;
+
+      return `${cursor} ${String(active)}`;
+    };
+
+    // A made-up pointer cannot be captured.
+    vi.spyOn(HTMLElement.prototype, 'setPointerCapture').mockReturnValue();
+    handle?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+
+    await expect.poll(lit).toEqual(['1', '0']);
+
+    const whileHeld = dragging();
+
+    expect(whileHeld).toBe('col-resize 1');
+
+    handle?.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true }));
+
+    await expect.poll(lit).toEqual(['0', '0']);
+
+    const after = dragging();
+
+    expect(after).toBe('auto 0');
+    vi.restoreAllMocks();
+  });
+});
+
+describe('the children of a row', () => {
+  const family: readonly Run[] = [{
+    id: 'one',
+    note: 'short',
+    runs: many(3),
+  }];
+
+  const props = (open: boolean): LookProps => {
+    const keys = open ? ['one'] : [];
+    const familyProps: LookProps = {
+      rows: family,
+      getChildren: runsOf,
+      expanded: new Set(keys),
+      onExpandedChange: vi.fn(),
+    };
+
+    return familyProps;
+  };
+
+  const heights = (): number[] => {
+    return all('tr[data-depth="1"]')
+      .map((row) => {
+        return row.getBoundingClientRect().height;
+      });
+  };
+
+  const shortest = (): number => {
+    return Math.min(...heights());
+  };
+
+  // How far the first is ahead of the last, which stands 1px shorter for want of a rule.
+  const leadOf = (frame: readonly number[]): number => {
+    return (frame[0] ?? 0) - (frame.at(-1) ?? 0);
+  };
+
+  // Every frame from here until they have all landed.
+  const watch = async (landed: () => boolean): Promise<number[][]> => {
+    const frames: number[][] = [];
+
+    while (!landed()) {
+      await new Promise(requestAnimationFrame);
+      frames.push(heights());
+    }
+
+    return frames;
+  };
+
+  it('open from the first down, close from the last up, and lie still in between', async () => {
+    await draw(props(false));
+    await draw(props(true));
+
+    const opening = await watch(() => {
+      return shortest() > 30;
+    });
+    const firstLed = opening
+      .some((frame) => {
+        return leadOf(frame) > 1;
+      });
+
+    expect(firstLed).toBe(true);
+
+    await expect.poll(() => {
+      return Math.max(...heights()) - shortest();
+    }).toBeLessThanOrEqual(1);
+
+    const full = shortest();
+
+    await draw({
+      ...props(true),
+      rows: [...family],
+    });
+
+    const stillFull = shortest();
+
+    expect(stillFull).toBe(full);
+
+    await draw(props(false));
+
+    const closing = await watch(() => {
+      return Math.max(...heights()) === 0;
+    });
+    const lastLed = closing
+      .some((frame) => {
+        return leadOf(frame) > 1;
+      });
+    const firstEverLed = closing
+      .some((frame) => {
+        return leadOf(frame) < 0;
+      });
+
+    expect(lastLed).toBe(true);
+    expect(firstEverLed).toBe(false);
+  });
+
+  it('open afresh when their row comes back after leaving', async () => {
+    await draw(props(true));
+    await expect.poll(shortest).toBeGreaterThan(30);
+
+    await draw({
+      ...props(true),
+      rows: many(1),
+    });
+
+    await draw(props(true));
+
+    const returning = shortest();
+
+    expect(returning).toBeLessThan(20);
+  });
+
+  it('read quieter than the row that owns them, whose first cell reads loudest', async () => {
+    await draw(props(true));
+
+    const [owner, child] = styles('td:first-child', 'color');
+    const [
+      ,
+      ,
+      plain,
+    ] = styles('tbody > tr:first-child > td', 'color');
+    const subjects = all('.ljd-table__subject');
+    const firsts = all('td:first-child');
+
+    expect(owner).not.toBe(plain);
+    expect(child).toBe(plain);
+    expect(subjects).toEqual(firsts);
+  });
+
+  it('are pointed at by a twisty that turns down with the reading order', async () => {
+    await draw(props(true));
+
+    await expect.poll(() => {
+      return styles('.ljd-table__twisty[aria-expanded]', 'rotate');
+    }).toEqual(['90deg']);
+  });
+});
+
 describe('a windowed table', () => {
   const windowed: LookProps = {
     rows: many(200),
@@ -692,6 +1096,94 @@ describe('a windowed table', () => {
     const drift = Math.abs((scroller?.scrollHeight ?? 0) - whole);
 
     expect(drift).toBeLessThan(whole / 10);
+  });
+
+  it('makes room for the height its rows really have, once it has drawn them', async () => {
+    const tallStyle = { height: '100px' };
+    const tall = COLUMNS
+      .map((column) => {
+        const tallColumn: Column<Run> = {
+          ...column,
+          render: () => {
+            return <div style={tallStyle} />;
+          },
+        };
+
+        return tallColumn;
+      });
+
+    await draw({
+      ...windowed,
+      columns: tall,
+    });
+
+    const scroller = one('table').parentElement;
+
+    await expect.poll(() => {
+      scroller?.scrollBy(0, 100);
+
+      const skipped = Number(one('tr[data-key]').dataset.index);
+
+      return skipped > 2 && one('td[data-side="before"]').offsetHeight / skipped;
+    }).toBeGreaterThan(100);
+  });
+
+  it('keeps its spacers full width, and from being read', async () => {
+    await draw(windowed);
+
+    const scroller = one('table').parentElement;
+
+    scroller?.scrollTo(0, 3000);
+    await expect.poll(spacerSides).toEqual(['before', 'after']);
+
+    const { offsetWidth } = one('table');
+    const spacers = all('td[data-side]')
+      .map((spacer) => {
+        const hidden = spacer.parentElement?.getAttribute('aria-hidden');
+
+        return `${String(hidden)} ${String(spacer.offsetWidth === offsetWidth)}`;
+      });
+
+    expect(spacers).toEqual(['true true', 'true true']);
+  });
+
+  it('brings a row in by its place on screen, not its place in the list', async () => {
+    await draw(windowed);
+
+    const [first, second] = styles('tr[data-key]', 'animation-delay').map(Number.parseFloat);
+
+    expect(second).toBeGreaterThan(Number(first));
+
+    one('table').parentElement?.scrollTo(0, 5000);
+
+    await expect.poll(() => {
+      return Number(one('tr[data-key]').dataset.index);
+    }).toBeGreaterThan(50);
+
+    const [far] = styles('tr[data-key]', 'animation-delay').map(Number.parseFloat);
+
+    expect(far).toBe(first);
+  });
+
+  it('windows an infinite table without being asked, and no other', async () => {
+    await draw({
+      rows: many(200),
+      paging: 'infinite',
+      maxHeight: '12rem',
+    });
+
+    await expect.poll(() => {
+      return all('tr[data-key]').length;
+    }).toBeLessThan(60);
+
+    await draw({
+      rows: many(200),
+      maxHeight: '12rem',
+    });
+
+    await expect.poll(() => {
+      return all('tr[data-key]').length;
+    }).toBe(200);
   });
 
   it('tells its caller which rows it is drawing', async () => {

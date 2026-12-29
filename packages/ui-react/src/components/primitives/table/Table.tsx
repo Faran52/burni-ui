@@ -196,14 +196,12 @@ export const Table = <Row,>({
       });
   }, [flat]);
   const keys = useMemo(() => {
-    const key = [...present, ...range(present.length, total)
+    const pending = range(present.length, total)
       .map((index) => {
         return `pending:${String(index)}`;
-      })];
+      });
 
-    return present.length >= total
-      ? present
-      : key;
+    return present.concat(pending);
   }, [present, total]);
 
   // Joined: a fresh array as a dep fires the effect every render.
@@ -255,9 +253,7 @@ export const Table = <Row,>({
     // A set, because key-against-key is quadratic in the row count.
     const keys = order.split('\u0000');
     const seen = new Set(before.split('\u0000'));
-    const reordered = before !== ''
-      && before !== order
-      && seen.size === keys.length
+    const reordered = seen.size === keys.length
       && keys
         .every((key) => {
           return seen.has(key);
@@ -318,7 +314,7 @@ export const Table = <Row,>({
         rows={flat}
         total={total}
         held={held}
-        moreLabel={hasMore ? moreLabel : undefined}
+        moreLabel={moreLabel}
         window={rowWindow}
         expanded={expanded}
         onToggle={onExpandedChange}

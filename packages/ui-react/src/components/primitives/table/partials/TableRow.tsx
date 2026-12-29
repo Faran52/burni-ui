@@ -23,8 +23,7 @@ interface TwistyProps {
   readonly leaf: boolean;
   readonly open: boolean;
   readonly label: string;
-  readonly onToggle: (() => void)
-    | undefined;
+  readonly onToggle: () => void;
 }
 
 export interface TableRowProps<Row> {
@@ -66,7 +65,7 @@ const Twisty: FC<TwistyProps> = ({
       aria-hidden={ariaAttr(leaf)}
       tabIndex={leaf ? -1 : undefined}
       data-leaf={dataAttr(leaf)}
-      onClick={leaf ? undefined : onToggle}
+      onClick={onToggle}
       {...part(
         'ljd-table__twisty',
         reset.bareButton,
@@ -129,11 +128,9 @@ export const TableRow = <Row,>({
                   leaf={!entry.hasChildren}
                   open={expanded.has(entry.key)}
                   label={expandLabel(entry.row)}
-                  onToggle={onToggle === undefined
-                    ? undefined
-                    : () => {
-                        onToggle(entry.key, !expanded.has(entry.key));
-                      }}
+                  onToggle={() => {
+                    onToggle?.(entry.key, !expanded.has(entry.key));
+                  }}
                 />
               )}
               {column.render(entry.row)}

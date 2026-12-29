@@ -41,7 +41,7 @@ export interface TableBodyProps<Row> {
   // Rows the caller has, plus the ones it has said exist but has not fetched.
   readonly total: number;
   readonly held: number;
-  readonly moreLabel: string | undefined;
+  readonly moreLabel: string;
   // Rows before this page, so a row's index is its place in the whole set.
   readonly offset: number;
 }
@@ -147,7 +147,7 @@ export const TableBody = <Row,>({
 
   return (
     <tbody ref={ref} {...bodyProps}>
-      {window.active && window.before > 0 && (
+      {window.before > 0 && (
         <TableSpacer
           span={columns.length}
           height={window.before}
@@ -159,13 +159,12 @@ export const TableBody = <Row,>({
           const measure = window.active ? window.measure : undefined;
 
           if (entry === undefined) {
-            return moreLabel !== undefined && index >= held
+            return index >= held
               ? (
                   <TableMoreRow
                     key="loading-more"
                     columns={columns}
                     index={index}
-                    layout={layout}
                     label={moreLabel}
                     measure={measure}
                   />
@@ -187,7 +186,7 @@ export const TableBody = <Row,>({
               columns={columns}
               entry={entry}
               index={index}
-              position={window.active ? position : index}
+              position={position}
               last={index === total - 1}
               nested={nested}
               expanded={expanded}
@@ -199,7 +198,7 @@ export const TableBody = <Row,>({
             />
           );
         })}
-      {window.active && window.after > 0 && (
+      {window.after > 0 && (
         <TableSpacer
           span={columns.length}
           height={window.after}

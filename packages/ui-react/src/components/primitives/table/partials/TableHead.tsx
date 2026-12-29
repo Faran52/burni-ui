@@ -63,7 +63,6 @@ const SortLabel = <Row,>({
             reset.bareButton,
             reset.focusRing,
             styles.sortButton,
-            sorted !== undefined && styles.sortButtonActive,
           )}
           onClick={() => {
             sort(column.key);
@@ -106,7 +105,6 @@ const HeadCell = <Row,>({
     'ljd-table__head-cell',
     styles.headCell,
     sticky && styles.headCellSticky,
-    sticky && styles.headCellScrolled,
     sorted !== undefined && styles.headCellSorted,
     layout === 'fixed' && styles.fixedCell,
     column.align === 'end' && styles.alignEnd,
@@ -122,7 +120,7 @@ const HeadCell = <Row,>({
       data-align={column.align}
       data-frozen={dataAttr(column.frozen)}
       aria-sort={sorted}
-      style={column.width === undefined ? undefined : style}
+      style={style}
     >
       <SortLabel
         column={column}

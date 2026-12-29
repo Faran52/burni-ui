@@ -17,8 +17,11 @@ import type { Column } from '../Table.tsx';
 interface WaitingProps<Row> {
   readonly columns: readonly Column<Row>[];
   readonly index: number;
-  readonly layout: 'auto' | 'fixed';
   readonly measure: Ref<HTMLTableRowElement> | undefined;
+}
+
+interface PendingProps<Row> extends WaitingProps<Row> {
+  readonly layout: 'auto' | 'fixed';
 }
 
 interface SpacerProps {
@@ -59,7 +62,7 @@ export const TablePendingRow = <Row,>({
   index,
   layout,
   measure,
-}: WaitingProps<Row>): ReactNode => {
+}: PendingProps<Row>): ReactNode => {
   return (
     <tr
       ref={measure}
@@ -69,18 +72,15 @@ export const TablePendingRow = <Row,>({
       {...part('ljd-table__row', styles.row)}
     >
       {columns
-        .map((column, cell) => {
+        .map((column) => {
           return (
             <td
               key={column.key}
               {...part(
                 'ljd-table__cell',
                 styles.cell,
-                cell === 0 && styles.cellFirst,
-                cell === columns.length - 1 && styles.cellLast,
                 // Without this a bar wider than its column widens the table itself.
                 layout === 'fixed' && styles.fixedCell,
-                column.align === 'end' && styles.alignEnd,
                 column.frozen === true && styles.frozenCell,
               )}
               data-align={column.align}

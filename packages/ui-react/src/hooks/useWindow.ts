@@ -54,7 +54,7 @@ export const useWindow = (
 
   const windowed: Windowed = {
     items,
-    active: enabled && node !== null && items.length > 0,
+    active: items.length > 0,
     total,
     start: items[0]?.index ?? -1,
     reach: last?.index ?? -1,

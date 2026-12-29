@@ -1,9 +1,12 @@
 import {
+  cleanup,
   fireEvent,
   render,
   screen,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { invariant } from 'es-toolkit';
+import { renderToString } from 'react-dom/server';
 import {
   describe,
   expect,
@@ -15,6 +18,7 @@ import {
   type Column,
   type SortState,
   Table,
+  type TableProps,
 } from './Table.tsx';
 
 interface Row {
@@ -63,6 +67,10 @@ const columns: readonly Column<Row>[] = [
 
 const rowKey = (row: Row): string => {
   return row.id;
+};
+
+const childrenOf = (row: Row): readonly Row[] | undefined => {
+  return row.children;
 };
 
 describe('Table', () => {
@@ -287,6 +295,256 @@ describe('Table', () => {
     const tableRowcount = screen.getByRole('table').getAttribute('aria-rowcount');
 
     expect(tableRowcount).toBe('3');
+  });
+
+  it('submits no form it sits in, whichever of its buttons is pressed', async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn();
+    const sized = columns
+      .map((column) => {
+        const sizedColumn = {
+          ...column,
+          resizable: true,
+        };
+
+        return sizedColumn;
+      });
+
+    render(
+      <form onSubmit={onSubmit}>
+        <Table
+          columns={sized}
+          rows={rows}
+          rowKey={rowKey}
+          getChildren={childrenOf}
+          onSort={vi.fn()}
+          onColumnResize={vi.fn()}
+        />
+      </form>,
+    );
+
+    const sort = screen.getByRole('button', { name: 'Agent' });
+    const twisty = document.querySelector('.ljd-table__twisty');
+    const handle = screen.getByRole('button', { name: 'Resize column' });
+
+    const buttons = [
+      sort,
+      twisty,
+      handle,
+    ];
+
+    for (const button of buttons) {
+      invariant(button !== null, 'The table drew no such button.');
+      await user.click(button);
+    }
+
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('numbers its rows by page only when it has pages', () => {
+    const { rerender } = render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        paging="pages"
+        page={2}
+        pageSize={2}
+        count={9}
+      />,
+    );
+
+    const firstIndex = (): string | null | undefined => {
+      return document.querySelector('tbody tr')?.getAttribute('aria-rowindex');
+    };
+
+    const onPageTwo = firstIndex();
+
+    expect(onPageTwo).toBe('4');
+
+    rerender(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        page={2}
+        pageSize={2}
+      />,
+    );
+
+    const unpaged = firstIndex();
+
+    expect(unpaged).toBe('2');
+  });
+
+  it('draws a foot only for something to put in it, and a paginator only for a paged table', () => {
+    const drawFoot = (props: Partial<TableProps<Row>>): Element | null => {
+      cleanup();
+
+      render(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          {...props}
+        />,
+      );
+
+      return document.querySelector('.ljd-table__foot');
+    };
+
+    const none = drawFoot({});
+
+    expect(none).toBeNull();
+
+    const own = drawFoot({
+      footer: 'Two agents',
+      onPageChange: vi.fn(),
+    });
+
+    expect(own?.textContent).toBe('Two agents');
+
+    const uncontrolled = drawFoot({
+      paging: 'pages',
+      footer: 'Two agents',
+    });
+
+    expect(uncontrolled?.textContent).toBe('Two agents');
+
+    const paged = drawFoot({
+      paging: 'pages',
+      pageSize: 1,
+      onPageChange: vi.fn(),
+    });
+    const pages = paged?.querySelectorAll('[data-part="item"]');
+
+    // Not told a total, it pages through the rows it holds.
+    expect(pages).toHaveLength(2);
+
+    const sized = drawFoot({
+      paging: 'pages',
+      onPageChange: vi.fn(),
+      onPageSizeChange: vi.fn(),
+    });
+    const sizer = sized?.querySelector('[role="combobox"]');
+
+    expect(sizer).not.toBeNull();
+  });
+
+  it('draws its rows, not the empty words, once it has some', () => {
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        empty="Nothing here"
+      />,
+    );
+
+    const empty = screen.queryByText('Nothing here');
+
+    expect(empty).toBeNull();
+  });
+
+  it('keeps its busy words in the head from being read twice', () => {
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        busy
+        busyLabel="Sorting"
+      />,
+    );
+
+    const mark = document.querySelector('.ljd-table__loading');
+
+    expect(mark?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  describe('a nested row', () => {
+    it('does nothing when it is pressed and nobody is told', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          getChildren={childrenOf}
+        />,
+      );
+
+      const twisty = screen.getByRole('button');
+
+      await user.click(twisty);
+
+      const expanded = twisty.getAttribute('aria-expanded');
+
+      expect(expanded).toBe('false');
+    });
+
+    it('is marked with its depth, and a leaf with being one, only in a table that nests', () => {
+      const depths = (): (string | null)[] => {
+        const drawn = document.querySelectorAll('tbody tr');
+
+        return Array.from(drawn)
+          .map((row) => {
+            return row.getAttribute('data-depth');
+          });
+      };
+
+      const { rerender } = render(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          getChildren={childrenOf}
+        />,
+      );
+
+      const nested = depths();
+      const leaves = document.querySelectorAll('[data-leaf]');
+
+      expect(nested).toEqual([
+        '0',
+        '1',
+        '0',
+      ]);
+
+      expect(leaves).toHaveLength(2);
+
+      rerender(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+        />,
+      );
+
+      const flat = depths();
+
+      expect(flat).toEqual([null, null]);
+    });
+
+    it('is already open in markup made on a server', () => {
+      const markup = renderToString(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          getChildren={childrenOf}
+          expanded={new Set(['cc'])}
+        />,
+      );
+      const drawn = new DOMParser().parseFromString(markup, 'text/html');
+      const open = [...drawn.querySelectorAll('tr[data-open]')]
+        .map((row) => {
+          return row.getAttribute('data-key');
+        });
+
+      expect(open).toEqual(['cc-1']);
+    });
   });
 
   describe('a resizable column', () => {

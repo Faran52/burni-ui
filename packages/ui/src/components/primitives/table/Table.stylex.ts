@@ -83,17 +83,12 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
     boxShadow: 'inset 0 -1px 0 var(--border)',
   },
+  // A sticky surface is earned by overlap, not by existing: a head that takes a fill before
+  // anything has scrolled under it reads as a patch stuck to a translucent card.
   headCellSticky: {
     position: 'sticky',
     top: '0',
     zIndex: 1,
-  },
-  headCellSorted: {
-    color: 'var(--foreground-2)',
-  },
-  // A sticky surface is earned by overlap, not by existing: a head that takes a fill before
-  // anything has scrolled under it reads as a patch stuck to a translucent card.
-  headCellScrolled: {
     backgroundColor: {
       default: 'transparent',
       [stylex.when.ancestor('[data-scrolled-y]', scrollMarker)]: FROSTED,
@@ -102,6 +97,9 @@ export const styles = stylex.create({
       default: null,
       [stylex.when.ancestor('[data-scrolled-y]', scrollMarker)]: 'blur(10px)',
     },
+  },
+  headCellSorted: {
+    color: 'var(--foreground-2)',
   },
   loading: {
     float: 'inline-end',
@@ -126,9 +124,6 @@ export const styles = stylex.create({
       ':hover': 'var(--foreground-2)',
     },
     outlineOffset: '3px',
-  },
-  sortButtonActive: {
-    color: 'var(--foreground-2)',
   },
   sortIcon: {
     opacity: '0',
