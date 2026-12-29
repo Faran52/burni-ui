@@ -1,0 +1,145 @@
+import { popSurface, timePickerStyles as styles } from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import {
+  minutesOf,
+  readTime,
+  RULES,
+} from '@primitives/date-input/utils/partsUtils.ts';
+import { useInDisabledFieldset } from '@primitives/fieldset/Fieldset.tsx';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { portal } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
+import * as popover from '@zag-js/popover';
+import { normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  useId,
+  useRef,
+} from 'react';
+
+import { PickerField } from '../date-picker/partials/PickerField.tsx';
+
+import { TimeColumns } from './partials/TimeColumns.tsx';
+import { WHOLE_DAY } from './utils/columnUtils.ts';
+
+import type { DateInputProps } from '@primitives/date-input/DateInput.tsx';
+
+type Reshaped = 'value' | 'onValueChange' | 'min' | 'max';
+
+export interface TimePickerProps extends Omit<DateInputProps, Reshaped> {
+  // Controlled, as HH:mm on a 24-hour clock. Null is no time, and what one with an empty segment reports.
+  readonly value: string | null;
+  readonly onValueChange: (value: string | null) => void;
+  readonly min?: string | undefined;
+  readonly max?: string | undefined;
+  // The minutes between two rows of the popup. Any minute can be typed.
+  readonly minuteStep?: number | undefined;
+  // Names the button that opens the columns.
+  readonly triggerLabel?: string | undefined;
+}
+
+const POSITIONING = {
+  placement: 'bottom-end',
+  gutter: 6,
+  strategy: 'fixed',
+} as const;
+const { write } = RULES.time;
+
+export const TimePicker: FC<TimePickerProps> = ({
+  value,
+  onValueChange,
+  label,
+  min,
+  max,
+  minuteStep = 5,
+  locale = 'en-US',
+  disabled = false,
+  triggerLabel = 'Choose a time',
+  ...field
+}) => {
+  const id = useId();
+  const controlId = `${id}-control`;
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const flat = useMaterialTier() === 'flat';
+  const inert = useInDisabledFieldset() || disabled;
+  const time = value === null ? null : readTime(value);
+  const earliest = min === undefined ? undefined : readTime(min);
+  const latest = max === undefined ? undefined : readTime(max);
+
+  const limits = {
+    from: earliest ? minutesOf(earliest) : WHOLE_DAY.from,
+    to: latest ? minutesOf(latest) : WHOLE_DAY.to,
+  };
+
+  const service = useMachine(popover.machine, {
+    id,
+    ids: { anchor: controlId },
+    positioning: POSITIONING,
+  });
+  const api = popover.connect(service, normalizeProps);
+  const { open } = api;
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(open);
+
+  const contentProps = machinePart(
+    api.getContentProps(),
+    'burni-time-picker__panel',
+    ...popSurface(flat, exiting),
+    styles.panel,
+  );
+  const triggerProps = {
+    ...api.getTriggerProps(),
+    'disabled': inert,
+    'aria-label': triggerLabel,
+  };
+
+  return (
+    <>
+      <PickerField
+        {...field}
+        parts="time"
+        block="burni-time-picker"
+        icon="clock"
+        value={time}
+        onValueChange={(next) => {
+          onValueChange(next && write(next));
+        }}
+        label={label}
+        min={earliest}
+        max={latest}
+        locale={locale}
+        disabled={disabled}
+        controlId={controlId}
+        open={open}
+        triggerRef={triggerRef}
+        triggerProps={triggerProps}
+      />
+      {portal(
+        <div {...api.getPositionerProps()}>
+          <div
+            ref={setNode}
+            {...contentProps}
+            aria-label={label}
+            hidden={!mounted}
+          >
+            <TimeColumns
+              minutes={time && minutesOf(time)}
+              onMinutesChange={(minutes) => {
+                const next = readTime('00:00').add({ minutes });
+
+                onValueChange(write(next));
+              }}
+              limits={limits}
+              step={minuteStep}
+              locale={locale}
+            />
+          </div>
+        </div>,
+      )}
+    </>
+  );
+};

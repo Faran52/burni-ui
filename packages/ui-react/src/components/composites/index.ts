@@ -1,6 +1,10 @@
 /* Components that render another exported component. */
 
-export { type DateValue, parseDate } from '@internationalized/date';
+export {
+  type DateValue,
+  parseDate,
+  parseDateTime,
+} from '@internationalized/date';
 
 export {
   type AutocompleteProps,
@@ -42,6 +46,11 @@ export {
   type DatePickerProps,
   DatePicker,
 } from './date-picker/DatePicker.tsx';
+
+export {
+  type TimePickerProps,
+  TimePicker,
+} from './time-picker/TimePicker.tsx';
 
 export {
   type DialogProps,

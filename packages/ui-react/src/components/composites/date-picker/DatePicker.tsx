@@ -18,6 +18,8 @@ export interface PickerProps extends DateInputProps, MonthProps {
   // A day it is true of cannot be picked. One that is typed is kept and drawn as wrong.
   readonly isDateUnavailable?: ((date: DateValue) => boolean)
     | undefined;
+  // Types and picks a time as well, and the value is a CalendarDateTime.
+  readonly time?: boolean | undefined;
   // Names the button that opens the calendar.
   readonly triggerLabel?: string | undefined;
 }

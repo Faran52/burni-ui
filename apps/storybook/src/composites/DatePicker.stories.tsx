@@ -1,4 +1,8 @@
-import { DatePicker, parseDate } from '@burni-ui/react';
+import {
+  DatePicker,
+  parseDate,
+  parseDateTime,
+} from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -10,6 +14,7 @@ type Story = StoryObj<typeof meta>;
 
 const MARCH = parseDate('2026-03-09');
 const APRIL = parseDate('2026-04-01');
+const MEETING = parseDateTime('2026-03-09T09:30');
 
 const meta = {
   title: 'Composites/DatePicker',
@@ -24,6 +29,7 @@ const meta = {
     locale: 'en-US',
     timeZone: 'UTC',
     triggerLabel: 'Choose a date',
+    time: false,
     modal: false,
     cancelLabel: 'Cancel',
     doneLabel: 'Done',
@@ -49,6 +55,10 @@ const meta = {
     locale: { control: 'text' },
     timeZone: { control: 'text' },
     triggerLabel: { control: 'text' },
+    time: {
+      control: false,
+      description: 'Types and picks a time as well, and the value is a CalendarDateTime.',
+    },
     modal: {
       control: 'boolean',
       description: 'Opens in the middle of the window, and holds the choice until Done.',
@@ -108,6 +118,21 @@ export const Empty: Story = {
 
 export const Modal: Story = {
   args: { modal: true },
+};
+
+export const Time: Story = {
+  args: {
+    time: true,
+    value: MEETING,
+  },
+};
+
+export const TimeModal: Story = {
+  args: {
+    time: true,
+    modal: true,
+    value: MEETING,
+  },
 };
 
 export const Locale: Story = {

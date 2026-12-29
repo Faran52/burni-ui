@@ -3,6 +3,7 @@ import {
   type DatePickerProps,
   type DateValue,
   parseDate,
+  parseDateTime,
 } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import {
@@ -10,7 +11,7 @@ import {
   expect,
   it,
 } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import {
   createStage,
@@ -22,14 +23,16 @@ import {
 const stage = createStage();
 
 const MARCH = parseDate('2026-03-09');
+const MEETING = parseDateTime('2026-03-09T09:30');
 const FIELD = '.burni-date-picker .burni-field__shell';
 const GROUP = '.burni-date-input';
 const TRIGGER = '.burni-date-picker__trigger';
 const PANEL = '.burni-date-picker__panel';
+const TIMES = `${PANEL} .burni-time-columns`;
 const FOCUSED = `${PANEL} [data-view="day"][data-focus]:not([data-outside-range])`;
 
-const Owner: FC<Partial<DatePickerProps>> = (props) => {
-  const [value, setValue] = useState<DateValue | null>(MARCH);
+const Owner: FC<Partial<DatePickerProps>> = ({ value: initial = MARCH, ...props }) => {
+  const [value, setValue] = useState<DateValue | null>(initial);
 
   return (
     <DatePicker
@@ -170,5 +173,58 @@ describe('DatePicker', () => {
     expect((top + bottom) / 2).toBeCloseTo(window.innerHeight / 2, 0);
     expect((left + right) / 2).toBeCloseTo(document.documentElement.clientWidth / 2, 0);
     expect(width).toBe(month.width + 40);
+  });
+
+  it('stands the time beside the month, as tall, and stays open for a day', async () => {
+    const { innerWidth, innerHeight } = window;
+
+    await page.viewport(900, 800);
+    await stage.draw(<Owner value={MEETING} time />);
+    await open();
+    await still(PANEL);
+
+    const month = one(`${PANEL} .burni-date-picker__day`).getBoundingClientRect();
+    const columns = one(TIMES).getBoundingClientRect();
+    const hairline = styles(TIMES, 'border-inline-start-width');
+
+    await userEvent.click(one(`${PANEL} [data-value="2026-03-12"]`));
+
+    await expect.poll(() => {
+      return one(GROUP).textContent;
+    }).toContain('3/12/2026');
+
+    await still(PANEL);
+
+    const [shown] = styles(PANEL, 'display');
+
+    await page.viewport(innerWidth, innerHeight);
+
+    expect(columns.left).toBeGreaterThan(month.right);
+    expect(columns.height).toBe(month.height);
+    expect(hairline).toEqual(['1px']);
+    expect(shown).toBe('grid');
+  });
+
+  it('stands the time under the month in a narrow window', async () => {
+    const { innerWidth, innerHeight } = window;
+
+    await page.viewport(390, 800);
+    await stage.draw(<Owner value={MEETING} time />);
+    await open();
+    await still(PANEL);
+
+    const month = one(`${PANEL} .burni-date-picker__day`).getBoundingClientRect();
+    const columns = one(TIMES).getBoundingClientRect();
+    const panel = one(PANEL).getBoundingClientRect();
+    const hairlines = [
+      ...styles(TIMES, 'border-block-start-width'),
+      ...styles(TIMES, 'border-inline-start-width'),
+    ];
+
+    await page.viewport(innerWidth, innerHeight);
+
+    expect(columns.top).toBeGreaterThan(month.bottom);
+    expect(panel.right).toBeLessThanOrEqual(390);
+    expect(hairlines).toEqual(['1px', '0px']);
   });
 });

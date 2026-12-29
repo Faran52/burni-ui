@@ -3,6 +3,8 @@ import {
   DateFormatter,
   type DateValue,
   getLocalTimeZone,
+  toCalendarDate,
+  today,
 } from '@internationalized/date';
 import { Button } from '@primitives/button/Button.tsx';
 import { isOutside } from '@primitives/date-input/utils/limitUtils.ts';
@@ -16,7 +18,9 @@ import {
 
 import { Calendar } from '../../calendar/Calendar.tsx';
 import { DialogWindow } from '../../dialog/Dialog.tsx';
+import { dayInside, onDay } from '../utils/dayTimeUtils.ts';
 
+import { DayTime } from './DayTime.tsx';
 import { PickerField } from './PickerField.tsx';
 
 import type { PickerProps } from '../DatePicker.tsx';
@@ -32,6 +36,15 @@ const WRITTEN: Intl.DateTimeFormatOptions = {
   month: 'long',
   year: 'numeric',
 };
+const CLOCK: Intl.DateTimeFormatOptions = {
+  hour: 'numeric',
+  minute: '2-digit',
+};
+
+const toDay = (date: DateValue): DateValue => {
+  return toCalendarDate(date);
+};
+
 const CHOSEN = '.burni-calendar__cell[tabindex="0"]';
 
 export const ModalPicker: FC<ModalPickerProps> = ({
@@ -44,6 +57,7 @@ export const ModalPicker: FC<ModalPickerProps> = ({
   defaultFocusedValue,
   locale = 'en-US',
   timeZone,
+  time = false,
   disabled = false,
   triggerLabel = 'Choose a date',
   previousLabel,
@@ -63,9 +77,12 @@ export const ModalPicker: FC<ModalPickerProps> = ({
   const [opening, setOpening] = useState(0);
   const zone = timeZone ?? getLocalTimeZone();
   const [day] = draft;
-  const drawable = value !== null && !isOutside(value, min, max);
+  const earliest = time && min ? toCalendarDate(min) : min;
+  const latest = time && max ? toCalendarDate(max) : max;
+  const drawable = value !== null && !isOutside(value, earliest, latest);
   const format: Intl.DateTimeFormatOptions = {
     ...WRITTEN,
+    ...time && CLOCK,
     timeZone: zone,
   };
   const formatter = new DateFormatter(locale, format);
@@ -93,6 +110,35 @@ export const ModalPicker: FC<ModalPickerProps> = ({
     drop();
   };
 
+  const pick = (days: readonly DateValue[]): void => {
+    const dated = days
+      .map((date) => {
+        return time ? onDay(date, day ?? null, min, max) : date;
+      });
+
+    setDraft(dated);
+  };
+
+  const month = (
+    <Calendar
+      key={opening}
+      id={monthId}
+      value={time ? draft.map(toDay) : draft}
+      onValueChange={pick}
+      label={label}
+      defaultFocusedValue={value ?? defaultFocusedValue}
+      min={earliest}
+      max={latest}
+      isDateUnavailable={isDateUnavailable}
+      locale={locale}
+      timeZone={zone}
+      previousLabel={previousLabel}
+      nextLabel={nextLabel}
+      viewLabel={viewLabel}
+      dayLabel={dayLabel}
+    />
+  );
+
   const triggerProps = {
     'disabled': inert,
     'aria-label': triggerLabel,
@@ -105,6 +151,7 @@ export const ModalPicker: FC<ModalPickerProps> = ({
     <>
       <PickerField
         {...field}
+        parts={time ? 'dayTime' : 'day'}
         value={value}
         onValueChange={onValueChange}
         label={label}
@@ -144,23 +191,23 @@ export const ModalPicker: FC<ModalPickerProps> = ({
           </>
         )}
       >
-        <Calendar
-          key={opening}
-          id={monthId}
-          value={draft}
-          onValueChange={setDraft}
-          label={label}
-          defaultFocusedValue={value ?? defaultFocusedValue}
-          min={min}
-          max={max}
-          isDateUnavailable={isDateUnavailable}
-          locale={locale}
-          timeZone={zone}
-          previousLabel={previousLabel}
-          nextLabel={nextLabel}
-          viewLabel={viewLabel}
-          dayLabel={dayLabel}
-        />
+        {time
+          ? (
+              <DayTime
+                key={opening}
+                value={day ?? null}
+                onValueChange={(date) => {
+                  setDraft([date]);
+                }}
+                day={dayInside(defaultFocusedValue ?? today(zone), min, max)}
+                min={min}
+                max={max}
+                locale={locale}
+              >
+                {month}
+              </DayTime>
+            )
+          : month}
       </DialogWindow>
     </>
   );

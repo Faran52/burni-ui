@@ -46,6 +46,7 @@ import {
   Switch,
   TableOfContents,
   Tabs,
+  TimePicker,
   Timer,
   ToggleGroup,
   Tooltip,
@@ -201,6 +202,17 @@ const placed: readonly Placed[] = [
       <DatePicker
         id="mine"
         label="Visit"
+        value={null}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-date-input',
+    element: (
+      <TimePicker
+        id="mine"
+        label="Start"
         value={null}
         onValueChange={noop}
       />

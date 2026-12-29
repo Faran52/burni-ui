@@ -3,7 +3,11 @@ import {
   popSurface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
-import { getLocalTimeZone, today } from '@internationalized/date';
+import {
+  getLocalTimeZone,
+  toCalendarDate,
+  today,
+} from '@internationalized/date';
 import { isOutside } from '@primitives/date-input/utils/limitUtils.ts';
 import { useInDisabledFieldset } from '@primitives/fieldset/Fieldset.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -23,7 +27,9 @@ import {
 } from 'react';
 
 import { CalendarPanel } from '../../calendar/partials/CalendarPanel.tsx';
+import { dayInside, onDay } from '../utils/dayTimeUtils.ts';
 
+import { DayTime } from './DayTime.tsx';
 import { PickerField } from './PickerField.tsx';
 
 import type { PickerProps } from '../DatePicker.tsx';
@@ -45,6 +51,7 @@ export const PopupPicker: FC<PickerProps> = ({
   defaultFocusedValue,
   locale = 'en-US',
   timeZone,
+  time = false,
   readOnly = false,
   disabled = false,
   triggerLabel = 'Choose a date',
@@ -60,18 +67,22 @@ export const PopupPicker: FC<PickerProps> = ({
   const flat = useMaterialTier() === 'flat';
   const inDisabledFieldset = useInDisabledFieldset();
   const zone = timeZone ?? getLocalTimeZone();
-  const shown = value ?? defaultFocusedValue ?? today(zone);
+  const picked = time && value !== null ? toCalendarDate(value) : value;
+  const shown = picked ?? defaultFocusedValue ?? today(zone);
   // Zag 1.49 moves a date outside the limits to the nearest one inside, and would mark that as picked.
-  const drawable = value !== null && !isOutside(value, min, max);
+  const earliest = time && min ? toCalendarDate(min) : min;
+  const latest = time && max ? toCalendarDate(max) : max;
+  const drawable = picked !== null && !isOutside(picked, earliest, latest);
 
   const service = useMachine(datePicker.machine, {
     id,
     ids: { control: controlId },
-    value: drawable ? [value] : [],
+    value: drawable ? [picked] : [],
     defaultFocusedValue: shown,
     fixedWeeks: true,
-    min,
-    max,
+    min: earliest,
+    max: latest,
+    closeOnSelect: !time,
     isDateUnavailable,
     locale,
     timeZone: zone,
@@ -91,7 +102,7 @@ export const PopupPicker: FC<PickerProps> = ({
     onValueChange: (details) => {
       details.value
         .forEach((date) => {
-          onValueChange(date);
+          onValueChange(time ? onDay(date, value, min, max) : date);
         });
     },
   });
@@ -134,10 +145,13 @@ export const PopupPicker: FC<PickerProps> = ({
     styles.panel,
   );
 
+  const month = <CalendarPanel api={api} still={!open} />;
+
   return (
     <>
       <PickerField
         {...field}
+        parts={time ? 'dayTime' : 'day'}
         value={value}
         onValueChange={onValueChange}
         label={label}
@@ -160,7 +174,20 @@ export const PopupPicker: FC<PickerProps> = ({
             {...panelHandlers}
             hidden={!mounted}
           >
-            <CalendarPanel api={api} still={!open} />
+            {time
+              ? (
+                  <DayTime
+                    value={value}
+                    onValueChange={onValueChange}
+                    day={dayInside(shown, min, max)}
+                    min={min}
+                    max={max}
+                    locale={locale}
+                  >
+                    {month}
+                  </DayTime>
+                )
+              : month}
           </div>
         </div>,
       )}

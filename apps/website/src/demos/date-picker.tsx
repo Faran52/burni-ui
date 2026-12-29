@@ -2,10 +2,12 @@ import {
   DatePicker,
   type DateValue,
   parseDate,
+  parseDateTime,
 } from '@burni-ui/react';
 import { useState } from 'react';
 
 const VISIT = parseDate('2026-03-09');
+const MEETING = parseDateTime('2026-03-09T09:30');
 const OPENS = parseDate('2026-03-04');
 const CLOSES = parseDate('2026-04-17');
 const TAKEN = ['2026-03-12', '2026-03-13'];
@@ -66,6 +68,20 @@ export const Limits = () => {
 
         return TAKEN.includes(day);
       }}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
+// A day and a time in one value, which is posted as 2026-03-09T09:30.
+export const Time = () => {
+  const [value, setValue] = useState<DateValue | null>(MEETING);
+
+  return (
+    <DatePicker
+      label="Meeting"
+      time
       value={value}
       onValueChange={setValue}
     />

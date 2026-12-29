@@ -50,6 +50,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'number-input': 'A number, typed or stepped.',
     'date-input': 'A date, typed a part at a time.',
     'date-picker': 'A date, typed or picked from a month.',
+    'time-picker': 'A time, typed or picked from columns.',
     'password-input': 'A secret, with a way to see it.',
     'pin-input': 'A short code, one box for each character.',
     'tags-input': 'Several short values in one field.',

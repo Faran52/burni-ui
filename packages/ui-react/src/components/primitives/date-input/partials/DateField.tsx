@@ -10,9 +10,9 @@ import { useDateDraft } from '@hooks/useDateDraft.ts';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import {
-  type DateValue,
+  DateFormatter,
   getLocalTimeZone,
-  toCalendarDate,
+  toCalendarDateTime,
   today,
 } from '@internationalized/date';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -20,6 +20,7 @@ import * as dateInput from '@zag-js/date-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import { noop, omit } from 'es-toolkit';
 import {
+  type ClipboardEvent,
   type FC,
   type ReactNode,
   useId,
@@ -27,6 +28,16 @@ import {
 
 import { useInDisabledFieldset } from '../../fieldset/Fieldset.tsx';
 import { isOutside } from '../utils/limitUtils.ts';
+import {
+  atMinutes,
+  type DateParts,
+  LAST_MINUTE,
+  readPasted,
+  RULES,
+  START,
+  TIME_DAY,
+  TIME_ONLY,
+} from '../utils/partsUtils.ts';
 
 import type { DateInputProps } from '../DateInput.tsx';
 
@@ -34,6 +45,7 @@ export interface DateFieldProps extends DateInputProps {
   // The element round the date, for a popup to stand under.
   readonly controlId?: string | undefined;
   readonly trailing?: ReactNode;
+  readonly parts?: DateParts | undefined;
 }
 
 const RTL_MARK = '\u200F';
@@ -45,13 +57,9 @@ const directionOf = (locale: string): 'ltr' | 'rtl' => {
   return sample.includes(RTL_MARK) ? 'rtl' : 'ltr';
 };
 
-const posted = (date: DateValue | undefined): string | undefined => {
-  return date && toCalendarDate(date).toString();
-};
-
 // DateInput, with room for the button DatePicker puts in it.
 export const DateField: FC<DateFieldProps> = ({
-  value,
+  value: given,
   onValueChange,
   label,
   hideLabel = false,
@@ -69,6 +77,7 @@ export const DateField: FC<DateFieldProps> = ({
   error,
   controlId,
   trailing,
+  parts = 'day',
   className,
   id: elementId,
   ...rest
@@ -76,6 +85,14 @@ export const DateField: FC<DateFieldProps> = ({
   const id = useId();
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
+  const timed = parts !== 'day';
+  const {
+    inputType,
+    granularity,
+    write,
+  } = RULES[parts];
+  const value = timed && given !== null ? toCalendarDateTime(given) : given;
+  const latest = timed && max !== undefined && !('hour' in max) ? atMinutes(max, LAST_MINUTE) : max;
   const outside = isOutside(value, min, max);
   const described = useField({
     hideLabel,
@@ -86,8 +103,9 @@ export const DateField: FC<DateFieldProps> = ({
     invalid: invalid ?? (outside || undefined),
   });
   const dir = directionOf(locale);
-  const zone = getLocalTimeZone();
-  const gregorian = new Intl.Locale(locale, { calendar: 'gregory' });
+  const day = parts === 'time' ? TIME_DAY : today(getLocalTimeZone());
+  const start = timed ? atMinutes(day, START) : day;
+  const gregorian = new Intl.Locale(locale, { calendar: 'gregory' }).toString();
 
   const service = useMachine(dateInput.machine, {
     id,
@@ -101,9 +119,11 @@ export const DateField: FC<DateFieldProps> = ({
     },
     dir,
     defaultValue: value === null ? [] : [value],
-    defaultPlaceholderValue: value ?? today(zone),
+    defaultPlaceholderValue: value ?? start,
     // Zag 1.49 counts in Gregorian years whatever calendar the locale draws.
-    locale: gregorian.toString(),
+    locale: gregorian,
+    granularity,
+    ...parts === 'time' && { formatter: new DateFormatter(gregorian, TIME_ONLY) },
     readOnly,
     disabled: inert,
     invalid: described.invalid,
@@ -115,6 +135,20 @@ export const DateField: FC<DateFieldProps> = ({
     value,
     onValueChange,
   });
+
+  const paste = (event: ClipboardEvent<HTMLElement>): void => {
+    const text = event.clipboardData
+      .getData('text/plain')
+      .trim();
+    const pasted = readPasted(text, parts);
+
+    event.preventDefault();
+    event.stopPropagation();
+
+    if (pasted !== undefined && !inert && !readOnly) {
+      api.setValue([pasted]);
+    }
+  };
 
   // The date has a direction of its own. The field around it keeps the page's.
   const rootMachine = omit(api.getRootProps(), ['dir']);
@@ -161,6 +195,7 @@ export const DateField: FC<DateFieldProps> = ({
           {...passthrough(rest)}
           {...groupProps}
           {...described.getDescribedProps()}
+          onPasteCapture={timed ? paste : undefined}
         >
           {api
             .getSegments()
@@ -187,13 +222,13 @@ export const DateField: FC<DateFieldProps> = ({
         </div>
         <input
           {...inputProps}
-          type="date"
+          type={inputType}
           name={name}
           form={form}
           required={required}
-          min={posted(min)}
-          max={posted(max)}
-          value={posted(value ?? undefined) ?? ''}
+          min={min && write(min)}
+          max={latest && write(latest)}
+          value={value === null ? '' : write(value)}
           aria-hidden="true"
           tabIndex={-1}
           onChange={noop}
