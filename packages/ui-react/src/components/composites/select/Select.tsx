@@ -1,6 +1,7 @@
 import {
   cx,
   dataAttr,
+  field,
   part,
   passthrough,
   type PassthroughProps,
@@ -11,6 +12,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import {
+  FieldNotes,
   Icon,
   LIST_POSITIONING,
   type ListOption,
@@ -228,8 +230,12 @@ export const Select: FC<SelectProps> = ({
         <Icon name="chevronDown" size={12} />
       </span>
 
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+        style={field.notesFlush}
+      />
 
       <OptionPanel
         api={api}

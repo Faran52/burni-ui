@@ -1,6 +1,7 @@
 import {
   cx,
   dataAttr,
+  field,
   groupRuns,
   part,
   passthrough,
@@ -9,7 +10,11 @@ import {
   selectStyles as styles,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
-import { Icon, type ListOption } from '@internal';
+import {
+  FieldNotes,
+  Icon,
+  type ListOption,
+} from '@internal';
 import {
   type FC,
   Fragment,
@@ -117,8 +122,12 @@ export const NativeSelect: FC<NativeSelectProps> = ({
               : <optgroup key={key} label={group}>{run}</optgroup>;
           })}
       </select>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+        style={field.notesFlush}
+      />
       <span {...part('burni-select__mark', styles.mark)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>

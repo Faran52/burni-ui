@@ -10,6 +10,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -132,6 +133,8 @@ describe('Checkbox', () => {
       detail: 'For a week',
       error: 'Needed',
     });
+
+    await still('.burni-field__fold');
 
     const notes = all('.burni-field__hint, .burni-field__error');
     const text = notes

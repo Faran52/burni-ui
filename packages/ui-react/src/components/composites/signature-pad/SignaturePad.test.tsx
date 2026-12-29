@@ -146,7 +146,7 @@ describe('SignaturePad', () => {
     expect(after).toContain(PICTURE);
   });
 
-  it('ties its hint and its error to the pad', () => {
+  it('ties its hint and its error to the pad', async () => {
     const { rerender } = render(<Owner hint="Sign inside the box" />);
 
     const hint = screen.getByText('Sign inside the box');
@@ -154,7 +154,7 @@ describe('SignaturePad', () => {
 
     rerender(<Owner error="Sign to go on" />);
 
-    const error = screen.getByRole('alert');
+    const error = await screen.findByRole('alert');
     const invalid = pad().getAttribute('aria-invalid');
     const errorMessage = pad().getAttribute('aria-errormessage');
 

@@ -9,6 +9,7 @@ import {
 import { useDateDraft } from '@hooks/useDateDraft.ts';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import {
   DateFormatter,
   getLocalTimeZone,
@@ -164,6 +165,7 @@ export const DateField: FC<DateFieldProps> = ({
     rootMachine,
     cx('burni-date-input-field', className),
     field.root,
+    field.column,
   );
   const labelProps = machinePart(
     labelMachine,
@@ -238,8 +240,11 @@ export const DateField: FC<DateFieldProps> = ({
         />
         {trailing}
       </div>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

@@ -14,6 +14,7 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
 import {
+  FieldNotes,
   Icon,
   LIST_POSITIONING,
   type ListOption,
@@ -260,6 +261,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     cx('burni-autocomplete', className),
     openMarker,
     field.root,
+    field.column,
     styles.root,
   );
   const labelProps = machinePart(api.getLabelProps(), 'burni-field__label', field.label, hideLabel && reset.srOnly);
@@ -322,8 +324,11 @@ export const Autocomplete: FC<AutocompleteProps> = ({
             )}
       </div>
 
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
 
       <OptionPanel
         api={api}

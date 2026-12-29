@@ -9,7 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
@@ -154,7 +154,13 @@ export const TagsInput: FC<TagsInputProps> = ({
   const api = tagsInput.connect(service, normalizeProps);
   const interactive = !disabled && !readOnly;
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root, styles.root);
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-field', className),
+    field.root,
+    field.column,
+    styles.root,
+  );
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -289,8 +295,11 @@ export const TagsInput: FC<TagsInputProps> = ({
         )}
       </div>
       <input {...hiddenInputProps} />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

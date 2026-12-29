@@ -90,8 +90,11 @@ export const styles = stylex.create({
     columnGap: '8px',
     alignItems: 'baseline',
   },
-  reason: {
-    fontSize: 'var(--text-figure)',
-    color: 'var(--muted-foreground)',
+  // The gap before a note that is not there goes back to the row.
+  notes: {
+    '--note-gap': '0px',
+    '--note-lead': '8px',
+    'marginBlockStart': 0,
+    'marginInlineStart': 'calc(-1 * var(--note-lead))',
   },
 });

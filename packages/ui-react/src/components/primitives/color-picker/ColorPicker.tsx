@@ -11,7 +11,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 import { leaveByTab } from '@utils/popupUtils.ts';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -182,7 +182,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
     },
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-color-picker', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-color-picker', className), field.root, field.column);
   // Zag 1.49 sends a press on the label to a text field in the control, and this one has a button there.
   const ownLabelProps = omit(api.getLabelProps(), ['onClick']);
   const ownTriggerProps = omit(api.getTriggerProps(), ['aria-label']);
@@ -259,8 +259,11 @@ export const ColorPicker: FC<ColorPickerProps> = ({
         value={text}
         onChange={noop}
       />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
 
       {portal(
         <div {...api.getPositionerProps()}>

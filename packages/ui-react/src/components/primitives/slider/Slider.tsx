@@ -11,7 +11,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Lens } from '@internal/index.ts';
+import { FieldNotes, Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
@@ -161,7 +161,7 @@ export const Slider: FC<SliderProps> = ({
   });
   const rangeStyle = api.getRangeProps().style;
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-slider-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-slider-field', className), field.root, field.column);
   const labelProps = machinePart(api.getLabelProps(), 'burni-slider__label', reset.srOnly);
   const controlProps = machinePart(
     api.getControlProps(),
@@ -233,8 +233,11 @@ export const Slider: FC<SliderProps> = ({
           </output>
         )}
       </div>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

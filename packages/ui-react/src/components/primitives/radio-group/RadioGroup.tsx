@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -157,8 +158,11 @@ export const RadioGroup: FC<RadioGroupProps> = ({
             );
           })}
       </div>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </span>
   );
 };

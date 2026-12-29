@@ -21,7 +21,6 @@ export const styles = stylex.create({
       ':is([data-block])': 'grid',
     },
     gridTemplateRows: 'auto',
-    rowGap: '5px',
     gridTemplateColumns: 'minmax(0, 1fr)',
     width: {
       'default': 'auto',

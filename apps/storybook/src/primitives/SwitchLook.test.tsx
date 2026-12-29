@@ -70,7 +70,7 @@ describe('Switch', () => {
     });
 
     const { right } = one('.burni-switch__name').getBoundingClientRect();
-    const { left } = one('.burni-switch__text > :last-child').getBoundingClientRect();
+    const { left } = one('.burni-field__hint').getBoundingClientRect();
 
     expect(left - right).toBe(8);
   });

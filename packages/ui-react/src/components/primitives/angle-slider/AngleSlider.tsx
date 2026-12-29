@@ -12,7 +12,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Lens } from '@internal/index.ts';
+import { FieldNotes, Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as angleSlider from '@zag-js/angle-slider';
 import { normalizeProps } from '@zag-js/react';
@@ -133,7 +133,12 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     rtl,
   });
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-angle-slider-field', className), field.root);
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-angle-slider-field', className),
+    field.root,
+    field.column,
+  );
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -206,8 +211,11 @@ export const AngleSlider: FC<AngleSliderProps> = ({
         form={form}
         disabled={inert}
       />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

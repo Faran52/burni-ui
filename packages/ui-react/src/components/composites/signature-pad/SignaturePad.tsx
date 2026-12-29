@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import { Button } from '@primitives/button/Button.tsx';
 import { useInDisabledFieldset } from '@primitives/fieldset/Fieldset.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -102,7 +103,12 @@ export const SignaturePad: FC<SignaturePadProps> = ({
     padRef.current?.focus({ preventScroll: true });
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-signature-pad-field', className), field.root);
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-signature-pad-field', className),
+    field.root,
+    field.column,
+  );
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -153,8 +159,11 @@ export const SignaturePad: FC<SignaturePadProps> = ({
         )}
       </div>
       <input {...api.getHiddenInputProps({ value: pictureOf(value) })} form={form} />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

@@ -11,6 +11,7 @@ import {
   all,
   createStage,
   one,
+  still,
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
@@ -191,6 +192,8 @@ describe('FileUpload', () => {
     await expect.poll(() => {
       return look(ZONE, 'border-top-color');
     }).not.toBe(calm);
+
+    await still('.burni-field__fold');
 
     const zone = one(ZONE).getBoundingClientRect();
     const error = one('.burni-field__error').getBoundingClientRect();

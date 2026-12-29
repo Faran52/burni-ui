@@ -9,7 +9,7 @@ export const styles = stylex.create({
   row: {
     display: 'flex',
     alignItems: 'center',
-    justifySelf: 'start',
+    alignSelf: 'flex-start',
   },
   // The knob's middle goes round 23px from the dial's.
   dial: {

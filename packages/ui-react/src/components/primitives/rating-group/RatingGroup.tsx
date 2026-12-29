@@ -10,7 +10,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as rating from '@zag-js/rating-group';
 import { normalizeProps } from '@zag-js/react';
@@ -98,7 +98,12 @@ export const RatingGroup: FC<RatingGroupProps> = ({
   });
   const api = rating.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-rating-group-field', className), field.root);
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-rating-group-field', className),
+    field.root,
+    field.column,
+  );
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -172,8 +177,11 @@ export const RatingGroup: FC<RatingGroupProps> = ({
           }}
         />
       </div>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

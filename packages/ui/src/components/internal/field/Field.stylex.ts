@@ -17,7 +17,20 @@ export const field = stylex.create({
   },
   notes: {
     '--note-gap': '5px',
+    'display': 'block',
     'marginBlockStart': 'calc(-1 * var(--note-gap))',
+  },
+  // Where no gap comes before the notes, so there is none to take back.
+  notesFlush: {
+    marginBlockStart: 0,
+  },
+  // `hidden` would hold the baseline inside the fold, and tilt a row that stands on it.
+  noteFold: {
+    overflow: 'clip',
+  },
+  // An empty note has no baseline to offer the row it stands in.
+  noteGone: {
+    contain: 'layout',
   },
   // Held to the bottom, so an error that takes the place of a hint stands still while it opens.
   noteEnd: {
@@ -29,6 +42,7 @@ export const field = stylex.create({
     display: 'block',
     flex: 'none',
     marginBlockStart: 'var(--note-gap)',
+    marginInlineStart: 'var(--note-lead, 0px)',
   },
   label: {
     fontSize: 'var(--text-eyebrow)',

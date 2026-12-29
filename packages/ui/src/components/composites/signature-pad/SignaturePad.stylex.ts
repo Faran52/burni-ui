@@ -3,7 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 export const styles = stylex.create({
   frame: {
     position: 'relative',
-    justifySelf: 'start',
+    alignSelf: 'flex-start',
     maxWidth: '100%',
   },
   // The posted picture is cut to this size: SignaturePad's constants hold it too.

@@ -11,6 +11,7 @@ import {
   all,
   createStage,
   one,
+  still,
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
@@ -155,6 +156,8 @@ describe('SignaturePad', () => {
     const calm = look('box-shadow');
 
     await stage.draw(<Held error="Sign to go on" />);
+
+    await still('.burni-field__fold');
 
     const wrong = look('box-shadow');
     const pad = one(PAD).getBoundingClientRect();

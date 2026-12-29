@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggleGroup from '@zag-js/toggle-group';
@@ -153,8 +154,11 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
             />
           );
         })}
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </span>
   );
 };

@@ -30,6 +30,8 @@ export interface FieldNotesProps {
   readonly api: FieldParts;
   readonly hint: ReactNode;
   readonly error: ReactNode;
+  // On the line of a name, where a note that rose from below would push the name about.
+  readonly inline?: boolean | undefined;
   readonly style?: StyleArg;
 }
 
@@ -51,17 +53,22 @@ const Note: FC<NoteProps> = ({
   return (
     <Collapsible open={present}>
       {(api) => {
-        const foldProps = machinePart(api.getContentProps(), 'burni-field__fold', collapsibleContent.block);
+        const foldProps = machinePart(
+          api.getContentProps(),
+          'burni-field__fold',
+          collapsibleContent.block, field.noteFold,
+          !api.visible && field.noteGone,
+        );
 
         return (
-          <div {...foldProps}>
-            <div {...part('burni-field__slot', collapsibleContent.item, atEnd && field.noteEnd)}>
+          <span {...foldProps}>
+            <span {...part('burni-field__slot', collapsibleContent.item, atEnd && field.noteEnd)}>
               {present && <span {...look}>{text}</span>}
               {!present && api.visible && (
                 <span {...omit(look, ['id', 'role'])} aria-hidden="true">{last}</span>
               )}
-            </div>
-          </div>
+            </span>
+          </span>
         );
       }}
     </Collapsible>
@@ -73,18 +80,19 @@ export const FieldNotes: FC<FieldNotesProps> = ({
   api,
   hint,
   error,
+  inline = false,
   style,
 }) => {
   const slot = use(NotesSlotContext);
   const notes = (
-    <div {...part('burni-field__notes', field.notes, style)}>
+    <span {...part('burni-field__notes', field.notes, style)}>
       <Note text={hint} look={api.getHintProps(field.note)} />
       <Note
         text={error}
         look={api.getErrorProps(field.note)}
-        atEnd
+        atEnd={!inline}
       />
-    </div>
+    </span>
   );
 
   return slot === null ? notes : createPortal(notes, slot);

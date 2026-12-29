@@ -10,6 +10,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import { Button } from '@primitives/button/Button.tsx';
 import { useInDisabledFieldset } from '@primitives/fieldset/Fieldset.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -162,7 +163,7 @@ export const FileUpload: FC<FileUploadProps> = ({
     api.deleteFile(file, type);
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-file-upload-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-file-upload-field', className), field.root, field.column);
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -266,8 +267,11 @@ export const FileUpload: FC<FileUploadProps> = ({
         tabIndex={-1}
         onFocus={focusChoose}
       />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

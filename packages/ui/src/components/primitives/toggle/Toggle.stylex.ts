@@ -3,9 +3,10 @@ import * as stylex from '@stylexjs/stylex';
 // `data-state` is the machine's own attribute, so the pressed look needs no second prop.
 export const styles = stylex.create({
   field: {
-    display: 'grid',
+    display: 'flex',
+    flexDirection: 'column',
     gap: '5px',
-    justifyItems: 'start',
+    alignItems: 'flex-start',
   },
   root: {
     display: 'flex',

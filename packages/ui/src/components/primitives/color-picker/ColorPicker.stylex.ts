@@ -6,7 +6,7 @@ const HAIRLINE = 'inset 0 0 0 1px rgb(127 127 127 / .35)';
 
 export const styles = stylex.create({
   trigger: {
-    justifySelf: 'start',
+    alignSelf: 'flex-start',
     maxWidth: '100%',
     textAlign: 'start',
   },

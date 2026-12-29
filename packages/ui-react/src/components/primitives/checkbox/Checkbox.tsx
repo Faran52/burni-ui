@@ -8,7 +8,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps } from '@zag-js/react';
@@ -138,12 +138,12 @@ export const Checkbox: FC<CheckboxProps> = ({
       <span {...part('burni-checkbox__label', styles.label)}>
         {/* The name alone: a description inside the `aria-labelledby` target is read twice. */}
         <span {...labelProps}>{label}</span>
-        {described.showHint && (
-          <span {...described.getHintProps(styles.detail)}>{detail}</span>
-        )}
-        {described.showError && (
-          <span {...described.getErrorProps(styles.detail)}>{error}</span>
-        )}
+        <FieldNotes
+          api={described}
+          hint={detail}
+          error={error}
+          style={styles.notes}
+        />
       </span>
     </label>
   );

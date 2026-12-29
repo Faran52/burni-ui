@@ -4,9 +4,10 @@ import * as stylex from '@stylexjs/stylex';
 // The hidden input carries Zag's own visually-hidden style, so nothing here positions it.
 export const styles = stylex.create({
   field: {
-    display: 'grid',
+    display: 'flex',
+    flexDirection: 'column',
     gap: '5px',
-    justifyItems: 'start',
+    alignItems: 'flex-start',
   },
   root: {
     display: 'grid',

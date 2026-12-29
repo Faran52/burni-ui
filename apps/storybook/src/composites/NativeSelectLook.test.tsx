@@ -10,6 +10,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -171,7 +172,7 @@ describe('NativeSelect', () => {
     );
 
     const { offsetHeight: bare } = one('.burni-select');
-    const { childElementCount: parts } = one('.burni-select');
+    const notes = all('.burni-field__hint, .burni-field__error');
     const [calm] = styles(CONTROL, 'box-shadow');
     const { invalid: valid } = one('.burni-select').dataset;
 
@@ -184,6 +185,8 @@ describe('NativeSelect', () => {
         hint="Any one"
       />,
     );
+
+    await still('.burni-field__fold');
 
     const { offsetHeight: hinted, textContent: hint } = one('.burni-select');
 
@@ -201,7 +204,7 @@ describe('NativeSelect', () => {
     const [ringed] = styles(CONTROL, 'box-shadow');
     const { invalid } = one('.burni-select').dataset;
 
-    expect(parts).toBe(3);
+    expect(notes).toHaveLength(0);
     expect(hinted).toBeGreaterThan(bare);
     expect(hint).toContain('Any one');
     expect(error).toContain('Pick one');

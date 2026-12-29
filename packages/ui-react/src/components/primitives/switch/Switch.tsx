@@ -13,7 +13,7 @@ import {
 import { toggle as TOGGLE } from '@burni-ui/tokens';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Lens } from '@internal/index.ts';
+import { FieldNotes, Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as zagSwitch from '@zag-js/switch';
@@ -178,12 +178,13 @@ export const Switch: FC<SwitchProps> = ({
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
       <span {...part('burni-switch__text', showLabel ? styles.text : reset.srOnly)}>
         <span {...labelProps}>{label}</span>
-        {described.showHint && (
-          <span {...described.getHintProps(styles.reason)}>{reason}</span>
-        )}
-        {described.showError && (
-          <span {...described.getErrorProps(styles.reason)}>{error}</span>
-        )}
+        <FieldNotes
+          api={described}
+          hint={reason}
+          error={error}
+          inline
+          style={showLabel && styles.notes}
+        />
       </span>
     </label>
   );

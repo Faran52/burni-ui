@@ -11,6 +11,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -169,6 +170,8 @@ describe('RadioGroup', () => {
       hint: 'By email',
       error: 'Pick one',
     });
+
+    await still('.burni-field__fold');
 
     const text = all(NOTES)
       .map((note) => {
