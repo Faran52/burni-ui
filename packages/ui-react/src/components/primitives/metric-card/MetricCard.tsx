@@ -34,10 +34,15 @@ export const MetricCard: FC<MetricCardProps> = ({
         className="burni-metric-card__label"
         style={styles.label}
       >
-        {icon}
+        {icon !== undefined && (
+          <span aria-hidden="true" {...part('burni-metric-card__icon', styles.icon)}>{icon}</span>
+        )}
         {label}
       </Eyebrow>
-      <p {...part('burni-metric-card__value', styles.value)}>{value}</p>
+      <p {...part('burni-metric-card__value', styles.value)}>
+        {/* Keeps a minus sign before its figure in a page that runs right to left. */}
+        <bdi>{value}</bdi>
+      </p>
       {hint !== undefined && (
         <p {...part('burni-metric-card__hint', styles.hint)}>{hint}</p>
       )}

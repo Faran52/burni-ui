@@ -68,11 +68,13 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
         <circle
           {...circleTrackProps}
         />
+        {/* Zag 1.49 hides the arc at a value of 0, which is not empty when the minimum is below it. */}
         <circle
           {...circleRangeProps}
+          opacity={api.percent === 0 ? 0 : undefined}
         />
       </svg>
-      {showValue && (
+      {showValue && !api.indeterminate && (
         <span {...valueTextProps}>
           {api.valueAsString}
         </span>

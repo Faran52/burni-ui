@@ -5,6 +5,10 @@ export const styles = stylex.create({
     display: 'flex',
     gap: '6px',
     alignItems: 'center',
+    overflowWrap: 'anywhere',
+  },
+  icon: {
+    display: 'flex',
   },
   // Tabular, because a row of cards reads as a row only if the figures sit on the same grid.
   value: {
@@ -14,12 +18,14 @@ export const styles = stylex.create({
     fontSize: 'var(--text-metric)',
     fontWeight: 600,
     fontVariantNumeric: 'tabular-nums',
+    overflowWrap: 'break-word',
     color: 'var(--foreground)',
   },
   hint: {
     marginTop: '3px',
     marginBottom: 0,
     fontSize: 'var(--text-body)',
+    overflowWrap: 'break-word',
     color: 'var(--muted-foreground)',
   },
 });

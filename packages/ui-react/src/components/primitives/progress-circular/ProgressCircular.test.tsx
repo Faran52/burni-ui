@@ -71,4 +71,16 @@ describe('ProgressCircular', () => {
     expect(isLabelled).toBe(false);
     expect(figure).not.toBeNull();
   });
+
+  it('prints no figure while there is none', () => {
+    const { container } = render(
+      <ProgressCircular
+        value={null}
+        label="Uploading"
+        showValue
+      />,
+    );
+
+    expect(container.textContent).toBe('Uploading');
+  });
 });

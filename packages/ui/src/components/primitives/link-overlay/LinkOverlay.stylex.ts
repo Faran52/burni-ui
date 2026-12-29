@@ -4,6 +4,7 @@ import * as stylex from '@stylexjs/stylex';
 export const styles = stylex.create({
   root: {
     'position': 'static',
+    'overflowWrap': 'break-word',
     'color': 'inherit',
     'textDecorationLine': {
       'default': 'none',
@@ -12,11 +13,9 @@ export const styles = stylex.create({
     'textUnderlineOffset': '2px',
     'outlineOffset': '3px',
     '::after': {
-      borderRadius: 'inherit',
       content: '""',
       inset: 0,
       position: 'absolute',
-      zIndex: 0,
     },
   },
 });

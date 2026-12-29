@@ -56,6 +56,7 @@ export const CodeLine: FC<CodeLineProps> = ({
     >
       <pre
         ref={textRef}
+        dir={language === undefined ? 'auto' : 'ltr'}
         tabIndex={scrollTabIndex}
         {...part(
           'burni-code-line__text',

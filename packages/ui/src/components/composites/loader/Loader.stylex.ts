@@ -22,10 +22,6 @@ export const styles = stylex.create({
     display: 'grid',
     placeItems: 'center',
     color: 'var(--primary)',
-    opacity: {
-      'default': null,
-      '@media (prefers-reduced-motion: reduce)': 1,
-    },
     animationName: {
       'default': breathe,
       '@media (prefers-reduced-motion: reduce)': 'none',
@@ -38,5 +34,7 @@ export const styles = stylex.create({
     margin: 0,
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',
+    textAlign: 'center',
+    overflowWrap: 'anywhere',
   },
 });

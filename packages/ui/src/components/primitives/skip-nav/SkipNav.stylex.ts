@@ -16,10 +16,12 @@ export const styles = stylex.create({
       ':focus': '12px',
     },
     zIndex: 100,
+    boxSizing: 'border-box',
     width: {
       'default': '1px',
       ':focus': 'auto',
     },
+    maxWidth: 'calc(100vw - 24px)',
     height: {
       'default': '1px',
       ':focus': 'auto',
@@ -43,7 +45,10 @@ export const styles = stylex.create({
     fontSize: 'var(--text-ui)',
     color: 'var(--foreground)',
     textDecorationLine: 'none',
-    whiteSpace: 'nowrap',
+    whiteSpace: {
+      'default': 'nowrap',
+      ':focus': 'normal',
+    },
     backgroundColor: {
       'default': 'transparent',
       ':focus': 'var(--popover)',

@@ -1,4 +1,4 @@
-import { PaneDivider } from '@burni-ui/react';
+import { Material, PaneDivider } from '@burni-ui/react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
   afterEach,
@@ -23,6 +23,9 @@ const PANES = [
     minSize: 20,
   },
 ];
+
+const TALL = { height: '900px' };
+const FRAME = { height: '200px' };
 
 let host: HTMLElement;
 let root: Root;
@@ -94,4 +97,99 @@ it('names the pane that Enter folds away, and again when it comes back', async (
   await vi.waitFor(() => {
     expect(onExpand).toHaveBeenCalledWith('list');
   });
+});
+
+it.each(['ltr', 'rtl'] as const)('follows the pointer and the arrow keys in %s', async (dir) => {
+  root.render(
+    <Material dir={dir}>
+      <div style={FRAME}>
+        <PaneDivider panes={PANES} label="Resize the list" />
+      </div>
+    </Material>,
+  );
+
+  const divider = page.getByRole('separator');
+
+  await expect.element(divider).toBeInTheDocument();
+
+  const handle = divider.element();
+  const { width } = host.getBoundingClientRect();
+
+  const middle = (): number => {
+    const { left, right } = handle.getBoundingClientRect();
+
+    return (left + right) / 2 / width;
+  };
+
+  const target = {
+    x: width * 0.7,
+    y: 5,
+  };
+
+  await userEvent.dragAndDrop(handle, host, { targetPosition: target });
+
+  await expect.poll(middle).toBeCloseTo(0.7, 1);
+
+  await userEvent.keyboard('{Shift>}{ArrowLeft}{/Shift}');
+
+  await expect.poll(middle).toBeCloseTo(0.6, 1);
+});
+
+it('scrolls a pane its content is too tall for, with a ring of its own', async () => {
+  const panes = [{
+    id: 'list',
+    content: <div style={TALL}>Sessions</div>,
+  }, {
+    id: 'detail',
+    content: 'Transcript',
+  }];
+
+  root.render(<PaneDivider panes={panes} label="Resize the list" />);
+
+  const text = page.getByText('Sessions');
+
+  await expect.element(text).toBeInTheDocument();
+
+  const pane = text.element().parentElement;
+
+  await userEvent.tab();
+  await userEvent.keyboard('{End}');
+
+  await expect.poll(() => {
+    return pane?.scrollTop;
+  }).toBeGreaterThan(0);
+
+  const ring = pane === null ? null : getComputedStyle(pane).outlineWidth;
+
+  expect(document.activeElement).toBe(pane);
+  expect(ring).toBe('2px');
+});
+
+it('takes what is in a folded pane out of the tab order, and puts it back', async () => {
+  const panes = [{
+    id: 'list',
+    content: <button type="button">New session</button>,
+    collapsible: true,
+    collapsedSize: 0,
+    minSize: 20,
+  }, {
+    id: 'detail',
+    content: 'Transcript',
+  }];
+
+  root.render(<PaneDivider panes={panes} label="Resize the list" />);
+
+  const divider = page.getByRole('separator');
+  const inside = page.getByRole('button');
+
+  await expect.element(divider).toBeInTheDocument();
+  await userEvent.tab();
+  await userEvent.tab();
+  await userEvent.keyboard('{Enter}');
+
+  await expect.element(inside).not.toBeInTheDocument();
+
+  await userEvent.keyboard('{Enter}');
+
+  await expect.element(inside).toBeInTheDocument();
 });

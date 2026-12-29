@@ -8,9 +8,10 @@ export const vars = stylex.defineVars({
 export const styles = stylex.create({
   pane: {
     position: 'relative',
-    minWidth: 0,
-    minHeight: 0,
-    overflow: 'auto',
+    outlineOffset: '-2px',
+  },
+  shut: {
+    visibility: 'hidden',
   },
   handle: {
     position: 'relative',

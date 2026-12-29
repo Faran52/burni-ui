@@ -25,17 +25,29 @@ export interface OutputBlockProps extends PassthroughProps {
 
 // Past this the tail never reaches the DOM, and the label still counts the whole text.
 const MAX_BODY_CHARS = 20_000;
+// What is left of an emoji the cut went through.
+const HALF_CHARACTER = /\p{Surrogate}$/u;
+
+const clip = (text: string): string => {
+  return `${text
+    .slice(0, MAX_BODY_CHARS)
+    .replace(HALF_CHARACTER, '')}\n…`;
+};
+
+const countChars = (count: number): string => {
+  return `${count.toLocaleString()} ${count === 1 ? 'char' : 'chars'}`;
+};
 
 export const OutputBlock: FC<OutputBlockProps> = ({
   label,
   text,
   maxHeight = '20rem',
-  formatLength,
+  formatLength = countChars,
   className,
   ...rest
 }) => {
-  const body = text.length > MAX_BODY_CHARS ? `${text.slice(0, MAX_BODY_CHARS)}\n…` : text;
-  const length = formatLength?.(text.length) ?? `${text.length.toLocaleString()} chars`;
+  const body = text.length > MAX_BODY_CHARS ? clip(text) : text;
+  const length = formatLength(text.length);
 
   const rootProps = part(cx('burni-output-block', className));
 

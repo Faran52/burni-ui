@@ -32,4 +32,18 @@ describe('OutputBlock', () => {
 
     expect(ausgabe6ZeichenText).not.toBeNull();
   });
+
+  it('never cuts an emoji in half', () => {
+    const { container } = render(<OutputBlock label="output" text={`${'x'.repeat(19_999)}😀 done`} />);
+
+    expect(container.querySelector('pre')?.textContent).toBe(`${'x'.repeat(19_999)}\n…`);
+  });
+
+  it('counts one character as one', () => {
+    render(<OutputBlock label="output" text="x" />);
+
+    const count = screen.getByText('output · 1 char');
+
+    expect(count).not.toBeNull();
+  });
 });

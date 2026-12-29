@@ -10,7 +10,6 @@ const breathe = stylex.keyframes({
 export const styles = stylex.create({
   base: {
     display: 'block',
-    flex: 'none',
     backgroundColor: 'var(--accent)',
     borderRadius: 'var(--radius-xs)',
     animationName: {
@@ -21,6 +20,7 @@ export const styles = stylex.create({
     animationIterationCount: 'infinite',
   },
   round: {
+    flex: 'none',
     borderRadius: '999px',
   },
   // The measure asked for, never wider than what holds it, so one bar serves an avatar and a
@@ -29,5 +29,6 @@ export const styles = stylex.create({
     width,
     maxWidth: '100%',
     height,
+    minHeight: height,
   }),
 });

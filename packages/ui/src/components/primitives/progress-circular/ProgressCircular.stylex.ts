@@ -11,9 +11,12 @@ const spin = stylex.keyframes({
 
 export const styles = stylex.create({
   root: {
+    // Holds the hidden label, which would otherwise make the page around a scroller taller.
+    position: 'relative',
     display: 'grid',
     flex: 'none',
     placeItems: 'center',
+    width: 'fit-content',
   },
   // The two names the machine reads back: every circle geometry it writes is in terms of them.
   gauge: (size: number, thickness: number) => ({
@@ -45,7 +48,7 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
-  // Three quarters of the ring, turning: an arc of a length nobody can read as a percentage.
+  // A quarter of the ring, turning: an arc of a length nobody can read as a percentage.
   rangeBusy: {
     stroke: 'var(--primary)',
     strokeDasharray: 'calc(var(--circumference) * .25) calc(var(--circumference) * .75)',

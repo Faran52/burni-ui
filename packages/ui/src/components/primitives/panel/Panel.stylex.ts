@@ -7,12 +7,14 @@ export const styles = stylex.create({
     marginInline: 0,
     fontSize: 'var(--text-ui)',
     fontWeight: 600,
+    overflowWrap: 'break-word',
     color: 'var(--foreground-2)',
   },
   h2: {
     fontSize: 'var(--text-value)',
   },
   title: {
+    display: 'block',
     marginBottom: '13px',
   },
 });

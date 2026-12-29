@@ -9,6 +9,7 @@ export const styles = stylex.create({
     justifyContent: 'center',
     paddingBlock: '56px',
     paddingInline: '24px',
+    overflowWrap: 'anywhere',
     textAlign: 'center',
   },
   // The tile is the content surface, glass or flat by tier, so it is never a tinted sticker.

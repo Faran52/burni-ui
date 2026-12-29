@@ -6,6 +6,7 @@ export const styles = stylex.create({
     'fontWeight': 600,
     'letterSpacing': '.07em',
     'textTransform': 'uppercase',
+    'overflowWrap': 'break-word',
     'color': 'var(--burni-eyebrow-ink)',
     '--burni-eyebrow-ink': 'var(--muted-foreground)',
   },

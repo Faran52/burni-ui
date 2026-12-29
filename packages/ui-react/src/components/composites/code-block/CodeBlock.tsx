@@ -91,6 +91,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
       </div>
       <pre
         ref={bodyRef}
+        dir="ltr"
         tabIndex={scrollTabIndex}
         {...part(
           'burni-code-block__body',

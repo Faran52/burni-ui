@@ -16,6 +16,9 @@ import {
   useId,
 } from 'react';
 
+import { PaneBody } from './partials/PaneBody.tsx';
+import { paneMachine } from './utils/machineUtils.ts';
+
 export interface Pane {
   readonly id: string;
   readonly content: ReactNode;
@@ -71,7 +74,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   const id = useId();
   const horizontal = orientation === 'horizontal';
 
-  const service = useMachine(splitter.machine, {
+  const service = useMachine(paneMachine, {
     id,
     ids: { root: elementId },
     orientation,
@@ -98,6 +101,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   });
 
   const api = splitter.connect(service, normalizeProps);
+  const sizes = api.getSizes();
 
   const handleLabel = (handleId: string): string => {
     const before = panes
@@ -119,18 +123,19 @@ export const PaneDivider: FC<PaneDividerProps> = ({
         .getItems()
         .map((item) => {
           if (item.type === 'panel') {
-            const panelProps = machinePart(api.getPanelProps({ id: item.id }), 'burni-panes__pane', styles.pane);
+            const index = panes
+              .findIndex((pane) => {
+                return pane.id === item.id;
+              });
 
             return (
-              <div
+              <PaneBody
                 key={item.id}
-                {...panelProps}
+                control={api.getPanelProps({ id: item.id })}
+                shut={sizes[index] === 0}
               >
-                {panes
-                  .find((pane) => {
-                    return pane.id === item.id;
-                  })?.content}
-              </div>
+                {panes[index]?.content}
+              </PaneBody>
             );
           }
 

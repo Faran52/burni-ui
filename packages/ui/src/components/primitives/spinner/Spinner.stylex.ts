@@ -13,7 +13,6 @@ export const styles = stylex.create({
     'flex': 'none',
     'width': 'var(--burni-spinner-size, 16px)',
     'height': 'var(--burni-spinner-size, 16px)',
-    'color': 'currentColor',
     // Named so the gradient and the mask below fit on one line each, which is what the lint rule
     // asking for literals is really asking for.
     '--burni-arc': 'color-mix(in oklab, currentColor 85%, transparent)',
@@ -63,7 +62,7 @@ export const styles = stylex.create({
     '--burni-spinner-stroke': '2px',
   },
   hosting: {
-    display: 'grid',
+    display: 'inline-grid',
     placeItems: 'center',
   },
 });
