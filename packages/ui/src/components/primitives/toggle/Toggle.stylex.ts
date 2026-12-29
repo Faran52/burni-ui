@@ -16,7 +16,10 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     color: {
       'default': 'var(--muted-foreground)',
-      ':hover': 'var(--foreground-2)',
+      ':hover': {
+        'default': 'var(--foreground-2)',
+        ':is([data-state="on"])': 'var(--foreground)',
+      },
       ':is([data-state="on"])': 'var(--foreground)',
     },
     backgroundColor: {
