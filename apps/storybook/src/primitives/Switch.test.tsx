@@ -42,8 +42,18 @@ it('carries its thumb across rather than dropping it at the far end', async () =
   const start = readLeft();
   const lefts: number[] = [];
 
+  const settled = (): boolean => {
+    const last = lefts.slice(-5);
+
+    return last
+      .every((left) => {
+        return left > start + 5 && left === last[0];
+      });
+  };
+
+  // Until it lands, not for a count of frames: a slow machine clicks late.
   const watch = async (): Promise<void> => {
-    for (let frame = 0; frame < 60; frame += 1) {
+    while (lefts.length < 5 || !settled()) {
       await nextFrame();
 
       const left = readLeft();
@@ -56,8 +66,6 @@ it('carries its thumb across rather than dropping it at the far end', async () =
 
   await userEvent.click(page.getByText('Index'));
   await watching;
-
-  await expect.poll(readLeft).toBeGreaterThan(start + 5);
 
   const end = Math.max(...lefts);
   const between = lefts
