@@ -166,6 +166,30 @@ describe('a dialog', () => {
   });
 });
 
+describe('a plain dialog', () => {
+  it('pads itself once, and lets its body run as long as it is', async () => {
+    await stage.draw(
+      <Dialog
+        open
+        title="Rename"
+        footer="Actions"
+        onClose={vi.fn()}
+      >
+        Body
+      </Dialog>,
+    );
+
+    const [root] = styles(ROOT, 'padding-left');
+    const [head] = styles('.ljd-dialog__head', 'padding-left');
+    const [body] = styles('.ljd-dialog__body', 'overflow-y');
+    const [foot] = styles('.ljd-dialog__foot', 'border-top-width');
+
+    expect([root, head]).toEqual(['20px', '0px']);
+    expect(body).toBe('visible');
+    expect(foot).toBe('0px');
+  });
+});
+
 describe('a tall dialog', () => {
   it('scrolls its body between a head and a foot that stay', async () => {
     await page.viewport(900, 700);
@@ -273,8 +297,11 @@ describe('opening and closing', () => {
     await settle();
     await draw(false);
 
+    await expect.poll(() => {
+      return styles(ROOT, 'animation-name');
+    }, { interval: 10 }).not.toEqual([arriving]);
+
     const [leaving] = styles(SCRIM, 'display');
-    const [going] = styles(ROOT, 'animation-name');
     const [scrimGoing] = styles(SCRIM, 'animation-name');
     const [leave] = styles(ROOT, 'animation-duration');
     const [scrimLeave] = styles(SCRIM, 'animation-duration');
@@ -290,7 +317,6 @@ describe('opening and closing', () => {
       'grid',
     ]);
 
-    expect(going).not.toBe(arriving);
     expect(scrimGoing).not.toBe('none');
     expect(leave).not.toBe(rise);
     expect(scrimLeave).toBe(leave);
