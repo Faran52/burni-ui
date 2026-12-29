@@ -67,6 +67,8 @@ export const styles = stylex.create({
     },
   },
   root: {
+    position: 'relative',
+    display: 'inline-flex',
     userSelect: 'none',
     WebkitTapHighlightColor: 'transparent',
   },

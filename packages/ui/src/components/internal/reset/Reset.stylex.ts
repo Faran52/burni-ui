@@ -1,6 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
 // A component resets its own element.
+// A machine that hides its input marks the part drawn for it, which never has focus itself.
+const FOCUSED = ':is(:focus-visible, [data-focus-visible])';
+
 export const reset = stylex.create({
   bareButton: {
     padding: 0,
@@ -49,16 +52,16 @@ export const reset = stylex.create({
   },
   focusRing: {
     outlineWidth: {
-      'default': 0,
-      ':focus-visible': '2px',
+      default: 0,
+      [FOCUSED]: '2px',
     },
     outlineStyle: {
-      'default': 'none',
-      ':focus-visible': 'solid',
+      default: 'none',
+      [FOCUSED]: 'solid',
     },
     outlineColor: {
-      'default': null,
-      ':focus-visible': 'var(--ring)',
+      default: null,
+      [FOCUSED]: 'var(--ring)',
     },
   },
 });

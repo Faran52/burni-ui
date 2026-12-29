@@ -105,7 +105,8 @@ export const Switch: FC<SwitchProps> = ({
   );
   const controlProps = machinePart(
     api.getControlProps(),
-    cx('ljd-switch', showLabel ? undefined : className),
+    'ljd-switch',
+    reset.focusRing,
     styles.track,
     styles.checkable,
     flat && styles.trackCheckedFlat,
