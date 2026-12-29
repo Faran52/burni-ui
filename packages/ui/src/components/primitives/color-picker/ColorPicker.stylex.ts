@@ -3,7 +3,6 @@ import * as stylex from '@stylexjs/stylex';
 // What a see-through colour is drawn over. Fixed greys, so a colour reads the same in either theme.
 const CHECKER = 'repeating-conic-gradient(rgb(204 204 204) 0 25%, rgb(255 255 255) 0 50%)';
 const HAIRLINE = 'inset 0 0 0 1px rgb(127 127 127 / .35)';
-const THUMB = 'inset 0 0 0 2px rgb(255 255 255), 0 0 0 1px rgb(0 0 0 / .3), 0 1px 3px rgb(0 0 0 / .35)';
 
 export const styles = stylex.create({
   trigger: {
@@ -65,12 +64,16 @@ export const styles = stylex.create({
     borderRadius: 'inherit',
   },
   thumb: {
-    width: '16px',
+    width: '20px',
     height: '16px',
     borderRadius: '999px',
-    boxShadow: THUMB,
     outlineOffset: '2px',
   },
+  // Solid in the colour it picks, and clear over the real one while it is held.
+  knob: (color: string) => ({
+    '--burni-lens-cover': color,
+    '--burni-lens-ring': 'inset 0 0 0 3px rgb(255 255 255)',
+  }),
   // Zag centres the thumb of the area, and leaves this one hanging from its corner.
   sliderThumb: {
     translate: '-50% -50%',

@@ -12,7 +12,11 @@ import {
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { createStage, one } from '../utils/lookUtils.ts';
+import {
+  createStage,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
 
 interface Place {
   readonly x: number;
@@ -24,6 +28,8 @@ const stage = createStage();
 const DIAL = '.burni-angle-slider';
 const RAIL = '.burni-angle-slider__rail';
 const THUMB = '.burni-angle-slider__thumb';
+const KNOB = '.burni-lens';
+const COVER = '.burni-lens__cover';
 
 const Held: FC<Partial<AngleSliderProps>> = ({ value: initial = 0, ...props }) => {
   const [value, setValue] = useState(initial);
@@ -149,7 +155,7 @@ describe('AngleSlider', () => {
     await expect.poll(now).toBe('0');
   });
 
-  it('thins the thumb in the hand', async () => {
+  it('grows into clear glass in the hand, and settles back', async () => {
     const onCommit = vi.fn();
 
     await stage.draw(<Held value={90} onCommit={onCommit} />);
@@ -165,8 +171,12 @@ describe('AngleSlider', () => {
     thumb.dispatchEvent(new PointerEvent('pointerdown', point));
 
     await expect.poll(() => {
-      return look(THUMB, 'background-color');
-    }).toBe('rgba(255, 255, 255, 0.34)');
+      return look(COVER, 'opacity');
+    }).toBe('0.05');
+
+    const bend = look('.burni-lens__scene', 'filter');
+
+    expect(bend).toContain('url(');
 
     const cursor = look(DIAL, 'cursor');
 
@@ -175,8 +185,8 @@ describe('AngleSlider', () => {
     document.dispatchEvent(new PointerEvent('pointerup', point));
 
     await expect.poll(() => {
-      return look(THUMB, 'background-color');
-    }).toBe('rgb(255, 255, 255)');
+      return look(COVER, 'opacity');
+    }).toBe('1');
 
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(90);
   });
@@ -184,14 +194,41 @@ describe('AngleSlider', () => {
   it('is solid on the flat tier', async () => {
     await stage.draw(<Held />);
 
-    const chrome = look(THUMB, 'backdrop-filter');
+    const chrome = look(COVER, 'background-color');
+    const [lit] = styles('.burni-lens__rim', 'position');
 
     await stage.draw(<Material tier="flat"><Held /></Material>);
 
-    const flat = look(THUMB, 'backdrop-filter');
+    const flat = look(COVER, 'background-color');
+    const [plain] = styles('.burni-lens__rim', 'position');
 
-    expect(chrome).toContain('blur');
-    expect(flat).toBe('none');
+    expect(lit).toBe('absolute');
+    expect(plain).toBeUndefined();
+    expect(flat).not.toBe(chrome);
+  });
+
+  // The ring is cut and copied by a sum of our own, and Zag turns the knob by another.
+  it.each([
+    0,
+    45,
+    200,
+    270,
+  ])('lays the copy it bends right over the dial at %d degrees', async (value) => {
+    await stage.draw(<Held value={value} />);
+
+    const dial = one(DIAL).getBoundingClientRect();
+    const knob = one(KNOB);
+    const box = knob.getBoundingClientRect();
+    const copy = one('.burni-lens__copy');
+    const { translate } = getComputedStyle(copy);
+    const [x = 0, y = 0] = translate
+      .split(' ')
+      .map(Number.parseFloat);
+    const across = box.x + (box.width / 2) - (knob.offsetWidth / 2) + x - dial.x;
+    const down = box.y + (box.height / 2) - (knob.offsetHeight / 2) + y - dial.y;
+    const off = Math.hypot(across, down);
+
+    expect(off).toBeLessThan(0.6);
   });
 
   it('does not look like something to turn when it cannot be', async () => {
@@ -202,7 +239,7 @@ describe('AngleSlider', () => {
     await stage.draw(<Held readOnly />);
 
     const held = look(DIAL, 'cursor');
-    const shadow = look(THUMB, 'box-shadow');
+    const ink = look(COVER, 'background-color');
 
     await stage.draw(<Held disabled />);
 
@@ -211,7 +248,7 @@ describe('AngleSlider', () => {
 
     expect(free).toBe('grab');
     expect(held).toBe('default');
-    expect(shadow).toBe('none');
+    expect(ink).not.toBe('rgb(255, 255, 255)');
     expect(events).toBe('none');
     expect(opacity).toBe('0.5');
   });

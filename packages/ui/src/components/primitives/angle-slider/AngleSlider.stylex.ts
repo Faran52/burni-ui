@@ -6,13 +6,21 @@ export const styles = stylex.create({
     alignItems: 'center',
     justifySelf: 'start',
   },
+  // The knob's middle goes round 23px from the dial's.
   dial: {
-    position: 'relative',
-    flexShrink: 0,
-    width: '64px',
-    height: '64px',
-    cursor: 'grab',
-    borderRadius: '50%',
+    '--burni-lens-x': 'calc(32px + 23px * sin(var(--angle)))',
+    '--burni-lens-y': 'calc(32px - 23px * cos(var(--angle)))',
+    'position': 'relative',
+    'flexShrink': 0,
+    'width': '64px',
+    'height': '64px',
+    'cursor': 'grab',
+    'borderRadius': '50%',
+  },
+  face: {
+    position: 'absolute',
+    inset: 0,
+    display: 'block',
   },
   held: {
     cursor: 'grabbing',
@@ -23,6 +31,11 @@ export const styles = stylex.create({
   disabled: {
     pointerEvents: 'none',
     opacity: 0.5,
+  },
+  dialCopy: {
+    position: 'relative',
+    display: 'block',
+    height: '64px',
   },
   // Inset by what the thumb overhangs, so the thumb stays inside the dial.
   rail: {
@@ -38,37 +51,22 @@ export const styles = stylex.create({
   railRtl: {
     transform: 'scaleX(-1)',
   },
-  // Zag rotates the thumb: this carries it out to the rail, and turns its shadow upright again.
+  // Zag rotates the thumb: this carries it out to the rail, and turns the knob upright again.
   thumb: {
     position: 'absolute',
-    top: 'calc(50% - 9px)',
-    left: 'calc(50% - 9px)',
-    width: '18px',
-    height: '18px',
-    backgroundColor: 'white',
+    top: 'calc(50% - 8px)',
+    left: 'calc(50% - 10px)',
+    width: '20px',
+    height: '16px',
     transform: 'translateY(-23px) rotate(calc(var(--angle) * -1))',
-    transitionProperty: 'background-color',
-    transitionDuration: {
-      'default': 'var(--motion-fast)',
-      '@media (prefers-reduced-motion: reduce)': '0s',
-    },
-    transitionTimingFunction: 'var(--motion-ease)',
-    borderRadius: '50%',
-    boxShadow: 'var(--shadow-lens)',
-    backdropFilter: 'blur(1px) saturate(150%) brightness(1.18)',
+    borderRadius: '999px',
     outlineOffset: '2px',
   },
-  thumbHeld: {
-    backgroundColor: 'rgb(255 255 255 / .34)',
-  },
   thumbFlat: {
-    backgroundColor: 'var(--foreground)',
-    backdropFilter: 'none',
+    '--burni-lens-cover': 'var(--foreground)',
   },
   thumbReadOnly: {
-    backgroundColor: 'var(--muted-foreground)',
-    boxShadow: 'none',
-    backdropFilter: 'none',
+    '--burni-lens-cover': 'var(--muted-foreground)',
   },
   value: {
     minWidth: '4ch',

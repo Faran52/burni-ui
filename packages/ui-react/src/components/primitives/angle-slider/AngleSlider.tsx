@@ -3,6 +3,8 @@ import {
   ariaAttr,
   cx,
   field,
+  lensPill,
+  lensStyles,
   part,
   passthrough,
   type PassthroughProps,
@@ -10,6 +12,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as angleSlider from '@zag-js/angle-slider';
 import { normalizeProps } from '@zag-js/react';
@@ -56,6 +59,12 @@ const onStep = (value: number, step: number): number => {
 const degrees = (value: number): string => {
   return `${String(value)}°`;
 };
+
+const LENS = {
+  width: 32,
+  height: 26,
+};
+const PILL = lensPill(LENS);
 
 export const AngleSlider: FC<AngleSliderProps> = ({
   value,
@@ -123,6 +132,9 @@ export const AngleSlider: FC<AngleSliderProps> = ({
   const controlProps = machinePart(
     api.getControlProps(),
     'burni-angle-slider',
+    lensStyles.control,
+    api.dragging && lensStyles.controlHeld,
+    lensStyles.size(LENS.width, LENS.height, PILL),
     styles.dial,
     api.dragging && styles.held,
     readOnly && styles.readOnly,
@@ -133,25 +145,39 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     'burni-angle-slider__thumb',
     reset.focusRing,
     styles.thumb,
-    api.dragging && styles.thumbHeld,
     flat && styles.thumbFlat,
     readOnly && styles.thumbReadOnly,
   );
   const valueTextProps = machinePart(api.getValueTextProps(), 'burni-angle-slider__value', styles.value);
+
+  const railProps = part('burni-angle-slider__rail', styles.rail, rtl && styles.railRtl);
 
   return (
     <div {...rootProps}>
       <label {...labelProps}>{label}</label>
       <div {...part('burni-angle-slider__row', styles.row)}>
         <div {...passthrough(rest)} {...controlProps}>
-          <div {...part('burni-angle-slider__rail', styles.rail, rtl && styles.railRtl)} />
+          <div {...part('burni-angle-slider__face', styles.face, lensStyles.cut, lensStyles.cutRound)}>
+            <div {...railProps} />
+          </div>
           <div
             {...thumbProps}
             {...described.getDescribedProps()}
             aria-valuetext={(formatValue ?? degrees)(value)}
             aria-disabled={ariaAttr(inert)}
             aria-readonly={ariaAttr(readOnly)}
-          />
+          >
+            <Lens
+              size={LENS}
+              held={api.dragging}
+              flat={flat}
+              round
+            >
+              <span {...part('burni-angle-slider__copy', styles.dialCopy)}>
+                <span {...railProps} />
+              </span>
+            </Lens>
+          </div>
         </div>
         {formatValue !== undefined && (
           <output {...valueTextProps}>{formatValue(value)}</output>

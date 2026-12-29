@@ -12,11 +12,13 @@ import {
 } from 'react';
 
 export interface LensProps {
-  // What lies under the knob, drawn again to be bent.
-  readonly children: ReactNode;
+  // What lies under the knob, drawn again to be bent. Without it the knob is clear and bends nothing.
+  readonly children?: ReactNode;
   readonly size: LensSize;
   readonly held: boolean;
   readonly flat: boolean;
+  // Moved in both directions, not along one.
+  readonly round?: boolean | undefined;
 }
 
 const STRENGTH = 0.92;
@@ -27,12 +29,13 @@ export const Lens: FC<LensProps> = ({
   size,
   held,
   flat,
+  round = false,
 }) => {
   const id = useId();
   const [map, setMap] = useState<string>();
   const glass = held && !flat;
 
-  if (glass && map === undefined) {
+  if (glass && map === undefined && children !== undefined) {
     setMap(lensMap(size) ?? '');
   }
 
@@ -78,7 +81,7 @@ export const Lens: FC<LensProps> = ({
       </svg>
       <span {...part('burni-lens__clip', styles.clip)}>
         <span {...sceneProps}>
-          <span {...part('burni-lens__copy', styles.copy)}>{children}</span>
+          <span {...part('burni-lens__copy', styles.copy, round && styles.copyRound)}>{children}</span>
         </span>
         <span {...part('burni-lens__cover', styles.cover, glass && styles.coverHeld)} />
       </span>

@@ -33,6 +33,7 @@ import { useMaterialTier } from '../material/Material.tsx';
 
 import { BLACK, POSITIONING } from './constants.ts';
 import { ChannelSlider } from './partials/ChannelSlider.tsx';
+import { ColorKnob } from './partials/ColorKnob.tsx';
 import { ColorText } from './partials/ColorText.tsx';
 import { readColor, writeColor } from './utils/colorUtils.ts';
 
@@ -148,6 +149,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
     },
   });
   const api = colorPicker.connect(service, normalizeProps);
+  const grabbed = api.dragging ? service.context.get('activeId') : null;
   const {
     mounted,
     exiting,
@@ -213,12 +215,6 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   );
   const areaProps = machinePart(api.getAreaProps(), 'burni-color-picker__area', styles.area);
   const shadeProps = machinePart(api.getAreaBackgroundProps(), 'burni-color-picker__shade', styles.shade);
-  const areaThumbProps = machinePart(
-    ownThumbProps,
-    'burni-color-picker__thumb',
-    reset.focusRing,
-    styles.thumb,
-  );
   const swatchesProps = machinePart(
     api.getSwatchGroupProps(),
     'burni-color-picker__swatches',
@@ -276,10 +272,11 @@ export const ColorPicker: FC<ColorPickerProps> = ({
           >
             <div {...areaProps}>
               <div {...shadeProps} />
-              <div
-                {...areaThumbProps}
-                aria-label={areaLabel}
-                aria-valuetext={`${saturation}, ${brightness}`}
+              <ColorKnob
+                thumb={ownThumbProps}
+                held={grabbed === 'area'}
+                label={areaLabel}
+                valueText={`${saturation}, ${brightness}`}
               />
             </div>
             <ChannelSlider
@@ -287,6 +284,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
               channel="hue"
               label={hueLabel}
               valueText={`${String(hue)}°`}
+              held={grabbed === 'hue'}
             />
             {alpha && (
               <ChannelSlider
@@ -294,6 +292,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
                 channel="alpha"
                 label={alphaLabel}
                 valueText={opacity}
+                held={grabbed === 'alpha'}
               />
             )}
             <ColorText

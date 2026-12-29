@@ -34,6 +34,12 @@ export const styles = stylex.create({
       calc(var(--burni-lens-width) * ${vars['--burni-lens-scale']})
       calc(var(--burni-lens-height) * ${vars['--burni-lens-scale']})`,
   },
+  // The same on a control that is moved along in both directions, `--burni-lens-y` being the other.
+  cutRound: {
+    maskPosition: `0 0,
+      calc(var(--burni-lens-x) - var(--burni-lens-width) * ${vars['--burni-lens-scale']} / 2)
+      calc(var(--burni-lens-y) - var(--burni-lens-height) * ${vars['--burni-lens-scale']} / 2)`,
+  },
   // Drawn at its held size and scaled down at rest: growing is then a scale and not a layout.
   lens: {
     position: 'absolute',
@@ -73,11 +79,17 @@ export const styles = stylex.create({
     width: '100cqw',
     translate: 'calc(var(--burni-lens-width) / 2 - var(--burni-lens-x)) -50%',
   },
+  copyRound: {
+    top: 0,
+    translate: `calc(var(--burni-lens-width) / 2 - var(--burni-lens-x))
+      calc(var(--burni-lens-height) / 2 - var(--burni-lens-y))`,
+  },
   cover: {
     position: 'absolute',
     inset: 0,
     backgroundColor: 'var(--burni-lens-cover, #fff)',
     borderRadius: 'inherit',
+    boxShadow: 'var(--burni-lens-ring, none)',
     transitionProperty: 'opacity, background-color',
     transitionDuration: {
       'default': 'var(--motion-toggle)',

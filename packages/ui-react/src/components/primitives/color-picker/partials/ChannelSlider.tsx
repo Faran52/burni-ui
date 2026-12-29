@@ -1,5 +1,7 @@
-import { colorPickerStyles as styles, reset } from '@burni-ui/design';
+import { colorPickerStyles as styles } from '@burni-ui/design';
 import { machinePart } from '@utils/propsUtils.ts';
+
+import { ColorKnob } from './ColorKnob.tsx';
 
 import type { Api } from '@zag-js/color-picker';
 import type { PropTypes } from '@zag-js/react';
@@ -10,6 +12,7 @@ export interface ChannelSliderProps {
   readonly channel: 'hue' | 'alpha';
   readonly label: string;
   readonly valueText: string;
+  readonly held: boolean;
 }
 
 export const ChannelSlider: FC<ChannelSliderProps> = ({
@@ -17,6 +20,7 @@ export const ChannelSlider: FC<ChannelSliderProps> = ({
   channel,
   label,
   valueText,
+  held,
 }) => {
   const sliderProps = machinePart(
     api.getChannelSliderProps({ channel }),
@@ -29,21 +33,15 @@ export const ChannelSlider: FC<ChannelSliderProps> = ({
     'burni-color-picker__track',
     styles.sliderTrack,
   );
-  const thumbProps = machinePart(
-    api.getChannelSliderThumbProps({ channel }),
-    'burni-color-picker__thumb',
-    reset.focusRing,
-    styles.thumb,
-    styles.sliderThumb,
-  );
-
   return (
     <div {...sliderProps}>
       <div {...trackProps} />
-      <div
-        {...thumbProps}
-        aria-label={label}
-        aria-valuetext={valueText}
+      <ColorKnob
+        thumb={api.getChannelSliderThumbProps({ channel })}
+        held={held}
+        label={label}
+        valueText={valueText}
+        hanging
       />
     </div>
   );

@@ -119,6 +119,36 @@ describe('ColorPicker', () => {
     expect(drop).toBeLessThan(1);
   });
 
+  it('clears the knob that is held, and no other', async () => {
+    await draw({ value: '#00ffff' });
+    await open();
+
+    const covers = (): (string | undefined)[] => {
+      return styles('.burni-lens__cover', 'opacity');
+    };
+
+    const solid = covers();
+    const thumb = one(`${THUMB}[data-channel="hue"]`);
+    const { x, y } = thumb.getBoundingClientRect();
+
+    const point = {
+      bubbles: true,
+      button: 0,
+      clientX: x + 10,
+      clientY: y + 8,
+    };
+    const down = new PointerEvent('pointerdown', point);
+    const up = new PointerEvent('pointerup', point);
+
+    thumb.dispatchEvent(down);
+    await expect.poll(covers).toEqual(['1', '0.05']);
+
+    document.dispatchEvent(up);
+    await expect.poll(covers).toEqual(['1', '1']);
+
+    expect(solid).toEqual(['1', '1']);
+  });
+
   it('takes the colour under the pointer', async () => {
     const onValueChange = vi.fn();
 
