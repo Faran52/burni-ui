@@ -28,7 +28,7 @@ const FIELD = '.burni-date-picker .burni-field__shell';
 const GROUP = '.burni-date-input';
 const TRIGGER = '.burni-date-picker__trigger';
 const PANEL = '.burni-date-picker__panel';
-const TIMES = `${PANEL} .burni-time-columns`;
+const TIMES = `${PANEL} .burni-time-dial`;
 const FOCUSED = `${PANEL} [data-view="day"][data-focus]:not([data-outside-range])`;
 
 const Owner: FC<Partial<DatePickerProps>> = ({ value: initial = MARCH, ...props }) => {

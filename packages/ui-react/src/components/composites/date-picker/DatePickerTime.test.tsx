@@ -9,7 +9,6 @@ import {
   render,
   screen,
   waitFor,
-  within,
 } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type FC, useState } from 'react';
@@ -60,7 +59,7 @@ const open = async (): Promise<void> => {
 
   await userEvent.click(button);
 
-  await screen.findByRole('listbox', { name: 'Hour' });
+  await screen.findByRole('slider', { name: 'Hour' });
 };
 
 const pickDay = async (name: RegExp): Promise<void> => {
@@ -69,30 +68,29 @@ const pickDay = async (name: RegExp): Promise<void> => {
   await userEvent.click(day);
 };
 
-const pickRow = async (list: string, name: string): Promise<void> => {
-  const column = screen.getByRole('listbox', { name: list });
-  const row = within(column).getByRole('option', { name });
-
-  await userEvent.click(row);
+const figure = (part: string): HTMLElement => {
+  return screen.getByRole('button', { name: new RegExp(`^${part} `, 'u') });
 };
 
-const chosen = (): (string | null)[] => {
-  return screen
-    .queryAllByRole('option', { selected: true })
-    .map((row) => {
-      return row.textContent;
-    });
+const pick = async (part: string, text: string): Promise<void> => {
+  const button = figure(part);
+
+  await userEvent.click(button);
+  screen.getByRole('slider').focus();
+
+  for (let turns = 0; turns < 60 && button.textContent !== text; turns += 1) {
+    await userEvent.keyboard('{ArrowUp}');
+  }
+};
+
+const pickHalf = async (name: string): Promise<void> => {
+  const half = screen.getByRole('radio', { name });
+
+  await userEvent.click(half);
 };
 
 const barredHours = (): number => {
-  const column = screen.getByRole('listbox', { name: 'Hour' });
-
-  return within(column)
-    .getAllByRole('option')
-    .filter((row) => {
-      return row.getAttribute('aria-disabled') === 'true';
-    })
-    .length;
+  return document.querySelectorAll('.burni-time-dial__plain [data-unit="hour"] [data-barred]').length;
 };
 
 const wrong = (): string | null => {
@@ -112,20 +110,13 @@ describe('DatePicker, with a time', () => {
 
     const dated = posted();
 
-    await pickRow('Minute', '45');
-    await pickRow('AM/PM', 'PM');
+    await pick('Minute', '45');
+    await pickHalf('PM');
 
     const timed = posted();
-    const marked = chosen();
 
     expect(dated).toEqual(['2026-03-12T09:30']);
     expect(timed).toEqual(['2026-03-12T21:45']);
-
-    expect(marked).toEqual([
-      '9',
-      '45',
-      'PM',
-    ]);
   });
 
   it('gives a first day the morning', async () => {
@@ -141,7 +132,7 @@ describe('DatePicker, with a time', () => {
   it('gives a first time the day it opened on', async () => {
     render(<Owner value={null} defaultFocusedValue={MARCH} />);
     await open();
-    await pickRow('Hour', '11');
+    await pick('Hour', '11');
 
     const values = posted();
 
@@ -168,7 +159,7 @@ describe('DatePicker, with a time', () => {
     );
 
     await open();
-    await pickRow('Hour', '11');
+    await pick('Hour', '11');
 
     const values = posted();
 
@@ -259,7 +250,7 @@ describe('DatePicker, with a time and modal', () => {
     render(<Owner modal />);
     await open();
     await pickDay(TWELFTH);
-    await pickRow('Hour', '11');
+    await pick('Hour', '11');
 
     const held = posted();
     const dialog = screen.getByRole('dialog', { name: 'Meeting' });
@@ -278,7 +269,7 @@ describe('DatePicker, with a time and modal', () => {
   it('drops both on Cancel', async () => {
     render(<Owner modal />);
     await open();
-    await pickRow('Hour', '11');
+    await pick('Hour', '11');
 
     const cancel = screen.getByRole('button', { name: 'Cancel' });
 
@@ -302,11 +293,7 @@ describe('DatePicker, with a time and modal', () => {
 
     await open();
 
-    const before = chosen();
-
-    await pickRow('Hour', '11');
-
-    const marked = chosen();
+    await pick('Hour', '11');
 
     await pickDay(ELEVENTH);
 
@@ -315,14 +302,6 @@ describe('DatePicker, with a time and modal', () => {
     await userEvent.click(done);
 
     const values = posted();
-
-    expect(before).toEqual([]);
-
-    expect(marked).toEqual([
-      '11',
-      '00',
-      'AM',
-    ]);
 
     expect(values).toEqual(['2026-03-11T08:20']);
   });
@@ -351,7 +330,7 @@ describe('DatePicker, with a time and modal', () => {
   it('starts from today when nothing says otherwise', async () => {
     render(<Owner value={null} modal />);
     await open();
-    await pickRow('Hour', '11');
+    await pick('Hour', '11');
 
     const done = screen.getByRole('button', { name: 'Done' });
     const today = new Date()

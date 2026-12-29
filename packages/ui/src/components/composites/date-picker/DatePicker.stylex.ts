@@ -45,12 +45,19 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-lg)',
     outlineStyle: 'none',
   },
+  // Under each other the two may be taller than the room there is.
+  panelTall: {
+    maxHeight: 'var(--available-height)',
+    overflowY: 'auto',
+    overscrollBehavior: 'contain',
+    scrollbarWidth: 'thin',
+  },
   // The time stands beside the month, and under it where there is no room for both.
   dayTime: {
     display: 'flex',
     flexDirection: {
       'default': 'row',
-      '@media (max-width: 480px)': 'column',
+      '@media (max-width: 560px)': 'column',
     },
     gap: '12px',
   },
@@ -60,30 +67,25 @@ export const styles = stylex.create({
     marginInline: 'auto',
   },
   time: {
-    boxSizing: 'content-box',
-    height: {
-      'default': '252px',
-      '@media (max-width: 480px)': '132px',
-    },
     paddingBlockStart: {
       'default': 0,
-      '@media (max-width: 480px)': '8px',
+      '@media (max-width: 560px)': '12px',
     },
     paddingInlineStart: {
-      'default': '8px',
-      '@media (max-width: 480px)': 0,
+      'default': '12px',
+      '@media (max-width: 560px)': 0,
     },
     borderBlockStartColor: 'rgb(var(--veil) / .08)',
     borderBlockStartStyle: 'solid',
     borderBlockStartWidth: {
       'default': 0,
-      '@media (max-width: 480px)': '1px',
+      '@media (max-width: 560px)': '1px',
     },
     borderInlineStartColor: 'rgb(var(--veil) / .08)',
     borderInlineStartStyle: 'solid',
     borderInlineStartWidth: {
       'default': '1px',
-      '@media (max-width: 480px)': 0,
+      '@media (max-width: 560px)': 0,
     },
   },
 });

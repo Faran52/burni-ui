@@ -43,7 +43,7 @@ const meta = {
     locale: { control: 'text' },
     minuteStep: {
       control: 'number',
-      description: 'The minutes between two rows. Any minute can be typed.',
+      description: 'The minutes from one stop of the dial to the next. Any minute can be typed.',
     },
     triggerLabel: { control: 'text' },
     name: {

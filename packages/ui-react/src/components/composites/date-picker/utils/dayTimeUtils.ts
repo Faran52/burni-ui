@@ -10,7 +10,7 @@ import {
 } from '@primitives/date-input/utils/partsUtils.ts';
 import { clamp } from 'es-toolkit';
 
-import { type ClockLimits, WHOLE_DAY } from '../../time-picker/utils/columnUtils.ts';
+import { type ClockLimits, WHOLE_DAY } from '../../time-picker/utils/clockUtils.ts';
 
 // A limit with a time cuts into its own day, and one without takes in the whole of it.
 export const limitsOn = (day: DateValue, min?: DateValue, max?: DateValue): ClockLimits => {

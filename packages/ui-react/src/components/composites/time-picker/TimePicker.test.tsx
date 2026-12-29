@@ -1,12 +1,10 @@
 import { Fieldset } from '@primitives/fieldset/Fieldset.tsx';
-import { Material } from '@primitives/material/Material.tsx';
 import {
   createEvent,
   fireEvent,
   render,
   screen,
   waitFor,
-  within,
 } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type FC, useState } from 'react';
@@ -43,42 +41,24 @@ const posted = (): FormDataEntryValue[] => {
   return Array.from(values);
 };
 
-const field = (): HTMLElement => {
-  return screen.getByRole('group', { name: 'Start' });
+const dial = (): HTMLElement => {
+  return screen.getByRole('slider');
 };
 
-const column = (name: string): HTMLElement => {
-  return screen.getByRole('listbox', { name });
+const spoken = (): (string | null)[] => {
+  const slider = dial();
+
+  const words = [slider.getAttribute('aria-label'), slider.getAttribute('aria-valuetext')];
+
+  return words;
 };
 
-const rows = (name: string): (string | null)[] => {
-  const list = column(name);
+const numbers = (unit: string, extra = ''): (string | null)[] => {
+  const found = document.querySelectorAll(`.burni-time-dial__plain [data-unit="${unit}"] > span${extra}`);
 
-  return within(list)
-    .getAllByRole('option')
-    .map((row) => {
-      return row.textContent;
-    });
-};
-
-const chosen = (): (string | null)[] => {
-  return screen
-    .queryAllByRole('option', { selected: true })
-    .map((row) => {
-      return row.textContent;
-    });
-};
-
-const barred = (name: string): (string | null)[] => {
-  const list = column(name);
-
-  return within(list)
-    .getAllByRole('option')
-    .filter((row) => {
-      return row.getAttribute('aria-disabled') === 'true';
-    })
-    .map((row) => {
-      return row.textContent;
+  return Array.from(found)
+    .map((number) => {
+      return number.textContent;
     });
 };
 
@@ -86,13 +66,6 @@ const open = async (): Promise<void> => {
   const button = screen.getByRole('button', { name: 'Choose a time' });
 
   await userEvent.click(button);
-};
-
-const pick = async (list: string, name: string): Promise<void> => {
-  const parent = column(list);
-  const row = within(parent).getByRole('option', { name });
-
-  await userEvent.click(row);
 };
 
 const paste = (text: string): void => {
@@ -108,78 +81,152 @@ const paste = (text: string): void => {
   fireEvent(segment, event);
 };
 
-const turned = <Material dir="rtl"><Owner locale="en-GB" /></Material>;
-
 describe('TimePicker', () => {
-  it('picks an hour, a minute and a half of the day, and stays open', async () => {
+  it('opens on the hour, goes on to the minutes on Enter, and stays open', async () => {
     render(<Owner />);
     await open();
 
-    const before = chosen();
+    const face = dial();
 
-    await pick('Hour', '11');
-    await pick('Minute', '45');
-    await pick('AM/PM', 'PM');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(face);
+    });
 
-    const after = chosen();
+    const before = spoken();
+
+    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowDown}{Enter}');
+
+    const after = spoken();
+
+    await userEvent.keyboard('{PageUp}{ArrowLeft}');
+
     const values = posted();
-    const { textContent } = field();
 
-    expect(before).toEqual([
-      '9',
-      '30',
-      'AM',
-    ]);
-
-    expect(after).toEqual([
-      '11',
-      '45',
-      'PM',
-    ]);
-
-    expect(values).toEqual(['23:45']);
-    expect(textContent).toContain('11:45');
+    expect(before).toEqual(['Hour', '9 AM']);
+    expect(after).toEqual(['Minute', '30 minutes']);
+    expect(values).toEqual(['10:34']);
   });
 
-  it('draws the columns its locale writes, a whole day in two of them', async () => {
+  it('goes round the whole clock, and to both its ends', async () => {
+    render(<Owner value="23:58" locale="en-GB" />);
+    await open();
+    await userEvent.keyboard('{ArrowUp}');
+
+    const midnight = posted();
+
+    await userEvent.keyboard('{End}{Enter}{PageUp}');
+
+    const past = posted();
+
+    await userEvent.keyboard('{Home}');
+
+    const first = posted();
+
+    expect(midnight).toEqual(['00:58']);
+    expect(past).toEqual(['23:03']);
+    expect(first).toEqual(['23:00']);
+  });
+
+  it('sets the figure that is pressed, and the half of the day', async () => {
+    render(<Owner />);
+    await open();
+
+    const minute = screen.getByRole('button', { name: 'Minute 30' });
+    const afternoon = screen.getByRole('radio', { name: 'PM' });
+
+    await userEvent.click(minute);
+    await userEvent.click(afternoon);
+
+    const [name] = spoken();
+    const pressed = minute.getAttribute('aria-pressed');
+    const values = posted();
+
+    expect(name).toBe('Minute');
+    expect(pressed).toBe('true');
+    expect(values).toEqual(['21:30']);
+  });
+
+  it('has a second ring and no halves on a 24-hour clock', async () => {
     render(<Owner locale="en-GB" />);
     await open();
 
-    const lists = screen.getAllByRole('listbox');
-    const hours = rows('Hour');
+    const hours = numbers('hour');
     const last = hours.at(-1);
+    const halves = screen.queryAllByRole('radio');
 
-    expect(lists).toHaveLength(2);
     expect(hours).toHaveLength(24);
-    expect(hours[0]).toBe('0');
+    expect(hours[0]).toBe('00');
     expect(last).toBe('23');
+    expect(halves).toEqual([]);
   });
 
-  it('goes down a column and across to another with the arrow keys, and no further than the last', async () => {
-    render(<Owner locale="en-GB" />);
+  it('writes the half of the day first where its locale does', async () => {
+    render(<Owner locale="ko-KR" />);
     await open();
-    await pick('Hour', '14');
-    await userEvent.keyboard('{ArrowDown}{ArrowRight}{ArrowRight}{ArrowDown}');
+
+    const [first] = screen.getAllByRole('radio');
+    const hour = screen.getByRole('button', { pressed: true });
+    const order = first?.compareDocumentPosition(hour);
+
+    expect(order).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
+  it('starts an empty time in the morning, and takes it on Enter', async () => {
+    render(<Owner value={null} />);
+    await open();
+
+    const before = posted();
+
+    await userEvent.keyboard('{Enter}');
 
     const values = posted();
 
-    await userEvent.keyboard('{ArrowLeft}{ArrowUp}');
-
-    const back = posted();
-
-    expect(values).toEqual(['15:35']);
-    expect(back).toEqual(['14:35']);
+    expect(before).toEqual(['']);
+    expect(values).toEqual(['09:00']);
   });
 
-  it('keeps left and right as they are on a right-to-left page', async () => {
-    render(turned);
+  it('dims what is outside its limits, and stops the keys at them', async () => {
+    render(
+      <Owner
+        value="09:15"
+        min="08:30"
+        max="10:40"
+      />,
+    );
+
     await open();
-    await pick('Hour', '14');
-    await userEvent.keyboard('{ArrowRight}{ArrowDown}');
 
-    const values = posted();
+    const hours = numbers('hour', ':not([data-barred])');
+    const afternoon = screen.getByRole<HTMLInputElement>('radio', { name: 'PM' });
 
-    expect(values).toEqual(['14:35']);
+    await userEvent.keyboard('{Home}');
+
+    const first = posted();
+    const minutes = numbers('minute', '[data-barred]');
+
+    await userEvent.keyboard('{End}{ArrowUp}{Enter}{End}');
+
+    const last = posted();
+
+    expect(hours).toEqual([
+      '8',
+      '9',
+      '10',
+    ]);
+
+    expect(afternoon.disabled).toBe(true);
+    expect(first).toEqual(['08:30']);
+
+    expect(minutes).toEqual([
+      '00',
+      '05',
+      '10',
+      '15',
+      '20',
+      '25',
+    ]);
+
+    expect(last).toEqual(['10:40']);
   });
 
   it('steps the hour in the field, and has no time while a part is empty', async () => {
@@ -203,81 +250,6 @@ describe('TimePicker', () => {
 
       expect(values).toEqual(['']);
     });
-  });
-
-  it('starts an empty time in the morning, with nothing chosen', async () => {
-    render(<Owner value={null} />);
-    await open();
-
-    const before = chosen();
-
-    await pick('Minute', '45');
-
-    const values = posted();
-
-    expect(before).toEqual([]);
-    expect(values).toEqual(['09:45']);
-  });
-
-  it('draws a row for each step, and chooses none for a minute between two', async () => {
-    render(<Owner value="09:20" minuteStep={15} />);
-    await open();
-
-    const minutes = rows('Minute');
-    const marked = chosen();
-
-    expect(minutes).toEqual([
-      '00',
-      '15',
-      '30',
-      '45',
-    ]);
-
-    expect(marked).toEqual(['9', 'AM']);
-  });
-
-  it('bars the rows outside its limits, and moves a time up to the limit in an hour it cuts', async () => {
-    render(
-      <Owner
-        value="09:15"
-        min="08:30"
-        max="10:40"
-      />,
-    );
-
-    await open();
-
-    const hours = barred('Hour');
-    const halves = barred('AM/PM');
-
-    await pick('Hour', '8');
-
-    const values = posted();
-    const minutes = barred('Minute');
-
-    expect(hours).toEqual([
-      '12',
-      '1',
-      '2',
-      '3',
-      '4',
-      '5',
-      '6',
-      '7',
-      '11',
-    ]);
-
-    expect(halves).toEqual(['PM']);
-    expect(values).toEqual(['08:30']);
-
-    expect(minutes).toEqual([
-      '00',
-      '05',
-      '10',
-      '15',
-      '20',
-      '25',
-    ]);
   });
 
   it.each([
@@ -350,7 +322,7 @@ describe('TimePicker', () => {
     await userEvent.keyboard('{Escape}');
 
     await waitFor(() => {
-      const lists = screen.queryAllByRole('listbox');
+      const lists = screen.queryAllByRole('slider');
 
       expect(lists).toEqual([]);
     });

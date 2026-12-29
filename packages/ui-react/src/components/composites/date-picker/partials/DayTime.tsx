@@ -1,7 +1,7 @@
 import { datePickerStyles as styles, part } from '@burni-ui/design';
 import { atMinutes, minutesOf } from '@primitives/date-input/utils/partsUtils.ts';
 
-import { TimeColumns } from '../../time-picker/partials/TimeColumns.tsx';
+import { TimeDial } from '../../time-picker/partials/TimeDial.tsx';
 import { limitsOn } from '../utils/dayTimeUtils.ts';
 
 import type { DateValue } from '@internationalized/date';
@@ -33,7 +33,7 @@ export const DayTime: FC<DayTimeProps> = ({
   return (
     <div {...part('burni-date-picker__day-time', styles.dayTime)}>
       <div {...part('burni-date-picker__day', styles.day)}>{children}</div>
-      <TimeColumns
+      <TimeDial
         minutes={value && minutesOf(value)}
         onMinutesChange={(minutes) => {
           onValueChange(atMinutes(on, minutes));

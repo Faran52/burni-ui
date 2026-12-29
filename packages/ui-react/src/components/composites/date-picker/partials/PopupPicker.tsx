@@ -143,6 +143,7 @@ export const PopupPicker: FC<PickerProps> = ({
     'burni-date-picker__panel',
     ...popSurface(flat, exiting),
     styles.panel,
+    time && styles.panelTall,
   );
 
   const month = <CalendarPanel api={api} still={!open} />;
@@ -177,6 +178,7 @@ export const PopupPicker: FC<PickerProps> = ({
             {time
               ? (
                   <DayTime
+                    key={String(mounted)}
                     value={value}
                     onValueChange={onValueChange}
                     day={dayInside(shown, min, max)}

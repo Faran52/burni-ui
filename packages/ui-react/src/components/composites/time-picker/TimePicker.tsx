@@ -20,8 +20,8 @@ import {
 
 import { PickerField } from '../date-picker/partials/PickerField.tsx';
 
-import { TimeColumns } from './partials/TimeColumns.tsx';
-import { WHOLE_DAY } from './utils/columnUtils.ts';
+import { TimeDial } from './partials/TimeDial.tsx';
+import { WHOLE_DAY } from './utils/clockUtils.ts';
 
 import type { DateInputProps } from '@primitives/date-input/DateInput.tsx';
 
@@ -33,9 +33,9 @@ export interface TimePickerProps extends Omit<DateInputProps, Reshaped> {
   readonly onValueChange: (value: string | null) => void;
   readonly min?: string | undefined;
   readonly max?: string | undefined;
-  // The minutes between two rows of the popup. Any minute can be typed.
+  // The minutes from one stop of the dial to the next under a pointer. Any minute can be typed.
   readonly minuteStep?: number | undefined;
-  // Names the button that opens the columns.
+  // Names the button that opens the dial.
   readonly triggerLabel?: string | undefined;
 }
 
@@ -61,6 +61,7 @@ export const TimePicker: FC<TimePickerProps> = ({
   const id = useId();
   const controlId = `${id}-control`;
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const faceRef = useRef<HTMLDivElement>(null);
   const flat = useMaterialTier() === 'flat';
   const inert = useInDisabledFieldset() || disabled;
   const time = value === null ? null : readTime(value);
@@ -76,6 +77,9 @@ export const TimePicker: FC<TimePickerProps> = ({
     id,
     ids: { anchor: controlId },
     positioning: POSITIONING,
+    initialFocusEl: () => {
+      return faceRef.current;
+    },
   });
   const api = popover.connect(service, normalizeProps);
   const { open } = api;
@@ -126,7 +130,9 @@ export const TimePicker: FC<TimePickerProps> = ({
             aria-label={label}
             hidden={!mounted}
           >
-            <TimeColumns
+            <TimeDial
+              key={String(mounted)}
+              faceRef={faceRef}
               minutes={time && minutesOf(time)}
               onMinutesChange={(minutes) => {
                 const next = readTime('00:00').add({ minutes });

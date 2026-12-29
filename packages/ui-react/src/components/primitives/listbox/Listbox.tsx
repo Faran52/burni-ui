@@ -10,14 +10,16 @@ import {
   reset,
   surface,
 } from '@burni-ui/design';
-import { useListbox } from '@hooks/useListbox.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { type ListOption, Option } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
-import { mergeProps } from '@zag-js/react';
+import * as listbox from '@zag-js/listbox';
+import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
   type FC,
   Fragment,
   type ReactNode,
+  useId,
   useMemo,
 } from 'react';
 
@@ -76,6 +78,7 @@ export const Listbox: FC<ListboxProps> = ({
   id: elementId,
   ...rest
 }) => {
+  const id = useId();
   const inDisabledFieldset = useInDisabledFieldset();
   const locked = disabled || inDisabledFieldset;
 
@@ -86,8 +89,24 @@ export const Listbox: FC<ListboxProps> = ({
       });
   }, [options]);
 
-  const api = useListbox({
-    options,
+  const collection = useMemo(() => {
+    return listbox.collection({
+      items: [...options],
+      itemToString: (item) => {
+        return item.label;
+      },
+      itemToValue: (item) => {
+        return item.value;
+      },
+      isItemDisabled: (item) => {
+        return item.disabled === true;
+      },
+    });
+  }, [options]);
+
+  const service = useMachine(listbox.machine, {
+    id,
+    collection,
     ids: { root: elementId },
     value: [...value],
     highlightedValue,
@@ -110,6 +129,8 @@ export const Listbox: FC<ListboxProps> = ({
       onSelect?.(details.value);
     },
   });
+
+  const api = listbox.connect(service, normalizeProps);
 
   const row = (item: ListOption): ReactNode => {
     return (

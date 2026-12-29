@@ -83,8 +83,8 @@ export {
 } from './components/composites/signature-pad/SignaturePad.stylex.ts';
 
 export {
-  listMarker as timePickerListMarker,
   styles as timePickerStyles,
+  vars as timePickerVars,
 } from './components/composites/time-picker/TimePicker.stylex.ts';
 
 export {
