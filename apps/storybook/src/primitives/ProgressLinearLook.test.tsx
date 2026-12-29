@@ -1,4 +1,8 @@
-import { ProgressLinear, type ProgressLinearProps } from '@burni-ui/react';
+import {
+  Material,
+  ProgressLinear,
+  type ProgressLinearProps,
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -97,7 +101,7 @@ describe('ProgressLinear', () => {
 
     const [along] = styles(RANGE, 'animation-name');
 
-    await expect.poll(size).toEqual([240, 6]);
+    await expect.poll(size).toEqual([330, 6]);
 
     await draw({
       value: null,
@@ -107,12 +111,41 @@ describe('ProgressLinear', () => {
 
     const [down] = styles(RANGE, 'animation-name');
 
-    await expect.poll(size).toEqual([6, 80]);
+    await expect.poll(size).toEqual([6, 110]);
 
     expect(still).toBe('none');
     expect(along).not.toBe('none');
     expect(down).not.toBe('none');
     expect(down).not.toBe(along);
+  });
+
+  it('glides the way the page reads, and downwards in either', async () => {
+    const direction = async (props: Partial<ProgressLinearProps>): Promise<string | undefined> => {
+      await stage.draw(
+        <Material dir="rtl">
+          <ProgressLinear
+            label="Upload"
+            value={null}
+            {...props}
+          />
+        </Material>,
+      );
+
+      const [way] = styles(RANGE, 'animation-direction');
+
+      return way;
+    };
+
+    const along = await direction({});
+    const down = await direction({ orientation: 'vertical' });
+
+    await draw({ value: null });
+
+    const [western] = styles(RANGE, 'animation-direction');
+
+    expect(along).toBe('reverse');
+    expect(down).toBe('normal');
+    expect(western).toBe('normal');
   });
 
   it('gives its head no room when there is nothing in it to see', async () => {

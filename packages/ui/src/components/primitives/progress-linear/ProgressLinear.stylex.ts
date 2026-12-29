@@ -1,20 +1,21 @@
 import * as stylex from '@stylexjs/stylex';
 
-const sweep = stylex.keyframes({
+const glide = stylex.keyframes({
   from: {
-    insetInlineStart: '-40%',
+    translate: '-100% 0',
   },
+  // Its own width further than the track is long, so it leaves before it comes round.
   to: {
-    insetInlineStart: '100%',
+    translate: '182% 0',
   },
 });
 
-const sweepDown = stylex.keyframes({
+const glideDown = stylex.keyframes({
   from: {
-    insetBlockStart: '-40%',
+    translate: '0 -100%',
   },
   to: {
-    insetBlockStart: '100%',
+    translate: '0 182%',
   },
 });
 
@@ -67,7 +68,7 @@ export const styles = stylex.create({
     backgroundColor: 'var(--primary)',
     borderRadius: '999px',
     transition: {
-      'default': 'width var(--motion-fast) var(--motion-ease)',
+      'default': 'width var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
@@ -75,7 +76,7 @@ export const styles = stylex.create({
     width: '100%',
     height: 'auto',
     transition: {
-      'default': 'height var(--motion-fast) var(--motion-ease)',
+      'default': 'height var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
@@ -83,22 +84,35 @@ export const styles = stylex.create({
   rangeBusy: {
     position: 'absolute',
     insetBlock: 0,
-    width: '40%',
+    left: 0,
+    // Held still at a part of the track it would read as a figure.
+    width: {
+      'default': '55%',
+      '@media (prefers-reduced-motion: reduce)': '100%',
+    },
+    backgroundColor: 'transparent',
+    backgroundImage: 'linear-gradient(to right, transparent, var(--primary), transparent)',
     animationName: {
-      'default': sweep,
+      'default': glide,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    animationDuration: '1.1s',
-    animationTimingFunction: 'var(--motion-ease)',
+    animationDuration: '1.7s',
+    animationTimingFunction: 'cubic-bezier(.45,0,.55,1)',
     animationIterationCount: 'infinite',
   },
+  rangeBusyRtl: {
+    animationDirection: 'reverse',
+  },
   rangeBusyVertical: {
-    insetBlock: 'auto',
-    insetInline: 0,
+    insetBlock: '0 auto',
     width: '100%',
-    height: '40%',
+    height: {
+      'default': '55%',
+      '@media (prefers-reduced-motion: reduce)': '100%',
+    },
+    backgroundImage: 'linear-gradient(to bottom, transparent, var(--primary), transparent)',
     animationName: {
-      'default': sweepDown,
+      'default': glideDown,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },

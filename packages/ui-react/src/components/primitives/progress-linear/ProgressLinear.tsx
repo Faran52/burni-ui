@@ -8,6 +8,8 @@ import {
 import { type ProgressOptions, useProgress } from '@hooks/useProgress.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
+import { useDirection } from '../material/Material.tsx';
+
 import type { FC } from 'react';
 
 export type ProgressLinearProps = ProgressOptions;
@@ -22,6 +24,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
     ...rest
   } = props;
   const api = useProgress(props);
+  const rtl = useDirection() === 'rtl';
   const vertical = orientation === 'vertical';
   const labelProps = api.getLabelProps();
   // Out of the flow with nothing in it to see, or its gap would push the bar down.
@@ -50,6 +53,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
     styles.range,
     vertical && styles.rangeVertical,
     api.indeterminate && styles.rangeBusy,
+    api.indeterminate && !vertical && rtl && styles.rangeBusyRtl,
     api.indeterminate && vertical && styles.rangeBusyVertical,
     api.value === api.max && styles.complete,
   );

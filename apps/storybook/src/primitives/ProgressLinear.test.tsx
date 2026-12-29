@@ -23,12 +23,12 @@ it('runs a busy vertical bar along its height, not across it', async () => {
   const [sweep] = range?.getAnimations() ?? [];
   const effect = sweep?.effect;
   const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
-  const tops = frames
+  const places = frames
     .map((frame) => {
-      return frame.top;
+      return frame.translate;
     });
 
-  expect(tops).toEqual(['-40%', '100%']);
+  expect(places).toEqual(['0px -100%', '0px 182%']);
 
   root.unmount();
   host.remove();

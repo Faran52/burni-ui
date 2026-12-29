@@ -33,24 +33,26 @@ export const styles = stylex.create({
       'default': spin,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    animationDuration: '1.2s',
+    animationDuration: '1s',
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
   },
   track: {
-    stroke: 'var(--sink-deep)',
+    stroke: 'var(--primary)',
+    strokeOpacity: 0.18,
   },
   range: {
     stroke: 'var(--primary)',
     strokeLinecap: 'round',
     transition: {
-      'default': 'stroke-dashoffset var(--motion-fast) var(--motion-ease)',
+      'default': 'stroke-dashoffset var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   // A quarter of the ring, turning: an arc of a length nobody can read as a percentage.
   rangeBusy: {
     stroke: 'var(--primary)',
+    strokeLinecap: 'round',
     strokeDasharray: 'calc(var(--circumference) * .25) calc(var(--circumference) * .75)',
   },
   rangeComplete: {

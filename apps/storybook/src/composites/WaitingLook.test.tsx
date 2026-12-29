@@ -1,4 +1,5 @@
 import {
+  Button,
   CodeBlock,
   CodeLine,
   Loader,
@@ -276,6 +277,51 @@ describe('Spinner', () => {
       26,
       64,
     ]);
+  });
+
+  it('draws its ring inside its own box, line and all', async () => {
+    await stage.draw(<Spinner size="xl" />);
+
+    // Laid out rather than painted, which turns.
+    const [
+      width,
+      height,
+      stroke,
+    ] = [
+      'width',
+      'height',
+      'stroke-width',
+    ]
+      .map((name) => {
+        const [value = ''] = styles('.burni-spinner__ring', name);
+
+        return Number.parseFloat(value);
+      });
+
+    expect([
+      width,
+      height,
+      stroke,
+    ]).toEqual([
+      62,
+      62,
+      2,
+    ]);
+  });
+
+  it('draws in the accent, and in the ink of a button it stands in', async () => {
+    await stage.draw(
+      <>
+        <Spinner size="sm" />
+        <Button variant="primary" busy>Save</Button>
+      </>,
+    );
+
+    const [alone, within] = styles('.burni-spinner__ring', 'stroke');
+    const [ink] = styles('.burni-button', 'color');
+
+    expect(within).toBe(ink);
+    expect(alone).not.toBe(within);
   });
 
   it('stays in its line of text, with a glyph in it too', async () => {

@@ -44,6 +44,21 @@ export const Spinner: FC<SpinnerProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
+      <svg aria-hidden="true" {...part('burni-spinner__ring', styles.ring)}>
+        <circle
+          cx="50%"
+          cy="50%"
+          r="50%"
+          {...part('burni-spinner__groove', styles.groove)}
+        />
+        <circle
+          cx="50%"
+          cy="50%"
+          r="50%"
+          pathLength={100}
+          {...part('burni-spinner__arc', styles.arc)}
+        />
+      </svg>
       {children}
     </span>
   );
