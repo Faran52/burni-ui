@@ -60,6 +60,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'checkbox-group': 'Several checkboxes under one question.',
     'radio-group': 'Picks one of a few options, all in view.',
     'rating-group': 'Rates something out of a few stars.',
+    'calendar': 'A month on the page, to pick a day or a range from.',
     'segmented-control': 'Picks one of a few short options, like a view.',
     'toggle-group': 'A set of toggles that work as one control.',
     'switch': 'Turns a setting on or off at once.',

@@ -11,6 +11,7 @@ import {
   AngleSlider,
   Autocomplete,
   Avatar,
+  Calendar,
   Checkbox,
   Drawer,
   Field,
@@ -22,6 +23,7 @@ import {
   Menu,
   NavigationMenu,
   PaneDivider,
+  parseDate,
   PinInput,
   Popover,
   ProgressCircular,
@@ -77,6 +79,7 @@ const sections = [
 ];
 
 const cells = ['', ''];
+const days = [parseDate('2026-03-05')];
 
 const placed: readonly Placed[] = [
   {
@@ -109,6 +112,17 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-avatar',
     element: <Avatar id="mine" name="Ada Lovelace" />,
+  },
+  {
+    part: 'burni-calendar',
+    element: (
+      <Calendar
+        id="mine"
+        label="Visit"
+        value={days}
+        onValueChange={noop}
+      />
+    ),
   },
   {
     part: 'burni-checkbox',

@@ -6,6 +6,10 @@ export {
 } from './components/composites/autocomplete/Autocomplete.stylex.ts';
 
 export {
+  styles as calendarStyles,
+} from './components/composites/calendar/Calendar.stylex.ts';
+
+export {
   styles as clipboardStyles,
 } from './components/composites/clipboard/Clipboard.stylex.ts';
 

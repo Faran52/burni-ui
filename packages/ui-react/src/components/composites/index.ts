@@ -1,5 +1,7 @@
 /* Components that render another exported component. */
 
+export { type DateValue, parseDate } from '@internationalized/date';
+
 export {
   type AutocompleteProps,
   Autocomplete,
@@ -9,6 +11,11 @@ export {
   type AlertDialogProps,
   AlertDialog,
 } from './alert-dialog/AlertDialog.tsx';
+
+export {
+  type CalendarProps,
+  Calendar,
+} from './calendar/Calendar.tsx';
 
 export {
   type ClipboardProps,
