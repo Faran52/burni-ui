@@ -5,6 +5,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { Clipboard } from './Clipboard.tsx';
@@ -42,5 +43,71 @@ describe('Clipboard', () => {
       });
 
     expect(tones).toContain('success');
+  });
+
+  it('tells a reader it copied when there is no toast to, and only then', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Clipboard value="pnpm" />);
+    const status = screen.getByRole('status');
+    const before = status.textContent;
+
+    await user.click(screen.getByRole('button'));
+
+    const after = status.textContent;
+
+    expect(before).toBe('');
+    expect(after).toBe('Copied to clipboard');
+
+    rerender(<ToastProvider><Clipboard value="pnpm" /></ToastProvider>);
+
+    const spare = document.querySelector('.burni-clipboard__status');
+
+    expect(spare).toBeNull();
+  });
+
+  it('offers to copy again as soon as its value is another one', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Clipboard value="pnpm" />);
+
+    await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
+    rerender(<Clipboard value="npm" />);
+
+    const again = screen.getByRole('button', { name: 'Copy to clipboard' });
+
+    await user.click(again);
+
+    const written = await navigator.clipboard.readText();
+    const name = again.getAttribute('aria-label');
+
+    expect(written).toBe('npm');
+    expect(name).toBe('Copied to clipboard');
+  });
+
+  it('reports each copy once, ignores a press while it rests, and copies again after', async () => {
+    const user = userEvent.setup();
+    const onStatusChange = vi.fn();
+
+    render(
+      <Clipboard
+        value="pnpm"
+        copyLabel="Copy the command"
+        copiedLabel="Command copied"
+        timeout={300}
+        onStatusChange={onStatusChange}
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Copy the command' }));
+    const resting = await screen.findByRole('button', { name: 'Command copied' });
+
+    await user.click(resting);
+
+    expect(onStatusChange).toHaveBeenCalledExactlyOnceWith(true);
+
+    const ready = await screen.findByRole('button', { name: 'Copy the command' });
+
+    await user.click(ready);
+
+    expect(onStatusChange).toHaveBeenCalledTimes(2);
   });
 });

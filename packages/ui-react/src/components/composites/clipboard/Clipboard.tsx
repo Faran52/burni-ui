@@ -2,17 +2,23 @@ import {
   ariaAttr,
   clipboardStyles as styles,
   cx,
+  part,
   type PassthroughProps,
+  reset,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
-import { machinePart } from '@utils/propsUtils.ts';
+import { portal } from '@utils/portalUtils.tsx';
 import * as clipboard from '@zag-js/clipboard';
 import { normalizeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
-import { type FC, useId } from 'react';
+import {
+  type FC,
+  useId,
+  useState,
+} from 'react';
 
 import type { ButtonSize, ButtonVariant } from '@primitives/button/Button.tsx';
 
@@ -42,16 +48,14 @@ export const Clipboard: FC<ClipboardProps> = ({
 }) => {
   const id = useId();
   const toast = useOptionalToast();
+  const [copiedValue, setCopiedValue] = useState<string>();
   const service = useMachine(clipboard.machine, {
     id,
     value,
     timeout,
-    translations: {
-      triggerLabel: (copied) => {
-        return copied ? copiedLabel : copyLabel;
-      },
-    },
     onStatusChange: (details) => {
+      setCopiedValue(value);
+
       toast?.push({
         text: copiedLabel,
         tone: 'success',
@@ -63,30 +67,31 @@ export const Clipboard: FC<ClipboardProps> = ({
   });
   const api = clipboard.connect(service, normalizeProps);
   const trigger = api.getTriggerProps();
-
-  const indicatorProps = machinePart(
-    api.getIndicatorProps({ copied: false }),
-    'burni-clipboard__copy',
-    styles.indicator,
-  );
-  const copiedProps = machinePart(api.getIndicatorProps({ copied: true }), 'burni-clipboard__copied', styles.indicator);
+  // Zag 1.49 goes on saying copied when the value changes under it.
+  const copied = api.copied && copiedValue === value;
 
   return (
-    <IconButton
-      label={api.copied ? copiedLabel : copyLabel}
-      variant={variant}
-      size={size}
-      control={api.copied ? omit(trigger, ['onClick']) : trigger}
-      aria-disabled={ariaAttr(api.copied)}
-      className={cx('burni-clipboard', className)}
-      {...rest}
-    >
-      <span {...indicatorProps}>
-        <Icon name="copy" />
-      </span>
-      <span {...copiedProps}>
-        <Icon name="check" />
-      </span>
-    </IconButton>
+    <>
+      <IconButton
+        label={copied ? copiedLabel : copyLabel}
+        variant={variant}
+        size={size}
+        control={copied ? omit(trigger, ['onClick']) : trigger}
+        aria-disabled={ariaAttr(copied)}
+        className={cx('burni-clipboard', className)}
+        {...rest}
+      >
+        <span hidden={copied} {...part('burni-clipboard__copy', styles.indicator)}>
+          <Icon name="copy" />
+        </span>
+        <span hidden={!copied} {...part('burni-clipboard__copied', styles.indicator)}>
+          <Icon name="check" />
+        </span>
+      </IconButton>
+      {/* A toast says it already. */}
+      {toast === null && portal(
+        <span role="status" {...part('burni-clipboard__status', reset.srOnly)}>{copied && copiedLabel}</span>,
+      )}
+    </>
   );
 };
