@@ -1,6 +1,5 @@
 import { useField } from '@hooks/useField.ts';
 import {
-  ariaAttr,
   cx,
   field,
   part,
@@ -73,7 +72,6 @@ export const Textarea: FC<TextareaProps> = ({
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps(styles.shell, styles[size])}
-        aria-disabled={ariaAttr(disabled)}
         {...passthrough(rest)}
       >
         <textarea

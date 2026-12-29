@@ -77,7 +77,7 @@ describe('Textarea', () => {
     await draw({
       value: 'Text',
       placeholder: 'Say more',
-      form: 'here',
+      form: 'elsewhere',
       required: true,
       readOnly: true,
       maxLength: 9,
@@ -100,7 +100,7 @@ describe('Textarea', () => {
     ]).toEqual([
       'Text',
       'Say more',
-      'here',
+      undefined,
     ]);
 
     expect([
