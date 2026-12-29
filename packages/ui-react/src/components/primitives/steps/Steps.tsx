@@ -9,9 +9,8 @@ import {
   stepsStyles as styles,
 } from '@linteljs/design';
 import { machinePart } from '@utils/propsUtils.ts';
-import { mergeProps, normalizeProps } from '@zag-js/react';
+import { normalizeProps } from '@zag-js/react';
 import * as steps from '@zag-js/steps';
-import { omit } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -107,12 +106,9 @@ export const Steps: FC<StepsProps> = ({
         {items
           .map((item, index) => {
             const state = api.getItemState({ index });
+            const itemProps = api.getItemProps({ index });
+            const triggerProps = api.getTriggerProps({ index });
 
-            const itemPartProps = omit(api.getItemProps({ index }), ['aria-current']);
-            const triggerMergedProps = mergeProps(
-              api.getTriggerProps({ index }),
-              { 'aria-current': state.current ? 'step' : undefined },
-            );
             const indicatorProps = machinePart(
               api.getIndicatorProps({ index }),
               'ljd-steps__mark',
@@ -132,8 +128,7 @@ export const Steps: FC<StepsProps> = ({
               <div
                 key={item.title}
                 {...machinePart(
-                  // Zag 1.49 puts `aria-current` here, exposing a child of the tablist that is not a tab.
-                  itemPartProps,
+                  itemProps,
                   'ljd-steps__item',
                   styles.item,
                   vertical && styles.itemVertical,
@@ -143,7 +138,7 @@ export const Steps: FC<StepsProps> = ({
                 <button
                   type="button"
                   {...machinePart(
-                    triggerMergedProps,
+                    triggerProps,
                     'ljd-steps__trigger',
                     reset.bareButton,
                     reset.focusRing,

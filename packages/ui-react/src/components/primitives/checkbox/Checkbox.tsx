@@ -5,7 +5,6 @@ import {
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
   cx,
-  dataAttr,
   part,
   passthrough,
   type PassthroughProps,
@@ -116,7 +115,6 @@ export const Checkbox: FC<CheckboxProps> = ({
     <label
       {...rootProps}
       data-size={size}
-      data-invalid={dataAttr(described.invalid)}
       {...passthrough({
         ...elementProps,
         id: elementId,
