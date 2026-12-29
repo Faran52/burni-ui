@@ -16,7 +16,6 @@ import { userEvent } from 'vitest/browser';
 import {
   all,
   createStage,
-  nextFrame,
   one,
   styles,
 } from '../utils/lookUtils.ts';
@@ -222,15 +221,20 @@ describe('Carousel', () => {
     const viewport = one('.burni-carousel__viewport');
 
     viewport.style.scrollSnapType = 'none';
-    viewport.scrollTo({ left: (viewport.scrollWidth - viewport.clientWidth) / 2 });
 
-    // The event of a scroll comes with the next frame, before the machine settles on a page.
-    await nextFrame();
-    await nextFrame();
+    // Read as the scroll is heard: the machine settles on a page soon after.
+    const halves = await new Promise<number[]>((resolve) => {
+      viewport
+        .addEventListener('scroll', () => {
+          const widths = styles(mark, 'width')
+            .map(Number.parseFloat)
+            .map(Math.round);
 
-    const halves = styles(mark, 'width')
-      .map(Number.parseFloat)
-      .map(Math.round);
+          resolve(widths);
+        }, { once: true });
+
+      viewport.scrollTo({ left: (viewport.scrollWidth - viewport.clientWidth) / 2 });
+    });
 
     expect(halves).toEqual([13, 13]);
     expect(before).toBe('7px');
