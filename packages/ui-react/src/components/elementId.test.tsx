@@ -17,6 +17,7 @@ import {
   HoverCard,
   Listbox,
   Menu,
+  NavigationMenu,
   PaneDivider,
   PinInput,
   Popover,
@@ -136,6 +137,10 @@ const placed: readonly Placed[] = [
         Body
       </Drawer>
     ),
+  },
+  {
+    part: 'burni-navigation-menu',
+    element: <NavigationMenu id="mine" items={[]} />,
   },
   {
     part: 'burni-listbox',

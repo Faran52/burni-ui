@@ -35,6 +35,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'Navigation': {
     'breadcrumb': 'Shows where a page sits, and the way back up.',
     'menu': 'A list of actions behind a button.',
+    'navigation-menu': 'The pages of a site, some behind panels.',
     'pagination': 'Moves through a long list a page at a time.',
     'steps': 'Walks through a task in order.',
     'tabs': 'Switches between views of the same thing.',

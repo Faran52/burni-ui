@@ -35,6 +35,10 @@ export {
 } from './components/composites/menu/Menu.stylex.ts';
 
 export {
+  styles as navigationMenuStyles,
+} from './components/composites/navigation-menu/NavigationMenu.stylex.ts';
+
+export {
   styles as outputBlockStyles,
 } from './components/composites/output-block/OutputBlock.stylex.ts';
 

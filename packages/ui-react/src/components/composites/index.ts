@@ -54,6 +54,15 @@ export {
 } from './menu/Menu.tsx';
 
 export {
+  type NavigationMenuGroup,
+  type NavigationMenuItem,
+  type NavigationMenuLink,
+  type NavigationMenuPage,
+  type NavigationMenuProps,
+  NavigationMenu,
+} from './navigation-menu/NavigationMenu.tsx';
+
+export {
   type OutputBlockProps,
   OutputBlock,
 } from './output-block/OutputBlock.tsx';
