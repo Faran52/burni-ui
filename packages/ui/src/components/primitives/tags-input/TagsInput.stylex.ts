@@ -71,9 +71,6 @@ export const styles = stylex.create({
     },
     borderRadius: 'var(--radius-xs)',
   },
-  control: {
-    minWidth: '7ch',
-  },
   clear: {
     display: 'flex',
     flex: 'none',

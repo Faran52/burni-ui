@@ -321,8 +321,11 @@ describe('TagsInput', () => {
 
     const clear = screen.queryByRole('button');
     const control = screen.getByPlaceholderText('Add a topic');
+    const boxes = screen.getAllByRole('textbox');
 
     expect(clear).toBeNull();
+    expect(boxes).toEqual([control]);
+
     const needed = control.getAttribute('aria-required');
 
     expect(needed).toBe('true');

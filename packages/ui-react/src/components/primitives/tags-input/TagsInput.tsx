@@ -178,7 +178,6 @@ export const TagsInput: FC<TagsInputProps> = ({
     'burni-tags-input__control',
     reset.bareInput,
     field.control,
-    styles.control,
   );
   const clearTriggerProps = machinePart(
     api.getClearTriggerProps(),
