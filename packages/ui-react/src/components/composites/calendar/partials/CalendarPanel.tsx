@@ -2,6 +2,7 @@ import {
   calendarStyles as styles,
   part,
 } from '@burni-ui/design';
+import { useCalendarTurn } from '@hooks/useCalendarTurn.ts';
 import { Icon } from '@internal';
 import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
 import { omit } from 'es-toolkit';
@@ -15,21 +16,34 @@ import type { FC, ReactNode } from 'react';
 
 export interface CalendarPanelProps {
   readonly api: Api<PropTypes>;
+  // On its way out, when a grid that turned as well would be a second motion.
+  readonly still?: boolean | undefined;
 }
 
 const PRESSABLE = ['disabled', 'onClick'] as const;
 
-export const CalendarPanel: FC<CalendarPanelProps> = ({ api }) => {
-  const { view, visibleRangeText } = api;
+export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) => {
+  const {
+    view,
+    visibleRange,
+    visibleRangeText,
+  } = api;
   // Zag 1.49 writes a range calendar's one month twice, as "March 2026 - March 2026".
   const title = view === 'year' ? visibleRangeText.formatted : visibleRangeText.start;
   const viewProps = api.getViewTriggerProps({ view });
+  const { tableRef, titleRef } = useCalendarTurn({
+    view,
+    title,
+    start: visibleRange.start,
+    still,
+  });
   const titled = view === 'year' || api.readOnly;
 
   const step = (control: ButtonProps['control'], name: 'chevronLeft' | 'chevronRight'): ReactNode => {
     const spent = control?.disabled === true && !api.disabled;
     // A button disabled under the keyboard drops the focus on the page body.
     const stepStyle = [styles.step, spent && styles.stepSpent];
+    const markStyle = [styles.stepMark, spent && styles.stepMarkSpent];
     const kept = { ...control };
     const spentProps: ButtonProps['control'] = {
       ...omit(kept, PRESSABLE),
@@ -43,7 +57,11 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api }) => {
         size="sm"
         style={stepStyle}
       >
-        <Icon name={name} size={14} />
+        <Icon
+          name={name}
+          size={14}
+          style={markStyle}
+        />
       </Button>
     );
   };
@@ -51,32 +69,48 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api }) => {
   const previousStep = step(api.getPrevTriggerProps({ view }), 'chevronLeft');
   const nextStep = step(api.getNextTriggerProps({ view }), 'chevronRight');
 
+  const name = <span ref={titleRef} {...part('burni-calendar__name')}>{title}</span>;
+  const titleStyle = [styles.title, styles.titlePressable];
+  const chevronStyle = [styles.chevron, view === 'month' && styles.chevronTurned];
+
   return (
     <>
       <div {...part('burni-calendar__header', styles.header)}>
         {titled
-          ? <span {...part('burni-calendar__title', styles.title)}>{title}</span>
+          ? <span {...part('burni-calendar__title', styles.title)}>{name}</span>
           : (
               <Button
                 control={viewProps}
                 variant="ghost"
                 size="sm"
                 className="burni-calendar__title"
-                style={styles.title}
+                style={titleStyle}
               >
-                {title}
+                {name}
+                <Icon
+                  name="chevronDown"
+                  size={10}
+                  style={chevronStyle}
+                />
               </Button>
             )}
         {previousStep}
         {nextStep}
       </div>
       {view === 'day'
-        ? <DayGrid api={api} label={title} />
+        ? (
+            <DayGrid
+              api={api}
+              label={title}
+              tableRef={tableRef}
+            />
+          )
         : (
             <PeriodGrid
               api={api}
               label={title}
               view={view}
+              tableRef={tableRef}
             />
           )}
     </>

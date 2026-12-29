@@ -11,7 +11,11 @@ import {
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
-import { createStage, one } from '../utils/lookUtils.ts';
+import {
+  createStage,
+  one,
+  still,
+} from '../utils/lookUtils.ts';
 
 const stage = createStage();
 
@@ -48,7 +52,77 @@ const band = (day: string, property: string): string => {
   return look(parentElement, property);
 };
 
+// What a turn starts from, on the element that takes it.
+const entering = (selector: string): string[] => {
+  return one(selector)
+    .getAnimations()
+    .filter((animation) => {
+      return !(animation instanceof CSSTransition);
+    })
+    .flatMap(({ effect }) => {
+      return effect instanceof KeyframeEffect ? effect.getKeyframes() : [];
+    })
+    .map((frame) => {
+      return String(frame.translate ?? frame.scale ?? '');
+    })
+    .filter(Boolean);
+};
+
+const press = async (selector: string): Promise<void> => {
+  await userEvent.click(one(selector));
+};
+
 describe('Calendar', () => {
+  it('slides a month in from its side, and stands still within one', async () => {
+    const body = '.burni-calendar__table tbody';
+
+    await draw();
+
+    const atFirst = entering(body);
+
+    cell('10')
+      .focus();
+
+    await userEvent.keyboard('{ArrowRight}');
+
+    const within = entering(body);
+
+    await press('[data-part="next-trigger"]');
+
+    const next = entering(body);
+
+    await still(body);
+    await press('[data-part="prev-trigger"]');
+
+    const previous = entering(body);
+
+    expect(atFirst).toEqual([]);
+    expect(within).toEqual([]);
+    expect(next).toEqual(['10px']);
+    expect(previous).toEqual(['-10px']);
+  });
+
+  it('zooms out to the months and back in to the days, and turns its chevron', async () => {
+    const table = '.burni-calendar__table';
+
+    await draw();
+    await press('.burni-calendar__title');
+
+    const out = entering(table);
+
+    await still('.burni-calendar__title svg');
+
+    const turned = look(one('.burni-calendar__title svg'), 'rotate');
+
+    await press('.burni-calendar__cell[data-value="5"]');
+
+    const back = entering(table);
+
+    expect(out).toEqual(['1.04']);
+    expect(turned).toBe('180deg');
+    expect(back).toEqual(['0.96']);
+  });
+
   it('keeps one size in every view', async () => {
     await draw();
 
@@ -176,6 +250,7 @@ describe('Calendar', () => {
     const held = look(cell('12'), 'cursor');
 
     await draw({ disabled: true });
+    await still('.burni-calendar');
 
     const calendar = one('.burni-calendar');
     const opacity = look(calendar, 'opacity');

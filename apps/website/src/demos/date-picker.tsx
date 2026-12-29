@@ -38,6 +38,20 @@ export const Empty = () => {
   );
 };
 
+// In the middle of the window, for a small screen or a date worth a second look. Nothing changes until Done.
+export const Modal = () => {
+  const [value, setValue] = useState<DateValue | null>(VISIT);
+
+  return (
+    <DatePicker
+      label="Visit"
+      modal
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
 // Days outside the limits, and days that are taken, cannot be picked. One that is typed is kept, and drawn as wrong.
 export const Limits = () => {
   const [value, setValue] = useState<DateValue | null>(VISIT);

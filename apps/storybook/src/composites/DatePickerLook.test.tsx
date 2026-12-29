@@ -15,6 +15,7 @@ import { userEvent } from 'vitest/browser';
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -130,5 +131,44 @@ describe('DatePicker', () => {
 
     expect(before).toBe('none');
     expect(after).toBe('solid');
+  });
+
+  it('stands in the middle of the window when modal, as wide as its month', async () => {
+    const DIALOG = '.burni-date-picker__dialog';
+
+    await stage.draw(<Owner modal />);
+    await userEvent.click(one(TRIGGER));
+
+    await expect.poll(() => {
+      return document.activeElement?.getAttribute('data-value');
+    }).toBe('2026-03-09');
+
+    await still(DIALOG);
+
+    const {
+      top,
+      bottom,
+      left,
+      right,
+      width,
+    } = one(DIALOG).getBoundingClientRect();
+    const month = one(`${DIALOG} .burni-calendar`).getBoundingClientRect();
+
+    await userEvent.click(one('.burni-dialog__scrim'), {
+      // A press beside the dialog lands on the page, which is what an open one listens to.
+      force: true,
+      position: {
+        x: 4,
+        y: 4,
+      },
+    });
+
+    await expect.poll(() => {
+      return document.activeElement;
+    }).toBe(one(TRIGGER));
+
+    expect((top + bottom) / 2).toBeCloseTo(window.innerHeight / 2, 0);
+    expect((left + right) / 2).toBeCloseTo(document.documentElement.clientWidth / 2, 0);
+    expect(width).toBe(month.width + 40);
   });
 });

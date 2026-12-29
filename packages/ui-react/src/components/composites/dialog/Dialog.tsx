@@ -5,6 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
+  type StyleArg,
   surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
@@ -68,13 +69,19 @@ export interface DialogProps extends PassthroughProps, Omit<MachineProps, Reshap
   readonly className?: string | undefined;
 }
 
+// For the kit's own use: another component may place the dialog and size it.
+export interface DialogWindowProps extends DialogProps {
+  readonly scrimStyle?: StyleArg;
+  readonly surfaceStyle?: StyleArg;
+}
+
 const WIDTH = {
   sm: styles.sm,
   md: undefined,
   lg: styles.lg,
 } as const;
 
-export const Dialog: FC<DialogProps> = ({
+export const DialogWindow: FC<DialogWindowProps> = ({
   open,
   onClose,
   children,
@@ -90,6 +97,8 @@ export const Dialog: FC<DialogProps> = ({
   preventScroll = true,
   restoreFocus = true,
   closeLabel = 'Close',
+  scrimStyle,
+  surfaceStyle,
   className,
   id: elementId,
   ...rest
@@ -137,6 +146,7 @@ export const Dialog: FC<DialogProps> = ({
     api.getBackdropProps(),
     'burni-dialog__scrim',
     styles.scrim,
+    scrimStyle,
     mounted && styles.scrimOpen,
     exiting && surface.fadeGone,
     exiting && styles.leaving,
@@ -153,6 +163,7 @@ export const Dialog: FC<DialogProps> = ({
     styles.root,
     WIDTH[size],
     tall && styles.tall,
+    surfaceStyle,
   );
   const titleProps = machinePart(api.getTitleProps(), 'burni-dialog__title', styles.title, hideTitle && reset.srOnly);
   const descriptionProps = machinePart(api.getDescriptionProps(), 'burni-dialog__note', styles.note);
@@ -203,4 +214,8 @@ export const Dialog: FC<DialogProps> = ({
       </div>
     </div>,
   );
+};
+
+export const Dialog: FC<DialogProps> = (props) => {
+  return <DialogWindow {...props} />;
 };

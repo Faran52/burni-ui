@@ -7,6 +7,10 @@ export const styles = stylex.create({
     width: 'fit-content',
     outlineWidth: 0,
     outlineStyle: 'none',
+    transition: {
+      'default': 'opacity var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   disabled: {
     pointerEvents: 'none',
@@ -26,12 +30,36 @@ export const styles = stylex.create({
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--foreground)',
   },
+  // The name starts where the cells do, and the wash of the button reaches past it.
+  titlePressable: {
+    gap: '4px',
+    paddingInlineStart: '8px',
+    paddingInlineEnd: '6px',
+  },
+  chevron: {
+    color: 'var(--muted-foreground)',
+    transition: {
+      'default': 'rotate var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  chevronTurned: {
+    rotate: '180deg',
+  },
   step: {
     width: '28px',
     paddingInline: 0,
   },
   stepSpent: {
     pointerEvents: 'none',
+  },
+  stepMark: {
+    transition: {
+      'default': 'opacity var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  stepMarkSpent: {
     opacity: 0.4,
   },
   // One size in every view, so what stands under the calendar never moves.
@@ -55,31 +83,50 @@ export const styles = stylex.create({
   slot: {
     padding: 0,
   },
+  slotPeriod: {
+    paddingInline: '2px',
+  },
   band: {
     height: '28px',
+    paddingInlineStart: '2px',
+    paddingInlineEnd: '2px',
+    transition: {
+      'default': 'background-color var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   bandIn: {
     backgroundColor: 'color-mix(in oklab, var(--primary) 18%, transparent)',
   },
+  // Each end of the band is the outline of the day that stands in it.
   bandStart: {
-    borderEndStartRadius: 'var(--radius-sm)',
-    borderStartStartRadius: 'var(--radius-sm)',
+    paddingInlineStart: 0,
+    marginInlineStart: '2px',
+    borderEndStartRadius: '999px',
+    borderStartStartRadius: '999px',
   },
   bandEnd: {
-    borderStartEndRadius: 'var(--radius-sm)',
-    borderEndEndRadius: 'var(--radius-sm)',
+    paddingInlineEnd: 0,
+    marginInlineEnd: '2px',
+    borderStartEndRadius: '999px',
+    borderEndEndRadius: '999px',
   },
   cell: {
     display: 'grid',
     placeItems: 'center',
     height: '28px',
-    marginInline: '2px',
     fontSize: 'var(--text-body)',
     fontVariantNumeric: 'tabular-nums',
     color: 'var(--foreground-2)',
     cursor: 'default',
     userSelect: 'none',
-    borderRadius: 'var(--radius-sm)',
+    borderRadius: '999px',
+    transition: {
+      'default': `color var(--motion-state),
+        background-color var(--motion-state),
+        scale var(--motion-state)`,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
     WebkitTapHighlightColor: 'transparent',
   },
   cellFree: {
@@ -91,6 +138,10 @@ export const styles = stylex.create({
     backgroundColor: {
       'default': 'transparent',
       ':hover': 'var(--accent)',
+    },
+    scale: {
+      'default': null,
+      ':active': 0.96,
     },
   },
   cellToday: {

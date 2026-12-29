@@ -24,6 +24,9 @@ const meta = {
     locale: 'en-US',
     timeZone: 'UTC',
     triggerLabel: 'Choose a date',
+    modal: false,
+    cancelLabel: 'Cancel',
+    doneLabel: 'Done',
     onValueChange: fn(),
     required: false,
     readOnly: false,
@@ -46,6 +49,12 @@ const meta = {
     locale: { control: 'text' },
     timeZone: { control: 'text' },
     triggerLabel: { control: 'text' },
+    modal: {
+      control: 'boolean',
+      description: 'Opens in the middle of the window, and holds the choice until Done.',
+    },
+    cancelLabel: { control: 'text' },
+    doneLabel: { control: 'text' },
     defaultFocusedValue: { control: false },
     isDateUnavailable: { control: false },
     previousLabel: { control: false },
@@ -95,6 +104,10 @@ export const Empty: Story = {
     value: null,
     defaultFocusedValue: APRIL,
   },
+};
+
+export const Modal: Story = {
+  args: { modal: true },
 };
 
 export const Locale: Story = {

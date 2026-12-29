@@ -7,20 +7,26 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import type { Api } from '@zag-js/date-picker';
 import type { PropTypes } from '@zag-js/react';
-import type { FC } from 'react';
+import type { FC, Ref } from 'react';
 
 export interface DayGridProps {
   readonly api: Api<PropTypes>;
   readonly label: string;
+  readonly tableRef: Ref<HTMLTableElement>;
 }
 
-export const DayGrid: FC<DayGridProps> = ({ api, label }) => {
+export const DayGrid: FC<DayGridProps> = ({
+  api,
+  label,
+  tableRef,
+}) => {
   const { disabled, readOnly } = api;
   const tableProps = machinePart(api.getTableProps(), 'burni-calendar__table', styles.table);
 
   return (
     <table
       {...tableProps}
+      ref={tableRef}
       aria-label={label}
     >
       <thead {...api.getTableHeadProps()}>
@@ -43,7 +49,7 @@ export const DayGrid: FC<DayGridProps> = ({ api, label }) => {
             return (
               <tr key={String(week[0])} {...api.getTableRowProps()}>
                 {week
-                  .map((value) => {
+                  .map((value, column) => {
                     const cell = {
                       value,
                       disabled,
@@ -56,8 +62,8 @@ export const DayGrid: FC<DayGridProps> = ({ api, label }) => {
                       'burni-calendar__band',
                       styles.band,
                       state.inRange && styles.bandIn,
-                      first && styles.bandStart,
-                      last && styles.bandEnd,
+                      (first || column === 0) && styles.bandStart,
+                      (last || column === week.length - 1) && styles.bandEnd,
                     );
                     const triggerProps = machinePart(
                       api.getDayTableCellTriggerProps(cell),

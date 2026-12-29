@@ -17,11 +17,23 @@ export const styles = stylex.create({
       ':hover': 'var(--accent)',
     },
     borderRadius: 'var(--radius-xs)',
+    transition: {
+      'default': 'color var(--motion-state), background-color var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
     outlineOffset: '1px',
   },
   triggerOpen: {
     color: 'var(--foreground)',
     backgroundColor: 'var(--accent)',
+  },
+  // In the middle, which a dialog that never grows can be, and as wide as its month.
+  scrim: {
+    alignItems: 'center',
+    paddingTop: '16px',
+  },
+  dialog: {
+    width: 'min-content',
   },
   panel: {
     display: {

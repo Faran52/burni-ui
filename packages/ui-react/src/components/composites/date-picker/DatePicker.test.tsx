@@ -54,7 +54,7 @@ const Owner: FC<Partial<DatePickerProps>> = ({ value: initial = null, ...props }
 };
 
 const posted = (): FormDataEntryValue[] => {
-  const form = screen.getByRole<HTMLFormElement>('form');
+  const form = screen.getByRole<HTMLFormElement>('form', { hidden: true });
   const data = new FormData(form);
 
   const values = data.values();
@@ -527,5 +527,160 @@ describe('DatePicker', () => {
       'Weiter',
       expect.stringMatching(/^Am /u),
     ]);
+  });
+});
+
+const dialog = (): HTMLElement => {
+  return screen.getByRole('dialog', { name: 'Visit' });
+};
+
+const dismissed = async (): Promise<void> => {
+  await waitFor(() => {
+    const shown = screen.queryByRole('dialog', { name: 'Visit' });
+
+    expect(shown).toBeNull();
+  });
+};
+
+const says = (text: string): boolean => {
+  const { textContent } = dialog();
+
+  return textContent.includes(text);
+};
+
+const press = async (name: RegExp | string): Promise<void> => {
+  const button = screen.getByRole('button', { name });
+
+  await userEvent.click(button);
+};
+
+describe('DatePicker, modal', () => {
+  it('holds the day that is pressed until Done, and gives the focus back', async () => {
+    render(<Owner value={MARCH} modal />);
+
+    await press('Choose a date');
+
+    const button = screen.getByRole('button', {
+      name: 'Choose a date',
+      hidden: true,
+    });
+    const expanded = button.getAttribute('aria-expanded');
+
+    await waitFor(() => {
+      const label = focused();
+
+      expect(label).toMatch(/March 9, 2026/u);
+    });
+
+    const before = says('Mon, March 9, 2026');
+
+    await press(TWELFTH);
+
+    const after = says('Thu, March 12, 2026');
+    const held = posted();
+
+    await press('Done');
+    await dismissed();
+
+    const sent = posted();
+    const opener = trigger();
+
+    expect(expanded).toBe('true');
+    expect(before).toBe(true);
+    expect(after).toBe(true);
+    expect(held).toEqual(['2026-03-09']);
+    expect(sent).toEqual(['2026-03-12']);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it.each([
+    {
+      way: 'Cancel',
+      leave: async (): Promise<void> => {
+        await press('Cancel');
+      },
+    },
+    {
+      way: 'Escape',
+      leave: async (): Promise<void> => {
+        await userEvent.keyboard('{Escape}');
+      },
+    },
+  ])('drops the choice on $way, and starts from its own date again', async ({ leave }) => {
+    render(<Owner value={MARCH} modal />);
+
+    await press('Choose a date');
+    await press(/next month/iu);
+    await press(/April 15, 2026$/u);
+    await leave();
+    await dismissed();
+
+    const kept = posted();
+
+    await press('Choose a date');
+
+    const month = screen.queryByRole('grid', { name: 'March 2026' });
+    const written = says('Mon, March 9, 2026');
+
+    expect(kept).toEqual(['2026-03-09']);
+    expect(month).not.toBeNull();
+    expect(written).toBe(true);
+  });
+
+  it('changes nothing on Done when no day was pressed, and asks for one', async () => {
+    const onValueChange = vi.fn<(value: DateValue | null) => void>();
+
+    render(
+      <DatePicker
+        label="Visit"
+        modal
+        value={null}
+        defaultFocusedValue={MARCH}
+        onValueChange={onValueChange}
+        cancelLabel="Annuler"
+        doneLabel="Terminer"
+      />,
+    );
+
+    await press('Choose a date');
+
+    const note = says('Choose a date');
+
+    const cancel = screen.queryByRole('button', { name: 'Annuler' });
+
+    await press('Terminer');
+    await dismissed();
+
+    expect(note).toBe(true);
+    expect(cancel).not.toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('marks no day for a typed date outside its limits', async () => {
+    render(
+      <Owner
+        value={JUNE}
+        max={CLOSES}
+        modal
+      />,
+    );
+
+    await press('Choose a date');
+
+    const note = says('Choose a date');
+
+    expect(note).toBe(true);
+  });
+
+  it('does not open while its fieldset is disabled', () => {
+    render(
+      <Fieldset label="Trip" disabled>
+        <Owner value={MARCH} modal />
+      </Fieldset>,
+    );
+
+    const { disabled } = screen.getByRole<HTMLButtonElement>('button', { name: 'Choose a date' });
+
+    expect(disabled).toBe(true);
   });
 });

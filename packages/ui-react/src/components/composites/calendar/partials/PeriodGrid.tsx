@@ -6,11 +6,12 @@ import { machinePart } from '@utils/propsUtils.ts';
 
 import type { Api } from '@zag-js/date-picker';
 import type { PropTypes } from '@zag-js/react';
-import type { FC } from 'react';
+import type { FC, Ref } from 'react';
 
 export interface PeriodGridProps {
   readonly api: Api<PropTypes>;
   readonly label: string;
+  readonly tableRef: Ref<HTMLTableElement>;
   readonly view: 'month' | 'year';
 }
 
@@ -21,6 +22,7 @@ export const PeriodGrid: FC<PeriodGridProps> = ({
   api,
   label,
   view,
+  tableRef,
 }) => {
   const months = view === 'month';
   const rows = months
@@ -41,6 +43,7 @@ export const PeriodGrid: FC<PeriodGridProps> = ({
   return (
     <table
       {...tableProps}
+      ref={tableRef}
       aria-label={label}
     >
       <tbody {...api.getTableBodyProps({ view })}>
@@ -69,7 +72,11 @@ export const PeriodGrid: FC<PeriodGridProps> = ({
                       state.selected && styles.cellSelected,
                     );
 
-                    const slotProps = machinePart(getSlotProps(cell), 'burni-calendar__slot', styles.slot);
+                    const slotProps = machinePart(getSlotProps(cell),
+                      'burni-calendar__slot',
+                      styles.slot,
+                      styles.slotPeriod,
+                    );
 
                     return (
                       <td key={value} {...slotProps}>
