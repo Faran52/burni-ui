@@ -153,6 +153,7 @@ export {
 
 export {
   styles as angleSliderStyles,
+  vars as angleSliderVars,
 } from './components/primitives/angle-slider/AngleSlider.stylex.ts';
 
 export {

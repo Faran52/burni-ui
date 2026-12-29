@@ -191,6 +191,67 @@ describe('AngleSlider', () => {
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(90);
   });
 
+  it.each([
+    ['ltr', 1],
+    ['rtl', -1],
+  ] as const)('follows the hand between steps, and settles the short way over the top, %s', async (dir, way) => {
+    await stage.draw(<Material dir={dir}><Held value={315} step={45} /></Material>);
+
+    const { x, y } = one(DIAL).getBoundingClientRect();
+
+    // Where the rail stands at so many degrees.
+    const pointer = (type: string, degrees: number): void => {
+      const turn = way * degrees * Math.PI / 180;
+      const event = new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        clientX: x + 32 + (23 * Math.sin(turn)),
+        clientY: y + 32 - (23 * Math.cos(turn)),
+      });
+
+      one(THUMB).dispatchEvent(event);
+    };
+
+    const turned = (): number => {
+      const [turn = ''] = styles(DIAL, '--burni-dial-turn');
+
+      return Number(turn);
+    };
+
+    const places: number[] = [];
+    const moves = [
+      320,
+      328,
+      350,
+    ];
+
+    pointer('pointerdown', 315);
+
+    await expect.poll(() => {
+      return look(DIAL, 'cursor');
+    }).toBe('grabbing');
+
+    for (const move of moves) {
+      pointer('pointermove', move);
+      await expect.poll(turned).toBeCloseTo(move, 1);
+
+      const place = one(KNOB).getBoundingClientRect().x;
+
+      places.push(place);
+    }
+
+    pointer('pointerup', 350);
+    await expect.poll(turned).toBe(360);
+
+    const said = one(THUMB).getAttribute('aria-valuenow');
+    const placesSeen = new Set(places);
+
+    expect(placesSeen.size).toBe(3);
+    expect(said).toBe('0');
+  });
+
   it('is solid on the flat tier', async () => {
     await stage.draw(<Held />);
 

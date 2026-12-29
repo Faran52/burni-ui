@@ -16,6 +16,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -188,9 +189,13 @@ describe('Tabs', () => {
 
     await userEvent.tab();
 
+    await still(TRIGGER);
+
     const [tab] = styles(TRIGGER, 'outline');
 
     await userEvent.tab();
+
+    await still(PANEL);
 
     const [panel] = styles(PANEL, 'outline');
 

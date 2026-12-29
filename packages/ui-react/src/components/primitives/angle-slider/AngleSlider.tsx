@@ -25,6 +25,8 @@ import {
 import { useInDisabledFieldset } from '../fieldset/Fieldset.tsx';
 import { useDirection, useMaterialTier } from '../material/Material.tsx';
 
+import { useSweep } from './hooks/useSweep.ts';
+
 export interface AngleSliderProps extends PassthroughProps {
   // Controlled, in degrees from 0 to 359. 0 is at the top, and the angle grows clockwise.
   readonly value: number;
@@ -121,6 +123,15 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     },
   });
   const api = angleSlider.connect(service, normalizeProps);
+  const {
+    turn,
+    following,
+    onPointerDownCapture,
+  } = useSweep({
+    dragging: api.dragging,
+    value: api.value,
+    rtl,
+  });
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-angle-slider-field', className), field.root);
   const labelProps = machinePart(
@@ -136,6 +147,9 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     api.dragging && lensStyles.controlHeld,
     lensStyles.size(LENS.width, LENS.height, PILL),
     styles.dial,
+    styles.turned(turn),
+    rtl && styles.turnedRtl,
+    following && styles.following,
     api.dragging && styles.held,
     readOnly && styles.readOnly,
     disabled && styles.disabled,
@@ -156,7 +170,11 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     <div {...rootProps}>
       <label {...labelProps}>{label}</label>
       <div {...part('burni-angle-slider__row', styles.row)}>
-        <div {...passthrough(rest)} {...controlProps}>
+        <div
+          {...passthrough(rest)}
+          {...controlProps}
+          onPointerDownCapture={onPointerDownCapture}
+        >
           <div {...part('burni-angle-slider__face', styles.face, lensStyles.cut, lensStyles.cutRound)}>
             <div {...railProps} />
           </div>

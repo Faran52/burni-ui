@@ -1,5 +1,10 @@
 import * as stylex from '@stylexjs/stylex';
 
+// Registered, or nothing would ease it. In degrees, and on past a full turn.
+export const vars = stylex.defineVars({
+  '--burni-dial-turn': stylex.types.number(0),
+});
+
 export const styles = stylex.create({
   row: {
     display: 'flex',
@@ -10,12 +15,32 @@ export const styles = stylex.create({
   dial: {
     '--burni-lens-x': 'calc(32px + 23px * sin(var(--angle)))',
     '--burni-lens-y': 'calc(32px - 23px * cos(var(--angle)))',
+    'transitionProperty': '--burni-lens-scale, --burni-dial-turn',
+    'transitionDuration': {
+      'default': 'var(--motion-toggle)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
     'position': 'relative',
     'flexShrink': 0,
     'width': '64px',
     'height': '64px',
     'cursor': 'grab',
     'borderRadius': '50%',
+  },
+  // The names are Zag's, which turns the knob by them, a step at a time.
+  turned: (turn: number) => ({
+    [vars['--burni-dial-turn']]: turn,
+    '--angle': `calc(${vars['--burni-dial-turn']} * 1deg)`,
+    '--value': `mod(${vars['--burni-dial-turn']}, 360)`,
+  }),
+  turnedRtl: {
+    '--angle': `calc(${vars['--burni-dial-turn']} * -1deg)`,
+  },
+  following: {
+    transitionDuration: {
+      'default': 'var(--motion-toggle), 0s',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
   },
   face: {
     position: 'absolute',
