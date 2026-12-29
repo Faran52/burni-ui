@@ -94,7 +94,7 @@ export const Button: FC<ButtonProps> = ({
       data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(busy)}
       aria-busy={ariaAttr(busy)}
-      {...mergeProps({ onClick: busy ? undefined : onClick }, control ?? {})}
+      {...mergeProps({ onClick: busy ? undefined : onClick }, control)}
       {...passthrough(rest)}
       {...rootProps}
     >

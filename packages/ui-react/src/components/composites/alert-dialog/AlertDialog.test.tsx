@@ -71,6 +71,46 @@ describe('AlertDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('puts a class from the caller on the dialog', () => {
+    render(
+      <AlertDialog
+        open
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        title="Delete every session?"
+        description="This cannot be undone."
+        confirmLabel="Delete them"
+        className="mine"
+      />,
+    );
+
+    const { classList } = screen.getByRole('alertdialog');
+
+    expect([...classList]).toContain('mine');
+  });
+
+  it('names the action, not what it will be doing, until it is busy', () => {
+    render(
+      <AlertDialog
+        open
+        onClose={vi.fn()}
+        onConfirm={vi.fn()}
+        title="Delete every session?"
+        description="This cannot be undone."
+        confirmLabel="Delete them"
+        busyLabel="Deleting"
+      />,
+    );
+
+    const action = screen.getByRole('button', { name: 'Delete them' });
+    const early = screen.queryByRole('button', { name: 'Deleting' });
+
+    const held = action.getAttribute('aria-disabled');
+
+    expect(held).toBeNull();
+    expect(early).toBeNull();
+  });
+
   it('says what it is doing while it does it', () => {
     render(
       <AlertDialog
