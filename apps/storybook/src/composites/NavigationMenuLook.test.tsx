@@ -315,6 +315,11 @@ describe('a navigation menu', () => {
     const trigger = entry('Product');
 
     await userEvent.hover(trigger);
+
+    await expect.poll(() => {
+      return all(LINK).length;
+    }).toBe(2);
+
     await settle();
 
     const first = one(LINK);

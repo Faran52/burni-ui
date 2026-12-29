@@ -1,13 +1,28 @@
+import {
+  createElement,
+  type FC,
+  type ReactNode,
+  useLayoutEffect,
+} from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
-
-import type { ReactNode } from 'react';
 
 interface Stage {
   readonly host: () => HTMLElement;
   readonly draw: (node: ReactNode) => Promise<void>;
 }
+
+interface DrawnProps {
+  readonly children?: ReactNode;
+  readonly onDrawn: () => void;
+}
+
+const Drawn: FC<DrawnProps> = ({ children, onDrawn }) => {
+  useLayoutEffect(onDrawn, [onDrawn]);
+
+  return children;
+};
 
 export const nextFrame = async (): Promise<void> => {
   await new Promise(requestAnimationFrame);
@@ -35,7 +50,13 @@ export const createStage = (): Stage => {
       return host;
     },
     draw: async (node) => {
-      root.render(node);
+      // React draws in its own time, which on a busy machine is past any number of frames.
+      await new Promise<void>((resolve) => {
+        const drawn = createElement(Drawn, { onDrawn: resolve }, node);
+
+        root.render(drawn);
+      });
+
       await nextFrame();
       await nextFrame();
     },
