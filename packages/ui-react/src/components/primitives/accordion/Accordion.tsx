@@ -75,12 +75,13 @@ export const Accordion: FC<AccordionProps> = ({
   });
 
   const api = accordion.connect(service, normalizeProps);
+  const horizontal = orientation === 'horizontal';
 
   const rootProps = machinePart(
     api.getRootProps(),
     cx('ljd-accordion', className),
     styles.root,
-    orientation === 'horizontal' && styles.rootHorizontal,
+    horizontal && styles.rootHorizontal,
   );
 
   return (
@@ -96,6 +97,7 @@ export const Accordion: FC<AccordionProps> = ({
               api={api}
               item={item}
               mark={mark}
+              horizontal={horizontal}
             />
           );
         })}

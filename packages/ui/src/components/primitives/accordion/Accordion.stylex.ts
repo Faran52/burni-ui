@@ -16,6 +16,15 @@ export const styles = stylex.create({
     borderBottomStyle: 'solid',
     borderBottomColor: 'var(--hair)',
   },
+  itemHorizontal: {
+    borderBottomWidth: 0,
+    borderInlineEndWidth: {
+      'default': '1px',
+      ':last-child': 0,
+    },
+    borderInlineEndStyle: 'solid',
+    borderInlineEndColor: 'var(--hair)',
+  },
   // The pattern puts the trigger in a heading, and a heading arrives with a UA font and margin.
   heading: {
     margin: 0,

@@ -19,12 +19,14 @@ export interface AccordionRowProps {
   readonly api: accordion.Api<PropTypes>;
   readonly item: AccordionItem;
   readonly mark?: ReactNode;
+  readonly horizontal: boolean;
 }
 
 export const AccordionRow: FC<AccordionRowProps> = ({
   api,
   item,
   mark,
+  horizontal,
 }) => {
   const itemProps = {
     value: item.value,
@@ -36,7 +38,12 @@ export const AccordionRow: FC<AccordionRowProps> = ({
   const content = api.getItemContentProps(itemProps);
   const region: MachineProps = content;
 
-  const rowProps = machinePart(api.getItemProps(itemProps), 'ljd-accordion__item', styles.item);
+  const rowProps = machinePart(
+    api.getItemProps(itemProps),
+    'ljd-accordion__item',
+    styles.item,
+    horizontal && styles.itemHorizontal,
+  );
   const itemTriggerProps = machinePart(
     api.getItemTriggerProps(itemProps),
     'ljd-accordion__trigger',
