@@ -20,6 +20,7 @@ import {
   FloatingPanel,
   HoverCard,
   Listbox,
+  Marquee,
   Menu,
   NavigationMenu,
   PaneDivider,
@@ -32,6 +33,7 @@ import {
   ScrollArea,
   SegmentedControl,
   Select,
+  Sidebar,
   Slider,
   Steps,
   Switch,
@@ -192,6 +194,20 @@ const placed: readonly Placed[] = [
       >
         Body
       </FloatingPanel>
+    ),
+  },
+  {
+    part: 'burni-sidebar',
+    element: <Sidebar id="mine" groups={[]} />,
+  },
+  {
+    part: 'burni-marquee',
+    element: (
+      <Marquee
+        id="mine"
+        label="Latest"
+        items={[]}
+      />
     ),
   },
   {

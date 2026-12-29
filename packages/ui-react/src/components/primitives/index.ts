@@ -39,6 +39,12 @@ export {
 } from './bar-row/BarRow.tsx';
 
 export {
+  type BottomNavigationItem,
+  type BottomNavigationProps,
+  BottomNavigation,
+} from './bottom-navigation/BottomNavigation.tsx';
+
+export {
   type BreadcrumbProps,
   type Crumb,
   Breadcrumb,
@@ -150,6 +156,12 @@ export {
   type ListboxProps,
   Listbox,
 } from './listbox/Listbox.tsx';
+
+export {
+  type MarqueeItem,
+  type MarqueeProps,
+  Marquee,
+} from './marquee/Marquee.tsx';
 
 export {
   type Direction,

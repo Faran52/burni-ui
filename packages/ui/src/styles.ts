@@ -63,6 +63,10 @@ export {
 } from './components/composites/select/Select.stylex.ts';
 
 export {
+  styles as sidebarStyles,
+} from './components/composites/sidebar/Sidebar.stylex.ts';
+
+export {
   code,
   syntax,
 } from './components/internal/code/Code.stylex.ts';
@@ -133,6 +137,10 @@ export {
 export {
   styles as barRowStyles,
 } from './components/primitives/bar-row/BarRow.stylex.ts';
+
+export {
+  styles as bottomNavigationStyles,
+} from './components/primitives/bottom-navigation/BottomNavigation.stylex.ts';
 
 export {
   styles as breadcrumbStyles,
@@ -207,6 +215,11 @@ export {
 export {
   styles as listboxStyles,
 } from './components/primitives/listbox/Listbox.stylex.ts';
+
+export {
+  marker as marqueeMarker,
+  styles as marqueeStyles,
+} from './components/primitives/marquee/Marquee.stylex.ts';
 
 export {
   styles as materialStyles,

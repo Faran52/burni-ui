@@ -1,0 +1,59 @@
+import {
+  part,
+  reset,
+  sidebarStyles as styles,
+} from '@burni-ui/design';
+import { useTooltip } from '@hooks/useTooltip.tsx';
+import { useDirection } from '@primitives/material/Material.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
+
+import type { FC } from 'react';
+import type { SidebarLink } from '../Sidebar.tsx';
+
+export interface SidebarEntryProps {
+  readonly link: SidebarLink;
+  readonly collapsed: boolean;
+}
+
+// The machine places by physical sides, and the page is on the far side of the sidebar.
+const PAGE_SIDE = {
+  ltr: 'right',
+  rtl: 'left',
+} as const;
+
+export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
+  const {
+    label,
+    href,
+    icon,
+    current = false,
+  } = link;
+
+  const { control, surface } = useTooltip({
+    content: label,
+    placement: PAGE_SIDE[useDirection()],
+    disabled: !collapsed,
+  });
+
+  const linkProps = machinePart(
+    control,
+    'burni-sidebar__link',
+    reset.focusRing,
+    styles.link,
+    current && styles.linkCurrent,
+  );
+
+  return (
+    <>
+      <a
+        href={href}
+        aria-current={current ? 'page' : undefined}
+        {...linkProps}
+      >
+        <span aria-hidden="true" {...part('burni-sidebar__icon', styles.icon)}>{icon}</span>
+        <span {...part('burni-sidebar__label', styles.label, collapsed && styles.faded)}>{label}</span>
+      </a>
+      {collapsed && surface}
+    </>
+  );
+};

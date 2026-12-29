@@ -101,3 +101,10 @@ export {
   type SelectProps,
   Select,
 } from './select/Select.tsx';
+
+export {
+  type SidebarGroup,
+  type SidebarLink,
+  type SidebarProps,
+  Sidebar,
+} from './sidebar/Sidebar.tsx';
