@@ -31,10 +31,12 @@ export const useProgress = ({
   formatOptions = {},
   locale,
   translations,
+  id: elementId,
 }: ProgressOptions): progress.Api<PropTypes> => {
   const id = useId();
   const service = useMachine(progress.machine, {
     id,
+    ids: { root: elementId },
     value,
     min,
     max,

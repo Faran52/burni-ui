@@ -64,6 +64,7 @@ export const Steps: FC<StepsProps> = ({
   prevLabel = 'Back',
   nextLabel = 'Next',
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -71,6 +72,7 @@ export const Steps: FC<StepsProps> = ({
 
   const service = useMachine(steps.machine, {
     id,
+    ids: { root: elementId },
     step,
     defaultStep,
     count: items.length,

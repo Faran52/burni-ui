@@ -71,6 +71,7 @@ export const useTooltip = ({
   const service = useMachine(tooltip.machine, {
     ...machineProps,
     id,
+    ids: { content: elementId },
     openDelay,
     closeDelay,
     interactive,
@@ -113,7 +114,6 @@ export const useTooltip = ({
         ref={setNode}
         {...passthrough({
           ...elementProps,
-          'id': elementId,
           'aria-label': elementLabel,
         })}
         {...contentProps}

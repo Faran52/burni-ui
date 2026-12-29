@@ -61,6 +61,7 @@ export const HoverCard: FC<HoverCardProps> = ({
   const service = useMachine(hoverCard.machine, {
     ...machineProps,
     id,
+    ids: { trigger: elementId },
     openDelay,
     closeDelay,
     disabled,
@@ -95,10 +96,7 @@ export const HoverCard: FC<HoverCardProps> = ({
   return (
     <>
       <span
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
         {...triggerProps}
       >
         {trigger}

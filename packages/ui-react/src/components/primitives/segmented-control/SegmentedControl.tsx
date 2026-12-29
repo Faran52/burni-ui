@@ -43,6 +43,7 @@ export const SegmentedControl = <T extends string>({
   fill = false,
   disabled = false,
   className,
+  id: elementId,
   ...rest
 }: SegmentedControlProps<T>): ReactNode => {
   const id = useId();
@@ -52,6 +53,7 @@ export const SegmentedControl = <T extends string>({
   // logical direction in RTL, and the indicator rect.
   const service = useMachine(radio.machine, {
     id,
+    ids: { root: elementId },
     value,
     disabled,
     orientation: 'horizontal',

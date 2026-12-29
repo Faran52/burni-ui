@@ -88,6 +88,7 @@ export const Tabs: FC<TabsProps> = ({
   const service = useMachine(tabs.machine, {
     ...machineProps,
     id,
+    ids: { root: elementId },
     value,
     orientation,
     activationMode,
@@ -121,10 +122,7 @@ export const Tabs: FC<TabsProps> = ({
   return (
     <TabsContext value={api}>
       <div
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
         {...rootProps}
       >
         <div {...listProps}>

@@ -51,12 +51,14 @@ export const Avatar: FC<AvatarProps> = ({
   fallback,
   onStatusChange,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
 
   const service = useMachine(avatar.machine, {
     id,
+    ids: { root: elementId },
     onStatusChange: (details) => {
       onStatusChange?.(details.status);
     },

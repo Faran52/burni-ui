@@ -75,6 +75,7 @@ export const Checkbox: FC<CheckboxProps> = ({
   const service = useMachine(checkbox.machine, {
     ...machineProps,
     id,
+    ids: { root: elementId },
     checked,
     disabled,
     invalid: described.invalid,
@@ -115,10 +116,7 @@ export const Checkbox: FC<CheckboxProps> = ({
     <label
       {...rootProps}
       data-size={size}
-      {...passthrough({
-        ...elementProps,
-        id: elementId,
-      })}
+      {...passthrough(elementProps)}
     >
       <input
         {...described.getDescribedProps()}

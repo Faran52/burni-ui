@@ -65,6 +65,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   keyboardResizeBy,
   disabled = false,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -72,6 +73,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
 
   const service = useMachine(splitter.machine, {
     id,
+    ids: { root: elementId },
     orientation,
     keyboardResizeBy,
     size: size === undefined ? undefined : [...size],

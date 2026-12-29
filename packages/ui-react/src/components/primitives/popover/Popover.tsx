@@ -90,6 +90,7 @@ export const Popover: FC<PopoverProps> = ({
   const service = useMachine(popover.machine, {
     ...machineProps,
     id,
+    ids: { trigger: elementId },
     modal,
     autoFocus,
     restoreFocus,
@@ -146,10 +147,7 @@ export const Popover: FC<PopoverProps> = ({
         size={size}
         variant={variant}
         aria-label={label}
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
       >
         {trigger}
       </Button>

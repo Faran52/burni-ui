@@ -116,6 +116,7 @@ export const Slider: FC<SliderProps> = ({
       'thumbCollisionBehavior',
     ]),
     id,
+    ids: { control: elementId },
     origin,
     thumbAlignment,
     largeStep,
@@ -171,10 +172,7 @@ export const Slider: FC<SliderProps> = ({
       <span {...labelProps}>{label}</span>
       <div
         ref={controlRef}
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
         {...controlProps}
       >
         <div {...trackProps}>

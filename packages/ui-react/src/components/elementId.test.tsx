@@ -1,0 +1,278 @@
+import { render } from '@testing-library/react';
+import { noop } from 'es-toolkit';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+
+import {
+  Accordion,
+  Autocomplete,
+  Avatar,
+  Checkbox,
+  HoverCard,
+  Listbox,
+  Menu,
+  PaneDivider,
+  PinInput,
+  Popover,
+  ProgressCircular,
+  ProgressLinear,
+  ScrollArea,
+  SegmentedControl,
+  Select,
+  Slider,
+  Steps,
+  Switch,
+  Tabs,
+  ToggleGroup,
+  Tooltip,
+} from './index.ts';
+
+import type { ReactElement } from 'react';
+
+interface Placed {
+  readonly part: string;
+  readonly element: ReactElement;
+}
+
+const options = [
+  {
+    value: 'day',
+    label: 'Day',
+  },
+  {
+    value: 'week',
+    label: 'Week',
+  },
+];
+
+const panes = [
+  {
+    id: 'files',
+    content: 'Files',
+  },
+  {
+    id: 'editor',
+    content: 'Editor',
+  },
+];
+
+const sections = [
+  {
+    value: 'day',
+    summary: 'Day',
+    title: 'Day',
+    content: 'One day',
+  },
+];
+
+const cells = ['', ''];
+
+const placed: readonly Placed[] = [
+  {
+    part: 'burni-accordion',
+    element: <Accordion id="mine" items={sections} />,
+  },
+  {
+    part: 'burni-autocomplete',
+    element: (
+      <Autocomplete
+        id="mine"
+        label="Range"
+        options={options}
+        value="day"
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-avatar',
+    element: <Avatar id="mine" name="Ada Lovelace" />,
+  },
+  {
+    part: 'burni-checkbox',
+    element: (
+      <Checkbox
+        id="mine"
+        label="Daily"
+        checked
+        onCheckedChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-hover-card__trigger',
+    element: <HoverCard id="mine" trigger="Ada">Wrote notes</HoverCard>,
+  },
+  {
+    part: 'burni-listbox',
+    element: (
+      <Listbox
+        id="mine"
+        label="Range"
+        options={options}
+        value={[]}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-button',
+    element: (
+      <Menu
+        id="mine"
+        trigger="Range"
+        items={options}
+        onSelect={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-panes',
+    element: (
+      <PaneDivider
+        id="mine"
+        label="Resize"
+        panes={panes}
+      />
+    ),
+  },
+  {
+    part: 'burni-field',
+    element: (
+      <PinInput
+        id="mine"
+        label="Code"
+        count={2}
+        value={cells}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-button',
+    element: (
+      <Popover
+        id="mine"
+        trigger="Range"
+        title="Range"
+      >
+        One day
+      </Popover>
+    ),
+  },
+  {
+    part: 'burni-progress-circular',
+    element: <ProgressCircular id="mine" value={40} />,
+  },
+  {
+    part: 'burni-progress',
+    element: <ProgressLinear id="mine" value={40} />,
+  },
+  {
+    part: 'burni-scroll-area',
+    element: <ScrollArea id="mine">Long</ScrollArea>,
+  },
+  {
+    part: 'burni-segmented',
+    element: (
+      <SegmentedControl
+        id="mine"
+        label="Range"
+        options={options}
+        value="day"
+        onChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-select',
+    element: (
+      <Select
+        id="mine"
+        label="Range"
+        options={options}
+        value="day"
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-slider',
+    element: (
+      <Slider
+        id="mine"
+        label="Density"
+        value={40}
+        onChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-steps',
+    element: <Steps id="mine" steps={sections} />,
+  },
+  {
+    part: 'burni-switch-root',
+    element: (
+      <Switch
+        id="mine"
+        label="Daily"
+        checked
+        onChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-tabs',
+    element: (
+      <Tabs
+        id="mine"
+        label="Range"
+        items={options}
+        value="day"
+        onChange={noop}
+      >
+        One day
+      </Tabs>
+    ),
+  },
+  {
+    part: 'burni-toggle-group',
+    element: (
+      <ToggleGroup
+        id="mine"
+        label="Range"
+        items={options}
+        value={[]}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-tooltip',
+    element: (
+      <Tooltip
+        id="mine"
+        trigger="Save"
+        content="Saves the file"
+      />
+    ),
+  },
+];
+
+describe('an id from the caller', () => {
+  it.each(placed)('reaches $element.type.name', ({ part, element }) => {
+    render(element);
+
+    const holders = Array.from(document.querySelectorAll('#mine'));
+    const names = holders
+      .map((holder) => {
+        return holder.classList.item(0);
+      });
+
+    expect(names).toStrictEqual([part]);
+  });
+});

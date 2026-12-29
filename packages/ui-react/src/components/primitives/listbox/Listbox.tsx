@@ -70,6 +70,7 @@ export const Listbox: FC<ListboxProps> = ({
   orientation = 'vertical',
   maxHeight = '17rem',
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -98,6 +99,7 @@ export const Listbox: FC<ListboxProps> = ({
 
   const service = useMachine(listbox.machine, {
     id,
+    ids: { root: elementId },
     collection,
     value: [...value],
     highlightedValue,

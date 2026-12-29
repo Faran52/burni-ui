@@ -36,12 +36,16 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   viewportProps,
   viewportRef,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
   const service = useMachine(scrollArea.machine, {
     id,
-    ids: { viewport: viewportProps?.id },
+    ids: {
+      root: elementId,
+      viewport: viewportProps?.id,
+    },
   });
   const api = scrollArea.connect(service, normalizeProps);
 

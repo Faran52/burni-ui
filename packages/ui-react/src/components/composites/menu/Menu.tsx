@@ -102,6 +102,7 @@ export const Menu: FC<MenuProps> = ({
   const service = useMachine(menu.machine, {
     ...omit(machineProps, ['composite']),
     id,
+    ids: { trigger: elementId },
     closeOnSelect,
     typeahead,
     loopFocus,
@@ -133,10 +134,7 @@ export const Menu: FC<MenuProps> = ({
         size={size}
         variant={variant}
         aria-label={label}
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
       >
         {trigger}
       </Button>

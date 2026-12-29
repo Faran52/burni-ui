@@ -80,6 +80,7 @@ export const PinInput: FC<PinInputProps> = ({
   error,
   cellLabel,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -93,6 +94,7 @@ export const PinInput: FC<PinInputProps> = ({
 
   const service = useMachine(pinInput.machine, {
     id,
+    ids: { root: elementId },
     count,
     value: [...value],
     mask,

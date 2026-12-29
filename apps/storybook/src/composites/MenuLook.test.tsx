@@ -370,7 +370,7 @@ describe('a submenu', () => {
 });
 
 describe('a menu', () => {
-  it('stands at the edge it is told to', async () => {
+  it('stands at the edge it is told to, of a button with an id of its own', async () => {
     const room = { paddingInline: '250px' };
 
     await page.viewport(900, 700);
@@ -383,6 +383,7 @@ describe('a menu', () => {
             items={ITEMS}
             onSelect={vi.fn()}
             align={align}
+            id="actions"
           />
         </div>,
       );
@@ -390,7 +391,7 @@ describe('a menu', () => {
       await open();
 
       const near = (side: 'left' | 'right'): boolean => {
-        const trigger = one('button').getBoundingClientRect()[side];
+        const trigger = one('#actions').getBoundingClientRect()[side];
 
         return Math.abs(trigger - (one(PANEL).parentElement?.getBoundingClientRect()[side] ?? 0)) < 2;
       };

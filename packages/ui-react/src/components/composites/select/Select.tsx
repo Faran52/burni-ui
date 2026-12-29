@@ -130,6 +130,7 @@ export const Select: FC<SelectProps> = ({
   const service = useMachine(select.machine, {
     ...omit(machineProps, ['composite']),
     id,
+    ids: { root: elementId },
     closeOnSelect,
     loopFocus,
     onOpenChange: (details) => {
@@ -178,10 +179,7 @@ export const Select: FC<SelectProps> = ({
       {...rootProps}
       data-size={size}
       data-open={dataAttr(api.open)}
-      {...passthrough({
-        ...elementProps,
-        id: elementId,
-      })}
+      {...passthrough(elementProps)}
     >
       <span
         {...labelProps}

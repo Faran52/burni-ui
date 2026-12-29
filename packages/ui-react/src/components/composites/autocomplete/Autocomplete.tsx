@@ -199,6 +199,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
       'defaultInputValue',
     ]),
     id,
+    ids: { root: elementId },
     closeOnSelect,
     loopFocus,
     openOnClick,
@@ -283,10 +284,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     <div
       {...rootProps}
       data-open={dataAttr(api.open)}
-      {...passthrough({
-        ...elementProps,
-        id: elementId,
-      })}
+      {...passthrough(elementProps)}
     >
       <label
         {...labelProps}

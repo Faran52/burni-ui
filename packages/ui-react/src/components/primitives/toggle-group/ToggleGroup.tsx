@@ -62,6 +62,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   hint,
   error,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -75,6 +76,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
 
   const service = useMachine(toggleGroup.machine, {
     id,
+    ids: { root: elementId },
     value: [...value],
     multiple,
     orientation,

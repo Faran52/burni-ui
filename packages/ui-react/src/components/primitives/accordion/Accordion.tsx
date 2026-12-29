@@ -54,12 +54,14 @@ export const Accordion: FC<AccordionProps> = ({
   onFocusChange,
   mark,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
 
   const service = useMachine(accordion.machine, {
     id,
+    ids: { root: elementId },
     value: value === undefined ? undefined : [...value],
     defaultValue: defaultValue === undefined ? undefined : [...defaultValue],
     multiple,

@@ -54,6 +54,7 @@ export const Switch: FC<SwitchProps> = ({
   error,
   showLabel = false,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -69,6 +70,7 @@ export const Switch: FC<SwitchProps> = ({
 
   const service = useMachine(zagSwitch.machine, {
     id,
+    ids: { root: elementId },
     checked,
     disabled,
     invalid: described.invalid,
