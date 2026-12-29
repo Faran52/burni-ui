@@ -41,24 +41,24 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',
     pointerEvents: 'auto',
-    backgroundColor: 'color-mix(in oklab, var(--ljd-toast-tint, var(--card)) 62%, transparent)',
+    backgroundColor: 'color-mix(in oklab, var(--burni-toast-tint, var(--card)) 62%, transparent)',
     borderRadius: 'var(--radius-lg)',
     boxShadow: 'var(--shadow-sheet)',
     backdropFilter: 'blur(22px) saturate(190%)',
   },
   toastFlat: {
-    backgroundColor: 'var(--ljd-toast-tint, var(--popover))',
+    backgroundColor: 'var(--burni-toast-tint, var(--popover))',
     boxShadow: 'inset 0 0 0 1px var(--raised), 0 10px 30px rgb(0 0 0 / .34)',
     backdropFilter: 'none',
   },
   toneSuccess: {
-    '--ljd-toast-tint': 'color-mix(in oklab, var(--ok) 26%, var(--card))',
+    '--burni-toast-tint': 'color-mix(in oklab, var(--ok) 26%, var(--card))',
   },
   toneWarn: {
-    '--ljd-toast-tint': 'color-mix(in oklab, var(--warn) 26%, var(--card))',
+    '--burni-toast-tint': 'color-mix(in oklab, var(--warn) 26%, var(--card))',
   },
   toneError: {
-    '--ljd-toast-tint': 'color-mix(in oklab, var(--destructive) 26%, var(--card))',
+    '--burni-toast-tint': 'color-mix(in oklab, var(--destructive) 26%, var(--card))',
   },
   icon: {
     display: 'flex',

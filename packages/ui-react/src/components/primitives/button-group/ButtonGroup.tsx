@@ -5,7 +5,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -29,7 +29,7 @@ export const ButtonGroup: FC<ButtonGroupProps> = ({
   ...rest
 }) => {
   const rootProps = part(
-    cx('ljd-button-group', className),
+    cx('burni-button-group', className),
     joinedMarker,
     styles.root,
     orientation === 'vertical' && styles.vertical,

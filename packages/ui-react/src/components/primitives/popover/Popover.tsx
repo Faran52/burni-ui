@@ -1,6 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { useReposition } from '@hooks/useReposition.ts';
-import { Icon, PopupArrow } from '@internal';
 import {
   arrowedSurface,
   cx,
@@ -9,7 +6,10 @@ import {
   type PassthroughProps,
   popoverStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useReposition } from '@hooks/useReposition.ts';
+import { Icon, PopupArrow } from '@internal';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -119,25 +119,25 @@ export const Popover: FC<PopoverProps> = ({
 
   const contentProps = machinePart(
     api.getContentProps(),
-    cx('ljd-popover', className),
+    cx('burni-popover', className),
     ...arrowedSurface(flat, exiting),
     styles.panel,
     hideTitle && styles.headless,
   );
   const titleProps = machinePart(
     api.getTitleProps(),
-    'ljd-popover__title',
+    'burni-popover__title',
     styles.title,
     hideTitle && reset.srOnly,
   );
   const closeTriggerProps = machinePart(
     api.getCloseTriggerProps(),
-    'ljd-popover__close',
+    'burni-popover__close',
     reset.bareButton,
     reset.focusRing,
     styles.close,
   );
-  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-popover__note', styles.note);
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'burni-popover__note', styles.note);
 
   return (
     <>
@@ -167,7 +167,7 @@ export const Popover: FC<PopoverProps> = ({
               tip={api.getArrowTipProps()}
               flat={flat}
             />
-            <div {...part('ljd-popover__head', styles.head, hideTitle && styles.headHidden)}>
+            <div {...part('burni-popover__head', styles.head, hideTitle && styles.headHidden)}>
               <h2
                 {...titleProps}
               >
@@ -185,7 +185,7 @@ export const Popover: FC<PopoverProps> = ({
                 {note}
               </p>
             )}
-            <div {...part('ljd-popover__body', styles.body)}>{children}</div>
+            <div {...part('burni-popover__body', styles.body)}>{children}</div>
           </div>
         </div>,
       )}

@@ -7,7 +7,7 @@ import {
   type StyleArg,
   type StyleProp,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -43,7 +43,7 @@ export const Eyebrow: FC<EyebrowProps> = ({
   ...rest
 }) => {
   const rootProps = part(
-    cx('ljd-eyebrow', className),
+    cx('burni-eyebrow', className),
     styles.base,
     styles[size],
     TONE[tone],

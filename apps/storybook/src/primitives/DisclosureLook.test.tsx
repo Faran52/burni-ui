@@ -1,4 +1,4 @@
-import { Disclosure, type DisclosureProps } from '@linteljs/design-react';
+import { Disclosure, type DisclosureProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -14,7 +14,7 @@ import {
 
 const stage = createStage();
 
-const MARK = '.ljd-disclosure__mark';
+const MARK = '.burni-disclosure__mark';
 
 const draw = async (props: Partial<DisclosureProps> = {}): Promise<void> => {
   await stage.draw(
@@ -30,7 +30,7 @@ const draw = async (props: Partial<DisclosureProps> = {}): Promise<void> => {
 
 const gap = (): number => {
   const { right } = one(MARK).getBoundingClientRect();
-  const trigger = one('.ljd-disclosure__trigger').getBoundingClientRect();
+  const trigger = one('.burni-disclosure__trigger').getBoundingClientRect();
 
   return Math.round(trigger.right - right);
 };
@@ -40,7 +40,7 @@ describe('Disclosure', () => {
     await draw();
 
     const [shut] = styles(MARK, 'rotate');
-    const flags = [one('.ljd-disclosure').dataset.open];
+    const flags = [one('.burni-disclosure').dataset.open];
 
     await draw({ open: true });
 
@@ -48,7 +48,7 @@ describe('Disclosure', () => {
       return styles(MARK, 'rotate')[0];
     }).toBe('180deg');
 
-    flags.push(one('.ljd-disclosure').dataset.open);
+    flags.push(one('.burni-disclosure').dataset.open);
 
     await draw({
       open: true,
@@ -67,12 +67,12 @@ describe('Disclosure', () => {
     await draw();
 
     const bare = gap();
-    const none = all('.ljd-disclosure__meta');
+    const none = all('.burni-disclosure__meta');
 
     await draw({ meta: '3' });
 
     const full = gap();
-    const { right } = one('.ljd-disclosure__meta').getBoundingClientRect();
+    const { right } = one('.burni-disclosure__meta').getBoundingClientRect();
     const { left } = one(MARK).getBoundingClientRect();
 
     expect([bare, full]).toEqual([4, 4]);

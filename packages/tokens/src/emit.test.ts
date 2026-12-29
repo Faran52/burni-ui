@@ -47,7 +47,7 @@ describe('writeCss', () => {
 
   beforeEach(() => {
     const root = tmpdir();
-    const prefix = join(root, 'ljd-tokens-');
+    const prefix = join(root, 'burni-tokens-');
 
     folder = mkdtempSync(prefix);
   });

@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   morphThumb,
@@ -8,7 +6,9 @@ import {
   reset,
   sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
@@ -146,25 +146,25 @@ export const Slider: FC<SliderProps> = ({
     morphThumb(controlRef.current, api.dragging);
   }, [api.dragging]);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-slider-row', className), styles.row);
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-slider__label', reset.srOnly);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-slider-row', className), styles.row);
+  const labelProps = machinePart(api.getLabelProps(), 'burni-slider__label', reset.srOnly);
   const controlProps = machinePart(
     api.getControlProps(),
-    'ljd-slider',
+    'burni-slider',
     draggingMarker,
     styles.root,
     disabled && styles.disabled,
   );
-  const trackProps = machinePart(api.getTrackProps(), 'ljd-slider__rail', styles.rail);
-  const rangeProps = machinePart(api.getRangeProps(), 'ljd-slider__fill', styles.fill);
+  const trackProps = machinePart(api.getTrackProps(), 'burni-slider__rail', styles.rail);
+  const rangeProps = machinePart(api.getRangeProps(), 'burni-slider__fill', styles.fill);
   const thumbProps = machinePart(
     api.getThumbProps({ index: 0 }),
-    'ljd-slider__thumb',
+    'burni-slider__thumb',
     reset.focusRing,
     styles.thumb,
     flat && styles.thumbFlat,
   );
-  const valueTextProps = machinePart(api.getValueTextProps(), 'ljd-slider__value', styles.value);
+  const valueTextProps = machinePart(api.getValueTextProps(), 'burni-slider__value', styles.value);
 
   return (
     <div {...rootProps}>

@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { Icon } from '@internal';
 import {
   cx,
   dataAttr,
@@ -9,7 +7,9 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { Icon } from '@internal';
 
 import type { FC, ReactNode } from 'react';
 
@@ -81,7 +81,7 @@ export const Input: FC<InputProps> = ({
   });
 
   const clearable = value !== '' && !disabled && !readOnly;
-  const rootProps = part(cx('ljd-field', className), field.root);
+  const rootProps = part(cx('burni-field', className), field.root);
 
   return (
     <div {...rootProps}>
@@ -91,7 +91,7 @@ export const Input: FC<InputProps> = ({
         {...passthrough(rest)}
       >
         {mark !== undefined && (
-          <span {...part('ljd-input__mark', styles.mark)} aria-hidden="true">
+          <span {...part('burni-input__mark', styles.mark)} aria-hidden="true">
             {mark}
           </span>
         )}
@@ -114,14 +114,14 @@ export const Input: FC<InputProps> = ({
               onEnter();
             }
           }}
-          {...part('ljd-input__control', reset.bareInput, field.control, literal && styles.literal)}
+          {...part('burni-input__control', reset.bareInput, field.control, literal && styles.literal)}
         />
         {onClear !== undefined && clearable && (
           <button
             type="button"
             aria-label={clearLabel}
             onClick={onClear}
-            {...part('ljd-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
+            {...part('burni-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
           >
             <Icon name="close" size={12} />
           </button>

@@ -1,11 +1,11 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   passthrough,
   type PassthroughProps,
   reset,
   scrollAreaStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import {
   mergeProps,
@@ -45,36 +45,36 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   });
   const api = scrollArea.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-scroll-area', className), styles.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-scroll-area', className), styles.root);
   // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
   const viewportMergedProps = mergeProps(
     api.getViewportProps(),
     { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },
     viewportProps,
   );
-  const contentProps = machinePart(api.getContentProps(), 'ljd-scroll-area__content');
+  const contentProps = machinePart(api.getContentProps(), 'burni-scroll-area__content');
   const scrollbarProps = machinePart(
     api.getScrollbarProps(),
-    'ljd-scroll-area__bar',
+    'burni-scroll-area__bar',
     styles.bar,
     styles.barVertical,
   );
-  const thumbProps = machinePart(api.getThumbProps(), 'ljd-scroll-area__thumb', styles.thumb);
+  const thumbProps = machinePart(api.getThumbProps(), 'burni-scroll-area__thumb', styles.thumb);
   const horizontalBarProps = machinePart(
     api.getScrollbarProps({ orientation: 'horizontal' }),
-    'ljd-scroll-area__bar',
+    'burni-scroll-area__bar',
     styles.bar,
     styles.barHorizontal,
   );
   const horizontalThumbProps = machinePart(
     api.getThumbProps({ orientation: 'horizontal' }),
-    'ljd-scroll-area__thumb',
+    'burni-scroll-area__thumb',
     styles.thumb,
   );
-  const cornerProps = machinePart(api.getCornerProps(), 'ljd-scroll-area__corner', styles.corner);
+  const cornerProps = machinePart(api.getCornerProps(), 'burni-scroll-area__corner', styles.corner);
   const viewportPartProps = machinePart(
     viewportMergedProps,
-    'ljd-scroll-area__viewport',
+    'burni-scroll-area__viewport',
     // Another machine's element owns its own focus, and its highlighted row is the mark.
     viewportProps === undefined && reset.focusRing,
     styles.viewport,

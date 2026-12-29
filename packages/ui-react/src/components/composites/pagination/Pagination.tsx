@@ -1,12 +1,12 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   paginationStyles as styles,
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pagination from '@zag-js/pagination';
@@ -108,7 +108,7 @@ export const Pagination: FC<PaginationProps> = ({
     );
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-pagination', className), styles.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-pagination', className), styles.root);
   const previousStep = step(api.getPrevTriggerProps(), true, previousLabel);
   const nextStep = step(api.getNextTriggerProps(), false, nextLabel);
 
@@ -118,16 +118,16 @@ export const Pagination: FC<PaginationProps> = ({
       aria-label={label}
       {...passthrough(rest)}
     >
-      <div {...part('ljd-pagination__start', styles.start)}>
+      <div {...part('burni-pagination__start', styles.start)}>
         {showRange && (
-          <span {...part('ljd-pagination__range', styles.range)}>
+          <span {...part('burni-pagination__range', styles.range)}>
             {formatRange === undefined
               ? `${String(from)}–${String(end)} of ${String(count)}`
               : formatRange(from, end, count)}
           </span>
         )}
         {onPageSizeChange !== undefined && (
-          <div {...part('ljd-pagination__size', styles.size)}>
+          <div {...part('burni-pagination__size', styles.size)}>
             <Select
               label={sizeLabel}
               size="sm"
@@ -149,11 +149,11 @@ export const Pagination: FC<PaginationProps> = ({
         )}
       </div>
 
-      <div {...part('ljd-pagination__pages', styles.pages)}>
+      <div {...part('burni-pagination__pages', styles.pages)}>
         {previousStep}
         {compact
           ? (
-              <span {...part('ljd-pagination__count', styles.count)}>
+              <span {...part('burni-pagination__count', styles.count)}>
                 {String(page)}
                 {' / '}
                 {String(totalPages)}
@@ -166,7 +166,11 @@ export const Pagination: FC<PaginationProps> = ({
                 const key = `slot-${String(index)}`;
 
                 if (slot.type === 'ellipsis') {
-                  const ellipsisProps = machinePart(api.getEllipsisProps({ index }), 'ljd-pagination__gap', styles.gap);
+                  const ellipsisProps = machinePart(
+                    api.getEllipsisProps({ index }),
+                    'burni-pagination__gap',
+                    styles.gap,
+                  );
 
                   return (
                     <span

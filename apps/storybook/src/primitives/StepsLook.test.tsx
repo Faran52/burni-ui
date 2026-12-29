@@ -1,4 +1,4 @@
-import { type Step, Steps } from '@linteljs/design-react';
+import { type Step, Steps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -24,7 +24,7 @@ const STEPS: readonly Step[] = [
   { title: 'Send' },
 ];
 
-const [BACK, NEXT] = ['.ljd-steps__nav button:first-child', '.ljd-steps__nav button:last-child'] as const;
+const [BACK, NEXT] = ['.burni-steps__nav button:first-child', '.burni-steps__nav button:last-child'] as const;
 
 const textOf = (selector: string): string[] => {
   return all(selector)
@@ -44,11 +44,11 @@ describe('a step', () => {
   it('looks done, current or still to come', async () => {
     await stage.draw(<Steps steps={STEPS} step={1} />);
 
-    const marks = styles('.ljd-steps__mark', 'background-color');
-    const titles = styles('.ljd-steps__title', 'color');
-    const bars = styles('.ljd-steps__separator', 'background-color');
-    const numbers = textOf('.ljd-steps__mark');
-    const ticks = all('.ljd-steps__mark svg');
+    const marks = styles('.burni-steps__mark', 'background-color');
+    const titles = styles('.burni-steps__title', 'color');
+    const bars = styles('.burni-steps__separator', 'background-color');
+    const numbers = textOf('.burni-steps__mark');
+    const ticks = all('.burni-steps__mark svg');
     const distinct = new Set(marks);
 
     expect(distinct.size).toBe(3);
@@ -69,7 +69,7 @@ describe('a step', () => {
   it('is current on one tab only', async () => {
     await stage.draw(<Steps steps={STEPS} step={1} />);
 
-    const current = all('.ljd-steps__trigger')
+    const current = all('.burni-steps__trigger')
       .map((trigger) => {
         return trigger.getAttribute('aria-current');
       });
@@ -84,7 +84,7 @@ describe('a step', () => {
   it('has a note only when it was given one', async () => {
     await stage.draw(<Steps steps={STEPS} step={0} />);
 
-    const notes = textOf('.ljd-steps__note');
+    const notes = textOf('.burni-steps__note');
 
     expect(notes).toEqual(['A source']);
   });
@@ -92,7 +92,7 @@ describe('a step', () => {
   it('points like a control only when it can be jumped to', async () => {
     await stage.draw(<Steps steps={STEPS} step={0} />);
 
-    const free = styles('.ljd-steps__trigger', 'cursor');
+    const free = styles('.burni-steps__trigger', 'cursor');
 
     await stage.draw(
       <Steps
@@ -102,7 +102,7 @@ describe('a step', () => {
       />,
     );
 
-    const linear = styles('.ljd-steps__trigger', 'cursor');
+    const linear = styles('.burni-steps__trigger', 'cursor');
 
     expect(free).not.toContain('default');
 
@@ -118,12 +118,12 @@ describe('the row of steps', () => {
   it('fills its width with equal bars, and the last step takes only its own', async () => {
     await stage.draw(<Steps steps={STEPS} step={0} />);
 
-    const list = one('.ljd-steps__list').getBoundingClientRect();
-    const [first, second] = all('.ljd-steps__separator')
+    const list = one('.burni-steps__list').getBoundingClientRect();
+    const [first, second] = all('.burni-steps__separator')
       .map((bar) => {
         return bar.offsetWidth;
       });
-    const last = all('.ljd-steps__item').at(-1);
+    const last = all('.burni-steps__item').at(-1);
     const trigger = last?.querySelector('button');
     const gap = Math.abs((first ?? 0) - (second ?? 0));
 
@@ -142,7 +142,7 @@ describe('the row of steps', () => {
       />,
     );
 
-    const items = all('.ljd-steps__item')
+    const items = all('.burni-steps__item')
       .map((item) => {
         return item.getBoundingClientRect();
       });
@@ -150,8 +150,8 @@ describe('the row of steps', () => {
       .map((item) => {
         return item.left;
       }));
-    const mark = one('.ljd-steps__mark').getBoundingClientRect();
-    const bar = one('.ljd-steps__separator').getBoundingClientRect();
+    const mark = one('.burni-steps__mark').getBoundingClientRect();
+    const bar = one('.burni-steps__separator').getBoundingClientRect();
 
     expect(lefts.size).toBe(1);
     expect(items[1]?.top).toBeGreaterThanOrEqual(items[0]?.bottom ?? Infinity);
@@ -198,7 +198,7 @@ describe('the way on', () => {
 
     await userEvent.click(one(NEXT));
 
-    const numbers = textOf('.ljd-steps__mark');
+    const numbers = textOf('.burni-steps__mark');
 
     expect(variants).toEqual(['ghost', 'primary']);
 

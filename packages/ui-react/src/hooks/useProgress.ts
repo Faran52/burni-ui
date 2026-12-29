@@ -4,7 +4,7 @@ import { useId } from 'react';
 
 import { useMachine } from './useMachine.ts';
 
-import type { PassthroughProps } from '@linteljs/design';
+import type { PassthroughProps } from '@burni-ui/design';
 
 export interface ProgressOptions extends PassthroughProps {
   // null is indeterminate: a bar that says it is working without saying how far.

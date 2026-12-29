@@ -2,7 +2,7 @@ import {
   dataAttr,
   part,
   tableStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import { Skeleton } from '../../skeleton/Skeleton.tsx';
 import { Spinner } from '../../spinner/Spinner.tsx';
@@ -40,7 +40,7 @@ export const TableSpacer: FC<SpacerProps> = ({
   height,
   side,
 }) => {
-  const spacerProps = part('ljd-table__spacer', styles.spacer, styles.spacerHeight(height));
+  const spacerProps = part('burni-table__spacer', styles.spacer, styles.spacerHeight(height));
 
   return (
     <tr aria-hidden="true">
@@ -69,7 +69,7 @@ export const TablePendingRow = <Row,>({
       data-index={index}
       data-pending=""
       aria-rowindex={index + 2}
-      {...part('ljd-table__row', styles.row)}
+      {...part('burni-table__row', styles.row)}
     >
       {columns
         .map((column) => {
@@ -77,7 +77,7 @@ export const TablePendingRow = <Row,>({
             <td
               key={column.key}
               {...part(
-                'ljd-table__cell',
+                'burni-table__cell',
                 styles.cell,
                 // Without this a bar wider than its column widens the table itself.
                 layout === 'fixed' && styles.fixedCell,
@@ -90,7 +90,7 @@ export const TablePendingRow = <Row,>({
                 sizes that cell, so a bar wider than its column widens the table. */}
               <Skeleton
                 width="62%"
-                className="ljd-table__pending"
+                className="burni-table__pending"
                 style={column.align === 'end' ? styles.pendingEnd : undefined}
               />
             </td>
@@ -113,10 +113,10 @@ export const TableMoreRow = <Row,>({
       data-index={index}
       data-loading=""
       aria-rowindex={index + 2}
-      {...part('ljd-table__row', styles.row)}
+      {...part('burni-table__row', styles.row)}
     >
-      <td {...part('ljd-table__more', styles.cell)} colSpan={columns.length}>
-        <span {...part('ljd-table__more-label', styles.more)}>
+      <td {...part('burni-table__more', styles.cell)} colSpan={columns.length}>
+        <span {...part('burni-table__more-label', styles.more)}>
           <Spinner size="sm" />
           {label}
         </span>

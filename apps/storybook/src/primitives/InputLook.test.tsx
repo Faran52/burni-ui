@@ -1,4 +1,4 @@
-import { Input, type InputProps } from '@linteljs/design-react';
+import { Input, type InputProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -16,9 +16,9 @@ import {
 
 const stage = createStage();
 
-const SHELL = '.ljd-field__shell';
-const CONTROL = '.ljd-input__control';
-const CLEAR = '.ljd-input__clear';
+const SHELL = '.burni-field__shell';
+const CONTROL = '.burni-input__control';
+const CLEAR = '.burni-input__clear';
 
 const draw = async (props: Partial<InputProps> = {}): Promise<void> => {
   await stage.draw(
@@ -73,7 +73,7 @@ describe('Input', () => {
   it('draws only what it was given, with its mark silent', async () => {
     await draw();
 
-    const bare = all(`.ljd-input__mark, ${CLEAR}, .ljd-field__hint, .ljd-field__error`);
+    const bare = all(`.burni-input__mark, ${CLEAR}, .burni-field__hint, .burni-field__error`);
 
     await draw({
       mark: '@',
@@ -82,10 +82,10 @@ describe('Input', () => {
       onClear: vi.fn(),
     });
 
-    const mark = one('.ljd-input__mark');
+    const mark = one('.burni-input__mark');
     const spoken = mark.getAttribute('aria-hidden');
-    const { textContent: hint } = one('.ljd-field__hint');
-    const { textContent: error } = one('.ljd-field__error');
+    const { textContent: hint } = one('.burni-field__hint');
+    const { textContent: error } = one('.burni-field__error');
     const clears = all(CLEAR);
 
     expect(bare).toHaveLength(0);

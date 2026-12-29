@@ -1,6 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   field,
@@ -8,7 +5,10 @@ import {
   type PassthroughProps,
   passwordInputStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as passwordInput from '@zag-js/password-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -103,24 +103,24 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   });
   const api = passwordInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
   const controlMergedProps = mergeProps(api.getControlProps(), described.getShellProps());
   const inputProps = machinePart(
     api.getInputProps(),
-    'ljd-password-input__control',
+    'burni-password-input__control',
     reset.bareInput,
     field.control,
     styles.control,
   );
   const visibilityTriggerProps = machinePart(
     api.getVisibilityTriggerProps(),
-    'ljd-password-input__reveal',
+    'burni-password-input__reveal',
     reset.bareButton,
     reset.focusRing,
     styles.reveal,

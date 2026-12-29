@@ -1,5 +1,3 @@
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-import { CodeTokens } from '@internal';
 import {
   code as codeStyles,
   codeLines,
@@ -9,7 +7,9 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { CodeTokens } from '@internal';
 import {
   type FC,
   Fragment,
@@ -46,7 +46,7 @@ export const CodeLine: FC<CodeLineProps> = ({
     return codeLines(text, language);
   }, [language, text]);
 
-  const rootProps = part(cx('ljd-code-line', className), codeStyles.well, styles.root);
+  const rootProps = part(cx('burni-code-line', className), codeStyles.well, styles.root);
 
   return (
     <div
@@ -58,7 +58,7 @@ export const CodeLine: FC<CodeLineProps> = ({
         ref={textRef}
         tabIndex={scrollTabIndex}
         {...part(
-          'ljd-code-line__text',
+          'burni-code-line__text',
           reset.focusRing,
           codeStyles.text,
           styles.text,

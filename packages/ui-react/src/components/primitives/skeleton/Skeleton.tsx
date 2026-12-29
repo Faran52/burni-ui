@@ -5,7 +5,7 @@ import {
   type PassthroughProps,
   skeletonStyles as styles,
   type StyleProp,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC } from 'react';
 
@@ -30,7 +30,7 @@ export const Skeleton: FC<SkeletonProps> = ({
   ...rest
 }) => {
   const rootProps = part(
-    cx('ljd-skeleton', className),
+    cx('burni-skeleton', className),
     styles.base,
     styles.size(width, height),
     round && styles.round,

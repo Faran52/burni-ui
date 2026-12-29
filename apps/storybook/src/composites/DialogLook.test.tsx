@@ -1,4 +1,4 @@
-import { Dialog, Material } from '@linteljs/design-react';
+import { Dialog, Material } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -21,8 +21,8 @@ const SIZES = [
   'md',
   'lg',
 ] as const;
-const ROOT = '.ljd-dialog';
-const SCRIM = '.ljd-dialog__scrim';
+const ROOT = '.burni-dialog';
+const SCRIM = '.burni-dialog__scrim';
 
 const settle = async (): Promise<void> => {
   await expect.poll(() => {
@@ -80,7 +80,7 @@ describe('a dialog', () => {
       </Dialog>,
     );
 
-    const bare = all('.ljd-dialog__note, .ljd-dialog__foot');
+    const bare = all('.burni-dialog__note, .burni-dialog__foot');
 
     await stage.draw(
       <Dialog
@@ -94,7 +94,7 @@ describe('a dialog', () => {
       </Dialog>,
     );
 
-    const full = all('.ljd-dialog__note, .ljd-dialog__foot')
+    const full = all('.burni-dialog__note, .burni-dialog__foot')
       .map((part) => {
         return part.textContent;
       });
@@ -114,7 +114,7 @@ describe('a dialog', () => {
       </Dialog>,
     );
 
-    const { offsetWidth: drawn } = one('.ljd-dialog__title');
+    const { offsetWidth: drawn } = one('.burni-dialog__title');
 
     await stage.draw(
       <Dialog
@@ -127,7 +127,7 @@ describe('a dialog', () => {
       </Dialog>,
     );
 
-    const { offsetWidth: hidden, textContent } = one('.ljd-dialog__title');
+    const { offsetWidth: hidden, textContent } = one('.burni-dialog__title');
 
     expect(drawn).toBeGreaterThan(1);
     expect(hidden).toBe(1);
@@ -180,9 +180,9 @@ describe('a plain dialog', () => {
     );
 
     const [root] = styles(ROOT, 'padding-left');
-    const [head] = styles('.ljd-dialog__head', 'padding-left');
-    const [body] = styles('.ljd-dialog__body', 'overflow-y');
-    const [foot] = styles('.ljd-dialog__foot', 'border-top-width');
+    const [head] = styles('.burni-dialog__head', 'padding-left');
+    const [body] = styles('.burni-dialog__body', 'overflow-y');
+    const [foot] = styles('.burni-dialog__foot', 'border-top-width');
 
     expect([root, head]).toEqual(['20px', '0px']);
     expect(body).toBe('visible');
@@ -212,8 +212,8 @@ describe('a tall dialog', () => {
     await settle();
 
     const root = one(ROOT);
-    const body = one('.ljd-dialog__body');
-    const foot = one('.ljd-dialog__foot');
+    const body = one('.burni-dialog__body');
+    const foot = one('.burni-dialog__foot');
     const before = foot.getBoundingClientRect().bottom;
 
     body.scrollTop = 500;
@@ -221,8 +221,8 @@ describe('a tall dialog', () => {
     const after = foot.getBoundingClientRect().bottom;
     const edge = root.getBoundingClientRect().bottom;
     const { scrollTop } = body;
-    const [headPad] = styles('.ljd-dialog__head', 'padding-left');
-    const [footRule] = styles('.ljd-dialog__foot', 'border-top-width');
+    const [headPad] = styles('.burni-dialog__head', 'padding-left');
+    const [footRule] = styles('.burni-dialog__foot', 'border-top-width');
 
     expect(root.offsetHeight).toBe(532);
     expect(scrollTop).toBe(500);

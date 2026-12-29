@@ -2,7 +2,7 @@ import {
   type CodeToken,
   part,
   syntax,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC } from 'react';
 
@@ -21,7 +21,7 @@ export const CodeTokens: FC<CodeTokensProps> = ({ tokens }) => {
                 <span
                   key={`token:${String(position)}`}
                   data-token={token.kind}
-                  {...part('ljd-code-token', syntax[token.kind])}
+                  {...part('burni-code-token', syntax[token.kind])}
                 >
                   {token.text}
                 </span>

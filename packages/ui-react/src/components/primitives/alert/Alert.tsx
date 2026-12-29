@@ -1,4 +1,3 @@
-import { Icon } from '@internal';
 import {
   alertStyles as styles,
   cx,
@@ -7,7 +6,8 @@ import {
   type PassthroughProps,
   type StyleArg,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Icon } from '@internal';
 
 import type { FC, ReactNode } from 'react';
 
@@ -32,7 +32,7 @@ export const Alert: FC<AlertProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-alert', className), styles.root, TONE[tone]);
+  const rootProps = part(cx('burni-alert', className), styles.root, TONE[tone]);
 
   return (
     <p
@@ -44,7 +44,7 @@ export const Alert: FC<AlertProps> = ({
         <Icon
           name={tone}
           size={13}
-          className="ljd-alert__mark"
+          className="burni-alert__mark"
         />
       )}
       {children}

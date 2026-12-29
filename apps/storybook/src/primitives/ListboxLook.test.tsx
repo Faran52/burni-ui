@@ -2,7 +2,7 @@ import {
   Listbox,
   type ListboxProps,
   type ListOption,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -20,7 +20,7 @@ import {
 
 const stage = createStage();
 
-const ROW = '.ljd-option';
+const ROW = '.burni-option';
 const CHOSEN = ['a'];
 const OPTIONS: readonly ListOption[] = [
   {
@@ -60,8 +60,8 @@ describe('Listbox', () => {
       .map((row) => {
         return row.offsetHeight;
       }));
-    const icons = all('.ljd-option__icon');
-    const ticks = styles('.ljd-option__state', 'visibility');
+    const icons = all('.burni-option__icon');
+    const ticks = styles('.burni-option__state', 'visibility');
     const opacities = styles(ROW, 'opacity');
 
     expect(heights.size).toBe(1);
@@ -83,11 +83,11 @@ describe('Listbox', () => {
   it('shows its label unless told to keep it for a reader', async () => {
     await draw();
 
-    const { offsetWidth: drawn } = one('.ljd-listbox__label');
+    const { offsetWidth: drawn } = one('.burni-listbox__label');
 
     await draw({ hideLabel: true });
 
-    const { offsetWidth: hidden } = one('.ljd-listbox__label');
+    const { offsetWidth: hidden } = one('.burni-listbox__label');
 
     expect(drawn).toBeGreaterThan(1);
     expect(hidden).toBe(1);
@@ -96,11 +96,11 @@ describe('Listbox', () => {
   it('dims as a whole when disabled', async () => {
     await draw();
 
-    const [ready] = styles('.ljd-listbox__content', 'opacity');
+    const [ready] = styles('.burni-listbox__content', 'opacity');
 
     await draw({ disabled: true });
 
-    const [dim] = styles('.ljd-listbox__content', 'opacity');
+    const [dim] = styles('.burni-listbox__content', 'opacity');
 
     expect([ready, dim]).toEqual(['1', '0.55']);
   });
@@ -120,7 +120,7 @@ describe('Listbox', () => {
 
     await draw({ options: grouped });
 
-    const heads = all('.ljd-optgroup__label')
+    const heads = all('.burni-optgroup__label')
       .map((head) => {
         return head.textContent;
       });
@@ -140,7 +140,7 @@ describe('Listbox', () => {
     });
 
     const lit = (): string | undefined => {
-      return all(`${ROW}[data-highlighted] .ljd-option__label`)[0]?.textContent;
+      return all(`${ROW}[data-highlighted] .burni-option__label`)[0]?.textContent;
     };
 
     // Zag reports a row under the pointer, once the pointer is what is in use, but marks only the keyboard's.
@@ -151,7 +151,7 @@ describe('Listbox', () => {
       return onHighlightChange.mock.lastCall;
     }).toEqual(['b']);
 
-    one('.ljd-listbox__content').focus();
+    one('.burni-listbox__content').focus();
     await userEvent.keyboard('a');
     await expect.poll(lit).toBe('Alpha');
 

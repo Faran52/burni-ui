@@ -1,7 +1,7 @@
 {
-  "name": "@linteljs/design",
+  "name": "@burni-ui/design",
   "version": "0.0.0",
-  "description": "The framework-free half of the LintelJS design system: compiled styles, tokens, DOM helpers and shared types. Bring your own framework binding.",
+  "description": "The framework-free half of the burni-ui system: compiled styles, tokens, DOM helpers and shared types. Bring your own framework binding.",
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
@@ -27,7 +27,7 @@
     "icons": "node scripts/buildIcons.ts && node scripts/buildStyles.ts"
   },
   "dependencies": {
-    "@linteljs/design-tokens": "workspace:*",
+    "@burni-ui/tokens": "workspace:*",
     "@stylexjs/stylex": "^0.19.2",
     "@zag-js/toast": "^1.49.5",
     "es-toolkit": "catalog:",

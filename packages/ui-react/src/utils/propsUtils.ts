@@ -1,4 +1,4 @@
-import { part, type StyleArg } from '@linteljs/design';
+import { part, type StyleArg } from '@burni-ui/design';
 import { mergeProps } from '@zag-js/react';
 
 // Taken from `mergeProps` rather than restated, so the loose shape stays Zag's declaration and

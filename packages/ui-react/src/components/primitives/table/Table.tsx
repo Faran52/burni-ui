@@ -1,8 +1,3 @@
-import { Loader } from '@composites/loader/Loader.tsx';
-import { Pagination } from '@composites/pagination/Pagination.tsx';
-import { useColumnResize } from '@hooks/useColumnResize.ts';
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-import { useWindow } from '@hooks/useWindow.ts';
 import {
   cx,
   dataAttr,
@@ -15,7 +10,12 @@ import {
   reset,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Loader } from '@composites/loader/Loader.tsx';
+import { Pagination } from '@composites/pagination/Pagination.tsx';
+import { useColumnResize } from '@hooks/useColumnResize.ts';
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { useWindow } from '@hooks/useWindow.ts';
 import { range } from 'es-toolkit';
 import {
   type ReactNode,
@@ -279,7 +279,7 @@ export const Table = <Row,>({
   }, [loaded]);
 
   const rootProps = part(
-    cx('ljd-table', className),
+    cx('burni-table', className),
     styles.table,
     layout === 'fixed' && styles.fixedLayout,
     resizing !== undefined && styles.resizing,
@@ -330,7 +330,7 @@ export const Table = <Row,>({
   );
 
   const scrollProps = part(
-    'ljd-table__scroll',
+    'burni-table__scroll',
     reset.focusRing,
     scrollMarker,
     styles.scroll,
@@ -339,7 +339,7 @@ export const Table = <Row,>({
 
   return (
     <>
-      <div {...part('ljd-table__frame', styles.frame)}>
+      <div {...part('burni-table__frame', styles.frame)}>
         {maxHeight === undefined
           ? table
           : (
@@ -359,13 +359,13 @@ export const Table = <Row,>({
               </div>
             )}
         {busy && busyLabel !== undefined && (
-          <div {...part('ljd-table__busy', styles.busyLoader)}>
+          <div {...part('burni-table__busy', styles.busyLoader)}>
             <Loader label={busyLabel} />
           </div>
         )}
       </div>
       {(pages || footer !== undefined) && (
-        <div {...part('ljd-table__foot', styles.foot)}>
+        <div {...part('burni-table__foot', styles.foot)}>
           {pages && onPageChange !== undefined
             ? (
                 <Pagination

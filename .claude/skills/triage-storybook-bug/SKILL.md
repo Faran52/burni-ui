@@ -1,12 +1,12 @@
 ---
 name: triage-storybook-bug
-description: Triages a bug the user filed against a LjD Storybook story, deciding whether it is a stale server, the story, a design question or a component bug. Use when the user reports something wrong in Storybook, or asks to continue with the Storybook bug list on the Notion page.
+description: Triages a bug the user filed against a burni-ui Storybook story, deciding whether it is a stale server, the story, a design question or a component bug. Use when the user reports something wrong in Storybook, or asks to continue with the Storybook bug list on the Notion page.
 ---
 
 Classify before fixing. About half the reports so far were the story, not the component.
 
 1. **Stale server?** Restart Storybook (`cd apps/storybook && pnpm dev`), rebuild
-   `@linteljs/design-react`, open a fresh tab, and reproduce. A stale server once hid six components.
+   `@burni-ui/react`, open a fresh tab, and reproduce. A stale server once hid six components.
 2. **The story?** Static args on a controlled prop, a bare `<button>` instead of the kit's, state
    in a render function that calls `useArgs`, `updateArgs` racing a machine. Fix the story.
 3. **Working, only looks wrong?** If the component does what its contract says and the complaint

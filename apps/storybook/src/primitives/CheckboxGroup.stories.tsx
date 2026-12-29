@@ -3,7 +3,7 @@ import {
   CheckboxGroup,
   type CheckboxGroupProps,
   type CheckedState,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { type FC, useState } from 'react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -31,7 +31,7 @@ const Scopes: FC<ScopesProps> = ({ group, withParent = false }) => {
       <Checkbox
         checked={kit}
         onCheckedChange={setKit}
-        label="linteljs-ui"
+        label="burni-ui"
       />
     </>
   );

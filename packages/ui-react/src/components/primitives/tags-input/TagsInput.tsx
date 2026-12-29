@@ -1,6 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
@@ -9,7 +6,10 @@ import {
   type PassthroughProps,
   reset,
   tagsInputStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
@@ -166,10 +166,10 @@ export const TagsInput: FC<TagsInputProps> = ({
   });
   const api = tagsInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
@@ -179,19 +179,19 @@ export const TagsInput: FC<TagsInputProps> = ({
   );
   const inputProps = machinePart(
     api.getInputProps(),
-    'ljd-tags-input__control',
+    'burni-tags-input__control',
     reset.bareInput,
     field.control,
     styles.control,
   );
   const clearTriggerProps = machinePart(
     api.getClearTriggerProps(),
-    'ljd-tags-input__clear',
+    'burni-tags-input__clear',
     reset.bareButton,
     reset.focusRing,
     styles.clear,
   );
-  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'ljd-tags-input__input');
+  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'burni-tags-input__input');
 
   return (
     <div {...rootProps}>
@@ -220,24 +220,24 @@ export const TagsInput: FC<TagsInputProps> = ({
             );
             const itemPreviewProps = machinePart(
               api.getItemPreviewProps(item),
-              'ljd-tags-input__tag-body',
+              'burni-tags-input__tag-body',
               styles.tagBody,
             );
             const itemTextProps = machinePart(
               api.getItemTextProps(item),
-              'ljd-tags-input__tag-text',
+              'burni-tags-input__tag-text',
               styles.tagText,
             );
             const itemDeleteTriggerProps = machinePart(
               api.getItemDeleteTriggerProps(item),
-              'ljd-tags-input__tag-remove',
+              'burni-tags-input__tag-remove',
               reset.bareButton,
               reset.focusRing,
               styles.remove,
             );
             const itemInputProps = machinePart(
               api.getItemInputProps(item),
-              'ljd-tags-input__tag-control',
+              'burni-tags-input__tag-control',
               reset.bareInput,
               styles.tagInput,
             );
@@ -248,7 +248,7 @@ export const TagsInput: FC<TagsInputProps> = ({
                 {...machinePart(
                   // Zag 1.49 says a tag is disabled with `data-disabled` only.
                   itemMergedProps,
-                  'ljd-tags-input__tag',
+                  'burni-tags-input__tag',
                   styles.tag,
                 )}
               >

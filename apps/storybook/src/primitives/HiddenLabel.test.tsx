@@ -4,7 +4,7 @@ import {
   PasswordInput,
   PinInput,
   RadioGroup,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { createRoot } from 'react-dom/client';
 import {
   expect,

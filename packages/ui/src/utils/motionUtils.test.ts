@@ -4,7 +4,7 @@ import {
   motionCss,
   release,
   stagger,
-} from '@linteljs/design-tokens';
+} from '@burni-ui/tokens';
 import { animate, spring } from 'motion';
 import {
   beforeEach,

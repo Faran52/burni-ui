@@ -1,5 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { type ListOption, Option } from '@internal';
 import {
   ariaAttr,
   cx,
@@ -9,7 +7,9 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { type ListOption, Option } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as listbox from '@zag-js/listbox';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -141,10 +141,10 @@ export const Listbox: FC<ListboxProps> = ({
     );
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-listbox', className), styles.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-listbox', className), styles.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-listbox__label',
+    'burni-listbox__label',
     styles.label,
     hideLabel && reset.srOnly,
   );
@@ -152,7 +152,7 @@ export const Listbox: FC<ListboxProps> = ({
   const contentMergedProps = mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) });
   const contentPartProps = machinePart(
     contentMergedProps,
-    'ljd-listbox__content',
+    'burni-listbox__content',
     reset.focusRing,
     styles.content,
     styles.bound(maxHeight),
@@ -187,12 +187,12 @@ export const Listbox: FC<ListboxProps> = ({
 
             const itemGroupProps = machinePart(
               api.getItemGroupProps({ id: groupId }),
-              'ljd-listbox__group',
+              'burni-listbox__group',
               styles.group,
             );
             const itemGroupLabelProps = machinePart(
               api.getItemGroupLabelProps({ htmlFor: groupId }),
-              'ljd-optgroup__label',
+              'burni-optgroup__label',
               optionStyles.groupLabel,
             );
 

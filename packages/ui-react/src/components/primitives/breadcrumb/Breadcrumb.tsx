@@ -1,4 +1,3 @@
-import { Icon } from '@internal';
 import {
   breadcrumbStyles as styles,
   cx,
@@ -6,7 +5,8 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Icon } from '@internal';
 
 import type { FC, ReactNode } from 'react';
 
@@ -32,7 +32,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-breadcrumb', className));
+  const rootProps = part(cx('burni-breadcrumb', className));
 
   return (
     <nav
@@ -40,7 +40,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <ol {...part('ljd-breadcrumb__list', styles.list)}>
+      <ol {...part('burni-breadcrumb__list', styles.list)}>
         {items
           .map((item, index) => {
             const last = index === items.length - 1;
@@ -51,12 +51,12 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
             return (
               <li
                 key={key}
-                {...part('ljd-breadcrumb__crumb', styles.crumb)}
+                {...part('burni-breadcrumb__crumb', styles.crumb)}
               >
                 {last && (
                   <span
                     aria-current="page"
-                    {...part('ljd-breadcrumb__here', styles.current, styles.truncate)}
+                    {...part('burni-breadcrumb__here', styles.current, styles.truncate)}
                   >
                     {item.label}
                   </span>
@@ -65,20 +65,20 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                   <a
                     href={href}
                     onClick={onClick}
-                    {...part('ljd-breadcrumb__link', reset.focusRing, styles.link, styles.truncate)}
+                    {...part('burni-breadcrumb__link', reset.focusRing, styles.link, styles.truncate)}
                   >
                     {item.label}
                   </a>
                 )}
                 {!last && href === undefined && onClick === undefined && (
-                  <span {...part('ljd-breadcrumb__step', styles.still, styles.truncate)}>{item.label}</span>
+                  <span {...part('burni-breadcrumb__step', styles.still, styles.truncate)}>{item.label}</span>
                 )}
                 {!last && href === undefined && onClick !== undefined && (
                   <button
                     type="button"
                     onClick={onClick}
                     {...part(
-                      'ljd-breadcrumb__link',
+                      'burni-breadcrumb__link',
                       reset.bareButton,
                       reset.focusRing,
                       styles.link,
@@ -91,7 +91,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                 {!last && (
                   <span
                     aria-hidden="true"
-                    {...part('ljd-breadcrumb__separator', styles.separator)}
+                    {...part('burni-breadcrumb__separator', styles.separator)}
                   >
                     {separator ?? <Icon name="chevronRight" size={11} />}
                   </span>

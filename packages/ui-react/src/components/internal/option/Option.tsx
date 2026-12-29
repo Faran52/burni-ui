@@ -5,7 +5,7 @@ import {
   optionStyles as styles,
   part,
   type StyleProp,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { machinePart } from '@utils/propsUtils.ts';
 import {
   type FC,
@@ -95,7 +95,7 @@ export const Option: FC<OptionProps> = ({
         data-intent={intent === 'default' ? undefined : intent}
         {...machinePart(
           rowProps,
-          'ljd-option',
+          'burni-option',
           rowMarker,
           styles.row,
           styles.bar,
@@ -105,23 +105,23 @@ export const Option: FC<OptionProps> = ({
         )}
       >
         {icon !== undefined && (
-          <span {...part('ljd-option__icon', styles.icon)}>{icon}</span>
+          <span {...part('burni-option__icon', styles.icon)}>{icon}</span>
         )}
-        <span {...part('ljd-option__text', styles.text)}>
-          <span ref={labelRef} {...part('ljd-option__label', styles.label)}>
+        <span {...part('burni-option__text', styles.text)}>
+          <span ref={labelRef} {...part('burni-option__label', styles.label)}>
             {labelNode ?? label}
           </span>
           {(detail !== undefined || detailLine) && (
-            <span {...part('ljd-option__detail', styles.detail)} aria-hidden={ariaAttr(detail === undefined)}>
+            <span {...part('burni-option__detail', styles.detail)} aria-hidden={ariaAttr(detail === undefined)}>
               {detail ?? '\u00a0'}
             </span>
           )}
         </span>
         {hint !== undefined && (
-          <span {...part('ljd-option__hint', styles.hint)}>{hint}</span>
+          <span {...part('burni-option__hint', styles.hint)}>{hint}</span>
         )}
         {indicatorProps !== undefined && (
-          <span {...machinePart(indicatorProps, 'ljd-option__state', styles.state)}>
+          <span {...machinePart(indicatorProps, 'burni-option__state', styles.state)}>
             <Icon name="check" size={14} />
           </span>
         )}

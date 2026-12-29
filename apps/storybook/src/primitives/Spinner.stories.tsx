@@ -1,4 +1,4 @@
-import { Button, Spinner } from '@linteljs/design-react';
+import { Button, Spinner } from '@burni-ui/react';
 
 import { Mark } from '../partials/Mark.tsx';
 

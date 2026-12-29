@@ -1,4 +1,4 @@
-import { cx, tabsStyles as styles } from '@linteljs/design';
+import { cx, tabsStyles as styles } from '@burni-ui/design';
 import { machinePart } from '@utils/propsUtils.ts';
 import { invariant } from 'es-toolkit';
 
@@ -23,7 +23,7 @@ export const TabsPanel: FC<TabsPanelProps> = ({
 
   const contentProps = machinePart(
     api.getContentProps({ value }),
-    cx('ljd-tabs__panel', className),
+    cx('burni-tabs__panel', className),
     styles.panel,
   );
 

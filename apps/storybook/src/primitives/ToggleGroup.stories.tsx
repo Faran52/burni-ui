@@ -1,4 +1,4 @@
-import { ToggleGroup } from '@linteljs/design-react';
+import { ToggleGroup } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

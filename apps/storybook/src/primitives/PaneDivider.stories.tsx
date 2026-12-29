@@ -1,4 +1,4 @@
-import { PaneDivider, type PaneDividerProps } from '@linteljs/design-react';
+import { PaneDivider, type PaneDividerProps } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import { fn } from 'storybook/test';
 

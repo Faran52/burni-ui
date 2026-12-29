@@ -62,7 +62,7 @@ const faint = (): string => {
 
 // The class of everything that blurs what is behind it, pseudo-elements included.
 const glass = (): string[] => {
-  const elements = [...document.body.querySelectorAll('[class*="ljd-"]')];
+  const elements = [...document.body.querySelectorAll('[class*="burni-"]')];
 
   return elements
     .filter((element) => {
@@ -121,7 +121,7 @@ describe('the flat tier', () => {
         globals: { tier },
       });
 
-      return styleOf('.ljd-switch[data-state="checked"]').boxShadow;
+      return styleOf('.burni-switch[data-state="checked"]').boxShadow;
     };
 
     const chrome = await shadowIn('chrome');
@@ -140,7 +140,7 @@ describe('the flat tier', () => {
     [
       'still',
       Static,
-      '.ljd-segmented__option[data-state="checked"]',
+      '.burni-segmented__option[data-state="checked"]',
     ],
   ] as const)('lays the %s selection of a SegmentedControl flush', async (_, story, selector) => {
     await story.run({ globals: { tier: 'flat' } });
@@ -154,7 +154,7 @@ describe('the flat tier', () => {
     await OpenPopover.run({ globals: { tier: 'flat' } });
 
     const panel = styleOf('[data-scope="popover"][data-part="content"]');
-    const tip = styleOf('.ljd-popup__arrow-tip');
+    const tip = styleOf('.burni-popup__arrow-tip');
 
     expect(tip.backgroundColor).toBe(panel.backgroundColor);
     expect(tip.clipPath).toContain('3px');
@@ -163,7 +163,7 @@ describe('the flat tier', () => {
   it('rings an interactive Card under the pointer rather than raising it', async () => {
     await Interactive.run({ globals: { tier: 'flat' } });
 
-    const card = elementAt('.ljd-card');
+    const card = elementAt('.burni-card');
 
     await userEvent.hover(card);
 
@@ -182,9 +182,9 @@ it.each(['chrome', 'flat'])('dims a disabled SegmentedControl on %s and keeps it
 
   await Disabled.run({ globals: { tier } });
 
-  const root = styleOf('.ljd-segmented');
+  const root = styleOf('.burni-segmented');
   const thumb = styleOf('[data-part="indicator"]');
-  const labels = [...document.querySelectorAll('.ljd-segmented__option')]
+  const labels = [...document.querySelectorAll('.burni-segmented__option')]
     .map((option) => {
       return getComputedStyle(option).color;
     });
@@ -201,7 +201,7 @@ it('turns the mark of a horizontal DisclosureCard when it opens', async () => {
 
   await Horizontal.run();
 
-  const mark = elementAt('.ljd-dcard__mark');
+  const mark = elementAt('.burni-dcard__mark');
   const closed = getComputedStyle(mark).rotate;
 
   await userEvent.click(page.getByRole('button'));

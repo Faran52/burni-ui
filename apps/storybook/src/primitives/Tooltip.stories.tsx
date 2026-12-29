@@ -1,4 +1,4 @@
-import { Tooltip } from '@linteljs/design-react';
+import { Tooltip } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

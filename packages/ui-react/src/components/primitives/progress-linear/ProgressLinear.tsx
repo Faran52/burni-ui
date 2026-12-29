@@ -1,11 +1,11 @@
-import { type ProgressOptions, useProgress } from '@hooks/useProgress.ts';
 import {
   cx,
   part,
   passthrough,
   progressLinearStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { type ProgressOptions, useProgress } from '@hooks/useProgress.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import type { FC } from 'react';
@@ -26,27 +26,27 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
   const labelProps = api.getLabelProps();
   // Out of the flow with nothing in it to see, or its gap would push the bar down.
   const headProps = part(
-    'ljd-progress__head',
+    'burni-progress__head',
     !hideLabel && styles.head,
     hideLabel && !showValue && reset.srOnly,
   );
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-progress', className),
+    cx('burni-progress', className),
     styles.root,
     vertical && styles.rootVertical,
   );
-  const valueTextProps = machinePart(api.getValueTextProps(), 'ljd-progress__value', styles.value);
+  const valueTextProps = machinePart(api.getValueTextProps(), 'burni-progress__value', styles.value);
   const trackProps = machinePart(
     api.getTrackProps(),
-    'ljd-progress__track',
+    'burni-progress__track',
     styles.track,
     vertical && styles.trackVertical,
   );
   const rangeProps = machinePart(
     api.getRangeProps(),
-    'ljd-progress__range',
+    'burni-progress__range',
     styles.range,
     vertical && styles.rangeVertical,
     api.indeterminate && styles.rangeBusy,
@@ -65,7 +65,7 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
             <span
               {...machinePart(
                 labelProps,
-                'ljd-progress__label',
+                'burni-progress__label',
                 styles.label,
                 hideLabel && reset.srOnly,
               )}

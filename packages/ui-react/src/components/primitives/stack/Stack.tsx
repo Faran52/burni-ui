@@ -4,7 +4,7 @@ import {
   passthrough,
   type PassthroughProps,
   stackStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -37,7 +37,7 @@ export const Stack: FC<StackProps> = ({
   const row = direction === 'row';
 
   const rootProps = part(
-    cx('ljd-stack', className),
+    cx('burni-stack', className),
     styles.root,
     row && styles.row,
     row && wrap && styles.wrap,

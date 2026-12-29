@@ -1,5 +1,3 @@
-import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
-import { CodeTokens } from '@internal';
 import {
   code as codeStyles,
   codeBlockStyles as styles,
@@ -10,7 +8,9 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
+import { CodeTokens } from '@internal';
 import {
   type FC,
   useMemo,
@@ -71,7 +71,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
   ]);
   const signs = (addedLines?.length ?? 0) + (removedLines?.length ?? 0) > 0;
 
-  const rootProps = part(cx('ljd-code-block', className), codeStyles.well, styles.root);
+  const rootProps = part(cx('burni-code-block', className), codeStyles.well, styles.root);
 
   return (
     <div
@@ -79,9 +79,9 @@ export const CodeBlock: FC<CodeBlockProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <div {...part('ljd-code-block__head', styles.head)}>
+      <div {...part('burni-code-block__head', styles.head)}>
         {language !== undefined && (
-          <span {...part('ljd-code-block__language', styles.language)}>{language}</span>
+          <span {...part('burni-code-block__language', styles.language)}>{language}</span>
         )}
         <Clipboard
           value={code}
@@ -93,24 +93,24 @@ export const CodeBlock: FC<CodeBlockProps> = ({
         ref={bodyRef}
         tabIndex={scrollTabIndex}
         {...part(
-          'ljd-code-block__body',
+          'burni-code-block__body',
           reset.focusRing,
           codeStyles.text,
           styles.body,
           maxHeight !== undefined && styles.bound(maxHeight),
         )}
       >
-        <code {...part('ljd-code-block__code', styles.code)}>
+        <code {...part('burni-code-block__code', styles.code)}>
           {lines
             .map((line, index) => {
               return (
                 <span
                   key={`line:${String(index)}`}
                   data-mark={line.mark}
-                  {...part('ljd-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
+                  {...part('burni-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
                 >
                   {lineNumbers && (
-                    <span aria-hidden="true" {...part('ljd-code-block__number', styles.number)}>
+                    <span aria-hidden="true" {...part('burni-code-block__number', styles.number)}>
                       {index + 1}
                     </span>
                   )}
@@ -118,7 +118,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                     <span
                       aria-hidden="true"
                       {...part(
-                        'ljd-code-block__diff-sign',
+                        'burni-code-block__diff-sign',
                         styles.diffSign,
                         line.mark === 'added' && styles.addedSign,
                         line.mark === 'removed' && styles.removedSign,
@@ -127,7 +127,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                       {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}
                     </span>
                   )}
-                  <span {...part('ljd-code-block__text', styles.text)}>
+                  <span {...part('burni-code-block__text', styles.text)}>
                     <CodeTokens tokens={line.tokens} />
                   </span>
                 </span>

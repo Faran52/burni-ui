@@ -26,11 +26,11 @@ export const styles = stylex.create({
     'cursor': 'pointer',
     'userSelect': 'none',
     'WebkitTapHighlightColor': 'transparent',
-    '--ljd-checkbox-box-shadow': {
+    '--burni-checkbox-box-shadow': {
       'default': 'initial',
       ':hover': 'var(--sink-edge), inset 0 0 0 1px rgb(255 255 255 / .12)',
     },
-    '--ljd-checkbox-label-color': {
+    '--burni-checkbox-label-color': {
       'default': 'initial',
       ':hover': 'var(--foreground)',
     },
@@ -40,33 +40,33 @@ export const styles = stylex.create({
     opacity: 0.5,
   },
   sm: {
-    '--ljd-check-size': '14px',
+    '--burni-check-size': '14px',
   },
   md: {
-    '--ljd-check-size': '16px',
+    '--burni-check-size': '16px',
   },
   box: {
     'position': 'relative',
     'display': 'grid',
     'flex': 'none',
     'placeItems': 'center',
-    'width': 'var(--ljd-check-size, 16px)',
-    'height': 'var(--ljd-check-size, 16px)',
+    'width': 'var(--burni-check-size, 16px)',
+    'height': 'var(--burni-check-size, 16px)',
     'marginBlockStart': '1px',
     'backgroundColor': 'var(--sink)',
     // Declared here rather than only when ticked, and transparent until then: the registered stops
     // start at `#0000`.
-    'backgroundImage': `linear-gradient(${ramp['--ljd-lit']}, ${ramp['--ljd-shade']})`,
+    'backgroundImage': `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
     'borderRadius': 'var(--radius-xs)',
-    'boxShadow': 'var(--ljd-checkbox-box-shadow, var(--sink-edge))',
-    'transitionProperty': '--ljd-lit, --ljd-shade, background-color, box-shadow',
+    'boxShadow': 'var(--burni-checkbox-box-shadow, var(--sink-edge))',
+    'transitionProperty': '--burni-lit, --burni-shade, background-color, box-shadow',
     'transitionDuration': {
       'default': 'var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
     'transitionTimingFunction': 'var(--motion-ease)',
-    '--ljd-check-dash-offset': 1,
-    '--ljd-check-rect-scale': 0,
+    '--burni-check-dash-offset': 1,
+    '--burni-check-rect-scale': 0,
     'outline': {
       default: 'none',
       [stylex.when.siblingBefore(':focus-visible', inputMarker)]: '2px solid var(--ring)',
@@ -75,15 +75,15 @@ export const styles = stylex.create({
   },
   // Only the stops move. The gradient itself is on the box and is transparent until this runs.
   boxActive: {
-    '--ljd-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
-    '--ljd-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
+    '--burni-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
+    '--burni-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
     'boxShadow': 'var(--shadow-mark)',
   },
   boxCheckedMark: {
-    '--ljd-check-dash-offset': '0',
+    '--burni-check-dash-offset': '0',
   },
   boxIndeterminateMark: {
-    '--ljd-check-rect-scale': '1',
+    '--burni-check-rect-scale': '1',
   },
   boxInvalid: {
     boxShadow: 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
@@ -104,7 +104,7 @@ export const styles = stylex.create({
   label: {
     fontSize: 'var(--text-body)',
     lineHeight: 1.45,
-    color: 'var(--ljd-checkbox-label-color, var(--foreground-2))',
+    color: 'var(--burni-checkbox-label-color, var(--foreground-2))',
   },
   detail: {
     display: 'block',
@@ -123,7 +123,7 @@ export const styles = stylex.create({
     // The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
     // drawn and these numbers cannot be a guess at its real length, which is what they were.
     strokeDasharray: '1 2',
-    strokeDashoffset: 'var(--ljd-check-dash-offset, 1)',
+    strokeDashoffset: 'var(--burni-check-dash-offset, 1)',
     transition: {
       'default': 'stroke-dashoffset 180ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
@@ -132,7 +132,7 @@ export const styles = stylex.create({
   markDash: {
     fill: 'currentColor',
     transformOrigin: 'center',
-    scale: 'var(--ljd-check-rect-scale, 0) 1',
+    scale: 'var(--burni-check-rect-scale, 0) 1',
     transition: {
       'default': 'scale 180ms var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',

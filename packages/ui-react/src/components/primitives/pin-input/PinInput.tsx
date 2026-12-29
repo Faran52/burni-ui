@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   field,
@@ -7,7 +5,9 @@ import {
   type PassthroughProps,
   pinInputStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pinInput from '@zag-js/pin-input';
 import { normalizeProps } from '@zag-js/react';
@@ -124,15 +124,15 @@ export const PinInput: FC<PinInputProps> = ({
   });
   const api = pinInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
-  const controlProps = machinePart(api.getControlProps(), 'ljd-pin-input', styles.cells);
-  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'ljd-pin-input__input');
+  const controlProps = machinePart(api.getControlProps(), 'burni-pin-input', styles.cells);
+  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'burni-pin-input__input');
 
   return (
     <div
@@ -152,7 +152,7 @@ export const PinInput: FC<PinInputProps> = ({
           .map((index) => {
             const inputProps = machinePart(
               api.getInputProps({ index }),
-              'ljd-pin-input__cell',
+              'burni-pin-input__cell',
               reset.bareInput,
               styles.cell,
               described.invalid && styles.cellInvalid,

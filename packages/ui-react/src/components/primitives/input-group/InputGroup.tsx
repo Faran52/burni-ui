@@ -4,7 +4,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -36,7 +36,7 @@ export const InputGroup: FC<InputGroupProps> = ({
 }) => {
   const columns = `${before === undefined ? '' : 'auto '}1fr${after === undefined ? '' : ' auto'}`;
 
-  const rootProps = part(cx('ljd-input-group', className), styles.root, styles.columns(columns));
+  const rootProps = part(cx('burni-input-group', className), styles.root, styles.columns(columns));
 
   return (
     <div
@@ -46,11 +46,11 @@ export const InputGroup: FC<InputGroupProps> = ({
       {...rootProps}
     >
       {before !== undefined && (
-        <span {...part('ljd-input-group__before', styles.addon, ADDON[size])}>{before}</span>
+        <span {...part('burni-input-group__before', styles.addon, ADDON[size])}>{before}</span>
       )}
       {children}
       {after !== undefined && (
-        <span {...part('ljd-input-group__after', styles.addon, ADDON[size])}>{after}</span>
+        <span {...part('burni-input-group__after', styles.addon, ADDON[size])}>{after}</span>
       )}
     </div>
   );

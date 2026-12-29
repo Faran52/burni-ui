@@ -5,7 +5,7 @@ export const draggingMarker = stylex.defineMarker();
 
 // Registered, not merely declared.
 export const vars = stylex.defineVars({
-  '--ljd-thumb-alpha': stylex.types.number(1),
+  '--burni-thumb-alpha': stylex.types.number(1),
 });
 
 export const styles = stylex.create({
@@ -52,12 +52,12 @@ export const styles = stylex.create({
     height: '18px',
     overflow: 'hidden',
     // Only the fill thins: animating `backdrop-filter` re-composites every frame.
-    [vars['--ljd-thumb-alpha']]: {
+    [vars['--burni-thumb-alpha']]: {
       default: 1,
       [stylex.when.ancestor('[data-dragging]', draggingMarker)]: 0.34,
     },
-    backgroundColor: `rgb(255 255 255 / ${vars['--ljd-thumb-alpha']})`,
-    transitionProperty: '--ljd-thumb-alpha',
+    backgroundColor: `rgb(255 255 255 / ${vars['--burni-thumb-alpha']})`,
+    transitionProperty: '--burni-thumb-alpha',
     transitionDuration: {
       'default': 'var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': '0s',

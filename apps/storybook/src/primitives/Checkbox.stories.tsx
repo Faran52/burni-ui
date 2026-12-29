@@ -1,4 +1,4 @@
-import { Checkbox, Stack } from '@linteljs/design-react';
+import { Checkbox, Stack } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

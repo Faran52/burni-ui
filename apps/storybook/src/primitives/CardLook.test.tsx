@@ -2,7 +2,7 @@ import {
   Card,
   type CardProps,
   Material,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -20,7 +20,7 @@ import {
 
 const stage = createStage();
 
-const CARD = '.ljd-card';
+const CARD = '.burni-card';
 
 const draw = async (props: Partial<CardProps> = {}): Promise<void> => {
   await stage.draw(<Card {...props}><p className="inside">Body</p></Card>);
@@ -96,7 +96,7 @@ describe('Card', () => {
   it('draws a head only for a title, its action at the far end', async () => {
     await draw();
 
-    const bare = all('.ljd-card__head');
+    const bare = all('.burni-card__head');
     const quiet = one(CARD).getAttribute('aria-disabled');
 
     await draw({
@@ -105,7 +105,7 @@ describe('Card', () => {
     });
 
     const { right } = one('.action').getBoundingClientRect();
-    const head = one('.ljd-card__head').getBoundingClientRect();
+    const head = one('.burni-card__head').getBoundingClientRect();
 
     expect(bare).toHaveLength(0);
     expect(quiet).toBeNull();

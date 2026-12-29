@@ -1,10 +1,10 @@
-import { useTooltip } from '@hooks/useTooltip.tsx';
 import {
   cx,
   iconButtonStyles as styles,
   type Intent,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useTooltip } from '@hooks/useTooltip.tsx';
 import { mergeProps } from '@zag-js/react';
 
 import {
@@ -77,7 +77,7 @@ export const IconButton: FC<IconButtonProps> = ({
         control={mergeProps(tooltip.control, control ?? {})}
         aria-label={label}
         aria-pressed={pressed}
-        className={cx('ljd-icon-button', className)}
+        className={cx('burni-icon-button', className)}
         style={style}
         {...rest}
       >

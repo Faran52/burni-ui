@@ -1,4 +1,4 @@
-import { SegmentedControl, type SegmentedControlProps } from '@linteljs/design-react';
+import { SegmentedControl, type SegmentedControlProps } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

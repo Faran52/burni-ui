@@ -1,4 +1,4 @@
-import { Textarea, type TextareaProps } from '@linteljs/design-react';
+import { Textarea, type TextareaProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -15,8 +15,8 @@ import {
 
 const stage = createStage();
 
-const BOX = '.ljd-textarea__control';
-const SHELL = '.ljd-field__shell';
+const BOX = '.burni-textarea__control';
+const SHELL = '.burni-field__shell';
 
 const draw = async (props: Partial<TextareaProps> = {}): Promise<void> => {
   await stage.draw(
@@ -133,7 +133,7 @@ describe('Textarea', () => {
   it('draws its label, hint and error only when it has them', async () => {
     await draw();
 
-    const bare = all('.ljd-field__hint, .ljd-field__error');
+    const bare = all('.burni-field__hint, .burni-field__error');
     const { offsetWidth: drawn } = one('label');
 
     await draw({
@@ -142,7 +142,7 @@ describe('Textarea', () => {
       error: 'Too short',
     });
 
-    const notes = all('.ljd-field__hint, .ljd-field__error')
+    const notes = all('.burni-field__hint, .burni-field__error')
       .map((note) => {
         return note.textContent;
       });

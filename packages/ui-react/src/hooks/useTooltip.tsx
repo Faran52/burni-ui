@@ -1,4 +1,3 @@
-import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
 import {
   arrowedSurface,
   cx,
@@ -6,7 +5,8 @@ import {
   type PassthroughProps,
   surface as surfaceStyles,
   tooltipStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -102,7 +102,7 @@ export const useTooltip = ({
   // A Card sets backdrop-filter, and only leaving that subtree escapes the stacking context.
   const contentProps = machinePart(
     api.getContentProps(),
-    cx('ljd-tooltip', className),
+    cx('burni-tooltip', className),
     ...arrowedSurface(flat, exiting),
     surfaceStyles.arrowedSmall,
     styles.content,

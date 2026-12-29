@@ -291,13 +291,13 @@ importers:
 
   apps/storybook:
     dependencies:
-      '@linteljs/design':
+      '@burni-ui/design':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@linteljs/design-react':
+      '@burni-ui/react':
         specifier: workspace:*
         version: link:../../packages/ui-react
-      '@linteljs/design-tokens':
+      '@burni-ui/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
       react:
@@ -349,7 +349,7 @@ importers:
 
   packages/ui:
     dependencies:
-      '@linteljs/design-tokens':
+      '@burni-ui/tokens':
         specifier: workspace:*
         version: link:../tokens
       '@stylexjs/stylex':
@@ -389,10 +389,10 @@ importers:
 
   packages/ui-react:
     dependencies:
-      '@linteljs/design':
+      '@burni-ui/design':
         specifier: workspace:*
         version: link:../ui
-      '@linteljs/design-tokens':
+      '@burni-ui/tokens':
         specifier: workspace:*
         version: link:../tokens
       '@stylexjs/stylex':

@@ -5,7 +5,7 @@ import {
   type PassthroughProps,
   statusStyles as styles,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -34,7 +34,7 @@ export const Status: FC<StatusProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-status', className), styles.root, TONE[tone]);
+  const rootProps = part(cx('burni-status', className), styles.root, TONE[tone]);
 
   return (
     <span

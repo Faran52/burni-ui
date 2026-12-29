@@ -1,4 +1,4 @@
-import { BarRow, Status } from '@linteljs/design-react';
+import { BarRow, Status } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

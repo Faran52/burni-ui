@@ -1,10 +1,10 @@
-import { type ProgressOptions, useProgress } from '@hooks/useProgress.ts';
 import {
   cx,
   passthrough,
   progressCircularStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { type ProgressOptions, useProgress } from '@hooks/useProgress.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import type { FC } from 'react';
@@ -28,28 +28,28 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-progress-circular', className),
+    cx('burni-progress-circular', className),
     styles.root,
     styles.gauge(size, thickness),
   );
   const circleProps = machinePart(
     api.getCircleProps(),
-    'ljd-progress-circular__circle',
+    'burni-progress-circular__circle',
     styles.circle,
     api.indeterminate && styles.circleBusy,
   );
   const circleTrackProps = machinePart(
     api.getCircleTrackProps(),
-    'ljd-progress-circular__track',
+    'burni-progress-circular__track',
     styles.track,
   );
   const circleRangeProps = machinePart(
     api.getCircleRangeProps(),
-    'ljd-progress-circular__range',
+    'burni-progress-circular__range',
     api.indeterminate ? styles.rangeBusy : styles.range,
     api.value === api.max && styles.rangeComplete,
   );
-  const valueTextProps = machinePart(api.getValueTextProps(), 'ljd-progress-circular__value', styles.value);
+  const valueTextProps = machinePart(api.getValueTextProps(), 'burni-progress-circular__value', styles.value);
 
   return (
     <div
@@ -57,7 +57,7 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
       {...rootProps}
     >
       {label !== undefined && (
-        <span {...machinePart(labelProps, 'ljd-progress-circular__label', reset.srOnly)}>
+        <span {...machinePart(labelProps, 'burni-progress-circular__label', reset.srOnly)}>
           {label}
         </span>
       )}

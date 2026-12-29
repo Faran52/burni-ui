@@ -1,4 +1,4 @@
-import { surface } from '@linteljs/design';
+import { surface } from '@burni-ui/design';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import type { mergeProps } from '@zag-js/react';
@@ -22,12 +22,12 @@ export const PopupArrow: FC<PopupArrowProps> = ({
     <div
       {...machinePart(
         arrow,
-        'ljd-popup__arrow',
+        'burni-popup__arrow',
         surface.arrow,
         flat && surface.arrowFlat,
       )}
     >
-      <div {...machinePart(tip, 'ljd-popup__arrow-tip', surface.arrowTip, flat && surface.arrowTipFlat)} />
+      <div {...machinePart(tip, 'burni-popup__arrow-tip', surface.arrowTip, flat && surface.arrowTipFlat)} />
     </div>
   );
 };

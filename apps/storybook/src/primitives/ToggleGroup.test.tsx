@@ -1,4 +1,4 @@
-import { ToggleGroup } from '@linteljs/design-react';
+import { ToggleGroup } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {

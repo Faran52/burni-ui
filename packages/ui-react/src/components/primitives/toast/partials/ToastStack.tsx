@@ -1,5 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   part,
   reset,
@@ -8,7 +6,9 @@ import {
   toastStyles as styles,
   type ToastTone,
   toastTone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toast from '@zag-js/toast';
@@ -60,7 +60,7 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
   });
   const api = toast.group.connect(service, normalizeProps);
 
-  const groupProps = machinePart(api.getGroupProps(), 'ljd-toast-stack', styles.stack);
+  const groupProps = machinePart(api.getGroupProps(), 'burni-toast-stack', styles.stack);
 
   return (
     <div
@@ -101,23 +101,23 @@ const ToastRow: FC<ToastRowProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    'ljd-toast',
+    'burni-toast',
     styles.toast,
     TONE_TINT[type],
     flat && styles.toastFlat,
   );
-  const titleProps = machinePart(api.getTitleProps(), 'ljd-toast__text', styles.text);
-  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-toast__detail', styles.detail);
+  const titleProps = machinePart(api.getTitleProps(), 'burni-toast__text', styles.text);
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'burni-toast__detail', styles.detail);
   const actionTriggerProps = machinePart(
     api.getActionTriggerProps(),
-    'ljd-toast__action',
+    'burni-toast__action',
     reset.bareButton,
     reset.focusRing,
     styles.action,
   );
   const closeTriggerProps = machinePart(
     api.getCloseTriggerProps(),
-    'ljd-toast__close',
+    'burni-toast__close',
     reset.bareButton,
     reset.focusRing,
     styles.close,
@@ -130,10 +130,10 @@ const ToastRow: FC<ToastRowProps> = ({
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
       <span {...api.getGhostBeforeProps()} />
-      <span {...part('ljd-toast__icon', styles.icon, TONE_ICON[type])}>
+      <span {...part('burni-toast__icon', styles.icon, TONE_ICON[type])}>
         <ToastIcon tone={type} />
       </span>
-      <div {...part('ljd-toast__body', styles.body)}>
+      <div {...part('burni-toast__body', styles.body)}>
         <span {...titleProps}>
           {api.title}
         </span>

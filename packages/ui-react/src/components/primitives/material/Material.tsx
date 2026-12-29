@@ -4,7 +4,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import {
   createContext,
   type FC,
@@ -46,7 +46,7 @@ export const Material: FC<MaterialProps> = ({
 }) => {
   const inherited = useDirection();
 
-  const rootProps = part(cx('ljd-material-root', className), styles.root);
+  const rootProps = part(cx('burni-material-root', className), styles.root);
 
   return (
     <MaterialContext value={tier}>

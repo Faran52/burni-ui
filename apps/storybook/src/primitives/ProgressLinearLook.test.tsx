@@ -1,4 +1,4 @@
-import { ProgressLinear, type ProgressLinearProps } from '@linteljs/design-react';
+import { ProgressLinear, type ProgressLinearProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -14,8 +14,8 @@ import {
 
 const stage = createStage();
 
-const TRACK = '.ljd-progress__track';
-const RANGE = '.ljd-progress__range';
+const TRACK = '.burni-progress__track';
+const RANGE = '.burni-progress__range';
 const TALL = { height: '200px' };
 
 const draw = async (props: Partial<ProgressLinearProps> = {}): Promise<void> => {
@@ -118,24 +118,24 @@ describe('ProgressLinear', () => {
   it('gives its head no room when there is nothing in it to see', async () => {
     await draw({ showValue: true });
 
-    const [row] = styles('.ljd-progress__head', 'display');
-    const { offsetWidth: drawn } = one('.ljd-progress__label');
+    const [row] = styles('.burni-progress__head', 'display');
+    const { offsetWidth: drawn } = one('.burni-progress__label');
 
     await draw({ hideLabel: true });
 
-    const { offsetWidth: hidden } = one('.ljd-progress__label');
-    const top = one(TRACK).getBoundingClientRect().top - one('.ljd-progress').getBoundingClientRect().top;
+    const { offsetWidth: hidden } = one('.burni-progress__label');
+    const top = one(TRACK).getBoundingClientRect().top - one('.burni-progress').getBoundingClientRect().top;
 
     await draw({ label: undefined });
 
-    const heads = all('.ljd-progress__head');
+    const heads = all('.burni-progress__head');
 
     await draw({
       label: undefined,
       showValue: true,
     });
 
-    const labels = all('.ljd-progress__label');
+    const labels = all('.burni-progress__label');
 
     expect(row).toBe('flex');
     expect(drawn).toBeGreaterThan(1);

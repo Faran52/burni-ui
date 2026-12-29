@@ -5,7 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
   type StyleProp,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -31,7 +31,7 @@ export const AspectRatio: FC<AspectRatioProps> = ({
   style,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-aspect', className), styles.root, styles.ratio(ratio), style);
+  const rootProps = part(cx('burni-aspect', className), styles.root, styles.ratio(ratio), style);
 
   return (
     <div

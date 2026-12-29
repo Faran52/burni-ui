@@ -4,7 +4,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import type { FC, ReactNode } from 'react';
@@ -23,9 +23,9 @@ export const Loader: FC<LoaderProps> = ({
   className,
   ...rest
 }) => {
-  const mark = part('ljd-loader__mark', styles.mark);
+  const mark = part('burni-loader__mark', styles.mark);
 
-  const rootProps = part(cx('ljd-loader', className), styles.root);
+  const rootProps = part(cx('burni-loader', className), styles.root);
 
   return (
     <div
@@ -36,12 +36,12 @@ export const Loader: FC<LoaderProps> = ({
     >
       <Spinner size="xl" className={mark.className}>
         {icon !== undefined && (
-          <span {...part('ljd-loader__glyph', styles.glyph)}>
+          <span {...part('burni-loader__glyph', styles.glyph)}>
             {icon}
           </span>
         )}
       </Spinner>
-      <p {...part('ljd-loader__stage', styles.stage)}>{label}</p>
+      <p {...part('burni-loader__stage', styles.stage)}>{label}</p>
     </div>
   );
 };

@@ -4,7 +4,7 @@ import {
   LinkOverlay,
   Stack,
   Status,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { CSSProperties } from 'react';

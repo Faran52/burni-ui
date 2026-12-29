@@ -1,4 +1,4 @@
-import { Disclosure, Stack } from '@linteljs/design-react';
+import { Disclosure, Stack } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

@@ -1,4 +1,4 @@
-import { CodeBlock, ToastProvider } from '@linteljs/design-react';
+import { CodeBlock, ToastProvider } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -16,13 +16,13 @@ const SOURCE = `export const toneOf = (state: State): Tone => {
 const SHELL = `#!/usr/bin/env bash
 # Rebuild and serve the specimen.
 if [ -z "$CI" ]; then
-  pnpm --filter @linteljs/storybook dev --no-open
+  pnpm --filter @burni-ui/storybook dev --no-open
 else
   echo "skipping on $CI"
 fi`;
 
 const JSON_SOURCE = `{
-  "name": "@linteljs/design",
+  "name": "@burni-ui/design",
   "private": false,
   "sideEffects": ["*.css"],
   "version": 1

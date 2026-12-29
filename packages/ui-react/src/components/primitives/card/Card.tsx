@@ -5,7 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import { useMaterialTier } from '../material/Material.tsx';
 
@@ -40,8 +40,8 @@ export const Card: FC<CardProps> = ({
   const body = (
     <>
       {title !== undefined && (
-        <div {...part('ljd-card__head', styles.head)}>
-          <div {...part('ljd-card__title', styles.title)}>{title}</div>
+        <div {...part('burni-card__head', styles.head)}>
+          <div {...part('burni-card__title', styles.title)}>{title}</div>
           {action}
         </div>
       )}
@@ -50,7 +50,7 @@ export const Card: FC<CardProps> = ({
   );
 
   const rootProps = part(
-    cx('ljd-card', className),
+    cx('burni-card', className),
     reset.bareButton,
     reset.focusRing,
     styles.root,

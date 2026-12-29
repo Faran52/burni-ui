@@ -3,7 +3,7 @@ import {
   Slider,
   type SliderProps,
   Stack,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import { fn } from 'storybook/test';
 

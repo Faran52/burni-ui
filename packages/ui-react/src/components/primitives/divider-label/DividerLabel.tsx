@@ -4,7 +4,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC } from 'react';
 
@@ -18,7 +18,7 @@ export const DividerLabel: FC<DividerLabelProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-divider-label', className), styles.root);
+  const rootProps = part(cx('burni-divider-label', className), styles.root);
 
   return (
     <div
@@ -27,9 +27,9 @@ export const DividerLabel: FC<DividerLabelProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <span {...part('ljd-divider-label__rule', styles.rule)} />
-      <span {...part('ljd-divider-label__text', styles.label)}>{label}</span>
-      <span {...part('ljd-divider-label__rule', styles.rule)} />
+      <span {...part('burni-divider-label__rule', styles.rule)} />
+      <span {...part('burni-divider-label__text', styles.label)}>{label}</span>
+      <span {...part('burni-divider-label__rule', styles.rule)} />
     </div>
   );
 };

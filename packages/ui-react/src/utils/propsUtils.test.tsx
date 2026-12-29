@@ -1,4 +1,4 @@
-import { skeletonStyles } from '@linteljs/design';
+import { skeletonStyles } from '@burni-ui/design';
 import { render, screen } from '@testing-library/react';
 import {
   describe,
@@ -10,16 +10,16 @@ import { machinePart } from './propsUtils.ts';
 
 describe('machinePart', () => {
   it('keeps both class names, which a spread drops one of', () => {
-    const merged = machinePart({ className: 'from-machine' }, 'ljd-thing');
+    const merged = machinePart({ className: 'from-machine' }, 'burni-thing');
 
     expect(merged.className).toContain('from-machine');
-    expect(merged.className).toContain('ljd-thing');
+    expect(merged.className).toContain('burni-thing');
   });
 
   it('keeps both inline styles, because the machine writes layout the kit does not', () => {
     const rootProps = machinePart(
       { style: { touchAction: 'none' } },
-      'ljd-thing',
+      'burni-thing',
       skeletonStyles.size('40px', '8px'),
     );
 
@@ -44,7 +44,7 @@ describe('machinePart', () => {
     const merged = machinePart({
       'data-part': 'trigger',
       'aria-expanded': 'true',
-    }, 'ljd-thing');
+    }, 'burni-thing');
 
     expect(merged['data-part']).toBe('trigger');
     expect(merged['aria-expanded']).toBe('true');

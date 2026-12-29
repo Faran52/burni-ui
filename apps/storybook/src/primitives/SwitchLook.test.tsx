@@ -2,7 +2,7 @@ import {
   Material,
   Switch,
   type SwitchProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -20,7 +20,7 @@ import {
 
 const stage = createStage();
 
-const TRACK = '.ljd-switch';
+const TRACK = '.burni-switch';
 
 const draw = async (props: Partial<SwitchProps> = {}): Promise<void> => {
   await stage.draw(
@@ -46,13 +46,13 @@ describe('Switch', () => {
     await draw({ className: 'mine' });
 
     const bare = sizeOf(TRACK);
-    const hidden = sizeOf('.ljd-switch__text');
+    const hidden = sizeOf('.burni-switch__text');
     const mine = all('.mine');
 
     await draw({ showLabel: true });
 
     const labelled = sizeOf(TRACK);
-    const { left } = one('.ljd-switch__text').getBoundingClientRect();
+    const { left } = one('.burni-switch__text').getBoundingClientRect();
     const { right } = one(TRACK).getBoundingClientRect();
 
     expect(bare).toEqual([40, 20]);
@@ -80,7 +80,7 @@ describe('Switch', () => {
     await draw();
 
     const opacities = styles(TRACK, 'opacity');
-    const quiet = all('.ljd-field__hint, .ljd-field__error');
+    const quiet = all('.burni-field__hint, .burni-field__error');
 
     await draw({ busy: true });
     opacities.push(...styles(TRACK, 'opacity'));
@@ -92,7 +92,7 @@ describe('Switch', () => {
 
     opacities.push(...styles(TRACK, 'opacity'));
 
-    const notes = all('.ljd-field__hint, .ljd-field__error')
+    const notes = all('.burni-field__hint, .burni-field__error')
       .map((note) => {
         return note.textContent;
       });

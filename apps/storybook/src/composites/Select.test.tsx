@@ -90,7 +90,7 @@ describe('Select trigger', () => {
   it('stops at 14rem and cuts a longer label short', async () => {
     await LongLabel.run();
 
-    const value = document.querySelector('.ljd-select__value');
+    const value = document.querySelector('.burni-select__value');
 
     const comboboxWidth = layoutWidth(page.getByRole('combobox').element());
 
@@ -149,14 +149,14 @@ describe('Select list rows', () => {
   it('stops at 20rem', async () => {
     const list = await open();
 
-    const listboxWidth = layoutWidth(list.closest('.ljd-listbox') ?? list);
+    const listboxWidth = layoutWidth(list.closest('.burni-listbox') ?? list);
 
     expect(listboxWidth).toBe(320);
   });
 
   it('scrolls its rows inside the panel, so the rim stays where the panel is', async () => {
     const list = await open();
-    const panel = list.closest('.ljd-listbox');
+    const panel = list.closest('.burni-listbox');
 
     await vi.waitFor(() => {
       expect(list.scrollTop).toBeGreaterThan(0);

@@ -1,4 +1,4 @@
-import { PaneDivider } from '@linteljs/design-react';
+import { PaneDivider } from '@burni-ui/react';
 import { createRoot, type Root } from 'react-dom/client';
 import {
   afterEach,

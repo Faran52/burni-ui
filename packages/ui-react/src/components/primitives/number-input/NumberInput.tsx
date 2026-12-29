@@ -1,6 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   field,
@@ -9,7 +6,10 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as numberInput from '@zag-js/number-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -140,31 +140,31 @@ export const NumberInput: FC<NumberInputProps> = ({
   });
   const api = numberInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
   const controlMergedProps = mergeProps(api.getControlProps(), described.getShellProps(styles.shell));
   const inputProps = machinePart(
     api.getInputProps(),
-    'ljd-number-input__control',
+    'burni-number-input__control',
     reset.bareInput,
     field.control,
     styles.control,
   );
   const incrementTriggerProps = machinePart(
     api.getIncrementTriggerProps(),
-    'ljd-number-input__step',
+    'burni-number-input__step',
     reset.bareButton,
     reset.focusRing,
     styles.step,
   );
   const decrementTriggerProps = machinePart(
     api.getDecrementTriggerProps(),
-    'ljd-number-input__step',
+    'burni-number-input__step',
     reset.bareButton,
     reset.focusRing,
     styles.step,
@@ -186,7 +186,7 @@ export const NumberInput: FC<NumberInputProps> = ({
           {...described.getDescribedProps()}
           {...inputProps}
         />
-        <span {...part('ljd-number-input__steppers', styles.steppers)}>
+        <span {...part('burni-number-input__steppers', styles.steppers)}>
           <button
             type="button"
             {...incrementTriggerProps}

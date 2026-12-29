@@ -2,7 +2,7 @@ import {
   part,
   popSurface,
   selectStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
@@ -95,14 +95,14 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   // A Card sets backdrop-filter, and a filter creates a stacking context no z-index and no
   // position:fixed escapes. Only leaving the subtree works.
   const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
-  const sizerProps = part('ljd-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total));
+  const sizerProps = part('burni-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total));
 
   return portal(
     <div {...api.getPositionerProps()}>
       <div
         ref={ref}
         {...part(
-          'ljd-listbox',
+          'burni-listbox',
           ...popSurface(flat, exiting),
           styles.listbox,
           list.window.active && styles.listboxVirtual,
@@ -110,17 +110,17 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         hidden={!mounted}
       >
         <ScrollArea
-          maxHeight="var(--ljd-listbox-max, 15.5rem)"
+          maxHeight="var(--burni-listbox-max, 15.5rem)"
           viewportRef={scrollerRef}
           viewportProps={machinePart(
             // Zag hides its content the moment it closes; the rows stay while the panel leaves.
             contentMergedProps,
-            'ljd-listbox__scroller',
+            'burni-listbox__scroller',
             styles.listboxScroller,
           )}
         >
           {loading !== undefined && (
-            <div {...part('ljd-listbox__loading', styles.listboxBusy)}>{loading}</div>
+            <div {...part('burni-listbox__loading', styles.listboxBusy)}>{loading}</div>
           )}
           {loading === undefined && (list.window.active
             ? (
@@ -133,7 +133,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
 
                       invariant(row !== undefined, 'The window only indexes rows it was given.');
 
-                      const rowProps = part('ljd-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start));
+                      const rowProps = part('burni-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start));
 
                       return (
                         <div

@@ -1,11 +1,11 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   ariaAttr,
   clipboardStyles as styles,
   cx,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useOptionalToast } from '@primitives/toast/ToastProvider.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -64,8 +64,12 @@ export const Clipboard: FC<ClipboardProps> = ({
   const api = clipboard.connect(service, normalizeProps);
   const trigger = api.getTriggerProps();
 
-  const indicatorProps = machinePart(api.getIndicatorProps({ copied: false }), 'ljd-clipboard__copy', styles.indicator);
-  const copiedProps = machinePart(api.getIndicatorProps({ copied: true }), 'ljd-clipboard__copied', styles.indicator);
+  const indicatorProps = machinePart(
+    api.getIndicatorProps({ copied: false }),
+    'burni-clipboard__copy',
+    styles.indicator,
+  );
+  const copiedProps = machinePart(api.getIndicatorProps({ copied: true }), 'burni-clipboard__copied', styles.indicator);
 
   return (
     <IconButton
@@ -74,7 +78,7 @@ export const Clipboard: FC<ClipboardProps> = ({
       size={size}
       control={api.copied ? omit(trigger, ['onClick']) : trigger}
       aria-disabled={ariaAttr(api.copied)}
-      className={cx('ljd-clipboard', className)}
+      className={cx('burni-clipboard', className)}
       {...rest}
     >
       <span {...indicatorProps}>

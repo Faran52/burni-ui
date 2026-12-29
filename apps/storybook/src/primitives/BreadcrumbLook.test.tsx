@@ -1,4 +1,4 @@
-import { Breadcrumb, type BreadcrumbProps } from '@linteljs/design-react';
+import { Breadcrumb, type BreadcrumbProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -16,8 +16,8 @@ import {
 
 const stage = createStage();
 
-const LINK = '.ljd-breadcrumb__link';
-const SEPARATOR = '.ljd-breadcrumb__separator';
+const LINK = '.burni-breadcrumb__link';
+const SEPARATOR = '.burni-breadcrumb__separator';
 
 const draw = async (items: BreadcrumbProps['items'], separator?: string): Promise<void> => {
   await stage.draw(<Breadcrumb items={items} separator={separator} />);
@@ -45,7 +45,7 @@ describe('Breadcrumb', () => {
 
     await draw(items);
 
-    const tags = all(`${LINK}, .ljd-breadcrumb__step, .ljd-breadcrumb__here`)
+    const tags = all(`${LINK}, .burni-breadcrumb__step, .burni-breadcrumb__here`)
       .map((crumb) => {
         return `${crumb.tagName} ${crumb.textContent}`;
       });
@@ -100,8 +100,8 @@ describe('Breadcrumb', () => {
   it('shows where you are in a stronger ink than the way there', async () => {
     await draw([{ label: 'a' }, { label: 'b' }]);
 
-    const [step] = styles('.ljd-breadcrumb__step', 'color');
-    const [here] = styles('.ljd-breadcrumb__here', 'color');
+    const [step] = styles('.burni-breadcrumb__step', 'color');
+    const [here] = styles('.burni-breadcrumb__here', 'color');
 
     expect(here).not.toBe(step);
   });

@@ -2,7 +2,7 @@ import {
   Button,
   RadioGroup,
   Stack,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

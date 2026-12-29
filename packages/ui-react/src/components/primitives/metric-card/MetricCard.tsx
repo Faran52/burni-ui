@@ -3,7 +3,7 @@ import {
   metricCardStyles as styles,
   part,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import { Card } from '../card/Card.tsx';
 import { Eyebrow } from '../eyebrow/Eyebrow.tsx';
@@ -28,18 +28,18 @@ export const MetricCard: FC<MetricCardProps> = ({
   ...rest
 }) => {
   return (
-    <Card className={cx('ljd-metric-card', className)} {...rest}>
+    <Card className={cx('burni-metric-card', className)} {...rest}>
       <Eyebrow
         size="figure"
-        className="ljd-metric-card__label"
+        className="burni-metric-card__label"
         style={styles.label}
       >
         {icon}
         {label}
       </Eyebrow>
-      <p {...part('ljd-metric-card__value', styles.value)}>{value}</p>
+      <p {...part('burni-metric-card__value', styles.value)}>{value}</p>
       {hint !== undefined && (
-        <p {...part('ljd-metric-card__hint', styles.hint)}>{hint}</p>
+        <p {...part('burni-metric-card__hint', styles.hint)}>{hint}</p>
       )}
     </Card>
   );

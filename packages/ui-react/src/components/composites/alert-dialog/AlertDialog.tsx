@@ -2,7 +2,7 @@ import { Button } from '@primitives/button/Button.tsx';
 
 import { Dialog, type DialogSize } from '../dialog/Dialog.tsx';
 
-import type { Intent, PassthroughProps } from '@linteljs/design';
+import type { Intent, PassthroughProps } from '@burni-ui/design';
 import type { FC, ReactNode } from 'react';
 
 export interface AlertDialogProps extends PassthroughProps {

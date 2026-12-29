@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   field,
@@ -8,7 +6,9 @@ import {
   type PassthroughProps,
   radioGroupStyles as styles,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
@@ -85,19 +85,19 @@ export const RadioGroup: FC<RadioGroupProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-radio-group', className),
+    cx('burni-radio-group', className),
     styles.root,
     orientation === 'horizontal' && styles.horizontal,
   );
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
 
   return (
-    <span {...part('ljd-radio-group-field', styles.field)}>
+    <span {...part('burni-radio-group-field', styles.field)}>
       <div
         {...described.getDescribedProps()}
         {...passthrough(rest)}
@@ -114,17 +114,17 @@ export const RadioGroup: FC<RadioGroupProps> = ({
 
             const itemProps = machinePart(
               api.getItemProps(option),
-              'ljd-radio-group__option',
+              'burni-radio-group__option',
               styles.item,
               state.disabled && styles.itemDisabled,
             );
             const itemControlProps = machinePart(
               api.getItemControlProps(option),
-              'ljd-radio-group__dot',
+              'burni-radio-group__dot',
               styles.dot,
               state.invalid && styles.dotInvalid,
             );
-            const itemTextProps = machinePart(api.getItemTextProps(option), 'ljd-radio-group__name', styles.name);
+            const itemTextProps = machinePart(api.getItemTextProps(option), 'burni-radio-group__name', styles.name);
 
             return (
               <label

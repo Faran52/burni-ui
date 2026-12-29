@@ -1,4 +1,4 @@
-import { EmptyState } from '@linteljs/design-react';
+import { EmptyState } from '@burni-ui/react';
 
 import { Mark } from '../partials/Mark.tsx';
 

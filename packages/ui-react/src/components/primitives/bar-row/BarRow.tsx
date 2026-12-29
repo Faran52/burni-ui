@@ -6,7 +6,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import {
   type FC,
   type ReactNode,
@@ -60,7 +60,7 @@ export const BarRow: FC<BarRowProps> = ({
     fillBars(ref.current);
   }, [figures, ceiling]);
 
-  const rootProps = part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing);
+  const rootProps = part(cx('burni-bars', className), styles.list, trailing && styles.listTrailing);
 
   return (
     <ul
@@ -74,21 +74,21 @@ export const BarRow: FC<BarRowProps> = ({
         .map((row) => {
           const ratio = ceiling === 0 ? 0 : row.value / ceiling;
 
-          const fillProps = part('ljd-bar__fill', styles.fill, styles.extent(ratio));
+          const fillProps = part('burni-bar__fill', styles.fill, styles.extent(ratio));
 
           return (
-            <li key={row.key} {...part('ljd-bar', styles.row)}>
-              <div {...part('ljd-bar__label-cell', styles.labelCell)}>
-                <span {...part('ljd-bar__label', styles.label)}>
+            <li key={row.key} {...part('burni-bar', styles.row)}>
+              <div {...part('burni-bar__label-cell', styles.labelCell)}>
+                <span {...part('burni-bar__label', styles.label)}>
                   {row.label}
                 </span>
                 {row.qualifier !== undefined && (
-                  <span {...part('ljd-bar__qualifier', styles.qualifier)}>
+                  <span {...part('burni-bar__qualifier', styles.qualifier)}>
                     {row.qualifier}
                   </span>
                 )}
               </div>
-              <div {...part('ljd-bar__track', styles.track)}>
+              <div {...part('burni-bar__track', styles.track)}>
                 {/* The resting state is the real width, set here rather than by the animation, so a
                   bar is correct before any script runs and after one is skipped. */}
                 <span
@@ -96,11 +96,11 @@ export const BarRow: FC<BarRowProps> = ({
                   {...fillProps}
                 />
               </div>
-              <span {...part('ljd-bar__value', styles.figure)}>
+              <span {...part('burni-bar__value', styles.figure)}>
                 {formatValue(row.value)}
               </span>
               {trailing && (
-                <span {...part('ljd-bar__trailing', styles.figure)}>
+                <span {...part('burni-bar__trailing', styles.figure)}>
                   {row.trailing}
                 </span>
               )}

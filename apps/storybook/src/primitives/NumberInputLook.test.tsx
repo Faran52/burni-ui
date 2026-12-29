@@ -1,4 +1,4 @@
-import { NumberInput, type NumberInputProps } from '@linteljs/design-react';
+import { NumberInput, type NumberInputProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -16,8 +16,8 @@ import {
 
 const stage = createStage();
 
-const BOX = '.ljd-number-input__control';
-const STEP = '.ljd-number-input__step';
+const BOX = '.burni-number-input__control';
+const STEP = '.burni-number-input__step';
 
 const draw = async (props: Partial<NumberInputProps> = {}): Promise<void> => {
   await stage.draw(
@@ -31,7 +31,7 @@ const draw = async (props: Partial<NumberInputProps> = {}): Promise<void> => {
 };
 
 const notes = (): string[] => {
-  return all('.ljd-field__hint, .ljd-field__error')
+  return all('.burni-field__hint, .burni-field__error')
     .map((note) => {
       return note.textContent;
     });
@@ -45,7 +45,7 @@ describe('NumberInput', () => {
       .map((step) => {
         return step.getBoundingClientRect();
       });
-    const shell = one('.ljd-field__shell').getBoundingClientRect();
+    const shell = one('.burni-field__shell').getBoundingClientRect();
 
     expect(up?.left).toBe(down?.left);
     expect(up?.bottom).toBeLessThan(down?.top ?? 0);

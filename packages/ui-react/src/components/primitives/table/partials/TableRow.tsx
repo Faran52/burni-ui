@@ -1,4 +1,3 @@
-import { Icon } from '@internal';
 import {
   ariaAttr,
   cx,
@@ -8,7 +7,8 @@ import {
   reset,
   tableRowMarker as rowMarker,
   tableStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Icon } from '@internal';
 
 import { useDirection } from '../../material/Material.tsx';
 
@@ -67,7 +67,7 @@ const Twisty: FC<TwistyProps> = ({
       data-leaf={dataAttr(leaf)}
       onClick={onToggle}
       {...part(
-        'ljd-table__twisty',
+        'burni-table__twisty',
         reset.bareButton,
         reset.focusRing,
         styles.twisty,
@@ -100,7 +100,7 @@ export const TableRow = <Row,>({
   const child = entry.parent !== undefined;
 
   const rowProps = part(
-    'ljd-table__row',
+    'burni-table__row',
     styles.row,
     styles.rowEnter,
     rowMarker,
@@ -138,7 +138,7 @@ export const TableRow = <Row,>({
           );
 
           const cellProps = part(
-            cx('ljd-table__cell', subject && 'ljd-table__subject'),
+            cx('burni-table__cell', subject && 'burni-table__subject'),
             styles.cell,
             subject && styles.cellFirst,
             cell === columns.length - 1 && styles.cellLast,
@@ -163,7 +163,7 @@ export const TableRow = <Row,>({
                 either. The twisty goes inside it rather than beside it, because a 16px control
                 left outside holds the row open at 17px when it collapses. */}
               {child
-                ? <span {...part('ljd-table__box', styles.childBox)}>{content}</span>
+                ? <span {...part('burni-table__box', styles.childBox)}>{content}</span>
                 : <>{content}</>}
             </td>
           );

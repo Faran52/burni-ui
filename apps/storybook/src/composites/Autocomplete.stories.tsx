@@ -2,7 +2,7 @@ import {
   Autocomplete,
   type AutocompleteProps,
   type ListOption,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   type FC,
   useRef,

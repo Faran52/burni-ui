@@ -1,6 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   editableStyles as styles,
@@ -9,7 +6,10 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as editable from '@zag-js/editable';
 import { normalizeProps } from '@zag-js/react';
@@ -154,17 +154,17 @@ export const Editable: FC<EditableProps> = ({
   });
   const api = editable.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
   const labelProps = machinePart(
     api.getLabelProps(),
-    'ljd-field__label',
+    'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
-  const areaProps = machinePart(api.getAreaProps(), 'ljd-editable__area', styles.area);
+  const areaProps = machinePart(api.getAreaProps(), 'burni-editable__area', styles.area);
   const inputProps = machinePart(
     api.getInputProps(),
-    'ljd-editable__control',
+    'burni-editable__control',
     reset.bareInput,
     styles.box,
     styles.control,
@@ -172,22 +172,22 @@ export const Editable: FC<EditableProps> = ({
   );
   const previewProps = machinePart(
     api.getPreviewProps(),
-    'ljd-editable__preview',
+    'burni-editable__preview',
     reset.focusRing,
     styles.box,
     styles.preview,
   );
-  const controlProps = machinePart(api.getControlProps(), 'ljd-editable__actions', styles.actions);
+  const controlProps = machinePart(api.getControlProps(), 'burni-editable__actions', styles.actions);
   const submitTriggerProps = machinePart(
     api.getSubmitTriggerProps(),
-    'ljd-editable__submit',
+    'burni-editable__submit',
     reset.bareButton,
     reset.focusRing,
     styles.action,
   );
   const cancelTriggerProps = machinePart(
     api.getCancelTriggerProps(),
-    'ljd-editable__cancel',
+    'burni-editable__cancel',
     reset.bareButton,
     reset.focusRing,
     styles.action,
@@ -205,7 +205,7 @@ export const Editable: FC<EditableProps> = ({
           ...elementProps,
           id: elementId,
         })}
-        {...part('ljd-editable', styles.row, disabled && styles.disabled)}
+        {...part('burni-editable', styles.row, disabled && styles.disabled)}
       >
         <div {...areaProps}>
           <input

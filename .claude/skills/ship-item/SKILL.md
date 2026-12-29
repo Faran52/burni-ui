@@ -1,6 +1,6 @@
 ---
 name: ship-item
-description: Finishes a LintelJS UI queue item or bug fix, with checks, coverage, commits and the Notion write-back. Use when implementation is done, or the user says to commit or wrap up.
+description: Finishes a burni-ui queue item or bug fix, with checks, coverage, commits and the Notion write-back. Use when implementation is done, or the user says to commit or wrap up.
 ---
 
 1. **Visual work goes on the review list:** see CLAUDE.md, item 6.

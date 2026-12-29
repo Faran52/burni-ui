@@ -1,4 +1,4 @@
-import { NumberInput, Stack } from '@linteljs/design-react';
+import { NumberInput, Stack } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

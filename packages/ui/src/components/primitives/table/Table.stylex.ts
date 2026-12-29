@@ -8,12 +8,12 @@ export const scrollMarker = stylex.defineMarker();
 // A `<tr>` has no animatable height, so one registered number is sprung on the row and the cell
 // box, its padding and its rule are all derived from it.
 export const vars = stylex.defineVars({
-  '--ljd-row-open': stylex.types.number(1),
+  '--burni-row-open': stylex.types.number(1),
   // Set per row and per table from JS, so they are declared here rather than written as literals:
   // a dynamic style mangles a bare custom property name and the rule reading it would not match.
-  '--ljd-table-max': 'none',
-  '--ljd-row-depth': stylex.types.number(0),
-  '--ljd-row-i': stylex.types.number(0),
+  '--burni-table-max': 'none',
+  '--burni-row-depth': stylex.types.number(0),
+  '--burni-row-i': stylex.types.number(0),
 });
 
 const FROSTED = 'color-mix(in oklab, var(--card) 88%, transparent)';
@@ -45,7 +45,7 @@ export const styles = stylex.create({
   },
   scroll: {
     minWidth: '0',
-    maxHeight: vars['--ljd-table-max'],
+    maxHeight: vars['--burni-table-max'],
     marginInline: '-4px',
     overflow: 'auto',
   },
@@ -215,19 +215,19 @@ export const styles = stylex.create({
     },
   },
   childCell: {
-    paddingBlock: `calc(9px * ${vars['--ljd-row-open']})`,
-    borderBlockEndWidth: `calc(1px * ${vars['--ljd-row-open']})`,
+    paddingBlock: `calc(9px * ${vars['--burni-row-open']})`,
+    borderBlockEndWidth: `calc(1px * ${vars['--burni-row-open']})`,
   },
   childBox: {
     display: 'block',
-    height: `calc(1lh * ${vars['--ljd-row-open']})`,
+    height: `calc(1lh * ${vars['--burni-row-open']})`,
     overflow: 'hidden',
-    opacity: vars['--ljd-row-open'],
+    opacity: vars['--burni-row-open'],
   },
   // Keyed off the attribute rather than a class, because the open animation measures both ends by
   // flipping it and a class it cannot toggle would leave it with one.
   openable: {
-    [vars['--ljd-row-open']]: {
+    [vars['--burni-row-open']]: {
       'default': 0,
       ':is([data-open])': 1,
     },
@@ -321,7 +321,7 @@ export const styles = stylex.create({
   subject: {
     color: 'var(--foreground)',
     // Concentric with the twisty it contains: one step per level, measured from the same edge.
-    paddingInlineStart: `calc(10px + ${vars['--ljd-row-depth']} * 17px)`,
+    paddingInlineStart: `calc(10px + ${vars['--burni-row-depth']} * 17px)`,
   },
   empty: {
     paddingBlock: '26px',
@@ -349,11 +349,11 @@ export const styles = stylex.create({
   },
   // Holds the height of the rows outside the window. A table row cannot leave the table's layout.
   tableMax: (value: string) => ({
-    [vars['--ljd-table-max']]: value,
+    [vars['--burni-table-max']]: value,
   }),
   rowPosition: (index: number, depth: number) => ({
-    [vars['--ljd-row-i']]: index,
-    [vars['--ljd-row-depth']]: depth,
+    [vars['--burni-row-i']]: index,
+    [vars['--burni-row-depth']]: depth,
   }),
   spacerHeight: (height: number) => ({
     height: `${String(height)}px`,
@@ -375,6 +375,6 @@ export const styles = stylex.create({
     animationDuration: '260ms',
     animationTimingFunction: 'var(--motion-ease)',
     animationFillMode: 'backwards',
-    animationDelay: `calc(${vars['--ljd-row-i']} * 28ms)`,
+    animationDelay: `calc(${vars['--burni-row-i']} * 28ms)`,
   },
 });

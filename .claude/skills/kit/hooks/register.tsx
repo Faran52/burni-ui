@@ -10,7 +10,7 @@ const queue = atom({ plugin: 'kit', key: 'queue' } as const, null)
 const PANE = 'queue'
 const DECISION = 'is the user\'s call (CLAUDE.md, "Raise surface decisions")'
 const BUILDS = [
-  ['design-react', 'packages/ui-react/src', 'packages/ui-react/dist/index.js'],
+  ['react', 'packages/ui-react/src', 'packages/ui-react/dist/index.js'],
   ['design', 'packages/ui/src', 'packages/ui/dist/styles.css'],
 ] as const
 const PAGES = [
@@ -48,7 +48,7 @@ export const openItems = (page: string) =>
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'queue', description: 'Show the open items of the LintelJS UI queue on Notion' })
+    await $.command.register({ name: 'queue', description: 'Show the open items of the burni-ui queue on Notion' })
     const names = await findStale($)
     await update($, stale, () => names)
     return next(e)
@@ -89,7 +89,7 @@ export const register: Register = on => {
   })
 
   on('command.run', { command: 'queue' }, async $ => {
-    await $.ui.open({ id: PANE, title: 'LintelJS UI queue' })
+    await $.ui.open({ id: PANE, title: 'burni-ui queue' })
     const pages: QueuePage[] = []
     for (const [name, id] of PAGES) {
       const fetched = await $.tool.call({ tool: 'mcp__plugin_Notion_notion__notion-fetch', id })
@@ -126,7 +126,7 @@ export const register: Register = on => {
     return (
       <Box flexDirection="column">
         {await next(e)}
-        <Text color="yellow">{`Storybook reads a stale dist: build ${names.map(name => `@linteljs/${name}`).join(' and ')}`}</Text>
+        <Text color="yellow">{`Storybook reads a stale dist: build ${names.map(name => `@burni-ui/${name}`).join(' and ')}`}</Text>
       </Box>
     )
   })

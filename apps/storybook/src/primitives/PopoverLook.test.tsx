@@ -2,7 +2,7 @@ import {
   Material,
   Popover,
   type PopoverProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -20,7 +20,7 @@ import {
 
 const stage = createStage();
 
-const PANEL = '.ljd-popover';
+const PANEL = '.burni-popover';
 const LAYERS = `${PANEL}, ${PANEL} *`;
 const ROOM = { padding: '200px' };
 
@@ -42,7 +42,7 @@ const draw = async (props: Partial<PopoverProps> = {}): Promise<void> => {
 };
 
 const trigger = (): HTMLElement => {
-  return one('.ljd-button');
+  return one('.burni-button');
 };
 
 const shown = (): string[] => {
@@ -62,11 +62,11 @@ describe('a popover', () => {
   it('draws its note only when it has one', async () => {
     await draw();
 
-    const bare = all('.ljd-popover__note');
+    const bare = all('.burni-popover__note');
 
     await draw({ note: 'Applies at once' });
 
-    const { textContent } = one('.ljd-popover__note');
+    const { textContent } = one('.burni-popover__note');
 
     expect(bare).toHaveLength(0);
     expect(textContent).toBe('Applies at once');
@@ -76,17 +76,17 @@ describe('a popover', () => {
     await draw();
     await open();
 
-    const { offsetWidth: drawn } = one('.ljd-popover__title');
-    const { offsetTop: below } = one('.ljd-popover__body');
+    const { offsetWidth: drawn } = one('.burni-popover__title');
+    const { offsetTop: below } = one('.burni-popover__body');
     const [pad] = styles(PANEL, 'padding-right');
 
     await draw({ hideTitle: true });
 
-    const { offsetWidth: hidden } = one('.ljd-popover__title');
-    const { offsetTop: top } = one('.ljd-popover__body');
+    const { offsetWidth: hidden } = one('.burni-popover__title');
+    const { offsetTop: top } = one('.burni-popover__body');
     const [room] = styles(PANEL, 'padding-right');
-    const close = one('.ljd-popover__close').getBoundingClientRect();
-    const body = one('.ljd-popover__body').getBoundingClientRect();
+    const close = one('.burni-popover__close').getBoundingClientRect();
+    const body = one('.burni-popover__body').getBoundingClientRect();
 
     expect(drawn).toBeGreaterThan(1);
     expect(hidden).toBe(1);

@@ -1,5 +1,5 @@
 {
-  "name": "@linteljs/storybook",
+  "name": "@burni-ui/storybook",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,9 +8,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@linteljs/design": "workspace:*",
-    "@linteljs/design-react": "workspace:*",
-    "@linteljs/design-tokens": "workspace:*",
+    "@burni-ui/design": "workspace:*",
+    "@burni-ui/react": "workspace:*",
+    "@burni-ui/tokens": "workspace:*",
     "react": "catalog:",
     "react-dom": "catalog:"
   },

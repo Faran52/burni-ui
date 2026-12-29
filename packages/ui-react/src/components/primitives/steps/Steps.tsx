@@ -1,5 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   part,
@@ -7,7 +5,9 @@ import {
   type PassthroughProps,
   reset,
   stepsStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as steps from '@zag-js/steps';
@@ -87,10 +87,10 @@ export const Steps: FC<StepsProps> = ({
 
   const api = steps.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-steps', className), styles.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-steps', className), styles.root);
   const listProps = machinePart(
     api.getListProps(),
-    'ljd-steps__list',
+    'burni-steps__list',
     styles.list,
     vertical && styles.listVertical,
   );
@@ -111,14 +111,14 @@ export const Steps: FC<StepsProps> = ({
 
             const indicatorProps = machinePart(
               api.getIndicatorProps({ index }),
-              'ljd-steps__mark',
+              'burni-steps__mark',
               styles.mark,
               state.current && styles.markCurrent,
               state.completed && styles.markComplete,
             );
             const separatorProps = machinePart(
               api.getSeparatorProps({ index }),
-              'ljd-steps__separator',
+              'burni-steps__separator',
               styles.separator,
               vertical && styles.separatorVertical,
               state.completed && styles.separatorComplete,
@@ -129,7 +129,7 @@ export const Steps: FC<StepsProps> = ({
                 key={item.title}
                 {...machinePart(
                   itemProps,
-                  'ljd-steps__item',
+                  'burni-steps__item',
                   styles.item,
                   vertical && styles.itemVertical,
                   !vertical && !state.last && styles.itemStretched,
@@ -139,7 +139,7 @@ export const Steps: FC<StepsProps> = ({
                   type="button"
                   {...machinePart(
                     triggerProps,
-                    'ljd-steps__trigger',
+                    'burni-steps__trigger',
                     reset.bareButton,
                     reset.focusRing,
                     styles.trigger,
@@ -151,12 +151,12 @@ export const Steps: FC<StepsProps> = ({
                   >
                     {state.completed ? <Icon name="check" size={12} /> : index + 1}
                   </span>
-                  <span {...part('ljd-steps__text', styles.text)}>
-                    <span {...part('ljd-steps__title', styles.title, state.current && styles.titleCurrent)}>
+                  <span {...part('burni-steps__text', styles.text)}>
+                    <span {...part('burni-steps__title', styles.title, state.current && styles.titleCurrent)}>
                       {item.title}
                     </span>
                     {item.note !== undefined && (
-                      <span {...part('ljd-steps__note', styles.note)}>{item.note}</span>
+                      <span {...part('burni-steps__note', styles.note)}>{item.note}</span>
                     )}
                   </span>
                 </button>
@@ -172,7 +172,7 @@ export const Steps: FC<StepsProps> = ({
 
       {items
         .map((item, index) => {
-          const contentProps = machinePart(api.getContentProps({ index }), 'ljd-steps__panel', styles.panel);
+          const contentProps = machinePart(api.getContentProps({ index }), 'burni-steps__panel', styles.panel);
 
           return (
             <div
@@ -184,7 +184,7 @@ export const Steps: FC<StepsProps> = ({
           );
         })}
 
-      <div {...part('ljd-steps__nav', styles.nav)}>
+      <div {...part('burni-steps__nav', styles.nav)}>
         <Button
           variant="ghost"
           control={api.getPrevTriggerProps()}

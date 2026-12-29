@@ -3,7 +3,7 @@ import {
   ToastProvider,
   type ToastRequest,
   useToast,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { FC } from 'react';

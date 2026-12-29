@@ -1,7 +1,7 @@
 /**
  * Custom properties do not cross to native, which is why this emits the vocabulary twice.
  * `emit.ts` is absent on purpose: it reaches for `node:fs`, and one re-export broke every
- * browser consumer of `@linteljs/design`.
+ * browser consumer of `@burni-ui/design`.
  */
 export type { ColourToken } from './colour.ts';
 export {

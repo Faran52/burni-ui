@@ -1,4 +1,4 @@
-import { DisclosureCard, Material } from '@linteljs/design-react';
+import { DisclosureCard, Material } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -25,7 +25,7 @@ const ORIENTATIONS = ['vertical', 'horizontal'] as const;
 const STATES = [false, true] as const;
 
 const card = (): DOMStringMap => {
-  return one('.ljd-dcard').dataset;
+  return one('.burni-dcard').dataset;
 };
 
 describe('a tone', () => {
@@ -48,9 +48,9 @@ describe('a tone', () => {
         </DisclosureCard>,
       );
 
-      const [surface] = styles('.ljd-dcard', 'background-color');
-      const [icon] = styles('.ljd-dcard__icon', 'color');
-      const [figure] = styles('.ljd-dcard__meta', 'color');
+      const [surface] = styles('.burni-dcard', 'background-color');
+      const [icon] = styles('.burni-dcard__icon', 'color');
+      const [figure] = styles('.burni-dcard__meta', 'color');
       const { tone: flag } = card();
 
       surfaces.push(surface);
@@ -84,7 +84,7 @@ describe('a tone', () => {
 describe('a card', () => {
   it('stays as its owner says, however often it is pressed', async () => {
     await stage.draw(<DisclosureCard summary="Run" open>Body</DisclosureCard>);
-    await userEvent.click(one('.ljd-dcard__trigger'));
+    await userEvent.click(one('.burni-dcard__trigger'));
 
     const { open } = card();
 
@@ -94,7 +94,7 @@ describe('a card', () => {
   it('draws no icon and no figure it was not given', async () => {
     await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
 
-    const extras = all('.ljd-dcard__icon, .ljd-dcard__meta');
+    const extras = all('.burni-dcard__icon, .burni-dcard__meta');
 
     expect(extras).toHaveLength(0);
   });
@@ -102,7 +102,7 @@ describe('a card', () => {
   it('is opaque on a flat surface and glass on any other', async () => {
     await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
 
-    const [glass] = styles('.ljd-dcard', 'backdrop-filter');
+    const [glass] = styles('.burni-dcard', 'backdrop-filter');
 
     await stage.draw(
       <Material key="flat" tier="flat">
@@ -110,7 +110,7 @@ describe('a card', () => {
       </Material>,
     );
 
-    const [flat] = styles('.ljd-dcard', 'backdrop-filter');
+    const [flat] = styles('.burni-dcard', 'backdrop-filter');
 
     expect(glass).not.toBe('none');
     expect(flat).toBe('none');
@@ -121,8 +121,8 @@ describe('an orientation', () => {
   it('fills its container when it stands, and only its own width on its side', async () => {
     await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
 
-    const { offsetWidth: standing } = one('.ljd-dcard');
-    const [row] = styles('.ljd-dcard__trigger', 'flex-direction');
+    const { offsetWidth: standing } = one('.burni-dcard');
+    const [row] = styles('.burni-dcard__trigger', 'flex-direction');
 
     await stage.draw(
       <DisclosureCard
@@ -134,7 +134,7 @@ describe('an orientation', () => {
       </DisclosureCard>,
     );
 
-    const { offsetWidth: side } = one('.ljd-dcard');
+    const { offsetWidth: side } = one('.burni-dcard');
 
     expect(standing).toBe(600);
     expect(row).toBe('row');
@@ -157,7 +157,7 @@ describe('an orientation', () => {
           </DisclosureCard>,
         );
 
-        const [turn] = styles('.ljd-dcard__mark', 'rotate');
+        const [turn] = styles('.burni-dcard__mark', 'rotate');
 
         turns.push(turn);
       }
@@ -186,15 +186,15 @@ describe('an orientation', () => {
         </DisclosureCard>,
       );
 
-      const { offsetWidth: width, offsetHeight: height } = one('.ljd-dcard');
+      const { offsetWidth: width, offsetHeight: height } = one('.burni-dcard');
 
-      await userEvent.click(one('.ljd-dcard__trigger'));
+      await userEvent.click(one('.burni-dcard__trigger'));
 
       await expect.poll(() => {
-        return styles('.ljd-dcard__panel', 'opacity');
+        return styles('.burni-dcard__panel', 'opacity');
       }).toEqual(['1']);
 
-      const { offsetWidth, offsetHeight } = one('.ljd-dcard');
+      const { offsetWidth, offsetHeight } = one('.burni-dcard');
 
       grown.push(`${String(offsetWidth > width)} ${String(offsetHeight > height)}`);
     }
@@ -205,9 +205,9 @@ describe('an orientation', () => {
   it('reads down its side, and says which way it stands and whether it is open', async () => {
     await stage.draw(<DisclosureCard summary="Run" meta="2s">Body</DisclosureCard>);
 
-    const upright = styles('.ljd-dcard__summary, .ljd-dcard__meta', 'writing-mode');
+    const upright = styles('.burni-dcard__summary, .burni-dcard__meta', 'writing-mode');
     const { orientation: standing, open: shut } = card();
-    const [upRule] = styles('.ljd-dcard__body', 'box-shadow');
+    const [upRule] = styles('.burni-dcard__body', 'box-shadow');
 
     await stage.draw(
       <DisclosureCard
@@ -221,10 +221,10 @@ describe('an orientation', () => {
       </DisclosureCard>,
     );
 
-    const side = styles('.ljd-dcard__summary, .ljd-dcard__meta', 'writing-mode');
+    const side = styles('.burni-dcard__summary, .burni-dcard__meta', 'writing-mode');
     const { orientation, open } = card();
-    const [sideRule] = styles('.ljd-dcard__body', 'box-shadow');
-    const [direction] = styles('.ljd-dcard__trigger', 'flex-direction');
+    const [sideRule] = styles('.burni-dcard__body', 'box-shadow');
+    const [direction] = styles('.burni-dcard__trigger', 'flex-direction');
 
     expect(upright).toEqual(['horizontal-tb', 'horizontal-tb']);
     expect(side).toEqual(['vertical-rl', 'vertical-rl']);
@@ -237,8 +237,8 @@ describe('an orientation', () => {
   it('keeps its mark from a reader, who hears the button say it', async () => {
     await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
 
-    const hidden = one('.ljd-dcard__mark').getAttribute('aria-hidden');
-    const expanded = one('.ljd-dcard__trigger').getAttribute('aria-expanded');
+    const hidden = one('.burni-dcard__mark').getAttribute('aria-hidden');
+    const expanded = one('.burni-dcard__trigger').getAttribute('aria-expanded');
 
     expect(hidden).toBe('true');
     expect(expanded).toBe('false');

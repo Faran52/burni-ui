@@ -1,4 +1,4 @@
-import { Editable } from '@linteljs/design-react';
+import { Editable } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

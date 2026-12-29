@@ -7,7 +7,7 @@ const at = (relative: string): string => {
   return new URL(relative, import.meta.url).pathname;
 };
 
-// Tests run the source of @linteljs/design, and `stylex.create` is a stub that throws until compiled.
+// Tests run the source of @burni-ui/design, and `stylex.create` is a stub that throws until compiled.
 export default defineConfig({
   plugins: [
     react(),
@@ -63,15 +63,15 @@ export default defineConfig({
     // Source, not the build, so coverage counts what a story or a component runs.
     alias: [
       {
-        find: /^@linteljs\/design-tokens$/,
+        find: /^@burni-ui\/tokens$/,
         replacement: at('packages/tokens/src/index.ts'),
       },
       {
-        find: /^@linteljs\/design$/,
+        find: /^@burni-ui\/design$/,
         replacement: at('packages/ui/src/index.ts'),
       },
       {
-        find: /^@linteljs\/design-react$/,
+        find: /^@burni-ui\/react$/,
         replacement: at('packages/ui-react/src/index.ts'),
       },
     ],

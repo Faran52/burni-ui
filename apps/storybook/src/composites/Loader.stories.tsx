@@ -1,4 +1,4 @@
-import { Card, Loader } from '@linteljs/design-react';
+import { Card, Loader } from '@burni-ui/react';
 
 import { Mark } from '../partials/Mark.tsx';
 

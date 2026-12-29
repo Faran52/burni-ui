@@ -1,4 +1,4 @@
-import { groupBoundaries } from '@linteljs/design';
+import { groupBoundaries } from '@burni-ui/design';
 import { useCallback, useMemo } from 'react';
 
 import { useWindow, type Windowed } from './useWindow.ts';

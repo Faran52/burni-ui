@@ -1,4 +1,3 @@
-import { Collapsible, Icon } from '@internal';
 import {
   collapsibleContent,
   cx,
@@ -8,7 +7,8 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Collapsible, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import type { FC, ReactNode } from 'react';
@@ -49,23 +49,23 @@ export const Disclosure: FC<DisclosureProps> = ({
       }}
     >
       {(api) => {
-        const rootProps = machinePart(api.getRootProps(), cx('ljd-disclosure', className), styles.root);
+        const rootProps = machinePart(api.getRootProps(), cx('burni-disclosure', className), styles.root);
         const triggerProps = machinePart(
           api.getTriggerProps(),
-          'ljd-disclosure__trigger',
+          'burni-disclosure__trigger',
           reset.bareButton,
           reset.focusRing,
           styles.trigger,
         );
         const indicatorProps = machinePart(
           api.getIndicatorProps(),
-          'ljd-disclosure__mark',
+          'burni-disclosure__mark',
           styles.mark,
           meta === undefined && styles.markPushed,
           api.open && styles.markOpen,
           markStatic && styles.markStaticOverride,
         );
-        const contentProps = machinePart(api.getContentProps(), 'ljd-disclosure__panel', collapsibleContent.block);
+        const contentProps = machinePart(api.getContentProps(), 'burni-disclosure__panel', collapsibleContent.block);
 
         return (
           <div
@@ -79,7 +79,7 @@ export const Disclosure: FC<DisclosureProps> = ({
             >
               {summary}
               {meta !== undefined && (
-                <span {...part('ljd-disclosure__meta', styles.meta)}>
+                <span {...part('burni-disclosure__meta', styles.meta)}>
                   {meta}
                 </span>
               )}
@@ -94,8 +94,8 @@ export const Disclosure: FC<DisclosureProps> = ({
             <div
               {...contentProps}
             >
-              <div {...part('ljd-disclosure__fold', collapsibleContent.item)}>
-                <div {...part('ljd-disclosure__body', styles.body)}>
+              <div {...part('burni-disclosure__fold', collapsibleContent.item)}>
+                <div {...part('burni-disclosure__body', styles.body)}>
                   {children}
                 </div>
               </div>

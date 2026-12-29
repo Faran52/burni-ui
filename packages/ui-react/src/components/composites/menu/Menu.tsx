@@ -1,9 +1,9 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   type Intent,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import {
   Button,
   type ButtonSize,

@@ -1,4 +1,4 @@
-import { Badge } from '@linteljs/design-react';
+import { Badge } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

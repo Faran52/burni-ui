@@ -4,7 +4,7 @@ import {
   iconStyles as styles,
   part,
   type StyleProp,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { useDirection } from '@primitives/material/Material.tsx';
 import { createElement, type FC } from 'react';
 
@@ -54,7 +54,7 @@ export const Icon: FC<IconProps> = ({
           return createElement(shape.tag, {
             key: `${shape.tag}-${String(index)}`,
             ...shape.attrs,
-            ...part('ljd-icon__shape', shapeStyle?.(shape.tag)),
+            ...part('burni-icon__shape', shapeStyle?.(shape.tag)),
           });
         })}
     </svg>

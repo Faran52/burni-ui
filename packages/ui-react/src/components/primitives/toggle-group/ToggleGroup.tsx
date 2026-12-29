@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
@@ -8,7 +6,9 @@ import {
   reset,
   toggleGroupStyles as styles,
   track,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggleGroup from '@zag-js/toggle-group';
@@ -90,13 +90,13 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-toggle-group', className),
+    cx('burni-toggle-group', className),
     track.root,
     orientation === 'vertical' && styles.vertical,
   );
 
   return (
-    <span {...part('ljd-toggle-group-field', styles.field)}>
+    <span {...part('burni-toggle-group-field', styles.field)}>
       <div
         aria-label={label}
         {...described.getDescribedProps()}
@@ -109,7 +109,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
 
             const itemProps = machinePart(
               api.getItemProps(item),
-              'ljd-toggle-group__item',
+              'burni-toggle-group__item',
               reset.bareButton,
               reset.focusRing,
               track.item,

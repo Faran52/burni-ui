@@ -324,7 +324,7 @@ describe('Table', () => {
     );
 
     const sort = screen.getByRole('button', { name: 'Agent' });
-    const twisty = document.querySelector('.ljd-table__twisty');
+    const twisty = document.querySelector('.burni-table__twisty');
     const handle = screen.getByRole('button', { name: 'Resize column' });
 
     const buttons = [
@@ -390,7 +390,7 @@ describe('Table', () => {
         />,
       );
 
-      return document.querySelector('.ljd-table__foot');
+      return document.querySelector('.burni-table__foot');
     };
 
     const none = drawFoot({});
@@ -457,7 +457,7 @@ describe('Table', () => {
       />,
     );
 
-    const mark = document.querySelector('.ljd-table__loading');
+    const mark = document.querySelector('.burni-table__loading');
 
     expect(mark?.getAttribute('aria-hidden')).toBe('true');
   });

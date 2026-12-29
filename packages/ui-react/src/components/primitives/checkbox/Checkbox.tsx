@@ -1,6 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   checkboxInputMarker as inputMarker,
   checkboxStyles as styles,
@@ -8,7 +5,10 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as checkbox from '@zag-js/checkbox';
 import { normalizeProps } from '@zag-js/react';
@@ -89,27 +89,27 @@ export const Checkbox: FC<CheckboxProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-checkbox', className),
+    cx('burni-checkbox', className),
     styles.root,
     styles[size],
     disabled && styles.disabled,
   );
   const hiddenInputProps = machinePart(
     api.getHiddenInputProps(),
-    'ljd-checkbox__input',
+    'burni-checkbox__input',
     styles.input,
     inputMarker,
   );
   const controlProps = machinePart(
     api.getControlProps(),
-    'ljd-checkbox__box',
+    'burni-checkbox__box',
     styles.box,
     api.checkedState !== false && styles.boxActive,
     api.checked && styles.boxCheckedMark,
     api.indeterminate && styles.boxIndeterminateMark,
     described.invalid && styles.boxInvalid,
   );
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-checkbox__name');
+  const labelProps = machinePart(api.getLabelProps(), 'burni-checkbox__name');
 
   return (
     <label
@@ -134,10 +134,10 @@ export const Checkbox: FC<CheckboxProps> = ({
             return tag === 'rect' ? styles.markDash : styles.markTick;
           }}
           style={styles.mark}
-          className="ljd-checkbox__mark"
+          className="burni-checkbox__mark"
         />
       </span>
-      <span {...part('ljd-checkbox__label', styles.label)}>
+      <span {...part('burni-checkbox__label', styles.label)}>
         {/* The name alone: a description inside the `aria-labelledby` target is read twice. */}
         <span {...labelProps}>{label}</span>
         {described.showHint && (

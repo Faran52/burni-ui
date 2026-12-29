@@ -1,10 +1,10 @@
-import { Icon } from '@internal';
 import {
   dataAttr,
   part,
   reset,
   tableStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Icon } from '@internal';
 
 import { Spinner } from '../../spinner/Spinner.tsx';
 
@@ -47,7 +47,7 @@ const SortLabel = <Row,>({
 }: SortLabelProps<Row>): ReactNode => {
   const sort = column.sortable === true ? onSort : undefined;
   const icon = part(
-    'ljd-table__sort-icon',
+    'burni-table__sort-icon',
     styles.sortIcon,
     sorted !== undefined && styles.sortIconActive,
     sorted === 'descending' && styles.sortIconDescending,
@@ -59,7 +59,7 @@ const SortLabel = <Row,>({
         <button
           type="button"
           {...part(
-            'ljd-table__sort',
+            'burni-table__sort',
             reset.bareButton,
             reset.focusRing,
             styles.sortButton,
@@ -102,7 +102,7 @@ const HeadCell = <Row,>({
   const mark = last && busy && busyLabel !== undefined;
 
   const cellProps = part(
-    'ljd-table__head-cell',
+    'burni-table__head-cell',
     styles.headCell,
     sticky && styles.headCellSticky,
     sorted !== undefined && styles.headCellSorted,
@@ -140,7 +140,7 @@ const HeadCell = <Row,>({
           onPointerUp={onResizeEnd}
           onPointerCancel={onResizeEnd}
           {...part(
-            'ljd-table__resize',
+            'burni-table__resize',
             reset.bareButton,
             styles.resize,
             resizing === column.key && styles.resizeLit,
@@ -149,7 +149,7 @@ const HeadCell = <Row,>({
       )}
 
       {mark && (
-        <span aria-hidden="true" {...part('ljd-table__loading', styles.loading)}>
+        <span aria-hidden="true" {...part('burni-table__loading', styles.loading)}>
           <Spinner size="sm" />
           {busyLabel}
         </span>

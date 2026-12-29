@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { Icon, type ListOption } from '@internal';
 import {
   cx,
   dataAttr,
@@ -9,7 +7,9 @@ import {
   type PassthroughProps,
   reset,
   selectStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { Icon, type ListOption } from '@internal';
 import {
   type FC,
   Fragment,
@@ -54,7 +54,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
     invalid,
   });
 
-  const rootProps = part(cx('ljd-select', className), styles.select);
+  const rootProps = part(cx('burni-select', className), styles.select);
 
   return (
     <span
@@ -63,7 +63,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <label htmlFor={id} {...part('ljd-select__label', reset.srOnly)}>{label}</label>
+      <label htmlFor={id} {...part('burni-select__label', reset.srOnly)}>{label}</label>
       <select
         id={id}
         value={value ?? ''}
@@ -73,7 +73,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           onValueChange(event.target.value);
         }}
         {...part(
-          'ljd-select__control',
+          'burni-select__control',
           reset.bareInput,
           reset.focusRing,
           styles.control,
@@ -88,7 +88,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
           <option
             value=""
             disabled
-            {...part('ljd-select__option', styles.nativeOption)}
+            {...part('burni-select__option', styles.nativeOption)}
           >
             {placeholder}
           </option>
@@ -102,7 +102,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
                     key={option.value}
                     value={option.value}
                     disabled={option.disabled}
-                    {...part('ljd-select__option', styles.nativeOption)}
+                    {...part('burni-select__option', styles.nativeOption)}
                   >
                     {option.label}
                   </option>
@@ -119,7 +119,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
       </select>
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
       {described.showError && <span {...described.getErrorProps()}>{error}</span>}
-      <span {...part('ljd-select__mark', styles.mark)} aria-hidden="true">
+      <span {...part('burni-select__mark', styles.mark)} aria-hidden="true">
         <Icon name="chevronDown" size={12} />
       </span>
     </span>

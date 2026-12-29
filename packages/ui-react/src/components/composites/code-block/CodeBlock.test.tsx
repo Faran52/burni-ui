@@ -27,11 +27,11 @@ describe('CodeBlock', () => {
         lineNumbers
       />,
     );
-    const texts = [...container.querySelectorAll('.ljd-code-block__text')]
+    const texts = [...container.querySelectorAll('.burni-code-block__text')]
       .map((text) => {
         return text.textContent;
       });
-    const numbers = container.querySelectorAll('.ljd-code-block__number');
+    const numbers = container.querySelectorAll('.burni-code-block__number');
 
     const joinedTexts = texts.join('\n');
 

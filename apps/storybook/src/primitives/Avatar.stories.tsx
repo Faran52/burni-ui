@@ -1,4 +1,4 @@
-import { Avatar } from '@linteljs/design-react';
+import { Avatar } from '@burni-ui/react';
 import { fn } from 'storybook/test';
 
 import FACE from '../../assets/svgs/face.svg';

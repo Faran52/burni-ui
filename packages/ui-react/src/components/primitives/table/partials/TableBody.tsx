@@ -4,8 +4,8 @@ import {
   tableStyles as styles,
   tableVars as vars,
   travel,
-} from '@linteljs/design';
-import { collapse as COLLAPSE, stagger as STAGGER } from '@linteljs/design-tokens';
+} from '@burni-ui/design';
+import { collapse as COLLAPSE, stagger as STAGGER } from '@burni-ui/tokens';
 import { partition } from 'es-toolkit';
 import {
   type ReactNode,
@@ -64,7 +64,7 @@ export const TableBody = <Row,>({
   moreLabel,
   offset,
 }: TableBodyProps<Row>): ReactNode => {
-  const bodyProps = part('ljd-table__body', busy && styles.busyBody);
+  const bodyProps = part('burni-table__body', busy && styles.busyBody);
   const openRef = useRef(new Map<string, boolean>());
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
@@ -95,7 +95,7 @@ export const TableBody = <Row,>({
       const element = ref.current?.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
       travel(element, {
-        reference: vars['--ljd-row-open'],
+        reference: vars['--burni-row-open'],
         attribute: 'data-open',
         open: entry.open,
         spring: COLLAPSE,
@@ -113,7 +113,7 @@ export const TableBody = <Row,>({
         <tr>
           <td
             {...part(
-              loading === undefined ? 'ljd-table__empty' : 'ljd-table__first-load',
+              loading === undefined ? 'burni-table__empty' : 'burni-table__first-load',
               loading === undefined ? styles.empty : styles.firstLoad,
             )}
             colSpan={columns.length}

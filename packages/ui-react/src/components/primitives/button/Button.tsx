@@ -8,7 +8,7 @@ import {
   type PassthroughProps,
   reset,
   type StyleProp,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { mergeProps } from '@zag-js/react';
 
 import { useMaterialTier } from '../material/Material.tsx';
@@ -71,7 +71,7 @@ export const Button: FC<ButtonProps> = ({
   const flat = useMaterialTier() === 'flat';
 
   const rootProps = part(
-    cx('ljd-button', className),
+    cx('burni-button', className),
     reset.bareButton,
     reset.focusRing,
     styles.base,
@@ -101,12 +101,12 @@ export const Button: FC<ButtonProps> = ({
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}
       {busy && (
-        <span {...part('ljd-button__busy', styles.busyCentred)}>
+        <span {...part('burni-button__busy', styles.busyCentred)}>
           <Spinner />
         </span>
       )}
       {busy
-        ? <span {...part('ljd-button__label', styles.busyHidden)}>{children}</span>
+        ? <span {...part('burni-button__label', styles.busyHidden)}>{children}</span>
         : children}
     </button>
   );

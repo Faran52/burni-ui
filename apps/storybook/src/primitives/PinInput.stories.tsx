@@ -2,7 +2,7 @@ import {
   Button,
   PinInput,
   Stack,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 

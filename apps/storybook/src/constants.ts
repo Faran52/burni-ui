@@ -1,4 +1,4 @@
-import type { ListOption } from '@linteljs/design-react';
+import type { ListOption } from '@burni-ui/react';
 import type { ArgTypes } from '@storybook/react-vite';
 
 export const AGENT_NAMES = [

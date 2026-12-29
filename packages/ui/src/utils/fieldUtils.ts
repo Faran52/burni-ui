@@ -91,7 +91,7 @@ export const fieldProps = (id: string, {
     showError: hasError,
     getLabelProps: () => {
       const labelProps: LabelProps = {
-        ...part('ljd-field__label', field.label, hideLabel && reset.srOnly),
+        ...part('burni-field__label', field.label, hideLabel && reset.srOnly),
         htmlFor: id,
       };
 
@@ -100,7 +100,7 @@ export const fieldProps = (id: string, {
     getShellProps: (...styles) => {
       const shellProps: ShellProps = {
         ...part(
-          'ljd-field__shell',
+          'burni-field__shell',
           field.shell,
           field[size],
           isInvalid && field.invalid,
@@ -126,7 +126,7 @@ export const fieldProps = (id: string, {
     },
     getHintProps: (...styles) => {
       const hintProps: DescriptionProps = {
-        ...part('ljd-field__hint', field.hint, ...styles),
+        ...part('burni-field__hint', field.hint, ...styles),
         id: `${id}-hint`,
       };
 
@@ -134,7 +134,7 @@ export const fieldProps = (id: string, {
     },
     getErrorProps: (...styles) => {
       const errorProps: ErrorProps = {
-        ...part('ljd-field__error', field.hint, ...styles, field.hintError),
+        ...part('burni-field__error', field.hint, ...styles, field.hintError),
         id: `${id}-error`,
         role: 'alert',
       };

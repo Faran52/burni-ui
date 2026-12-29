@@ -1,7 +1,7 @@
 {
-  "name": "@linteljs/design-tokens",
+  "name": "@burni-ui/tokens",
   "version": "0.0.0",
-  "description": "The scales behind @linteljs/design: colour roles, type, radius and the motion vocabulary, as CSS custom properties and as typed data.",
+  "description": "The scales behind @burni-ui/design: colour roles, type, radius and the motion vocabulary, as CSS custom properties and as typed data.",
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",

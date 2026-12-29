@@ -1,4 +1,4 @@
-import { Switch } from '@linteljs/design-react';
+import { Switch } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it } from 'vitest';
@@ -33,7 +33,7 @@ it('carries its thumb across rather than dropping it at the far end', async () =
 
   await expect.element(control).toBeInTheDocument();
 
-  const thumb = document.querySelector('.ljd-switch__thumb');
+  const thumb = document.querySelector('.burni-switch__thumb');
 
   const readLeft = (): number => {
     return thumb?.getBoundingClientRect().left ?? 0;

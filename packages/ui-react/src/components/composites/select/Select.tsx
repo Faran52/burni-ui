@@ -1,3 +1,12 @@
+import {
+  cx,
+  dataAttr,
+  part,
+  passthrough,
+  type PassthroughProps,
+  reset,
+  selectStyles as styles,
+} from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useOptionList } from '@hooks/useOptionList.ts';
@@ -7,15 +16,6 @@ import {
   type ListOption,
   OptionPanel,
 } from '@internal';
-import {
-  cx,
-  dataAttr,
-  part,
-  passthrough,
-  type PassthroughProps,
-  reset,
-  selectStyles as styles,
-} from '@linteljs/design';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -159,11 +159,11 @@ export const Select: FC<SelectProps> = ({
       return option.value === value;
     });
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-select', className), styles.select);
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-select__label', reset.srOnly);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-select', className), styles.select);
+  const labelProps = machinePart(api.getLabelProps(), 'burni-select__label', reset.srOnly);
   const triggerProps = machinePart(
     api.getTriggerProps(),
-    'ljd-select__control',
+    'burni-select__control',
     reset.bareButton,
     styles.control,
     size === 'sm' && styles.controlSm,
@@ -197,8 +197,8 @@ export const Select: FC<SelectProps> = ({
         {...triggerProps}
         data-placeholder={dataAttr(chosen === undefined)}
       >
-        <span {...part('ljd-select__values', styles.valueStack)}>
-          <span {...part('ljd-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
+        <span {...part('burni-select__values', styles.valueStack)}>
+          <span {...part('burni-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
             {chosen?.label ?? placeholder}
           </span>
           {!async && options
@@ -207,7 +207,7 @@ export const Select: FC<SelectProps> = ({
                 <span
                   key={option.value}
                   aria-hidden="true"
-                  {...part('ljd-select__ghost', styles.value, styles.valueGhost)}
+                  {...part('burni-select__ghost', styles.value, styles.valueGhost)}
                 >
                   {option.label}
                 </span>
@@ -217,7 +217,7 @@ export const Select: FC<SelectProps> = ({
       </button>
 
       <span
-        {...part('ljd-select__mark', styles.mark, api.open && styles.markOpen)}
+        {...part('burni-select__mark', styles.mark, api.open && styles.markOpen)}
         aria-hidden="true"
       >
         <Icon name="chevronDown" size={12} />

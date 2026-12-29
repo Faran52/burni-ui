@@ -4,7 +4,7 @@ import {
   Toggle,
   ToggleGroup,
   type ToggleGroupProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -22,7 +22,7 @@ import {
 
 const stage = createStage();
 
-const ITEM = '.ljd-toggle-group__item';
+const ITEM = '.burni-toggle-group__item';
 const ITEMS: ToggleGroupProps['items'] = [
   {
     value: 'a',
@@ -180,14 +180,14 @@ describe('ToggleGroup', () => {
   it('draws its hint and its error only when it has them', async () => {
     await draw();
 
-    const bare = all('.ljd-field__hint, .ljd-field__error');
+    const bare = all('.burni-field__hint, .burni-field__error');
 
     await draw({
       hint: 'Any',
       error: 'Pick one',
     });
 
-    const notes = all('.ljd-field__hint, .ljd-field__error')
+    const notes = all('.burni-field__hint, .burni-field__error')
       .map((note) => {
         return note.textContent;
       });

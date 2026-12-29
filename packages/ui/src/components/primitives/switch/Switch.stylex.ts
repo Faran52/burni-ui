@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 // Registered, not merely declared.
 export const vars = stylex.defineVars({
-  '--ljd-switch-x': stylex.types.length('0px'),
+  '--burni-switch-x': stylex.types.length('0px'),
 });
 
 export const styles = stylex.create({
@@ -21,7 +21,7 @@ export const styles = stylex.create({
   },
   // `data-state` is the machine's own attribute; the travel animation reads both ends off it.
   checkable: {
-    [vars['--ljd-switch-x']]: {
+    [vars['--burni-switch-x']]: {
       'default': '0px',
       ':is([data-state="checked"])': '12px',
     },
@@ -60,7 +60,7 @@ export const styles = stylex.create({
     borderRadius: '999px',
     boxShadow: 'var(--shadow-thumb)',
     transformOrigin: 'left center',
-    translate: `${vars['--ljd-switch-x']} 0`,
+    translate: `${vars['--burni-switch-x']} 0`,
     transition: {
       'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',

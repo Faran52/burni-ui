@@ -1,4 +1,4 @@
-import { leave } from '@linteljs/design-tokens';
+import { leave } from '@burni-ui/tokens';
 import * as toast from '@zag-js/toast';
 import { noop } from 'es-toolkit';
 

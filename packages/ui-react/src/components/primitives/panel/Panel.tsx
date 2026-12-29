@@ -3,7 +3,7 @@ import {
   panelStyles as styles,
   part,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import { Card } from '../card/Card.tsx';
 import { Eyebrow, type EyebrowElement } from '../eyebrow/Eyebrow.tsx';
@@ -29,17 +29,17 @@ export const Panel: FC<PanelProps> = ({
   ...rest
 }) => {
   return (
-    <Card className={cx('ljd-panel', className)} {...rest}>
+    <Card className={cx('burni-panel', className)} {...rest}>
       {title !== undefined && titleAs === 'h2' && (
-        <h2 {...part('ljd-panel__title', styles.heading, styles.h2, styles.title)}>{title}</h2>
+        <h2 {...part('burni-panel__title', styles.heading, styles.h2, styles.title)}>{title}</h2>
       )}
       {title !== undefined && titleAs === 'h3' && (
-        <h3 {...part('ljd-panel__title', styles.heading, styles.title)}>{title}</h3>
+        <h3 {...part('burni-panel__title', styles.heading, styles.title)}>{title}</h3>
       )}
       {title !== undefined && titleAs !== 'h2' && titleAs !== 'h3' && (
         <Eyebrow
           as={titleAs}
-          className="ljd-panel__title"
+          className="burni-panel__title"
           style={styles.title}
         >
           {title}

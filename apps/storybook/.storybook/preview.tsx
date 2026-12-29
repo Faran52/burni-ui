@@ -2,7 +2,7 @@ import {
   type Direction,
   Material,
   type MaterialTier,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   type FC,
   type ReactNode,

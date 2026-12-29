@@ -2,7 +2,7 @@ import {
   type FieldParts,
   fieldProps,
   type FieldState,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { type ReactNode, useId } from 'react';
 
 export interface FieldOptions extends Omit<FieldState, 'hasHint' | 'hasError'> {

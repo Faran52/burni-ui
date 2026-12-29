@@ -2,7 +2,7 @@ import {
   BarRow,
   type BarRowItem,
   type BarRowProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -18,7 +18,7 @@ import {
 
 const stage = createStage();
 
-const FILL = '.ljd-bar__fill';
+const FILL = '.burni-bar__fill';
 const ROWS: readonly BarRowItem[] = [
   {
     key: 'a',
@@ -67,7 +67,7 @@ const running = (): Animation[] => {
 };
 
 const shares = (): number[] => {
-  const { width } = one('.ljd-bar__track').getBoundingClientRect();
+  const { width } = one('.burni-bar__track').getBoundingClientRect();
 
   return all(FILL)
     .map((bar) => {
@@ -153,24 +153,24 @@ describe('BarRow', () => {
   it('gives a second figure a column of its own, even for a row without one', async () => {
     await draw();
 
-    const [bare] = styles('.ljd-bars', 'grid-template-columns');
-    const flags = [one('.ljd-bars').dataset.trailing];
-    const qualifiers = [all('.ljd-bar__qualifier').length];
+    const [bare] = styles('.burni-bars', 'grid-template-columns');
+    const flags = [one('.burni-bars').dataset.trailing];
+    const qualifiers = [all('.burni-bar__qualifier').length];
 
     await draw({ rows: ROWS });
 
-    const [full] = styles('.ljd-bars', 'grid-template-columns');
-    const cells = all('.ljd-bar__trailing')
+    const [full] = styles('.burni-bars', 'grid-template-columns');
+    const cells = all('.burni-bar__trailing')
       .map((cell) => {
         return cell.textContent;
       });
-    const lefts = new Set(all('.ljd-bar__track')
+    const lefts = new Set(all('.burni-bar__track')
       .map((track) => {
         return track.getBoundingClientRect().left;
       }));
 
-    flags.push(one('.ljd-bars').dataset.trailing);
-    qualifiers.push(all('.ljd-bar__qualifier').length);
+    flags.push(one('.burni-bars').dataset.trailing);
+    qualifiers.push(all('.burni-bar__qualifier').length);
 
     expect(bare?.split(' ')).toHaveLength(3);
     expect(full?.split(' ')).toHaveLength(4);

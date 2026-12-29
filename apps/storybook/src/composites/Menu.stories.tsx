@@ -1,4 +1,4 @@
-import { Menu, type MenuItem } from '@linteljs/design-react';
+import { Menu, type MenuItem } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

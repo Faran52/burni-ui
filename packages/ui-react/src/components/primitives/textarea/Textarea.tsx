@@ -1,4 +1,3 @@
-import { useField } from '@hooks/useField.ts';
 import {
   cx,
   field,
@@ -7,7 +6,8 @@ import {
   type PassthroughProps,
   reset,
   textareaStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
 
 import type { FC } from 'react';
 
@@ -65,7 +65,7 @@ export const Textarea: FC<TextareaProps> = ({
     invalid,
   });
 
-  const rootProps = part(cx('ljd-field', className), field.root);
+  const rootProps = part(cx('burni-field', className), field.root);
 
   return (
     <div {...rootProps}>
@@ -89,7 +89,7 @@ export const Textarea: FC<TextareaProps> = ({
             onInput(event.target.value);
           }}
           {...part(
-            'ljd-textarea__control',
+            'burni-textarea__control',
             reset.bareInput,
             field.control,
             styles.control,

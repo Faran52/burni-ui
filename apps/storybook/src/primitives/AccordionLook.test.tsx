@@ -2,7 +2,7 @@ import {
   Accordion,
   type AccordionItem,
   type AccordionProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -19,9 +19,9 @@ import {
 
 const stage = createStage();
 
-const ITEM = '.ljd-accordion__item';
-const TRIGGER = '.ljd-accordion__trigger';
-const MARK = '.ljd-accordion__mark';
+const ITEM = '.burni-accordion__item';
+const TRIGGER = '.burni-accordion__trigger';
+const MARK = '.burni-accordion__mark';
 const OPEN = ['a'];
 const ITEMS: readonly AccordionItem[] = [
   {
@@ -111,7 +111,7 @@ describe('Accordion', () => {
       .map((mark) => {
         return Math.round(mark.getBoundingClientRect().right);
       }));
-    const metas = all('.ljd-accordion__meta');
+    const metas = all('.burni-accordion__meta');
     const [open, shut] = styles(MARK, 'color');
 
     expect(rights.size).toBe(1);

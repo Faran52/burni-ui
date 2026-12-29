@@ -4,7 +4,7 @@ import {
   Material,
   NativeSelect,
   Select,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -83,9 +83,9 @@ const KINDS = [
         />
       );
     },
-    root: '.ljd-select',
-    control: '.ljd-select__control',
-    mark: '.ljd-select__mark',
+    root: '.burni-select',
+    control: '.burni-select__control',
+    mark: '.burni-select__mark',
   },
   {
     kind: 'Autocomplete',
@@ -100,9 +100,9 @@ const KINDS = [
         />
       );
     },
-    root: '.ljd-autocomplete',
-    control: '.ljd-input',
-    mark: '.ljd-autocomplete__toggle',
+    root: '.burni-autocomplete',
+    control: '.burni-input',
+    mark: '.burni-autocomplete__toggle',
   },
 ];
 
@@ -112,7 +112,7 @@ const open = async (selector: string): Promise<void> => {
   await userEvent.click(one(selector));
 
   await expect.poll(() => {
-    return styles('.ljd-listbox', 'display');
+    return styles('.burni-listbox', 'display');
   }).toEqual(['block']);
 };
 
@@ -122,7 +122,7 @@ describe.each(KINDS)('$kind', ({
   control,
   mark,
 }) => {
-  const press = root === '.ljd-select' ? control : mark;
+  const press = root === '.burni-select' ? control : mark;
 
   it('is the size it is told to be, and medium when it is not', async () => {
     await stage.draw(<Choice size="sm" />);
@@ -194,7 +194,7 @@ describe.each(KINDS)('$kind', ({
   it('turns its mark over while its list is open, and takes the list away after', async () => {
     await stage.draw(<Choice />);
 
-    const shut = styles('.ljd-listbox', 'display');
+    const shut = styles('.burni-listbox', 'display');
     const [rest] = styles(mark, 'rotate');
 
     expect(shut).toEqual(['none']);
@@ -213,12 +213,12 @@ describe.each(KINDS)('$kind', ({
     await userEvent.keyboard('{Escape}');
 
     // It leaves rather than vanishing: still drawn, on its way out.
-    const leaving = styles('.ljd-listbox', 'display');
+    const leaving = styles('.burni-listbox', 'display');
 
     expect(leaving).toEqual(['block']);
 
     await expect.poll(() => {
-      return styles('.ljd-listbox', 'display');
+      return styles('.burni-listbox', 'display');
     }).toEqual(['none']);
 
     const flaggedAfter = one(root).hasAttribute('data-open');
@@ -230,7 +230,7 @@ describe.each(KINDS)('$kind', ({
     await stage.draw(<Choice />);
     await open(press);
 
-    const heights = all('.ljd-option')
+    const heights = all('.burni-option')
       .map((row) => {
         return row.offsetHeight;
       });
@@ -238,16 +238,16 @@ describe.each(KINDS)('$kind', ({
       .filter((height) => {
         return height === heights[0];
       });
-    const icons = all('.ljd-option__icon').length;
-    const hints = all('.ljd-option__hint').length;
-    const details = all('.ljd-option__detail')
+    const icons = all('.burni-option__icon').length;
+    const hints = all('.burni-option__hint').length;
+    const details = all('.burni-option__detail')
       .map((detail) => {
         const hidden = detail.getAttribute('aria-hidden');
 
         return `${detail.textContent.trim()} ${String(hidden)}`;
       });
-    const dimmed = styles('.ljd-option', 'opacity');
-    const disabled = all('.ljd-option')
+    const dimmed = styles('.burni-option', 'opacity');
+    const disabled = all('.burni-option')
       .map((row) => {
         return row.getAttribute('aria-disabled');
       });
@@ -273,7 +273,7 @@ describe.each(KINDS)('$kind', ({
 
     await stage.draw(<Choice options={PLAIN} />);
 
-    const plain = all('.ljd-option__detail').length;
+    const plain = all('.burni-option__detail').length;
 
     expect(plain).toBe(0);
   });
@@ -283,7 +283,7 @@ describe.each(KINDS)('$kind', ({
     await stage.draw(<Choice options={many.slice(0, 2)} />);
     await open(press);
 
-    const [plain] = styles('.ljd-listbox', 'min-width');
+    const [plain] = styles('.burni-listbox', 'min-width');
 
     await userEvent.keyboard('{Escape}');
 
@@ -298,11 +298,11 @@ describe.each(KINDS)('$kind', ({
     await open(press);
 
     await expect.poll(() => {
-      return one('.ljd-listbox').offsetWidth;
+      return one('.burni-listbox').offsetWidth;
     }).toBeGreaterThanOrEqual(224);
 
-    const [floor] = styles('.ljd-listbox', 'min-width');
-    const drawn = all('.ljd-option').length;
+    const [floor] = styles('.burni-listbox', 'min-width');
+    const drawn = all('.burni-option').length;
 
     expect(floor).not.toBe(plain);
     expect(drawn).toBeGreaterThan(5);
@@ -312,7 +312,7 @@ describe.each(KINDS)('$kind', ({
   it('draws its list on the material it stands on', async () => {
     await stage.draw(<Choice />);
 
-    const [glass] = styles('.ljd-listbox', 'background-color');
+    const [glass] = styles('.burni-listbox', 'background-color');
 
     await stage.draw(
       <Material key="flat" tier="flat">
@@ -320,8 +320,8 @@ describe.each(KINDS)('$kind', ({
       </Material>,
     );
 
-    const [flat] = styles('.ljd-listbox', 'background-color');
-    const [blur] = styles('.ljd-listbox', 'backdrop-filter');
+    const [flat] = styles('.burni-listbox', 'background-color');
+    const [blur] = styles('.burni-listbox', 'backdrop-filter');
 
     expect(flat).not.toBe(glass);
     expect(blur).toBe('none');
@@ -344,12 +344,12 @@ describe.each(KINDS)('$kind', ({
 
     await open(press);
 
-    const [, second] = all('.ljd-option');
+    const [, second] = all('.burni-option');
 
     await userEvent.click(second ?? document.body);
 
     await expect.poll(() => {
-      return styles('.ljd-listbox', 'display');
+      return styles('.burni-listbox', 'display');
     }).toEqual(['none']);
 
     expect(onValueChange).toHaveBeenCalledWith('b');
@@ -378,10 +378,10 @@ describe('a note under a select', () => {
         />,
       );
 
-      const control = one('.ljd-select__control');
+      const control = one('.burni-select__control');
       const box = control.getBoundingClientRect();
-      const text = one('.ljd-field__hint, .ljd-field__error').getBoundingClientRect();
-      const mark = one('.ljd-select__mark');
+      const text = one('.burni-field__hint, .burni-field__error').getBoundingClientRect();
+      const mark = one('.burni-select__mark');
       const drift = Math.abs(middle(mark) - middle(control));
 
       expect(text.top - box.bottom).toBe(5);
@@ -402,12 +402,12 @@ describe('Select', () => {
       />,
     );
 
-    const [rest] = styles('.ljd-select__control', 'box-shadow');
+    const [rest] = styles('.burni-select__control', 'box-shadow');
 
-    await open('.ljd-select__control');
+    await open('.burni-select__control');
 
     await expect.poll(() => {
-      return styles('.ljd-select__control', 'box-shadow')[0];
+      return styles('.burni-select__control', 'box-shadow')[0];
     }).not.toBe(rest);
   });
 
@@ -431,9 +431,9 @@ describe('Select', () => {
       />,
     );
 
-    await open('.ljd-select__control');
+    await open('.burni-select__control');
 
-    const text = one('.ljd-listbox').textContent;
+    const text = one('.burni-listbox').textContent;
 
     expect(text).toBe('GreekAlphaBeta');
   });
@@ -459,10 +459,10 @@ describe('Select', () => {
       />,
     );
 
-    await open('.ljd-select__control');
+    await open('.burni-select__control');
 
     await expect.poll(() => {
-      const [first, second] = all('.ljd-listbox__row');
+      const [first, second] = all('.burni-listbox__row');
 
       return first !== undefined && second !== undefined
         && Math.abs(second.getBoundingClientRect().top - first.getBoundingClientRect().bottom) < 1;
@@ -481,17 +481,17 @@ describe('Select', () => {
         />,
       );
 
-      return styles('.ljd-select__value', 'color')[0];
+      return styles('.burni-select__value', 'color')[0];
     };
 
     const quiet = await drawSelect(null);
-    const waiting = one('.ljd-select__value').textContent;
-    const marked = one('.ljd-select__control').hasAttribute('data-placeholder');
+    const waiting = one('.burni-select__value').textContent;
+    const marked = one('.burni-select__control').hasAttribute('data-placeholder');
     const loud = await drawSelect('b');
-    const chosen = one('.ljd-select__value').textContent;
-    const markedAfter = one('.ljd-select__control').hasAttribute('data-placeholder');
+    const chosen = one('.burni-select__value').textContent;
+    const markedAfter = one('.burni-select__control').hasAttribute('data-placeholder');
 
-    const [ink] = styles('.ljd-select__control', 'color');
+    const [ink] = styles('.burni-select__control', 'color');
 
     expect(loud).toBe(ink);
     expect(quiet).not.toBe(loud);
@@ -509,7 +509,7 @@ describe('Select', () => {
       />,
     );
 
-    const ghosts = all('.ljd-select__ghost');
+    const ghosts = all('.burni-select__ghost');
     const heard = ghosts
       .filter((ghost) => {
         return ghost.getAttribute('aria-hidden') !== 'true';
@@ -528,7 +528,7 @@ describe('Select', () => {
       />,
     );
 
-    const none = all('.ljd-select__ghost');
+    const none = all('.burni-select__ghost');
 
     expect(none).toEqual([]);
   });
@@ -543,7 +543,7 @@ describe('Select', () => {
       />,
     );
 
-    const busy = all('.ljd-listbox__loading');
+    const busy = all('.burni-listbox__loading');
 
     expect(busy).toHaveLength(0);
   });
@@ -559,9 +559,9 @@ describe('Select', () => {
       />,
     );
 
-    await open('.ljd-select__control');
+    await open('.burni-select__control');
 
-    const text = one('.ljd-listbox').textContent;
+    const text = one('.burni-listbox').textContent;
 
     expect(text).toBe('Fetching');
   });
@@ -576,10 +576,10 @@ describe('Select', () => {
       />,
     );
 
-    await open('.ljd-select__control');
+    await open('.burni-select__control');
     await userEvent.keyboard('{End}{ArrowDown}');
 
-    const held = one('.ljd-option[data-highlighted]').textContent;
+    const held = one('.burni-option[data-highlighted]').textContent;
 
     expect(held).toBe('Beta');
 
@@ -596,7 +596,7 @@ describe('Select', () => {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
 
     await expect.poll(() => {
-      return one('.ljd-option[data-highlighted]').textContent;
+      return one('.burni-option[data-highlighted]').textContent;
     }).toBe('Alpha');
   });
 });
@@ -619,10 +619,10 @@ describe('Autocomplete', () => {
     await userEvent.keyboard('Omega');
 
     await expect.poll(() => {
-      return all('.ljd-option').length;
+      return all('.burni-option').length;
     }).toBe(4);
 
-    const heights = all('.ljd-option')
+    const heights = all('.burni-option')
       .map((row) => {
         return row.offsetHeight;
       });
@@ -654,7 +654,7 @@ describe('Autocomplete', () => {
 
     await drawForm(true);
 
-    const name = one('.ljd-autocomplete__toggle').getAttribute('aria-label');
+    const name = one('.burni-autocomplete__toggle').getAttribute('aria-label');
 
     await drawForm(false);
     document.forms[0]?.reset();
@@ -675,17 +675,17 @@ describe('Autocomplete', () => {
 
     await userEvent.click(one('input'));
 
-    const clicked = styles('.ljd-listbox', 'display');
+    const clicked = styles('.burni-listbox', 'display');
 
     expect(clicked).toEqual(['none']);
 
     await userEvent.keyboard('et');
 
     await expect.poll(() => {
-      return styles('.ljd-listbox', 'display');
+      return styles('.burni-listbox', 'display');
     }).toEqual(['block']);
 
-    const matched = all('.ljd-option mark')
+    const matched = all('.burni-option mark')
       .map((mark) => {
         return mark.textContent;
       });
@@ -704,8 +704,8 @@ describe('Autocomplete', () => {
       />,
     );
 
-    const toggles = all('.ljd-autocomplete__toggle');
-    const spinner = one('.ljd-input .ljd-spinner');
+    const toggles = all('.burni-autocomplete__toggle');
+    const spinner = one('.burni-input .burni-spinner');
 
     expect(toggles).toEqual([]);
     expect(spinner).toBeVisible();
@@ -714,10 +714,10 @@ describe('Autocomplete', () => {
     await userEvent.keyboard('a');
 
     await expect.poll(() => {
-      return one('.ljd-listbox').textContent;
+      return one('.burni-listbox').textContent;
     }).toBe('Searching');
 
-    const listSpinners = all('.ljd-listbox .ljd-spinner').length;
+    const listSpinners = all('.burni-listbox .burni-spinner').length;
 
     expect(listSpinners).toBe(1);
   });
@@ -803,10 +803,10 @@ describe('Autocomplete', () => {
       await userEvent.keyboard(text);
 
       await expect.poll(() => {
-        return styles('.ljd-listbox', 'display');
+        return styles('.burni-listbox', 'display');
       }).toEqual(['block']);
 
-      return all('.ljd-option')
+      return all('.burni-option')
         .map((row) => {
           return row.textContent;
         });
@@ -821,7 +821,7 @@ describe('Autocomplete', () => {
     expect(known).toEqual(['Alpha', 'Beta']);
 
     const offered = await type(true, 'Omega');
-    const colors = styles('.ljd-option', 'color');
+    const colors = styles('.burni-option', 'color');
     const match = colors.at(0);
     const create = colors.at(-1);
 
@@ -846,7 +846,7 @@ describe('Autocomplete', () => {
         />,
       );
 
-      return all('.ljd-listbox__empty').length;
+      return all('.burni-listbox__empty').length;
     };
 
     const some = await drawEmpty(PLAIN);
@@ -856,7 +856,7 @@ describe('Autocomplete', () => {
     await userEvent.keyboard('Omega');
 
     await expect.poll(() => {
-      return all('.ljd-listbox__empty').length;
+      return all('.burni-listbox__empty').length;
     }).toBe(0);
 
     expect(some).toBe(0);

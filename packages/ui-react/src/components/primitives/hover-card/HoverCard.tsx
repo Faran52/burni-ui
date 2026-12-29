@@ -1,13 +1,13 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { useReposition } from '@hooks/useReposition.ts';
-import { PopupArrow } from '@internal';
 import {
   arrowedSurface,
   cx,
   hoverCardStyles as styles,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useReposition } from '@hooks/useReposition.ts';
+import { PopupArrow } from '@internal';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -84,10 +84,10 @@ export const HoverCard: FC<HoverCardProps> = ({
     setNode,
   } = usePresence(api.open);
 
-  const triggerProps = machinePart(api.getTriggerProps(), 'ljd-hover-card__trigger', styles.trigger);
+  const triggerProps = machinePart(api.getTriggerProps(), 'burni-hover-card__trigger', styles.trigger);
   const contentProps = machinePart(
     api.getContentProps(),
-    cx('ljd-hover-card', className),
+    cx('burni-hover-card', className),
     ...arrowedSurface(flat, exiting),
     styles.card,
   );

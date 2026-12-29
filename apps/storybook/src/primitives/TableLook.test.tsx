@@ -2,7 +2,7 @@ import {
   type Column,
   Table,
   type TableProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   type ReactNode,
   useLayoutEffect,
@@ -531,7 +531,7 @@ describe('a bounded table', () => {
 
     const holder = one('table').parentElement;
 
-    expect(holder?.className).toContain('ljd-table__frame');
+    expect(holder?.className).toContain('burni-table__frame');
 
     const positions = styles('th', 'position');
 
@@ -597,7 +597,7 @@ describe('a busy table', () => {
     const [calm] = styles('tbody', 'opacity');
 
     expect(calm).toBe('1');
-    const calmMarks = all('.ljd-table__loading, .ljd-table__busy');
+    const calmMarks = all('.burni-table__loading, .burni-table__busy');
 
     expect(calmMarks).toEqual([]);
 
@@ -613,15 +613,15 @@ describe('a busy table', () => {
     const flagged = one('table').hasAttribute('data-busy');
 
     expect(flagged).toBe(true);
-    expect(one('th:last-child .ljd-table__loading').textContent).toBe('Sorting');
-    const headMarks = all('.ljd-table__loading');
+    expect(one('th:last-child .burni-table__loading').textContent).toBe('Sorting');
+    const headMarks = all('.burni-table__loading');
 
     expect(headMarks).toHaveLength(1);
-    expect(one('.ljd-table__busy').textContent).toContain('Sorting');
+    expect(one('.burni-table__busy').textContent).toContain('Sorting');
 
     await draw({ busy: true });
 
-    const unnamedMarks = all('.ljd-table__loading, .ljd-table__busy');
+    const unnamedMarks = all('.burni-table__loading, .burni-table__busy');
 
     expect(unnamedMarks).toHaveLength(0);
   });
@@ -644,7 +644,7 @@ describe('a nested table', () => {
     await draw(nested([]));
 
     const child = one('tr[data-key="child"]');
-    const box = one('tr[data-key="child"] .ljd-table__box');
+    const box = one('tr[data-key="child"] .burni-table__box');
 
     // Shut from the first frame: it has nowhere to close from.
     const openAtFirst = child.hasAttribute('data-open');
@@ -676,7 +676,7 @@ describe('a nested table', () => {
   it('hides the twisty of a row with nothing in it, from the eye, the keyboard and a reader', async () => {
     await draw(nested(['one']));
 
-    const [parent, leaf] = all('.ljd-table__twisty');
+    const [parent, leaf] = all('.burni-table__twisty');
 
     expect(leaf?.tabIndex).toBe(-1);
     expect(leaf?.getAttribute('aria-hidden')).toBe('true');
@@ -701,7 +701,7 @@ describe('a table with no rows', () => {
     const empty = cell.offsetHeight;
 
     expect(cell.offsetWidth).toBe(one('table').offsetWidth);
-    expect(cell.className).toContain('ljd-table__empty');
+    expect(cell.className).toContain('burni-table__empty');
 
     await draw({
       rows: [],
@@ -709,7 +709,7 @@ describe('a table with no rows', () => {
     });
 
     expect(one('tbody td').offsetHeight).toBeGreaterThan(empty);
-    expect(one('tbody td').className).toContain('ljd-table__first-load');
+    expect(one('tbody td').className).toContain('burni-table__first-load');
   });
 });
 
@@ -757,7 +757,7 @@ describe('a row still on its way', () => {
     expect(marks).toHaveLength(5);
     expect([...alike]).toEqual(['null true, end false, null false']);
 
-    const gaps = all('.ljd-table__pending')
+    const gaps = all('.burni-table__pending')
       .map((bar) => {
         const outer = bar
           .closest('td')
@@ -848,7 +848,7 @@ describe('a column being dragged', () => {
       onColumnResize: vi.fn(),
     });
 
-    const [handle, other] = all('.ljd-table__resize');
+    const [handle, other] = all('.burni-table__resize');
 
     const lit = (): string[] => {
       const bars = [handle, other];
@@ -1006,7 +1006,7 @@ describe('the children of a row', () => {
       ,
       plain,
     ] = styles('tbody > tr:first-child > td', 'color');
-    const subjects = all('.ljd-table__subject');
+    const subjects = all('.burni-table__subject');
     const firsts = all('td:first-child');
 
     expect(owner).not.toBe(plain);
@@ -1018,7 +1018,7 @@ describe('the children of a row', () => {
     await draw(props(true));
 
     await expect.poll(() => {
-      return styles('.ljd-table__twisty[aria-expanded]', 'rotate');
+      return styles('.burni-table__twisty[aria-expanded]', 'rotate');
     }).toEqual(['90deg']);
   });
 });

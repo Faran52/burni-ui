@@ -1,4 +1,4 @@
-import { Pagination } from '@linteljs/design-react';
+import { Pagination } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -49,7 +49,7 @@ describe('the range', () => {
         />,
       );
 
-      const { textContent } = one('.ljd-pagination__range');
+      const { textContent } = one('.burni-pagination__range');
 
       readings.push(textContent);
     }
@@ -77,7 +77,7 @@ describe('the range', () => {
       />,
     );
 
-    const { textContent } = one('.ljd-pagination__range');
+    const { textContent } = one('.burni-pagination__range');
 
     await stage.draw(
       <Pagination
@@ -89,7 +89,7 @@ describe('the range', () => {
       />,
     );
 
-    const ranges = all('.ljd-pagination__range');
+    const ranges = all('.burni-pagination__range');
 
     expect(textContent).toBe('1/25/90');
     expect(ranges).toHaveLength(0);
@@ -183,7 +183,7 @@ describe('the pages', () => {
     );
 
     const current = one('[aria-current="page"]');
-    const rest = all('.ljd-button[data-index]:not([aria-current])');
+    const rest = all('.burni-button[data-index]:not([aria-current])');
     const [other] = rest;
     const background = getComputedStyle(current).backgroundColor;
     const plain = other === undefined ? undefined : getComputedStyle(other).backgroundColor;
@@ -218,7 +218,7 @@ describe('the pages', () => {
       />,
     );
 
-    const gaps = all('.ljd-pagination__gap');
+    const gaps = all('.burni-pagination__gap');
     const spoken = gaps
       .map((gap) => {
         const hidden = gap.getAttribute('aria-hidden');
@@ -240,8 +240,8 @@ describe('the pages', () => {
       />,
     );
 
-    const { textContent } = one('.ljd-pagination__count');
-    const pages = all('.ljd-button[data-index]');
+    const { textContent } = one('.burni-pagination__count');
+    const pages = all('.burni-button[data-index]');
 
     await stage.draw(
       <Pagination
@@ -254,7 +254,7 @@ describe('the pages', () => {
       />,
     );
 
-    const empty = one('.ljd-pagination__count').textContent;
+    const empty = one('.burni-pagination__count').textContent;
 
     expect(textContent).toBe('2 / 4');
     expect(pages).toHaveLength(0);
@@ -273,7 +273,7 @@ describe('the size control', () => {
       />,
     );
 
-    const none = all('.ljd-pagination__size');
+    const none = all('.burni-pagination__size');
 
     await stage.draw(
       <Pagination
@@ -286,8 +286,8 @@ describe('the size control', () => {
       />,
     );
 
-    const { textContent } = one('.ljd-select__value');
-    const small = all('.ljd-pagination__size [data-size="sm"]');
+    const { textContent } = one('.burni-select__value');
+    const small = all('.burni-pagination__size [data-size="sm"]');
     const named = screen.getByRole('combobox', { name: 'Rows per page' }).elements();
 
     expect(none).toHaveLength(0);

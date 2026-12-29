@@ -1,10 +1,10 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   avatarStyles as styles,
   cx,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as avatar from '@zag-js/avatar';
 import { normalizeProps } from '@zag-js/react';
@@ -66,12 +66,12 @@ export const Avatar: FC<AvatarProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-avatar', className),
+    cx('burni-avatar', className),
     styles.root,
     styles[size],
   );
-  const imageProps = machinePart(api.getImageProps(), 'ljd-avatar__image', styles.image);
-  const fallbackProps = machinePart(api.getFallbackProps(), 'ljd-avatar__fallback', styles.fallback);
+  const imageProps = machinePart(api.getImageProps(), 'burni-avatar__image', styles.image);
+  const fallbackProps = machinePart(api.getFallbackProps(), 'burni-avatar__fallback', styles.fallback);
 
   return (
     <span

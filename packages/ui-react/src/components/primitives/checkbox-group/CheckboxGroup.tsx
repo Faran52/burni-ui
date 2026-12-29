@@ -4,7 +4,7 @@ import {
   part,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -25,7 +25,7 @@ export const CheckboxGroup: FC<CheckboxGroupProps> = ({
   ...rest
 }) => {
   const childrenProps = part(
-    cx(nested ? 'ljd-checkbox-group__children' : 'ljd-checkbox-group', className),
+    cx(nested ? 'burni-checkbox-group__children' : 'burni-checkbox-group', className),
     styles.group,
     nested && styles.groupChildren,
   );

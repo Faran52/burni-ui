@@ -1,4 +1,4 @@
-import { DividerLabel, Stack } from '@linteljs/design-react';
+import { DividerLabel, Stack } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

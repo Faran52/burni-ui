@@ -6,7 +6,7 @@ import {
   reorder as REORDER,
   stagger as STAGGER,
   state as STATE,
-} from '@linteljs/design-tokens';
+} from '@burni-ui/tokens';
 import { animate } from 'motion';
 
 type Running = ReturnType<typeof animate>;

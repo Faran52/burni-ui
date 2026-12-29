@@ -179,7 +179,7 @@ export const motionCss = {
   'motion-rise-ease': 'cubic-bezier(.22,1.12,.3,1)',
   'motion-leave': `${String(leave.duration * MS_PER_SECOND)}ms`,
   'motion-leave-ease': 'cubic-bezier(.4,0,1,1)',
-  // `collapse` as CSS, cut where it is within 0.2% of rest; a test in @linteljs/design derives the same.
+  // `collapse` as CSS, cut where it is within 0.2% of rest; a test in @burni-ui/design derives the same.
   'motion-collapse': '485ms',
   'motion-collapse-ease': `linear(${COLLAPSE_STOPS})`,
 } as const;

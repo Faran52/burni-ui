@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
@@ -9,8 +7,10 @@ import {
   switchStyles as styles,
   switchVars as vars,
   travel,
-} from '@linteljs/design';
-import { toggle as TOGGLE } from '@linteljs/design-tokens';
+} from '@burni-ui/design';
+import { toggle as TOGGLE } from '@burni-ui/tokens';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as zagSwitch from '@zag-js/switch';
@@ -85,7 +85,7 @@ export const Switch: FC<SwitchProps> = ({
   useLayoutEffect(() => {
     if (previousRef.current !== checked) {
       travel(trackRef.current, {
-        reference: vars['--ljd-switch-x'],
+        reference: vars['--burni-switch-x'],
         attribute: 'data-state',
         on: 'checked',
         off: 'unchecked',
@@ -99,21 +99,21 @@ export const Switch: FC<SwitchProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx(showLabel ? 'ljd-switch__label' : 'ljd-switch-root', className),
+    cx(showLabel ? 'burni-switch__label' : 'burni-switch-root', className),
     styles.root,
     showLabel && styles.label,
   );
   const controlProps = machinePart(
     api.getControlProps(),
-    'ljd-switch',
+    'burni-switch',
     reset.focusRing,
     styles.track,
     styles.checkable,
     flat && styles.trackCheckedFlat,
     disabled && styles.trackDisabled,
   );
-  const thumbProps = machinePart(api.getThumbProps(), 'ljd-switch__thumb', styles.thumb);
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-switch__name');
+  const thumbProps = machinePart(api.getThumbProps(), 'burni-switch__thumb', styles.thumb);
+  const labelProps = machinePart(api.getLabelProps(), 'burni-switch__name');
 
   return (
     <label
@@ -135,7 +135,7 @@ export const Switch: FC<SwitchProps> = ({
         <span {...thumbProps} />
       </span>
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
-      <span {...part('ljd-switch__text', !showLabel && reset.srOnly)}>
+      <span {...part('burni-switch__text', !showLabel && reset.srOnly)}>
         <span {...labelProps}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.reason)}>{reason}</span>

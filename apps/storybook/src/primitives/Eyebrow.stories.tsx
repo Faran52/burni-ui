@@ -1,4 +1,4 @@
-import { Eyebrow, Stack } from '@linteljs/design-react';
+import { Eyebrow, Stack } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

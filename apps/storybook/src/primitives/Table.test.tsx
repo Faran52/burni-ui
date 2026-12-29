@@ -1,4 +1,4 @@
-import { type Column, Table } from '@linteljs/design-react';
+import { type Column, Table } from '@burni-ui/react';
 import { composeStories } from '@storybook/react-vite';
 import { createRoot } from 'react-dom/client';
 import { expect, it } from 'vitest';
@@ -63,7 +63,7 @@ it('says it has scrolled, which lifts the head off the rows', async () => {
 it('turns its twisty with the reading order, and still points down when open', async () => {
   await NestedRows.run({ globals: { direction: 'rtl' } });
 
-  const open = document.querySelector('.ljd-table__twisty[aria-expanded="true"]');
+  const open = document.querySelector('.burni-table__twisty[aria-expanded="true"]');
   const glyph = open?.querySelector('svg');
 
   if (!open || !glyph) {

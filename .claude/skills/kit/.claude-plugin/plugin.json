@@ -1,1 +1,1 @@
-{ "name": "kit", "version": "0.1.0", "description": "LjD rules: generated files, dependency and token approval, a stale Storybook band and the /queue pane", "types": "./types/index.d.ts" }
+{ "name": "kit", "version": "0.1.0", "description": "burni-ui rules: generated files, dependency and token approval, a stale Storybook band and the /queue pane", "types": "./types/index.d.ts" }

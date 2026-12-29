@@ -1,13 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
-import { useOptionList } from '@hooks/useOptionList.ts';
-import {
-  Icon,
-  LIST_POSITIONING,
-  type ListOption,
-  Option,
-  OptionPanel,
-} from '@internal';
 import {
   autocompleteOpenMarker as openMarker,
   autocompleteStyles as styles,
@@ -19,7 +9,17 @@ import {
   type PassthroughProps,
   reset,
   selectStyles as listbox,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useOptionList } from '@hooks/useOptionList.ts';
+import {
+  Icon,
+  LIST_POSITIONING,
+  type ListOption,
+  Option,
+  OptionPanel,
+} from '@internal';
 import { Spinner, useMaterialTier } from '@primitives';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -256,24 +256,24 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-autocomplete', className),
+    cx('burni-autocomplete', className),
     openMarker,
     field.root,
     styles.root,
   );
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-field__label', field.label, hideLabel && reset.srOnly);
+  const labelProps = machinePart(api.getLabelProps(), 'burni-field__label', field.label, hideLabel && reset.srOnly);
   const controlProps = machinePart(
     api.getControlProps(),
-    'ljd-input',
+    'burni-input',
     field.shell,
     field[size],
     described.invalid && field.invalid,
     disabled && field.disabled,
   );
-  const inputProps = machinePart(api.getInputProps(), 'ljd-input__control', reset.bareInput, field.control);
+  const inputProps = machinePart(api.getInputProps(), 'burni-input__control', reset.bareInput, field.control);
   const triggerProps = machinePart(
     api.getTriggerProps(),
-    'ljd-autocomplete__toggle',
+    'burni-autocomplete__toggle',
     reset.bareButton,
     reset.focusRing,
     styles.toggle,
@@ -356,7 +356,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         )}
 
         {options.length === 0 && custom === undefined && (
-          <div {...part('ljd-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</div>
+          <div {...part('burni-listbox__empty', listbox.listboxEmpty)}>{emptyLabel}</div>
         )}
       </OptionPanel>
     </div>

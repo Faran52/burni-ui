@@ -6,7 +6,7 @@ import {
   type PassthroughProps,
   type StyleArg,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -33,7 +33,7 @@ export const Badge: FC<BadgeProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-badge', className), styles.root, TONE[tone]);
+  const rootProps = part(cx('burni-badge', className), styles.root, TONE[tone]);
 
   return (
     <span

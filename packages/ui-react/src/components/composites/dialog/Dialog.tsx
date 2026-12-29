@@ -1,5 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
 import {
   cx,
   dialogStyles as styles,
@@ -8,7 +6,9 @@ import {
   type PassthroughProps,
   reset,
   surface,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
@@ -135,16 +135,16 @@ export const Dialog: FC<DialogProps> = ({
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   const backdropProps = machinePart(
     api.getBackdropProps(),
-    'ljd-dialog__scrim',
+    'burni-dialog__scrim',
     styles.scrim,
     mounted && styles.scrimOpen,
     exiting && surface.fadeGone,
     exiting && styles.leaving,
   );
-  const positionerProps = machinePart(api.getPositionerProps(), 'ljd-dialog__positioner', styles.positioner);
+  const positionerProps = machinePart(api.getPositionerProps(), 'burni-dialog__positioner', styles.positioner);
   const contentProps = machinePart(
     api.getContentProps(),
-    cx('ljd-dialog', className),
+    cx('burni-dialog', className),
     surface.glass,
     flat && surface.flat,
     exiting ? surface.slabGone : surface.slab,
@@ -154,8 +154,8 @@ export const Dialog: FC<DialogProps> = ({
     WIDTH[size],
     tall && styles.tall,
   );
-  const titleProps = machinePart(api.getTitleProps(), 'ljd-dialog__title', styles.title, hideTitle && reset.srOnly);
-  const descriptionProps = machinePart(api.getDescriptionProps(), 'ljd-dialog__note', styles.note);
+  const titleProps = machinePart(api.getTitleProps(), 'burni-dialog__title', styles.title, hideTitle && reset.srOnly);
+  const descriptionProps = machinePart(api.getDescriptionProps(), 'burni-dialog__note', styles.note);
 
   return portalToBody(
     <div
@@ -172,8 +172,8 @@ export const Dialog: FC<DialogProps> = ({
           data-variant={variant}
         >
           <LayerContext value={layer}>
-            <div {...part('ljd-dialog__head', styles.head, tall && styles.headTall)}>
-              <div {...part('ljd-dialog__heading', styles.heading)}>
+            <div {...part('burni-dialog__head', styles.head, tall && styles.headTall)}>
+              <div {...part('burni-dialog__heading', styles.heading)}>
                 <h2 {...titleProps}>
                   {title}
                 </h2>
@@ -194,9 +194,9 @@ export const Dialog: FC<DialogProps> = ({
                 </IconButton>
               )}
             </div>
-            <div {...part('ljd-dialog__body', tall && styles.bodyTall)}>{children}</div>
+            <div {...part('burni-dialog__body', tall && styles.bodyTall)}>{children}</div>
             {footer !== undefined && (
-              <div {...part('ljd-dialog__foot', styles.foot, tall && styles.footTall)}>{footer}</div>
+              <div {...part('burni-dialog__foot', styles.foot, tall && styles.footTall)}>{footer}</div>
             )}
           </LayerContext>
         </div>

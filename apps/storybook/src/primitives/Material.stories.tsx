@@ -5,7 +5,7 @@ import {
   Material,
   Stack,
   Status,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';

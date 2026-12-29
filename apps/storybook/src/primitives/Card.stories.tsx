@@ -2,7 +2,7 @@ import {
   Button,
   Card,
   Stack,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -115,7 +115,7 @@ export const Nested: Story = {
         <Card {...args} title="Workspace">
           <Stack gap="sm">
             <Card title="ai-manager">1,284 turns.</Card>
-            <Card title="linteljs-ui">337 turns.</Card>
+            <Card title="burni-ui">337 turns.</Card>
           </Stack>
         </Card>
       </div>

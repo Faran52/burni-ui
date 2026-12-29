@@ -1,4 +1,4 @@
-# LjD (LintelJS/Design)
+# burni-ui
 
 A macOS-inspired design system for React, built on Zag machines.
 
@@ -13,13 +13,13 @@ looking at it. **The mocks are the reference; this is the translation.**
 ## Layout
 
 ```
-packages/tokens/          @linteljs/design-tokens — the scales, as typed data and as CSS
+packages/tokens/          @burni-ui/tokens — the scales, as typed data and as CSS
   src/colour.ts             colour roles
   src/scale.ts              type, radius, fonts, material
   src/motion.ts             the spring vocabulary
   src/emit.ts               writes dist/tokens.css
 
-packages/ui/              @linteljs/design
+packages/ui/              @burni-ui/design
   assets/svgs/*.svg         icon sources, real SVG files
   scripts/buildIcons.ts     svgs -> typed registry
   src/types.ts              types shared across directories
@@ -55,16 +55,16 @@ so depending on them does not make a component a composite.
 a `ReactNode` slot the caller fills. `DataTable` is the composite: it owns the query and renders
 Table, Pagination and Loader together.
 
-### The `ljd-` prefix
+### The `burni-` prefix
 
-`ljd` is short for LintelJS/Design, and the split is deliberate:
+The split is deliberate:
 
 - **Unprefixed custom properties are the public theming API.** `--card`, `--primary`, `--radius-md`.
   Redeclare them on `:root` to retheme. These are a compatibility promise.
-- **`--ljd-` prefixed properties are component internals.** `--ljd-row-open`, `--ljd-switch-x`,
-  `--ljd-table-max`. Implementation detail, free to change, do not theme them.
+- **`--burni-` prefixed properties are component internals.** `--burni-row-open`, `--burni-switch-x`,
+  `--burni-table-max`. Implementation detail, free to change, do not theme them.
 
-Class names are always prefixed: `.ljd-button`, `.ljd-table__subject`. Every framework adapter emits
+Class names are always prefixed: `.burni-button`, `.burni-table__subject`. Every framework adapter emits
 the same class names over the same stylesheet, which is what makes one stylesheet serve six
 packages.
 
@@ -109,7 +109,7 @@ on any page that forgot to mount it.
 **Every popup must portal.** A Card sets `backdrop-filter`, any filter creates a stacking context,
 and a popup inside one cannot escape at any z-index. `position: fixed` does not help either.
 
-**A component resets its own element.** `.ljd-switch` renders a `<button>` and relied on a
+**A component resets its own element.** `.burni-switch` renders a `<button>` and relied on a
 page-level reset that did not exist, so it wore a `2px outset` border everywhere.
 
 **Motion's `.finished` resolves for `height` but not for transforms.** Awaiting it on a transform
@@ -128,7 +128,7 @@ with `width: 100%` rescales every declared column width. A `rotate` transition f
 ```sh
 pnpm check          # lint, lint:css, typecheck, test:coverage, build
 pnpm lint:fix       # eslint --fix
-pnpm --filter @linteljs/design icons    # rebuild the icon registry from assets/svgs
+pnpm --filter @burni-ui/design icons    # rebuild the icon registry from assets/svgs
 ```
 
 Linting is LintelJS's own layers, imported by subpath. `noInlineConfig` is on: a rule that needs
@@ -141,7 +141,7 @@ suppressing in a component is a rule that is wrong for components, and the fix b
 
 **StyleX**, authored by hand, with two supports:
 
-- `pnpm --filter @linteljs/design stylex` runs the translator. It parses every stylesheet, classifies
+- `pnpm --filter @burni-ui/design stylex` runs the translator. It parses every stylesheet, classifies
   each rule, and writes `<name>/stylex/` with what StyleX can take and what it cannot, plus a
   coverage table. Treat it as a seed and a measuring instrument, not as the conversion.
 - A component sitting at low coverage is telling you it has to be restructured before it is
@@ -154,7 +154,7 @@ Three things are worth stating because each one looked like a blocker and is not
 - **Parent-to-child styling is a documented recipe**, not a gap: the parent sets a variable, the
   child reads it. That is also how the flat tier is expressed.
 - **A combinator where the component renders both elements is not a combinator problem.**
-  `.ljd-table td` becomes a style on the `<td>` that `TableBody` already renders.
+  `.burni-table td` becomes a style on the `<td>` that `TableBody` already renders.
 
 - **`@property` is not a gap either.** `stylex.types.number()` and `stylex.types.length()` exist to
   generate `@property` rules. Registration matters: an unregistered custom property is an untyped

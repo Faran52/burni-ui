@@ -52,7 +52,7 @@ describe('Button', () => {
     const { container, rerender } = render(<Button busy>Archive</Button>);
     const button = screen.getByRole('button', { name: 'Archive' });
 
-    const spinnerElement = container.querySelector('.ljd-spinner');
+    const spinnerElement = container.querySelector('.burni-spinner');
 
     expect(spinnerElement).not.toBeNull();
 
@@ -66,7 +66,7 @@ describe('Button', () => {
 
     rerender(<Button>Archive</Button>);
 
-    const busySpinner = container.querySelector('.ljd-spinner');
+    const busySpinner = container.querySelector('.burni-spinner');
 
     expect(busySpinner).toBeNull();
   });
@@ -79,19 +79,19 @@ describe('Button', () => {
 
     expect(archiveButton).not.toBeNull();
 
-    const labelElement = container.querySelector('.ljd-button__label');
+    const labelElement = container.querySelector('.burni-button__label');
 
     expect(labelElement).not.toBeNull();
 
     rerender(<Button busy size="md">Archive</Button>);
 
-    const busyLabel = container.querySelector('.ljd-button__label');
+    const busyLabel = container.querySelector('.burni-button__label');
 
     expect(busyLabel).not.toBeNull();
 
     rerender(<Button size="md">Archive</Button>);
 
-    const lastLabelElement = container.querySelector('.ljd-button__label');
+    const lastLabelElement = container.querySelector('.burni-button__label');
 
     expect(lastLabelElement).toBeNull();
   });

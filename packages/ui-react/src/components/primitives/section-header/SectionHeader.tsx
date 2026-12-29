@@ -4,7 +4,7 @@ import {
   passthrough,
   type PassthroughProps,
   sectionHeaderStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -32,7 +32,7 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
   const eyebrow = casing === 'eyebrow';
 
   const rootProps = part(
-    cx('ljd-section-header', className),
+    cx('burni-section-header', className),
     styles.root,
     eyebrow ? styles.eyebrow : styles.plain,
   );
@@ -46,19 +46,19 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
       {icon !== undefined && (
         <span
           aria-hidden="true"
-          {...part('ljd-section-header__mark', styles.mark)}
+          {...part('burni-section-header__mark', styles.mark)}
         >
           {icon}
         </span>
       )}
-      <span {...part('ljd-section-header__label')}>{label}</span>
+      <span {...part('burni-section-header__label')}>{label}</span>
       {count !== undefined && (
-        <span {...part('ljd-section-header__count', styles.count)}>
+        <span {...part('burni-section-header__count', styles.count)}>
           {count.toLocaleString()}
         </span>
       )}
       {action !== undefined && (
-        <span {...part('ljd-section-header__action', styles.action, eyebrow && styles.actionReset)}>
+        <span {...part('burni-section-header__action', styles.action, eyebrow && styles.actionReset)}>
           {action}
         </span>
       )}

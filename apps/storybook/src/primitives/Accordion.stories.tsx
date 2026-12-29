@@ -1,4 +1,4 @@
-import { Accordion, Card } from '@linteljs/design-react';
+import { Accordion, Card } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

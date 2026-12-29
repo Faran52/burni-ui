@@ -30,11 +30,11 @@ describe('CodeLine', () => {
   it('copies exactly what it was given', async () => {
     const user = userEvent.setup();
 
-    render(<CodeLine text={'pnpm add @linteljs/design\n'} />);
+    render(<CodeLine text={'pnpm add @burni-ui/design\n'} />);
     await user.click(screen.getByRole('button', { name: 'Copy to clipboard' }));
 
     const copied = await navigator.clipboard.readText();
 
-    expect(copied).toBe('pnpm add @linteljs/design\n');
+    expect(copied).toBe('pnpm add @burni-ui/design\n');
   });
 });

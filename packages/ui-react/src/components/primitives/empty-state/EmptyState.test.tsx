@@ -25,7 +25,7 @@ describe('EmptyState', () => {
   it('draws no medallion without a mark to put in it', () => {
     const { container } = render(<EmptyState title="No sessions yet" />);
 
-    const markElement = container.querySelector('.ljd-empty-state__mark');
+    const markElement = container.querySelector('.burni-empty-state__mark');
 
     expect(markElement).toBeNull();
   });

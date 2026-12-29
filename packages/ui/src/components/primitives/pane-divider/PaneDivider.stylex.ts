@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 // The handle owns every state because hover is the one Zag writes no attribute for.
 export const vars = stylex.defineVars({
-  '--ljd-pane-grip': stylex.types.color('transparent'),
+  '--burni-pane-grip': stylex.types.color('transparent'),
 });
 
 export const styles = stylex.create({
@@ -17,7 +17,7 @@ export const styles = stylex.create({
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    [vars['--ljd-pane-grip']]: {
+    [vars['--burni-pane-grip']]: {
       'default': 'transparent',
       ':hover': 'color-mix(in oklab, var(--muted-foreground) 55%, transparent)',
       ':is([data-focus])': 'var(--ring)',
@@ -51,7 +51,7 @@ export const styles = stylex.create({
   },
   grip: {
     position: 'relative',
-    backgroundColor: vars['--ljd-pane-grip'],
+    backgroundColor: vars['--burni-pane-grip'],
     borderRadius: '999px',
     transition: {
       'default': 'background-color var(--motion-hover) var(--motion-ease)',

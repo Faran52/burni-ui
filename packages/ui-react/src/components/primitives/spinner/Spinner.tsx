@@ -5,7 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
   spinnerStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -29,7 +29,7 @@ export const Spinner: FC<SpinnerProps> = ({
   ...rest
 }) => {
   const rootProps = part(
-    cx('ljd-spinner', className),
+    cx('burni-spinner', className),
     styles.root,
     size !== undefined && styles[size],
     children !== undefined && styles.hosting,

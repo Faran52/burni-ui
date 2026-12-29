@@ -2,7 +2,7 @@ import {
   Material,
   Menu,
   type MenuItem,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -54,7 +54,7 @@ const ITEMS: readonly MenuItem[] = [
 
 const stage = createStage();
 
-const PANEL = '.ljd-menu:not(.ljd-menu__sub)';
+const PANEL = '.burni-menu:not(.burni-menu__sub)';
 
 const open = async (): Promise<void> => {
   await userEvent.click(one('button'));
@@ -65,9 +65,9 @@ const open = async (): Promise<void> => {
 };
 
 const rowOf = (label: string): HTMLElement => {
-  const row = all('.ljd-option')
+  const row = all('.burni-option')
     .find((option) => {
-      return option.querySelector('.ljd-option__label')?.textContent === label;
+      return option.querySelector('.burni-option__label')?.textContent === label;
     });
 
   if (row === undefined) {
@@ -94,10 +94,10 @@ describe('a menu row', () => {
     await open();
 
     const carried = [
-      '.ljd-option__icon',
-      '.ljd-option__hint',
-      '.ljd-option__state',
-      '.ljd-menu__into',
+      '.burni-option__icon',
+      '.burni-option__hint',
+      '.burni-option__state',
+      '.burni-menu__into',
     ]
       .map((part) => {
         const found = [
@@ -216,7 +216,7 @@ describe('a menu row', () => {
       .map((label) => {
         return rowOf(label).getAttribute('role');
       });
-    const ticks = styles('.ljd-option__state', 'visibility');
+    const ticks = styles('.burni-option__state', 'visibility');
 
     expect(roles).toEqual(['menuitemcheckbox', 'menuitemradio']);
     expect(ticks).toEqual(['visible', 'hidden']);
@@ -268,9 +268,9 @@ describe('a submenu', () => {
     const purge = rowOf('Purge');
     const move = rowOf('Move');
     const { opacity } = getComputedStyle(move);
-    const icons = purge.querySelectorAll('.ljd-option__icon');
-    const [chevron] = styles('.ljd-menu__into', 'color');
-    const [ink] = styles('.ljd-option', 'color');
+    const icons = purge.querySelectorAll('.burni-option__icon');
+    const [chevron] = styles('.burni-menu__into', 'color');
+    const [ink] = styles('.burni-option', 'color');
 
     expect(purge.textContent).toContain('Cannot be undone');
     expect(purge.dataset.intent).toBe('destructive');
@@ -290,12 +290,12 @@ describe('a submenu', () => {
 
     await open();
 
-    const headings = all('.ljd-menu__label')
+    const headings = all('.burni-menu__label')
       .map((heading) => {
         return heading.textContent;
       });
-    const rules = all('.ljd-menu__separator').length;
-    const shut = styles('.ljd-menu__sub', 'display');
+    const rules = all('.burni-menu__separator').length;
+    const shut = styles('.burni-menu__sub', 'display');
 
     expect(headings).toEqual(['Danger']);
     expect(rules).toBe(1);
@@ -304,18 +304,18 @@ describe('a submenu', () => {
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
 
     await expect.poll(() => {
-      return styles('.ljd-menu__sub', 'display');
+      return styles('.burni-menu__sub', 'display');
     }).toEqual(['block']);
 
     await expect.poll(() => {
-      return one('.ljd-menu__sub').getBoundingClientRect().left - rowOf('Export').getBoundingClientRect().right;
+      return one('.burni-menu__sub').getBoundingClientRect().left - rowOf('Export').getBoundingClientRect().right;
     }).toBeGreaterThanOrEqual(0);
 
     // Back the way it came: the parent takes the keyboard again.
     await userEvent.keyboard('{ArrowLeft}');
 
     await expect.poll(() => {
-      return styles('.ljd-menu__sub', 'display');
+      return styles('.burni-menu__sub', 'display');
     }).toEqual(['none']);
 
     const parent = styles(PANEL, 'display');
@@ -363,7 +363,7 @@ describe('a submenu', () => {
       setTimeout(resolve, 300);
     });
 
-    const sub = styles('.ljd-menu__sub', 'display');
+    const sub = styles('.burni-menu__sub', 'display');
 
     expect(sub).not.toContain('block');
   });
@@ -452,7 +452,7 @@ describe('a menu', () => {
       />,
     );
 
-    const glass = styles('.ljd-menu', 'backdrop-filter');
+    const glass = styles('.burni-menu', 'backdrop-filter');
 
     await stage.draw(
       <Material key="flat" tier="flat">
@@ -464,7 +464,7 @@ describe('a menu', () => {
       </Material>,
     );
 
-    const flat = styles('.ljd-menu', 'backdrop-filter');
+    const flat = styles('.burni-menu', 'backdrop-filter');
 
     expect(glass).not.toContain('none');
     expect(flat).toEqual(['none', 'none']);
@@ -483,7 +483,7 @@ describe('a menu', () => {
     await userEvent.keyboard('d');
 
     const lit = (): string | null => {
-      return one(`${PANEL} [data-highlighted] .ljd-option__label`).textContent;
+      return one(`${PANEL} [data-highlighted] .burni-option__label`).textContent;
     };
 
     await expect.poll(lit).toBe('Delete');

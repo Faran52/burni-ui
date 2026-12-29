@@ -1,4 +1,3 @@
-import { Collapsible, Icon } from '@internal';
 import {
   collapsibleContent,
   contentSurface,
@@ -11,7 +10,8 @@ import {
   reset,
   type StyleArg,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { Collapsible, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '../material/Material.tsx';
@@ -98,7 +98,7 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
       {(api) => {
         const rootProps = machinePart(
           api.getRootProps(),
-          cx('ljd-dcard', className),
+          cx('burni-dcard', className),
           contentSurface.base,
           flat && contentSurface.flat,
           CARD_TONE[tone],
@@ -107,16 +107,16 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
         );
         const triggerProps = machinePart(
           api.getTriggerProps(),
-          'ljd-dcard__trigger',
+          'burni-dcard__trigger',
           reset.bareButton,
           reset.focusRing,
           styles.trigger,
           horizontal && styles.triggerHorizontal,
         );
-        const markProps = part('ljd-dcard__mark', styles.mark, markRotation(horizontal, api.open));
+        const markProps = part('burni-dcard__mark', styles.mark, markRotation(horizontal, api.open));
         const contentProps = machinePart(
           api.getContentProps(),
-          'ljd-dcard__panel',
+          'burni-dcard__panel',
           collapsibleContent.block,
           horizontal && collapsibleContent.inline,
         );
@@ -134,17 +134,17 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
               {...triggerProps}
             >
               {icon !== undefined && (
-                <span {...part('ljd-dcard__icon', styles.icon, ICON_TONE[tone])}>
+                <span {...part('burni-dcard__icon', styles.icon, ICON_TONE[tone])}>
                   {icon}
                 </span>
               )}
-              <span {...part('ljd-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
+              <span {...part('burni-dcard__summary', styles.summary, horizontal && styles.summaryHorizontal)}>
                 {summary}
               </span>
               {meta !== undefined && (
                 <span
                   {...part(
-                    'ljd-dcard__meta',
+                    'burni-dcard__meta',
                     styles.meta,
                     tone !== 'neutral' && styles.metaToned,
                     horizontal && styles.metaHorizontal,
@@ -163,8 +163,8 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
             <div
               {...contentProps}
             >
-              <div {...part('ljd-dcard__fold', collapsibleContent.item)}>
-                <div {...part('ljd-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
+              <div {...part('burni-dcard__fold', collapsibleContent.item)}>
+                <div {...part('burni-dcard__body', styles.body, horizontal && styles.bodyHorizontal)}>
                   {children}
                 </div>
               </div>

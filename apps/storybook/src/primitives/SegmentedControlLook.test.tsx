@@ -2,7 +2,7 @@ import {
   Material,
   SegmentedControl,
   type SegmentedControlProps,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -22,9 +22,9 @@ type Letter = 'a' | 'b';
 
 const stage = createStage();
 
-const ROOT = '.ljd-segmented';
-const OPTION = '.ljd-segmented__option';
-const THUMB = '.ljd-segmented__thumb';
+const ROOT = '.burni-segmented';
+const OPTION = '.burni-segmented__option';
+const THUMB = '.burni-segmented__thumb';
 const OPTIONS: SegmentedControlProps<Letter>['options'] = [
   {
     value: 'a',

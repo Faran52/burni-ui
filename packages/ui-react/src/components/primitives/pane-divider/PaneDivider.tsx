@@ -1,11 +1,11 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   paneDividerStyles as styles,
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as splitter from '@zag-js/splitter';
@@ -106,7 +106,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
     return panes.length > 2 ? `${label} ${String(before + 1)}` : label;
   };
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-panes', className));
+  const rootProps = machinePart(api.getRootProps(), cx('burni-panes', className));
 
   return (
     <div
@@ -117,7 +117,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
         .getItems()
         .map((item) => {
           if (item.type === 'panel') {
-            const panelProps = machinePart(api.getPanelProps({ id: item.id }), 'ljd-panes__pane', styles.pane);
+            const panelProps = machinePart(api.getPanelProps({ id: item.id }), 'burni-panes__pane', styles.pane);
 
             return (
               <div
@@ -137,7 +137,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
               id: item.id,
               disabled,
             }),
-            'ljd-panes__handle',
+            'burni-panes__handle',
             reset.focusRing,
             styles.handle,
             horizontal ? styles.handleHorizontal : styles.handleVertical,
@@ -147,7 +147,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
               id: item.id,
               disabled,
             }),
-            'ljd-panes__grip',
+            'burni-panes__grip',
             styles.grip,
             horizontal ? styles.gripHorizontal : styles.gripVertical,
           );

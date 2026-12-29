@@ -19,7 +19,7 @@ describe('SectionHeader', () => {
   it('prints no total when it was given none', () => {
     const { container } = render(<SectionHeader label="Turns" />);
 
-    const countElement = container.querySelector('.ljd-section-header__count');
+    const countElement = container.querySelector('.burni-section-header__count');
 
     expect(countElement).toBeNull();
   });

@@ -1,6 +1,5 @@
 /**
- * The kit lints itself with LintelJS's own layers: a design system published under LintelJS that
- * did not hold to LintelJS's rules would be advertising against itself.
+ * The kit is linted with LintelJS's layers.
  *
  * Imported by subpath rather than from the barrel, which would load all six framework layers and
  * fail on the ones this repo has no plugins for.
@@ -105,7 +104,7 @@ const config = [
    *
    * It also refuses a value read from a module constant, which the compiler resolves perfectly
    * well. That is a good accident: a shadow shared by four variants is a role, and a role belongs
-   * in `@linteljs/design-tokens` as a custom property the consumer can retheme.
+   * in `@burni-ui/tokens` as a custom property the consumer can retheme.
    */
   {
     /*

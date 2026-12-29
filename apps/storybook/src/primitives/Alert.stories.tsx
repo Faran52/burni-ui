@@ -1,4 +1,4 @@
-import { Alert, Stack } from '@linteljs/design-react';
+import { Alert, Stack } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

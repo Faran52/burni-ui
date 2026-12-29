@@ -8,7 +8,7 @@ import {
 
 import { Icon } from './Icon.tsx';
 
-import type { IconName } from '@linteljs/design';
+import type { IconName } from '@burni-ui/design';
 
 const drawn = (dir: Direction, name: IconName): string | null | undefined => {
   const { container, unmount } = render(<Material dir={dir}><Icon name={name} /></Material>);

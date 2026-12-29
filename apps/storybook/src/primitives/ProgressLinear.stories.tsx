@@ -1,4 +1,4 @@
-import { Card, ProgressLinear } from '@linteljs/design-react';
+import { Card, ProgressLinear } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

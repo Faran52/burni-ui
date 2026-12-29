@@ -1,11 +1,11 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   passthrough,
   type PassthroughProps,
   reset,
   track,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
 import { normalizeProps } from '@zag-js/react';
@@ -66,11 +66,16 @@ export const SegmentedControl = <T extends string>({
   });
   const api = radio.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('ljd-segmented', className), track.root, fill && track.rootFill);
-  const labelProps = machinePart(api.getLabelProps(), 'ljd-segmented__label', reset.srOnly);
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-segmented', className),
+    track.root,
+    fill && track.rootFill,
+  );
+  const labelProps = machinePart(api.getLabelProps(), 'burni-segmented__label', reset.srOnly);
   const indicatorProps = machinePart(
     api.getIndicatorProps(),
-    'ljd-segmented__thumb',
+    'burni-segmented__thumb',
     track.marker,
     flat && track.markerFlat,
   );
@@ -96,7 +101,7 @@ export const SegmentedControl = <T extends string>({
 
           const itemProps = machinePart(
             api.getItemProps({ value: option.value }),
-            'ljd-segmented__option',
+            'burni-segmented__option',
             reset.focusRing,
             track.item,
             fill && track.itemFill,

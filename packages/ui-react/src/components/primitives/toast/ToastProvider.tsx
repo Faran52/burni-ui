@@ -4,7 +4,7 @@ import {
   type ToastRequest,
   toastStore,
   type ToastTone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 import { invariant } from 'es-toolkit';
 import {
   createContext,

@@ -1,4 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
@@ -7,7 +6,8 @@ import {
   reset,
   tabsStyles as styles,
   track,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as tabs from '@zag-js/tabs';
@@ -105,14 +105,14 @@ export const Tabs: FC<TabsProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-tabs', className),
+    cx('burni-tabs', className),
     styles.root,
     vertical && styles.rootVertical,
   );
-  const listProps = machinePart(api.getListProps(), 'ljd-tabs__list', track.root, vertical && track.rootVertical);
+  const listProps = machinePart(api.getListProps(), 'burni-tabs__list', track.root, vertical && track.rootVertical);
   const indicatorProps = machinePart(
     api.getIndicatorProps(),
-    'ljd-tabs__indicator',
+    'burni-tabs__indicator',
     track.marker,
     vertical && track.markerVertical,
     flat && track.markerFlat,
@@ -144,7 +144,7 @@ export const Tabs: FC<TabsProps> = ({
                   value: item.value,
                   disabled: item.disabled,
                 }),
-                'ljd-tabs__trigger',
+                'burni-tabs__trigger',
                 reset.bareButton,
                 reset.focusRing,
                 track.item,
@@ -159,7 +159,7 @@ export const Tabs: FC<TabsProps> = ({
                   {...triggerProps}
                 >
                   {item.icon}
-                  <span {...part('ljd-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
+                  <span {...part('burni-tabs__label', iconOnly && reset.srOnly)}>{item.label}</span>
                 </button>
               );
             })}

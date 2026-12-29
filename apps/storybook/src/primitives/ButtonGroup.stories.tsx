@@ -1,4 +1,4 @@
-import { Button, ButtonGroup } from '@linteljs/design-react';
+import { Button, ButtonGroup } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

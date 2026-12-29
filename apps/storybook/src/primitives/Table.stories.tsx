@@ -8,7 +8,7 @@ import {
   Table,
   type TableProps,
   type Tone,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   type FC,
   useCallback,

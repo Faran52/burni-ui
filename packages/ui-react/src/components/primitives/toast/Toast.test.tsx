@@ -13,7 +13,7 @@ import {
 
 import { ToastProvider, useToast } from './ToastProvider.tsx';
 
-import type { ToastRequest } from '@linteljs/design';
+import type { ToastRequest } from '@burni-ui/design';
 import type { FC } from 'react';
 
 type PusherProps = Pick<ToastRequest, 'detail' | 'action' | 'onAction'>;

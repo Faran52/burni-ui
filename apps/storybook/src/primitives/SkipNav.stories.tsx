@@ -1,4 +1,4 @@
-import { SkipNav, Stack } from '@linteljs/design-react';
+import { SkipNav, Stack } from '@burni-ui/react';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 

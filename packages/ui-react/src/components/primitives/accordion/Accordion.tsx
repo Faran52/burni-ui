@@ -1,10 +1,10 @@
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   accordionStyles as styles,
   cx,
   passthrough,
   type PassthroughProps,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as accordion from '@zag-js/accordion';
 import { normalizeProps } from '@zag-js/react';
@@ -79,7 +79,7 @@ export const Accordion: FC<AccordionProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-accordion', className),
+    cx('burni-accordion', className),
     styles.root,
     horizontal && styles.rootHorizontal,
   );

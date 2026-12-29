@@ -1,5 +1,3 @@
-import { useMachine } from '@hooks/useMachine.ts';
-import { Icon, Option } from '@internal';
 import {
   cx,
   groupBoundaries,
@@ -7,7 +5,9 @@ import {
   menuStyles as styles,
   part,
   popSurface,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon, Option } from '@internal';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -125,7 +125,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             name="chevronRight"
             size={12}
             style={styles.into}
-            className="ljd-menu__into"
+            className="burni-menu__into"
           />
         )}
         rowProps={triggerProps}
@@ -141,7 +141,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             flat={flat}
             mounted={mounted}
             exiting={exiting}
-            className="ljd-menu__sub"
+            className="burni-menu__sub"
           />
         </div>,
       )}
@@ -170,7 +170,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
       });
   }, [items]);
 
-  const rootProps = part(cx('ljd-menu', className), ...popSurface(flat, exiting), styles.panel);
+  const rootProps = part(cx('burni-menu', className), ...popSurface(flat, exiting), styles.panel);
   const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
 
   return (
@@ -184,7 +184,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
         viewportProps={machinePart(
           // Zag hides its content the moment it closes; the rows stay while the panel leaves.
           contentMergedProps,
-          'ljd-menu__scroller',
+          'burni-menu__scroller',
           styles.scroller,
         )}
       >
@@ -200,11 +200,11 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                   <>
                     {index > 0 && (
                       <div
-                        {...part('ljd-menu__separator', styles.separator, flat && styles.separatorFlat)}
+                        {...part('burni-menu__separator', styles.separator, flat && styles.separatorFlat)}
                         role="separator"
                       />
                     )}
-                    <div {...part('ljd-menu__label', styles.groupLabel)}>{group}</div>
+                    <div {...part('burni-menu__label', styles.groupLabel)}>{group}</div>
                   </>
                 )}
                 {item.items === undefined

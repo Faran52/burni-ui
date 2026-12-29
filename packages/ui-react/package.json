@@ -1,7 +1,7 @@
 {
-  "name": "@linteljs/design-react",
+  "name": "@burni-ui/react",
   "version": "0.0.0",
-  "description": "The React binding for LjD: markup and Zag machines over @linteljs/design.",
+  "description": "The React binding for burni-ui: markup and Zag machines over @burni-ui/design.",
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
@@ -24,8 +24,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@linteljs/design": "workspace:*",
-    "@linteljs/design-tokens": "workspace:*",
+    "@burni-ui/design": "workspace:*",
+    "@burni-ui/tokens": "workspace:*",
     "@stylexjs/stylex": "^0.19.2",
     "@tanstack/react-virtual": "^3.15.4",
     "@zag-js/accordion": "^1.49.5",

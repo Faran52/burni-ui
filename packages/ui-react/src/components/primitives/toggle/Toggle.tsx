@@ -1,5 +1,3 @@
-import { useField } from '@hooks/useField.ts';
-import { useMachine } from '@hooks/useMachine.ts';
 import {
   cx,
   part,
@@ -7,7 +5,9 @@ import {
   type PassthroughProps,
   reset,
   toggleStyles as styles,
-} from '@linteljs/design';
+} from '@burni-ui/design';
+import { useField } from '@hooks/useField.ts';
+import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggle from '@zag-js/toggle';
@@ -66,7 +66,7 @@ export const Toggle: FC<ToggleProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx('ljd-toggle', className),
+    cx('burni-toggle', className),
     reset.bareButton,
     reset.focusRing,
     styles.root,
@@ -75,7 +75,7 @@ export const Toggle: FC<ToggleProps> = ({
   );
 
   return (
-    <span {...part('ljd-toggle-field', styles.field)}>
+    <span {...part('burni-toggle-field', styles.field)}>
       <button
         type="button"
         aria-label={label}

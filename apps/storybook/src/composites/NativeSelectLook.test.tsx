@@ -1,4 +1,4 @@
-import { type ListOption, NativeSelect } from '@linteljs/design-react';
+import { type ListOption, NativeSelect } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -15,7 +15,7 @@ import {
 
 const stage = createStage();
 
-const CONTROL = '.ljd-select__control';
+const CONTROL = '.burni-select__control';
 
 const OPTIONS: readonly ListOption[] = [
   {
@@ -110,7 +110,7 @@ describe('NativeSelect', () => {
     );
 
     const { offsetHeight: usual } = one(CONTROL);
-    const { size: md } = one('.ljd-select').dataset;
+    const { size: md } = one('.burni-select').dataset;
 
     await stage.draw(
       <NativeSelect
@@ -123,7 +123,7 @@ describe('NativeSelect', () => {
     );
 
     const { offsetHeight: small } = one(CONTROL);
-    const { size: sm } = one('.ljd-select').dataset;
+    const { size: sm } = one('.burni-select').dataset;
 
     expect(small).toBeLessThan(usual);
     expect([md, sm]).toEqual(['md', 'sm']);
@@ -170,10 +170,10 @@ describe('NativeSelect', () => {
       />,
     );
 
-    const { offsetHeight: bare } = one('.ljd-select');
-    const { childElementCount: parts } = one('.ljd-select');
+    const { offsetHeight: bare } = one('.burni-select');
+    const { childElementCount: parts } = one('.burni-select');
     const [calm] = styles(CONTROL, 'box-shadow');
-    const { invalid: valid } = one('.ljd-select').dataset;
+    const { invalid: valid } = one('.burni-select').dataset;
 
     await stage.draw(
       <NativeSelect
@@ -185,7 +185,7 @@ describe('NativeSelect', () => {
       />,
     );
 
-    const { offsetHeight: hinted, textContent: hint } = one('.ljd-select');
+    const { offsetHeight: hinted, textContent: hint } = one('.burni-select');
 
     await stage.draw(
       <NativeSelect
@@ -197,9 +197,9 @@ describe('NativeSelect', () => {
       />,
     );
 
-    const { textContent: error } = one('.ljd-select');
+    const { textContent: error } = one('.burni-select');
     const [ringed] = styles(CONTROL, 'box-shadow');
-    const { invalid } = one('.ljd-select').dataset;
+    const { invalid } = one('.burni-select').dataset;
 
     expect(parts).toBe(3);
     expect(hinted).toBeGreaterThan(bare);
@@ -253,7 +253,7 @@ describe('NativeSelect', () => {
       />,
     );
 
-    const hidden = one('.ljd-select__mark').getAttribute('aria-hidden');
+    const hidden = one('.burni-select__mark').getAttribute('aria-hidden');
 
     expect(hidden).toBe('true');
   });

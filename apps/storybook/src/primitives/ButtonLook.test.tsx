@@ -2,7 +2,7 @@ import {
   Button,
   type ButtonProps,
   Material,
-} from '@linteljs/design-react';
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -17,7 +17,7 @@ import {
 
 const stage = createStage();
 
-const BUTTON = '.ljd-button';
+const BUTTON = '.burni-button';
 const TIERS = ['chrome', 'flat'] as const;
 const VARIANTS = [
   'primary',

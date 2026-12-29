@@ -7,7 +7,7 @@ import {
   type PassthroughProps,
   type StyleArg,
   type Tone,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import { useMaterialTier } from '../material/Material.tsx';
 
@@ -48,7 +48,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
 
-  const rootProps = part(cx('ljd-empty-state', className), styles.root);
+  const rootProps = part(cx('burni-empty-state', className), styles.root);
 
   return (
     <div
@@ -60,7 +60,7 @@ export const EmptyState: FC<EmptyStateProps> = ({
         <span
           aria-hidden="true"
           {...part(
-            'ljd-empty-state__mark',
+            'burni-empty-state__mark',
             contentSurface.base,
             flat && contentSurface.flat,
             SURFACE[tone],
@@ -71,9 +71,9 @@ export const EmptyState: FC<EmptyStateProps> = ({
           {icon}
         </span>
       )}
-      <p {...part('ljd-empty-state__title', styles.title)}>{title}</p>
+      <p {...part('burni-empty-state__title', styles.title)}>{title}</p>
       {hint !== undefined && (
-        <p {...part('ljd-empty-state__hint', styles.hint)}>{hint}</p>
+        <p {...part('burni-empty-state__hint', styles.hint)}>{hint}</p>
       )}
     </div>
   );

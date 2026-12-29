@@ -1,4 +1,4 @@
-import { Card, Listbox } from '@linteljs/design-react';
+import { Card, Listbox } from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 

@@ -5,7 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
-} from '@linteljs/design';
+} from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
 
@@ -27,7 +27,7 @@ export const LinkOverlay: FC<LinkOverlayProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('ljd-link-overlay', className), reset.focusRing, styles.root);
+  const rootProps = part(cx('burni-link-overlay', className), reset.focusRing, styles.root);
 
   return (
     <a

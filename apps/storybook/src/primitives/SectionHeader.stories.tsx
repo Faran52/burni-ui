@@ -1,4 +1,4 @@
-import { Button, SectionHeader } from '@linteljs/design-react';
+import { Button, SectionHeader } from '@burni-ui/react';
 
 import { Mark } from '../partials/Mark.tsx';
 

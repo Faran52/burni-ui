@@ -1,4 +1,4 @@
-import { Checkbox, type CheckboxProps } from '@linteljs/design-react';
+import { Checkbox, type CheckboxProps } from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -15,7 +15,7 @@ import {
 
 const stage = createStage();
 
-const BOX = '.ljd-checkbox__box';
+const BOX = '.burni-checkbox__box';
 const SIZES = ['sm', 'md'] as const;
 const STATES = [
   false,
@@ -37,7 +37,7 @@ const draw = async (props: Partial<CheckboxProps> = {}): Promise<void> => {
 // Settled, since the box and its mark both ease between states.
 const settle = async (): Promise<void> => {
   await expect.poll(() => {
-    return one('.ljd-checkbox').getAnimations({ subtree: true }).length;
+    return one('.burni-checkbox').getAnimations({ subtree: true }).length;
   }).toBe(0);
 };
 
@@ -50,8 +50,8 @@ describe('Checkbox', () => {
       await draw({ checked });
       await settle();
 
-      const [offset] = styles('.ljd-checkbox__mark path', 'stroke-dashoffset');
-      const [scale] = styles('.ljd-checkbox__mark rect', 'scale');
+      const [offset] = styles('.burni-checkbox__mark path', 'stroke-dashoffset');
+      const [scale] = styles('.burni-checkbox__mark rect', 'scale');
       const [box] = styles(BOX, 'background-image');
 
       marks.push(`${String(offset)} / ${String(scale)}`);
@@ -81,8 +81,8 @@ describe('Checkbox', () => {
       await draw({ size });
 
       const { offsetWidth } = one(BOX);
-      const { width } = one('.ljd-checkbox__mark').getBoundingClientRect();
-      const { size: flag } = one('.ljd-checkbox').dataset;
+      const { width } = one('.burni-checkbox__mark').getBoundingClientRect();
+      const { size: flag } = one('.burni-checkbox').dataset;
 
       sizes.push(`${String(flag)} ${String(offsetWidth)} ${String(width)}`);
     }
@@ -94,13 +94,13 @@ describe('Checkbox', () => {
     await draw();
 
     const [calm] = styles(BOX, 'box-shadow');
-    const { invalid: valid } = one('.ljd-checkbox').dataset;
+    const { invalid: valid } = one('.burni-checkbox').dataset;
 
     await draw({ error: 'Needed' });
     await settle();
 
     const [ringed] = styles(BOX, 'box-shadow');
-    const { invalid } = one('.ljd-checkbox').dataset;
+    const { invalid } = one('.burni-checkbox').dataset;
 
     expect(ringed).not.toBe(calm);
     expect([valid, invalid]).toEqual([undefined, '']);
@@ -109,14 +109,14 @@ describe('Checkbox', () => {
   it('draws its detail and its error only when it has them, each on its own line', async () => {
     await draw();
 
-    const bare = all('.ljd-field__hint, .ljd-field__error');
+    const bare = all('.burni-field__hint, .burni-field__error');
 
     await draw({
       detail: 'For a week',
       error: 'Needed',
     });
 
-    const notes = all('.ljd-field__hint, .ljd-field__error');
+    const notes = all('.burni-field__hint, .burni-field__error');
     const text = notes
       .map((note) => {
         return note.textContent;
@@ -134,11 +134,11 @@ describe('Checkbox', () => {
   it('dims when disabled', async () => {
     await draw();
 
-    const [ready] = styles('.ljd-checkbox', 'opacity');
+    const [ready] = styles('.burni-checkbox', 'opacity');
 
     await draw({ disabled: true });
 
-    const [dim] = styles('.ljd-checkbox', 'opacity');
+    const [dim] = styles('.burni-checkbox', 'opacity');
 
     expect([ready, dim]).toEqual(['1', '0.5']);
   });
