@@ -8,6 +8,7 @@ import {
 } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
   describe,
   expect,
   it,
@@ -21,6 +22,11 @@ import {
   still,
   styles,
 } from '../utils/lookUtils.ts';
+
+interface Held {
+  readonly animation: Animation;
+  readonly from: unknown;
+}
 
 const ROWS = { length: 30 };
 
@@ -87,11 +93,37 @@ const Search: FC = () => {
   );
 };
 
-const running = (selector: string): number => {
-  return one(selector)
-    .getAnimations()
-    .length;
+const rowCount = (): number => {
+  return document.querySelectorAll('[role="option"]').length;
 };
+
+// Stopped halfway, so how fast the machine is cannot matter.
+const holdHalfway = (): readonly Held[] => {
+  const held: Held[] = [];
+
+  vi.spyOn(Element.prototype, 'animate')
+    .mockImplementation(function hold(this: Element, keyframes, options) {
+      const effect = new KeyframeEffect(this, keyframes, options);
+      const animation = new Animation(effect);
+      const [first] = effect.getKeyframes();
+
+      animation.pause();
+      animation.currentTime = Number(effect.getTiming().duration) / 2;
+
+      held.push({
+        animation,
+        from: first?.height,
+      });
+
+      return animation;
+    });
+
+  return held;
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('the look of what opens from a control', () => {
   it('trades the chosen label for the last one, and only once one is chosen', async () => {
@@ -124,62 +156,42 @@ describe('the look of what opens from a control', () => {
     expect(gone).toBe('0');
   });
 
-  it('eases a list to its new height, and takes its first one at once', async () => {
+  it('eases a list to its new height, and turns back from where it is', async () => {
+    const held = holdHalfway();
+
     await stage.draw(<Search />);
     await userEvent.type(one('input'), 'Row');
-    await still('.burni-listbox');
+    await expect.poll(rowCount).toBe(30);
 
     const { offsetHeight: tall } = one('.burni-listbox');
+    const atFirst = held.length;
 
     await userEvent.keyboard(' 29');
+    await expect.poll(rowCount).toBe(1);
 
     await expect.poll(() => {
-      return running('.burni-listbox');
+      return held.length;
     }).toBeGreaterThan(0);
 
     const { offsetHeight: between } = one('.burni-listbox');
+    const before = held.length;
 
-    await still('.burni-listbox');
-
-    const { offsetHeight: short } = one('.burni-listbox');
-
-    expect(tall).toBeGreaterThan(short);
-    expect(between).toBeGreaterThan(short);
-  });
-
-  it('turns back from where it is when the results change on the way', async () => {
-    await stage.draw(<Search />);
-    await userEvent.type(one('input'), 'Row');
-    await still('.burni-listbox');
-
-    const { offsetHeight: tall } = one('.burni-listbox');
-
-    await userEvent.keyboard(' 29');
+    await userEvent.keyboard('{Backspace}');
 
     await expect.poll(() => {
-      return running('.burni-listbox');
-    }).toBeGreaterThan(0);
+      return held.length;
+    }).toBeGreaterThan(before);
 
-    await userEvent.keyboard('{Backspace}{Backspace}');
+    const from = held[before]?.from;
 
-    await expect.poll(() => {
-      return running('.burni-listbox');
-    }).toBeGreaterThan(1);
+    held
+      .forEach(({ animation }) => {
+        animation.finish();
+      });
 
-    const [effect] = one('.burni-listbox')
-      .getAnimations()
-      .map((animation) => {
-        return animation.effect;
-      })
-      .filter((found) => {
-        return found instanceof KeyframeEffect;
-      })
-      .toReversed();
-    const [from] = effect?.getKeyframes() ?? [];
-    const start = Number.parseFloat(String(from?.height));
-
-    expect(start).toBeGreaterThan(0);
-    expect(start).toBeLessThan(tall);
+    expect(atFirst).toBe(0);
+    expect(between).toBeLessThan(tall);
+    expect(from).toBe(`${String(between)}px`);
   });
 
   it('fades the rows of a long list and keeps its well still', async () => {
