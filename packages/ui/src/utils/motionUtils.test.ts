@@ -290,49 +290,38 @@ describe('fillBars and morphThumb', () => {
     return element;
   };
 
-  it('fills each bar to where it stands, a little after the one before it, up to the thirteenth', () => {
+  it('fills each bar from nothing, a little after the one before it, up to the thirteenth', () => {
     const list = document.createElement('div');
-    const bars = Array.from({ length: 15 }, () => {
+
+    for (let index = 0; index < 15; index += 1) {
       const bar = list.appendChild(document.createElement('i'));
 
       bar.dataset.part = 'fill';
-      bar.style.transform = 'scaleX(0.4)';
+    }
 
-      return bar;
-    });
+    const fillBar = vi.spyOn(Element.prototype, 'animate');
 
     fillBars(list);
 
-    const { calls } = vi.mocked(animate).mock;
-    const drawn = calls
-      .map(([bar]) => {
-        return bar;
-      });
-    const targets = calls
-      .map(([, target]) => {
-        return target;
-      });
+    const { calls, contexts } = fillBar.mock;
+    const bars = Array.from(list.children);
+    const frames = new Set(calls
+      .map(([keyframes]) => {
+        return JSON.stringify(keyframes);
+      }));
     const delays = calls
-      .map(([
-        ,
-        ,
-        options,
-      ]) => {
-        return options?.delay;
+      .map(([, options]) => {
+        return typeof options === 'object' ? options.delay : undefined;
       });
     const expected = bars
       .map((_, index) => {
-        return Math.min(index, 12) * stagger;
+        return Math.min(index, 12) * stagger * 1000;
       });
 
-    const target = { transform: ['scaleX(0)', 'scaleX(0.4)'] };
-    const filled = bars
-      .map(() => {
-        return target;
-      });
+    fillBar.mockRestore();
 
-    expect(drawn).toEqual(bars);
-    expect(targets).toEqual(filled);
+    expect(contexts).toEqual(bars);
+    expect([...frames]).toEqual(['[{"transform":"scaleX(0)","offset":0}]']);
     expect(delays).toEqual(expected);
   });
 
@@ -399,9 +388,16 @@ describe('fillBars and morphThumb', () => {
 
   it('holds still for a reader who asked for less motion', () => {
     reduceMotion();
+    const fillBar = vi.spyOn(Element.prototype, 'animate');
+
     fillBars(control());
     morphThumb(control(), true);
 
+    const filled = fillBar.mock.calls.length;
+
+    fillBar.mockRestore();
+
+    expect(filled).toBe(0);
     expect(animate).not.toHaveBeenCalled();
   });
 

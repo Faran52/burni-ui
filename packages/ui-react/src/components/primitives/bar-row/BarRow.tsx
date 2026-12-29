@@ -53,10 +53,12 @@ export const BarRow: FC<BarRowProps> = ({
       return row.value;
     });
   const ceiling = max ?? Math.max(0, ...values);
+  // The figures, not `rows`, which a caller may build anew on every render.
+  const figures = values.join(' ');
 
   useLayoutEffect(() => {
     fillBars(ref.current);
-  }, [rows]);
+  }, [figures, ceiling]);
 
   const rootProps = part(cx('ljd-bars', className), styles.list, trailing && styles.listTrailing);
 
@@ -98,7 +100,7 @@ export const BarRow: FC<BarRowProps> = ({
                 {formatValue(row.value)}
               </span>
               {trailing && (
-                <span {...part('ljd-bar__trailing', styles.figure, styles.trailing)}>
+                <span {...part('ljd-bar__trailing', styles.figure)}>
                   {row.trailing}
                 </span>
               )}

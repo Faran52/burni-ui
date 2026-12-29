@@ -95,6 +95,13 @@ export const flipRows = (container: HTMLElement | null): void => {
 
 // Past about a dozen the last bar waits on nothing the reader is still watching.
 const MAX_STAGGERED = 12;
+const MS_PER_SECOND = 1000;
+const EMPTY_BAR: Keyframe[] = [
+  {
+    transform: 'scaleX(0)',
+    offset: 0,
+  },
+];
 
 export const fillBars = (list: HTMLElement | null): void => {
   if (list === null || prefersReducedMotion()) {
@@ -105,11 +112,12 @@ export const fillBars = (list: HTMLElement | null): void => {
 
   bars
     .forEach((bar, index) => {
-      const to = bar.style.transform;
-
-      animate(bar, { transform: ['scaleX(0)', to] }, {
-        ...FILL,
-        delay: Math.min(index, MAX_STAGGERED) * STAGGER,
+      // No last frame: the bar ends wherever the stylesheet puts it, and nothing is left inline.
+      bar.animate(EMPTY_BAR, {
+        duration: FILL.duration * MS_PER_SECOND,
+        easing: `cubic-bezier(${FILL.ease.join(', ')})`,
+        delay: Math.min(index, MAX_STAGGERED) * STAGGER * MS_PER_SECOND,
+        fill: 'backwards',
       });
     });
 };

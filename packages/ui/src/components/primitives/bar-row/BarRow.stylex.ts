@@ -67,7 +67,4 @@ export const styles = stylex.create({
     textAlign: 'end',
     whiteSpace: 'nowrap',
   },
-  trailing: {
-    color: 'var(--muted-foreground)',
-  },
 });
