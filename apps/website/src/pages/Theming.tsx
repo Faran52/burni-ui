@@ -31,6 +31,8 @@ const ACCENTS = [
   },
 ];
 
+const LIGHT = '<html data-theme="light">';
+
 const FLAT = `<Material tier="flat">
   <Table label="Invoices" columns={columns} rows={rows} />
 </Material>`;
@@ -65,6 +67,14 @@ export const Theming = () => {
         Put it on :root. The focus ring and the accent as text are worked out there from --primary, and popups are
         drawn at the end of the body, so a change further in misses them. White text sits on the accent: keep the
         two at a contrast of 4.5 or more, or change --primary-foreground as well.
+      </p>
+
+      <h2>Light or dark</h2>
+      <p>The kit is dark until the page says otherwise. The switch at the top of this page sets one attribute.</p>
+      <CodeBlock code={LIGHT} language="html" />
+      <p>
+        Every colour, line and shadow follows it, popups too. To follow the reader’s system, set the attribute
+        from the prefers-color-scheme media query.
       </p>
 
       <h2>Glass or flat</h2>

@@ -1,4 +1,8 @@
-import { Material, ToastProvider } from '@burni-ui/react';
+import {
+  Material,
+  SegmentedControl,
+  ToastProvider,
+} from '@burni-ui/react';
 import { useEffect } from 'react';
 
 import { ComponentPage } from './pages/ComponentPage.tsx';
@@ -6,11 +10,24 @@ import { GuidePage } from './pages/GuidePage.tsx';
 import { Home } from './pages/Home.tsx';
 import { SideNav } from './partials/SideNav.tsx';
 import { linkTo, useRoute } from './utils/routeUtils.ts';
+import { setTheme, useTheme } from './utils/themeUtils.ts';
 
 const REPOSITORY = 'https://github.com/Faran52/burni-ui';
 
+const THEMES = [
+  {
+    value: 'dark',
+    label: 'Dark',
+  },
+  {
+    value: 'light',
+    label: 'Light',
+  },
+] as const;
+
 export const App = () => {
   const [section = '', slug = ''] = useRoute();
+  const theme = useTheme();
   const onComponent = section === 'components';
   const onGuide = section === 'guides';
 
@@ -28,6 +45,14 @@ export const App = () => {
             <a href={linkTo('components', 'button')} aria-current={onComponent ? 'true' : undefined}>Components</a>
             <a href={REPOSITORY}>GitHub</a>
           </nav>
+          <div className="theme">
+            <SegmentedControl
+              label="Theme"
+              options={THEMES}
+              value={theme}
+              onChange={setTheme}
+            />
+          </div>
         </header>
         {onComponent || onGuide
           ? (

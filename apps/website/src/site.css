@@ -66,6 +66,10 @@ a:focus-visible {
   border-bottom: 1px solid var(--border);
 }
 
+.top .theme {
+  margin-inline-start: auto;
+}
+
 .top nav {
   display: flex;
   gap: 1.25rem;

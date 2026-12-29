@@ -17,8 +17,11 @@ export const App = () => {
   );
 };`;
 
-const PAGE = `body {
+const PAGE = `:root {
   color-scheme: dark;
+}
+
+body {
   font-family: var(--font-sans);
   color: var(--foreground-2);
   background: var(--background);

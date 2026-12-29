@@ -14,6 +14,7 @@ import { App } from './App.tsx';
 import { categories } from './catalog.ts';
 import { guides } from './guides.ts';
 import { linkTo } from './utils/routeUtils.ts';
+import { setTheme } from './utils/themeUtils.ts';
 
 import './site.css';
 
@@ -65,6 +66,7 @@ describe('website', () => {
     root.unmount();
     host.remove();
     vi.restoreAllMocks();
+    setTheme('dark');
   });
 
   it('opens on a home page that links to every component', async () => {
@@ -124,6 +126,43 @@ describe('website', () => {
     await expect.poll(() => {
       return getComputedStyle(documentElement).getPropertyValue('--primary');
     }).toBe(before);
+  });
+
+  it('turns light and back, and remembers it', async () => {
+    window.location.hash = linkTo();
+    root.render(<App />);
+    await settled();
+
+    const paper = () => {
+      return getComputedStyle(document.body).backgroundColor;
+    };
+
+    const dark = paper();
+
+    await userEvent.click(page.getByText('Light', { exact: true }));
+    await expect.poll(paper).not.toBe(dark);
+
+    const kept = localStorage.getItem('burni-ui-theme');
+
+    expect(kept).toBe('light');
+
+    await userEvent.click(page.getByText('Dark', { exact: true }));
+    await expect.poll(paper).toBe(dark);
+
+    const back = localStorage.getItem('burni-ui-theme');
+
+    expect(back).toBe('dark');
+  });
+
+  it.each(slugs)('can be read by daylight, %s', async (slug) => {
+    setTheme('light');
+    window.location.hash = linkTo('components', slug);
+    root.render(<App />);
+    await settled();
+
+    const found = await violations();
+
+    expect(found).toEqual([]);
   });
 
   it.each(slugs)('shows %s with its examples and its API', async (slug) => {
