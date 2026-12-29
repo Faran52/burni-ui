@@ -40,14 +40,14 @@ export interface MenuBranchProps {
 
 export interface MenuPanelProps {
   // A callback ref, because presence hands the node over rather than holding a box for it.
-  readonly ref?: Ref<HTMLDivElement> | undefined;
+  readonly ref: Ref<HTMLDivElement>;
   readonly api: MenuApi;
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
   readonly flat: boolean;
   // Held in the DOM while it leaves; the fade above makes the positioner a backdrop root.
-  readonly mounted?: boolean | undefined;
-  readonly exiting?: boolean | undefined;
+  readonly mounted: boolean;
+  readonly exiting: boolean;
   readonly className?: string | undefined;
 }
 
@@ -57,6 +57,26 @@ const SUBMENU_POSITIONING = {
   strategy: 'fixed',
   offset: { mainAxis: panelPad },
 } as const;
+
+// A checkbox row keeps the menu open and a radio row closes it.
+const rowProps = (api: MenuApi, item: MenuItem): ReturnType<MenuApi['getItemProps']> => {
+  if (item.checked === undefined) {
+    return api.getItemProps({
+      value: item.value,
+      disabled: item.disabled,
+    });
+  }
+
+  const radio = item.exclusive === true;
+
+  return api.getOptionItemProps({
+    type: radio ? 'radio' : 'checkbox',
+    value: item.value,
+    checked: item.checked,
+    disabled: item.disabled,
+    closeOnSelect: radio,
+  });
+};
 
 // A component, not a branch: one `useMachine` per submenu keeps the hook order stable.
 export const MenuBranch: FC<MenuBranchProps> = ({
@@ -85,10 +105,14 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     menu.connect(service, normalizeProps).setParent(parentService);
   }, [parentService, service]);
 
+  // Zag's trigger row takes no `disabled`, so a row that has it is drawn as a plain one.
+  const triggerProps = item.disabled === true
+    ? rowProps(parent, item)
+    : parent.getTriggerItemProps(api);
+
   return (
     <>
       <Option
-        as="div"
         label={item.label}
         detail={item.detail}
         detailLine={detailLine}
@@ -104,7 +128,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             className="ljd-menu__into"
           />
         )}
-        rowProps={parent.getTriggerItemProps(api)}
+        rowProps={triggerProps}
       />
 
       {portal(
@@ -125,34 +149,14 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   );
 };
 
-// A checkbox row keeps the menu open and a radio row closes it.
-const rowProps = (api: MenuApi, item: MenuItem): ReturnType<MenuApi['getItemProps']> => {
-  if (item.checked === undefined) {
-    return api.getItemProps({
-      value: item.value,
-      disabled: item.disabled,
-    });
-  }
-
-  const radio = item.exclusive === true;
-
-  return api.getOptionItemProps({
-    type: radio ? 'radio' : 'checkbox',
-    value: item.value,
-    checked: item.checked,
-    disabled: item.disabled,
-    closeOnSelect: radio,
-  });
-};
-
 export const MenuPanel: FC<MenuPanelProps> = ({
   ref,
   api,
   service,
   items,
   flat,
-  mounted = true,
-  exiting = false,
+  mounted,
+  exiting,
   className,
 }) => {
   const grouped = useMemo(() => {
@@ -206,7 +210,6 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                 {item.items === undefined
                   ? (
                       <Option
-                        as="div"
                         label={item.label}
                         detail={item.detail}
                         detailLine={twoLine}

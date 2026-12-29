@@ -127,7 +127,6 @@ export const Listbox: FC<ListboxProps> = ({
     return (
       <Option
         key={item.value}
-        as="div"
         label={item.label}
         detail={item.detail}
         detailLine={twoLine}

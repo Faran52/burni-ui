@@ -178,7 +178,6 @@ export const Select: FC<SelectProps> = ({
       {...rootProps}
       data-size={size}
       data-open={dataAttr(api.open)}
-      data-invalid={dataAttr(described.invalid)}
       {...passthrough({
         ...elementProps,
         id: elementId,

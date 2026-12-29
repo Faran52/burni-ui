@@ -47,7 +47,6 @@ export interface OptionProps {
   readonly rowProps: PropTypes['element'];
   // Only for a row that can be chosen: it draws the tick.
   readonly indicatorProps?: PropTypes['element'] | undefined;
-  readonly as?: 'li' | 'div' | undefined;
   readonly style?: StyleProp;
   // Keeps a detail line on a row without one, so a list of mixed rows keeps one height.
   readonly detailLine?: boolean | undefined;
@@ -64,7 +63,6 @@ export const Option: FC<OptionProps> = ({
   labelNode,
   rowProps,
   indicatorProps,
-  as: Element = 'li',
   style,
   detailLine = false,
 }) => {
@@ -93,9 +91,8 @@ export const Option: FC<OptionProps> = ({
 
   return (
     <>
-      <Element
+      <div
         data-intent={intent === 'default' ? undefined : intent}
-        aria-disabled={ariaAttr(disabled)}
         {...machinePart(
           rowProps,
           'ljd-option',
@@ -129,7 +126,7 @@ export const Option: FC<OptionProps> = ({
           </span>
         )}
         {trailing}
-      </Element>
+      </div>
       {clamped && (
         <FullLabel
           label={label}

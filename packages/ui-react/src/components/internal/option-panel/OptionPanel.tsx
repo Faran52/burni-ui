@@ -80,7 +80,6 @@ export const OptionPanel: FC<OptionPanelProps> = ({
       ? <GroupLabel label={row.label} />
       : (
           <Option
-            as="div"
             label={row.item.label}
             labelNode={lowered === undefined ? undefined : highlight(row.item.label, lowered)}
             detail={row.item.detail}

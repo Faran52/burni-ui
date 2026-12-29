@@ -296,7 +296,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
       <div
         {...controlProps}
         data-size={size}
-        data-invalid={dataAttr(described.invalid)}
       >
         <input
           ref={inputRef}
@@ -348,7 +347,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
             row is something to choose. */}
         {custom !== undefined && (
           <Option
-            as="div"
             label={createLabel(custom.value)}
             detailLine={list.twoLine}
             style={styles.create}
