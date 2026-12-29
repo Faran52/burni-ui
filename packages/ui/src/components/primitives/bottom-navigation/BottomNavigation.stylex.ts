@@ -11,6 +11,7 @@ export const styles = stylex.create({
   },
   list: {
     display: 'flex',
+    gap: '4px',
     padding: '4px',
     margin: 0,
     listStyleType: 'none',
@@ -29,20 +30,21 @@ export const styles = stylex.create({
     height: '48px',
     paddingInline: '4px',
     fontSize: 'var(--text-figure)',
+    fontWeight: 500,
     color: {
       'default': 'var(--muted-foreground)',
       ':hover': 'var(--foreground)',
+      ':active': 'var(--foreground)',
     },
     textDecorationLine: 'none',
     borderRadius: 'var(--radius-md)',
     outlineOffset: '-2px',
     transition: {
-      'default': 'color var(--motion-state)',
+      'default': 'color var(--motion-hover) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   linkCurrent: {
-    fontWeight: 500,
     color: 'var(--primary-text)',
   },
   icon: {

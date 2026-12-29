@@ -2,7 +2,7 @@ import * as stylex from '@stylexjs/stylex';
 
 const popIn = stylex.keyframes({
   from: {
-    scale: '.92',
+    scale: '.97',
   },
   to: {
     scale: '1',
@@ -22,14 +22,14 @@ const placing = stylex.keyframes({
 const fromStart = stylex.keyframes({
   from: {
     opacity: 0,
-    translate: '-12px 0',
+    translate: '-10px 0',
   },
 });
 
 const fromEnd = stylex.keyframes({
   from: {
     opacity: 0,
-    translate: '12px 0',
+    translate: '10px 0',
   },
 });
 
@@ -69,10 +69,12 @@ export const styles = stylex.create({
       ':hover': 'var(--accent)',
       [OPEN]: 'var(--accent)',
     },
-    transition: {
-      'default': 'color var(--motion-state), background-color var(--motion-state)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    transitionProperty: 'color, background-color',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   entryCurrent: {
     fontWeight: 500,
@@ -81,6 +83,14 @@ export const styles = stylex.create({
   chevron: {
     display: 'flex',
     flex: 'none',
+    rotate: '0deg',
+    transition: {
+      'default': 'rotate var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  chevronOpen: {
+    rotate: '180deg',
   },
   // Zag 1.49 never measures a panel that is open from the start, so that one sizes itself.
   // `left` and not the logical inset: Zag's offset is physical in either reading direction.
@@ -134,6 +144,15 @@ export const styles = stylex.create({
     },
     animationDuration: 'var(--motion-toggle)',
     animationTimingFunction: 'var(--motion-pop-ease)',
+  },
+  // The next item stands to the left of this one.
+  contentRtl: {
+    animationName: {
+      'default': null,
+      ':is([data-motion="from-start"])': fromEnd,
+      ':is([data-motion="from-end"])': fromStart,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   link: {
     position: 'relative',

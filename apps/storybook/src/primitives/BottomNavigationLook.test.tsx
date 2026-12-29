@@ -15,6 +15,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -95,6 +96,25 @@ describe('a bottom navigation', () => {
 
     expect(files).not.toBe(runs);
     expect(notifications).toBe(runs);
+  });
+
+  it('carries its mark to the page you go to', async () => {
+    await stage.draw(<BottomNavigation items={ITEMS} current="#runs" />);
+
+    const home = box(`${ROOT}__mark`);
+
+    await stage.draw(<BottomNavigation items={ITEMS} current="#files" />);
+
+    const setting = box(`${ROOT}__mark`);
+
+    await still(`${ROOT}__mark`);
+
+    const there = box(`${ROOT}__mark`);
+    const link = box(`${LINK}[aria-current]`);
+
+    expect(setting.x).toBeGreaterThanOrEqual(home.x);
+    expect(setting.x).toBeLessThan(there.x);
+    expect(there.x).toBe(link.x);
   });
 
   it('stays at the bottom of the view, and covers nothing at the end of the page', async () => {

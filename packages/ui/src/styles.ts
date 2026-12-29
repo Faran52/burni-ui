@@ -140,6 +140,10 @@ export {
 } from './components/internal/track/Track.stylex.ts';
 
 export {
+  markTravel,
+} from './components/internal/travel/Travel.stylex.ts';
+
+export {
   turn,
 } from './components/internal/turn/Turn.stylex.ts';
 

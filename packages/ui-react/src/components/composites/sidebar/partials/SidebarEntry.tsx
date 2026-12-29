@@ -43,6 +43,13 @@ export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
     current && styles.linkCurrent,
   );
 
+  const labelProps = part(
+    'burni-sidebar__label',
+    styles.label,
+    collapsed && styles.faded,
+    collapsed && styles.labelFaded,
+  );
+
   return (
     <>
       <a
@@ -51,7 +58,7 @@ export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
         {...linkProps}
       >
         <span aria-hidden="true" {...part('burni-sidebar__icon', styles.icon)}>{icon}</span>
-        <span {...part('burni-sidebar__label', styles.label, collapsed && styles.faded)}>{label}</span>
+        <span {...labelProps}>{label}</span>
       </a>
       {collapsed && surface}
     </>

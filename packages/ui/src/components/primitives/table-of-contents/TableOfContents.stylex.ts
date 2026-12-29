@@ -40,7 +40,7 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-sm)',
     outlineOffset: '-2px',
     transition: {
-      'default': 'color var(--motion-state)',
+      'default': 'color var(--motion-hover) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
@@ -51,10 +51,11 @@ export const styles = stylex.create({
     paddingInlineStart: `${String(INDENT + level * INDENT)}px`,
   }),
   mark: {
-    top: 0,
+    // As tall as the text, not as the room around it.
+    top: '4px',
     insetInlineStart: '-1px',
     width: '2px',
-    height: 'var(--height)',
+    height: 'calc(var(--height) - 8px)',
     pointerEvents: 'none',
     borderRadius: '999px',
     backgroundColor: 'var(--primary)',

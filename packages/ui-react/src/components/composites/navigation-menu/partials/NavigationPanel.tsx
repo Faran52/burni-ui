@@ -3,6 +3,7 @@ import {
   part,
   reset,
 } from '@burni-ui/design';
+import { useDirection } from '@primitives/material/Material.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps } from '@zag-js/react';
 import { noop, pick } from 'es-toolkit';
@@ -26,6 +27,7 @@ export const NavigationPanel: FC<NavigationPanelProps> = ({
   shown,
 }) => {
   const { value, links } = group;
+  const rtl = useDirection() === 'rtl';
 
   // Zag 1.49 moves by up and down only from the item, and a panel in the viewport is outside it.
   const itemKeys = pick(api.getItemProps({ value }), ['onKeyDown']);
@@ -34,6 +36,7 @@ export const NavigationPanel: FC<NavigationPanelProps> = ({
     panelProps,
     'burni-navigation-menu__panel',
     styles.content,
+    rtl && styles.contentRtl,
   );
 
   const panelRef = useRef<HTMLUListElement>(null);

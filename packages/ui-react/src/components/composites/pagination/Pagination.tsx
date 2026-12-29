@@ -6,6 +6,8 @@ import {
   type PassthroughProps,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useTravel } from '@hooks/useTravel.ts';
+import { useTurn } from '@hooks/useTurn.ts';
 import { Icon } from '@internal';
 import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -18,6 +20,8 @@ import {
 } from 'react';
 
 import { Select } from '../select/Select.tsx';
+
+import { PageSlot } from './partials/PageSlot.tsx';
 
 export interface PaginationProps extends PassthroughProps {
   // One-based. Controlled, always.
@@ -86,6 +90,8 @@ export const Pagination: FC<PaginationProps> = ({
       onPageSizeChange?.(details.pageSize);
     },
   });
+  const markRef = useTravel();
+  const turned = useTurn(page);
   const api = pagination.connect(service, normalizeProps);
   const { start, end } = api.pageRange;
   const from = count === 0 ? 0 : start + 1;
@@ -95,13 +101,15 @@ export const Pagination: FC<PaginationProps> = ({
   const step = (control: ButtonProps['control'], back: boolean, ariaLabel: string): ReactNode => {
     const spent = back ? api.page === 1 : api.page >= totalPages;
 
+    const style = [styles.step, spent && styles.stepSpent];
+
     return (
       <Button
         control={control}
         variant="ghost"
         size="sm"
         aria-label={ariaLabel}
-        style={spent ? styles.stepSpent : undefined}
+        style={style}
       >
         <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={14} />
       </Button>
@@ -154,7 +162,7 @@ export const Pagination: FC<PaginationProps> = ({
         {compact
           ? (
               <span {...part('burni-pagination__count', styles.count)}>
-                {String(page)}
+                <span key={page} {...part('burni-pagination__number', styles.number, turned)}>{String(page)}</span>
                 {' / '}
                 {String(totalPages)}
               </span>
@@ -165,41 +173,14 @@ export const Pagination: FC<PaginationProps> = ({
                 // button survives a page change to transition.
                 const key = `slot-${String(index)}`;
 
-                if (slot.type === 'ellipsis') {
-                  const ellipsisProps = machinePart(
-                    api.getEllipsisProps({ index }),
-                    'burni-pagination__gap',
-                    styles.gap,
-                  );
-
-                  return (
-                    <span
-                      key={key}
-                      {...ellipsisProps}
-                      aria-hidden="true"
-                    >
-                      &#8230;
-                    </span>
-                  );
-                }
-
-                const current = slot.value === api.page;
-
-                const style = [styles.page, styles.pageCurrent];
-
                 return (
-                  <Button
+                  <PageSlot
                     key={key}
-                    control={api.getItemProps({
-                      type: 'page',
-                      value: slot.value,
-                    })}
-                    variant={current ? 'subtle' : 'ghost'}
-                    size="sm"
-                    style={current ? style : styles.page}
-                  >
-                    {String(slot.value)}
-                  </Button>
+                    api={api}
+                    slot={slot}
+                    index={index}
+                    markRef={markRef}
+                  />
                 );
               })}
         {nextStep}

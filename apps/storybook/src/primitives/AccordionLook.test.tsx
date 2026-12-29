@@ -119,6 +119,16 @@ describe('Accordion', () => {
     expect(open).not.toBe(shut);
   });
 
+  it('turns the mark on the clock its panel opens by', async () => {
+    await draw();
+
+    const [mark = ''] = styles(MARK, 'transition-duration');
+    const [panel = ''] = styles('.burni-accordion__panel', 'transition-duration');
+    const [turning] = mark.split(', ');
+
+    expect(turning).toBe(panel);
+  });
+
   it('dims a section that will not open', async () => {
     await draw();
 

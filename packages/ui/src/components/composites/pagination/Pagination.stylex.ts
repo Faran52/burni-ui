@@ -28,6 +28,7 @@ export const styles = stylex.create({
     flex: 'none',
   },
   pages: {
+    isolation: 'isolate',
     display: 'flex',
     flexWrap: 'wrap',
     minWidth: 0,
@@ -41,23 +42,39 @@ export const styles = stylex.create({
     paddingInline: '6px',
     fontVariantNumeric: 'tabular-nums',
   },
-  // A flat accent rather than the raised gradient a subtle Button draws: the current page is a
-  // state, not a control, and a page you are already on should not look pressable.
+  // The mark behind it is the whole drawing: the page you are on is a state, not a control, and
+  // should not look pressable.
   pageCurrent: {
     color: 'var(--foreground)',
     cursor: 'default',
-    backgroundColor: 'var(--accent)',
+    backgroundColor: 'transparent',
     backgroundImage: 'none',
-    boxShadow: 'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .07)',
+    boxShadow: 'none',
+    translate: 'none',
+  },
+  // Inline text cannot move.
+  number: {
+    display: 'inline-block',
   },
   // A step that has nowhere to go keeps its space rather than letting the row reflow under it.
+  step: {
+    transitionProperty: 'opacity, visibility, color, box-shadow',
+    transitionDuration: {
+      'default': 'var(--motion-fast), var(--motion-fast), var(--motion-hover), var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+  },
   stepSpent: {
     visibility: 'hidden',
+    opacity: 0,
   },
   // A page's width, not its own. A gap and a number trade places as the window moves, and at two
   // different widths that trade moves every slot after it.
   gap: {
     minWidth: '28px',
+    // The dots stand on the line of the text, and are read against the middle of the figures.
+    marginBlockStart: '-6px',
     fontSize: 'var(--text-figure)',
     color: 'var(--muted-foreground)',
     textAlign: 'center',

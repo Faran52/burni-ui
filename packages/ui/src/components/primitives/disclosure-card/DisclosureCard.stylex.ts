@@ -22,6 +22,7 @@ export const styles = stylex.create({
     margin: '0',
     font: 'inherit',
     fontSize: 'var(--text-body)',
+    fontWeight: 500,
     textAlign: 'start',
     appearance: 'none',
     cursor: 'pointer',
@@ -31,9 +32,15 @@ export const styles = stylex.create({
     },
     backgroundColor: {
       'default': 'transparent',
-      ':hover': 'rgb(255 255 255 / .03)',
+      ':hover': 'rgb(var(--veil) / .03)',
     },
     outlineOffset: '-2px',
+    transitionProperty: 'color, background-color',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   triggerHorizontal: {
     flexDirection: 'column',
@@ -52,7 +59,7 @@ export const styles = stylex.create({
     color: 'var(--faint)',
     rotate: '0deg',
     transition: {
-      'default': 'rotate var(--motion-fast) var(--motion-ease)',
+      'default': 'rotate var(--motion-collapse) var(--motion-collapse-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
@@ -85,6 +92,7 @@ export const styles = stylex.create({
   },
   meta: {
     flex: 'none',
+    fontWeight: 400,
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     fontVariantNumeric: 'tabular-nums',
@@ -98,9 +106,9 @@ export const styles = stylex.create({
   },
   body: {
     paddingTop: '10px',
-    paddingRight: '12px',
-    paddingBottom: '12px',
-    paddingLeft: '12px',
+    paddingRight: '10px',
+    paddingBottom: '11px',
+    paddingLeft: '10px',
     fontSize: 'var(--text-body)',
     lineHeight: 1.55,
     color: 'var(--muted-foreground)',

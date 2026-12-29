@@ -84,7 +84,8 @@ export const Sidebar: FC<SidebarProps> = ({
                 {...part(
                   'burni-sidebar__group',
                   styles.group,
-                  headed && collapsed && styles.rule,
+                  headed && styles.rule,
+                  collapsed && styles.ruleShown,
                 )}
               >
                 {headed && (

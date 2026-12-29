@@ -22,11 +22,18 @@ export const styles = stylex.create({
       'default': 'var(--muted-foreground)',
       ':hover': 'var(--foreground)',
     },
-    textDecorationLine: {
-      'default': 'none',
-      ':hover': 'underline',
+    textDecorationLine: 'underline',
+    textDecorationColor: {
+      'default': 'transparent',
+      ':hover': 'color-mix(in oklab, currentColor 45%, transparent)',
     },
-    textUnderlineOffset: '2px',
+    textUnderlineOffset: '3px',
+    transitionProperty: 'color, text-decoration-color',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
     borderRadius: 'var(--radius-xs)',
     outlineOffset: '2px',
   },
@@ -34,6 +41,7 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
   },
   current: {
+    fontWeight: 500,
     color: 'var(--foreground)',
   },
   separator: {

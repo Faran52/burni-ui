@@ -127,7 +127,7 @@ const topOf = (selector: string): number => {
 
 // How far the mark is from the link it belongs beside.
 const markIsBeside = async (name: string): Promise<void> => {
-  const aligned = [0, 0];
+  const aligned = [4, -8];
 
   await expect.poll(() => {
     const beside = link(name)

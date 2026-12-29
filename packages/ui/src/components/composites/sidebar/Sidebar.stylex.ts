@@ -51,21 +51,42 @@ export const styles = stylex.create({
     overflow: 'hidden',
     whiteSpace: 'nowrap',
     transition: {
-      default: 'opacity var(--motion-state)',
+      default: 'opacity var(--motion-toggle) var(--motion-toggle-ease)',
       [REDUCED]: 'none',
     },
   },
+  // Gone before the edge gets to it, and back at the pace of the edge.
   faded: {
     opacity: 0,
+    transition: {
+      default: 'opacity var(--motion-dismiss) linear',
+      [REDUCED]: 'none',
+    },
+  },
+  // At its full length while the edge closes in, rather than cut shorter at every step.
+  labelFaded: {
+    flexShrink: 0,
+    flexBasis: 'auto',
   },
   rule: {
     '::before': {
       content: '""',
       position: 'absolute',
-      insetInline: '18px',
+      insetInlineStart: '18px',
+      width: '16px',
       top: '22px',
       height: '1px',
       backgroundColor: 'var(--border)',
+      opacity: 0,
+      transition: {
+        default: 'opacity var(--motion-toggle) var(--motion-toggle-ease)',
+        [REDUCED]: 'none',
+      },
+    },
+  },
+  ruleShown: {
+    '::before': {
+      opacity: 1,
     },
   },
   list: {
@@ -97,10 +118,12 @@ export const styles = stylex.create({
       'default': 'transparent',
       ':hover': 'var(--muted)',
     },
-    transition: {
-      default: 'color var(--motion-state), background-color var(--motion-state)',
-      [REDUCED]: 'none',
+    transitionProperty: 'color, background-color',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   linkCurrent: {
     fontWeight: 500,
@@ -122,7 +145,7 @@ export const styles = stylex.create({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     transition: {
-      default: 'opacity var(--motion-state)',
+      default: 'opacity var(--motion-toggle) var(--motion-toggle-ease)',
       [REDUCED]: 'none',
     },
   },

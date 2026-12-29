@@ -33,6 +33,12 @@ export const styles = stylex.create({
     flexShrink: 0,
     width: '28px',
     paddingInline: 0,
+    transitionProperty: 'opacity, color, box-shadow',
+    transitionDuration: {
+      'default': 'var(--motion-fast), var(--motion-hover), var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   stepSpent: {
     pointerEvents: 'none',
@@ -54,20 +60,24 @@ export const styles = stylex.create({
       ':hover': 'var(--muted-foreground)',
     },
     borderRadius: 'var(--radius-md)',
-    transitionProperty: 'color',
-    transitionDuration: {
-      'default': 'var(--motion-fast)',
-      '@media (prefers-reduced-motion: reduce)': '0s',
+    transition: {
+      'default': 'color var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    transitionTimingFunction: 'var(--motion-ease)',
   },
   dotCurrent: {
     color: 'var(--foreground)',
   },
+  // The share of the page a dot stands for that is in view, written as the slides go by. Until
+  // they first do, all of it is the current one's.
   dotMark: {
-    width: '7px',
+    width: 'calc(7px + 11px * var(--burni-carousel-share, 0))',
     height: '7px',
-    backgroundColor: 'currentColor',
-    borderRadius: '50%',
+    backgroundColor: 'color-mix(in oklab, var(--foreground) calc(100% * var(--burni-carousel-share, 0)), currentColor)',
+    borderRadius: '999px',
+  },
+  dotMarkCurrent: {
+    width: 'calc(7px + 11px * var(--burni-carousel-share, 1))',
+    backgroundColor: 'color-mix(in oklab, var(--foreground) calc(100% * var(--burni-carousel-share, 1)), currentColor)',
   },
 });

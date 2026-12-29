@@ -164,10 +164,10 @@ export const surface = stylex.create({
       ':is([data-placement^="right"])': '90deg',
     },
     '--arrow-rim': {
-      'default': 'rgb(255 255 255 / .2)',
-      ':is([data-placement^="top"])': 'rgb(255 255 255 / .13)',
-      ':is([data-placement^="left"])': 'rgb(255 255 255 / .05)',
-      ':is([data-placement^="right"])': 'rgb(255 255 255 / .05)',
+      'default': 'rgb(var(--veil) / .2)',
+      ':is([data-placement^="top"])': 'rgb(var(--veil) / .13)',
+      ':is([data-placement^="left"])': 'rgb(var(--veil) / .05)',
+      ':is([data-placement^="right"])': 'rgb(var(--veil) / .05)',
       '@media (prefers-reduced-transparency: reduce)': 'transparent',
     },
     '::after': {

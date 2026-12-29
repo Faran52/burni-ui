@@ -21,11 +21,14 @@ import {
   type FC,
   type KeyboardEvent,
   type ReactNode,
+  type UIEvent,
   useEffect,
   useId,
   useRef,
   useState,
 } from 'react';
+
+import { spreadDots } from './utils/dotUtils.ts';
 
 export interface CarouselItem {
   readonly value: string;
@@ -81,6 +84,7 @@ export const Carousel: FC<CarouselProps> = ({
   const rtl = useDirection() === 'rtl';
   const still = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
+  const dotsRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -142,6 +146,14 @@ export const Carousel: FC<CarouselProps> = ({
       send({ type: 'VIEWPORT.BLUR' });
     }
   }, [seizesKeys, send]);
+
+  const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
+    const dots = dotsRef.current;
+
+    if (dots !== null) {
+      spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
+    }
+  };
 
   const onViewportKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
@@ -225,6 +237,7 @@ export const Carousel: FC<CarouselProps> = ({
       <div
         {...viewportProps}
         ref={viewportRef}
+        onScroll={onViewportScroll}
         role="group"
         aria-label={label}
       >
@@ -248,7 +261,7 @@ export const Carousel: FC<CarouselProps> = ({
         <div {...part('burni-carousel__controls', styles.controls)}>
           <div {...pagerProps}>
             {previousStep}
-            <div {...dotsProps}>
+            <div {...dotsProps} ref={dotsRef}>
               {range(pages)
                 .map((page) => {
                   const current = page === api.page;
@@ -261,6 +274,11 @@ export const Carousel: FC<CarouselProps> = ({
                     styles.dot,
                     current && styles.dotCurrent,
                   );
+                  const markProps = part(
+                    'burni-carousel__mark',
+                    styles.dotMark,
+                    current && styles.dotMarkCurrent,
+                  );
 
                   return (
                     <button
@@ -269,7 +287,7 @@ export const Carousel: FC<CarouselProps> = ({
                       type="button"
                       aria-current={ariaAttr(current)}
                     >
-                      <span {...part('burni-carousel__mark', styles.dotMark)} />
+                      <span {...markProps} />
                     </button>
                   );
                 })}

@@ -6,6 +6,7 @@ import {
   type PassthroughProps,
   reset,
 } from '@burni-ui/design';
+import { useTurn } from '@hooks/useTurn.ts';
 import { Icon } from '@internal';
 
 import type { FC, ReactNode } from 'react';
@@ -32,6 +33,8 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
   className,
   ...rest
 }) => {
+  // Down the path or back up it.
+  const turned = useTurn(items.length);
   const rootProps = part(cx('burni-breadcrumb', className));
 
   return (
@@ -56,7 +59,7 @@ export const Breadcrumb: FC<BreadcrumbProps> = ({
                 {last && (
                   <span
                     aria-current="page"
-                    {...part('burni-breadcrumb__here', styles.current, styles.truncate)}
+                    {...part('burni-breadcrumb__here', styles.current, styles.truncate, turned)}
                   >
                     {item.label}
                   </span>

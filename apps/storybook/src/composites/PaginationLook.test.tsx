@@ -185,7 +185,7 @@ describe('the pages', () => {
     const current = one('[aria-current="page"]');
     const rest = all('.burni-button[data-index]:not([aria-current])');
     const [other] = rest;
-    const background = getComputedStyle(current).backgroundColor;
+    const [background] = styles('.burni-pagination__mark', 'background-color');
     const plain = other === undefined ? undefined : getComputedStyle(other).backgroundColor;
     const raised = getComputedStyle(current).backgroundImage;
     const widths = [current, ...rest]
@@ -204,7 +204,7 @@ describe('the pages', () => {
     expect(raised).toBe('none');
     expect(widths).not.toContain(false);
     expect(distinct.size).toBe(1);
-    expect(variants).toEqual(['subtle', 'ghost']);
+    expect(variants).toEqual(['ghost', 'ghost']);
     expect(current.dataset.size).toBe('sm');
   });
 
@@ -259,6 +259,70 @@ describe('the pages', () => {
     expect(textContent).toBe('2 / 4');
     expect(pages).toHaveLength(0);
     expect(empty).toBe('1 / 1');
+  });
+});
+
+describe('a change of page', () => {
+  const draw = async (page: number, compact = false): Promise<void> => {
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={page}
+        count={500}
+        compact={compact}
+        onPageChange={vi.fn()}
+      />,
+    );
+  };
+
+  const moving = (selector: string): number => {
+    return all(selector)
+      .flatMap((element) => {
+        return element.getAnimations();
+      }).length;
+  };
+
+  it('carries the mark to the page, and moves nothing when it opens', async () => {
+    await draw(1);
+
+    const opening = moving('.burni-pagination__pages *');
+
+    await draw(3);
+
+    const { x } = one('.burni-pagination__mark').getBoundingClientRect();
+    const slot = one('[aria-current="page"]').getBoundingClientRect();
+
+    await draw(4);
+
+    const travelling = moving('.burni-pagination__mark');
+
+    expect(opening).toBe(0);
+    expect(x).toBeLessThan(slot.x);
+    expect(travelling).toBeGreaterThan(0);
+  });
+
+  it('turns the numbers that change, from the side they stand on', async () => {
+    await draw(8);
+    await draw(9);
+
+    const [forward] = styles('[aria-current="page"] .burni-pagination__number', 'animation-name');
+
+    await draw(8);
+
+    const [back] = styles('[aria-current="page"] .burni-pagination__number', 'animation-name');
+
+    expect(forward).not.toBe('none');
+    expect(back).not.toBe('none');
+    expect(back).not.toBe(forward);
+  });
+
+  it('turns the count when compact', async () => {
+    await draw(8, true);
+    await draw(9, true);
+
+    const turning = moving('.burni-pagination__number');
+
+    expect(turning).toBe(1);
   });
 });
 

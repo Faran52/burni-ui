@@ -1,12 +1,14 @@
 import {
   bottomNavigationStyles as styles,
   cx,
+  markTravel,
   part,
   passthrough,
   type PassthroughProps,
   reset,
   surface,
 } from '@burni-ui/design';
+import { useTravel } from '@hooks/useTravel.ts';
 
 import { useMaterialTier } from '../material/Material.tsx';
 
@@ -34,6 +36,7 @@ export const BottomNavigation: FC<BottomNavigationProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
+  const markRef = useTravel();
   const rootProps = part(
     cx('burni-bottom-navigation', className),
     surface.glass,
@@ -54,6 +57,7 @@ export const BottomNavigation: FC<BottomNavigationProps> = ({
             const linkProps = part(
               'burni-bottom-navigation__link',
               reset.focusRing,
+              markTravel.item,
               styles.link,
               here && styles.linkCurrent,
             );
@@ -65,6 +69,7 @@ export const BottomNavigation: FC<BottomNavigationProps> = ({
                   aria-current={here ? 'page' : undefined}
                   {...linkProps}
                 >
+                  {here && <span ref={markRef} {...part('burni-bottom-navigation__mark', markTravel.mark)} />}
                   <span aria-hidden="true" {...part('burni-bottom-navigation__icon', styles.icon)}>
                     {item.icon}
                   </span>

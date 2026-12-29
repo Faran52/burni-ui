@@ -179,6 +179,12 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
               current && styles.entryCurrent,
             );
 
+            const chevronProps = part(
+              'burni-navigation-menu__chevron',
+              styles.chevron,
+              api.value === value && styles.chevronOpen,
+            );
+
             // Zag 1.49 hides this from a reader though it takes focus, to pass it on to the panel.
             const proxyProps = omit(api.getTriggerProxyProps({ value }), ['aria-hidden']);
 
@@ -186,7 +192,7 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
               <li key={value} {...itemProps}>
                 <button type="button" {...triggerProps}>
                   {item.label}
-                  <span {...part('burni-navigation-menu__chevron', styles.chevron)}>
+                  <span {...chevronProps}>
                     <Icon name="chevronDown" size={12} />
                   </span>
                 </button>

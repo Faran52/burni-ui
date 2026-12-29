@@ -42,7 +42,11 @@ export const styles = stylex.create({
     'textAlign': 'start',
     'cursor': 'pointer',
     'borderRadius': 'var(--radius-sm)',
-    'transition': 'color var(--motion-fast)',
+    'fontWeight': 500,
+    'transition': {
+      'default': 'color var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
     '--burni-accordion-mark-color': {
       'default': 'initial',
       ':hover': 'var(--muted-foreground)',
@@ -61,6 +65,7 @@ export const styles = stylex.create({
   meta: {
     marginInlineStart: 'auto',
     marginInlineEnd: '2px',
+    fontWeight: 400,
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     fontVariantNumeric: 'tabular-nums',
@@ -75,10 +80,12 @@ export const styles = stylex.create({
     height: '16px',
     color: 'var(--burni-accordion-mark-color, var(--faint))',
     rotate: '0deg',
-    transition: {
-      'default': 'rotate var(--motion-fast) var(--motion-ease), color var(--motion-fast)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    transitionProperty: 'rotate, color',
+    transitionDuration: {
+      'default': 'var(--motion-collapse), var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    transitionTimingFunction: 'var(--motion-collapse-ease), var(--motion-ease)',
   },
   markPushed: {
     marginInlineStart: 'auto',

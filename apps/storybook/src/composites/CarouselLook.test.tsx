@@ -16,6 +16,7 @@ import { userEvent } from 'vitest/browser';
 import {
   all,
   createStage,
+  nextFrame,
   one,
   styles,
 } from '../utils/lookUtils.ts';
@@ -24,6 +25,16 @@ const stage = createStage();
 
 const VIEWPORT = '.burni-carousel__viewport';
 const SLIDE = '.burni-carousel__slide';
+const HALVES = [
+  {
+    value: 'a',
+    content: 'A',
+  },
+  {
+    value: 'b',
+    content: 'B',
+  },
+];
 const DOT = '.burni-carousel__dot';
 const PREVIOUS = '[aria-label="Previous page"]';
 const NEXT = '[aria-label="Next page"]';
@@ -201,6 +212,54 @@ describe('Carousel', () => {
 
     expect(first).toBe(second);
     expect(marked).not.toBe(first);
+  });
+
+  it('stretches the dot of the page in view, as far as the page is in view', async () => {
+    await stage.draw(<Carousel label="Halves" items={HALVES} />);
+
+    const mark = '.burni-carousel__mark';
+    const [, before] = styles(mark, 'width');
+    const viewport = one('.burni-carousel__viewport');
+
+    viewport.style.scrollSnapType = 'none';
+    viewport.scrollTo({ left: (viewport.scrollWidth - viewport.clientWidth) / 2 });
+
+    // The event of a scroll comes with the next frame, before the machine settles on a page.
+    await nextFrame();
+    await nextFrame();
+
+    const halves = styles(mark, 'width')
+      .map(Number.parseFloat)
+      .map(Math.round);
+
+    expect(halves).toEqual([13, 13]);
+    expect(before).toBe('7px');
+  });
+
+  it('goes back to the start when only one slide is left', async () => {
+    await stage.draw(<Carousel label="Halves" items={HALVES} />);
+
+    const viewport = one(VIEWPORT);
+    const heard = vi.fn<() => void>();
+
+    viewport.style.scrollSnapType = 'none';
+    viewport.scrollTo({ left: viewport.scrollWidth });
+
+    await expect.poll(() => {
+      return viewport.scrollLeft;
+    }).toBeGreaterThan(0);
+
+    viewport.addEventListener('scroll', heard);
+    await stage.draw(<Carousel label="Halves" items={HALVES.slice(1)} />);
+
+    await expect.poll(() => {
+      return heard.mock.calls.length;
+    }).toBeGreaterThan(0);
+
+    const dots = all(DOT);
+
+    expect(viewport.scrollLeft).toBe(0);
+    expect(dots).toHaveLength(0);
   });
 
   it('shares the width between its slides, with a gap', async () => {

@@ -66,6 +66,31 @@ describe('Breadcrumb', () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
+  it('brings the last crumb in from the way the path went, and not when it opens', async () => {
+    const names: (string | undefined)[] = [];
+
+    const short = [{ label: 'A' }];
+    const long = [...short, { label: 'B' }];
+    const paths = [
+      short,
+      long,
+      short,
+    ];
+
+    for (const items of paths) {
+      await stage.draw(<Breadcrumb items={items} />);
+
+      const [name] = styles('.burni-breadcrumb__here', 'animation-name');
+
+      names.push(name);
+    }
+
+    const distinct = new Set(names);
+
+    expect(names[0]).toBe('none');
+    expect(distinct.size).toBe(3);
+  });
+
   it('keeps two crumbs of one name apart', async () => {
     const onError = vi.spyOn(console, 'error').mockImplementation(vi.fn());
 
