@@ -250,6 +250,24 @@ export const iconRegistry = {
       }
     ]
   },
+  maximize: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"
+        }
+      }
+    ]
+  },
   minus: {
     "viewBox": "0 0 24 24",
     "attrs": {
@@ -280,6 +298,24 @@ export const iconRegistry = {
         "tag": "path",
         "attrs": {
           "d": "M12 5v14M5 12h14"
+        }
+      }
+    ]
+  },
+  restore: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"
         }
       }
     ]

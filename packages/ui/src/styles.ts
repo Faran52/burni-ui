@@ -26,6 +26,10 @@ export {
 } from './components/composites/drawer/Drawer.stylex.ts';
 
 export {
+  styles as floatingPanelStyles,
+} from './components/composites/floating-panel/FloatingPanel.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 

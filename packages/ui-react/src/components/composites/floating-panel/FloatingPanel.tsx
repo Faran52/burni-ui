@@ -1,0 +1,278 @@
+import {
+  cx,
+  dialogStyles,
+  floatingPanelStyles as styles,
+  passthrough,
+  type PassthroughProps,
+  reset,
+  surface,
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { Icon } from '@internal';
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
+import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { portalToBody } from '@utils/portalUtils.tsx';
+import { usePresence } from '@utils/presenceUtils.ts';
+import { machinePart } from '@utils/propsUtils.ts';
+import * as floatingPanel from '@zag-js/floating-panel';
+import { mergeProps, normalizeProps } from '@zag-js/react';
+import { omit } from 'es-toolkit';
+import {
+  type FC,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
+
+import type { Props as MachineProps } from '@zag-js/floating-panel';
+
+type Reshaped
+  = | 'id'
+    | 'dir'
+    | 'ids'
+    | 'open'
+    | 'defaultOpen'
+    | 'onOpenChange'
+    | 'translations'
+    | 'strategy'
+    | 'disabled'
+    | 'persistRect'
+    | 'getAnchorPosition';
+
+export interface FloatingPanelProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
+  // Controlled. Nothing inside owns it.
+  readonly open: boolean;
+  readonly onClose: () => void;
+  readonly children: ReactNode;
+  // Required. The accessible name, and what the panel is moved by.
+  readonly title: string;
+  readonly closeLabel?: string | undefined;
+  readonly minimizeLabel?: string | undefined;
+  readonly maximizeLabel?: string | undefined;
+  readonly restoreLabel?: string | undefined;
+  readonly className?: string | undefined;
+}
+
+const EDGES = [
+  'n',
+  'e',
+  's',
+  'w',
+] as const;
+
+const CORNERS = [
+  'ne',
+  'se',
+  'sw',
+  'nw',
+] as const;
+
+// Over the page and under every dialog and popup, which stand at 60. The machine counts the panels.
+const LEVEL = 'calc(40 + var(--z-index, 0))';
+
+const MIN_SIZE = {
+  width: 240,
+  height: 120,
+};
+
+export const FloatingPanel: FC<FloatingPanelProps> = ({
+  open,
+  onClose,
+  children,
+  title,
+  resizable = true,
+  draggable = true,
+  minSize = MIN_SIZE,
+  allowOverflow = true,
+  gridSize = 1,
+  closeLabel = 'Close',
+  minimizeLabel = 'Minimise',
+  maximizeLabel = 'Maximise',
+  restoreLabel = 'Restore',
+  className,
+  id: elementId,
+  ...rest
+}) => {
+  const id = useId();
+  const flat = useMaterialTier() === 'flat';
+  const openerRef = useRef<HTMLElement | null>(null);
+  const [panel, setPanel] = useState<HTMLElement | null>(null);
+
+  const [machineProps, elementProps] = floatingPanel.splitProps(rest);
+  const { finalFocusEl } = machineProps;
+  const {
+    mounted,
+    exiting,
+    setNode,
+  } = usePresence(open);
+
+  const close = (): void => {
+    if (open) {
+      onClose();
+    }
+  };
+
+  const service = useMachine(floatingPanel.machine, {
+    ...omit(machineProps, ['finalFocusEl', 'strategy']),
+    id,
+    ids: elementId === undefined ? {} : { content: elementId },
+    // Closed until it is drawn, since Zag 1.49 neither centres nor focuses a panel that starts open,
+    // and until it has left the screen, since closing puts it back to its first place and size.
+    open: mounted && panel !== null,
+    resizable,
+    draggable,
+    minSize,
+    allowOverflow,
+    gridSize,
+    onOpenChange: close,
+    // Only focus the panel had: the page stays usable, so it may be somewhere else by now.
+    finalFocusEl: () => {
+      const { activeElement, body } = document;
+
+      if (activeElement !== body && panel?.contains(activeElement) !== true) {
+        return null;
+      }
+
+      return finalFocusEl?.() ?? openerRef.current;
+    },
+  });
+
+  const api = floatingPanel.connect(service, normalizeProps);
+  const minimized = service.computed('isMinimized');
+  const maximized = service.computed('isMaximized');
+
+  const arrive = useEffectEvent(() => {
+    openerRef.current = document.querySelector<HTMLElement>(':focus');
+    // Zag 1.49 fits a panel to the screen when the screen changes, and not when the panel opens.
+    api.setSize(api.size);
+  });
+
+  useLayoutEffect(() => {
+    if (api.open) {
+      arrive();
+    }
+  }, [api.open]);
+
+  useEffect(() => {
+    setNode(panel);
+  }, [panel, setNode]);
+
+  // Zag 1.49 moves a panel by its arrow keys even when it is not draggable.
+  const hold = (event: KeyboardEvent): void => {
+    if (!draggable && event.target === event.currentTarget && event.key.startsWith('Arrow')) {
+      event.preventDefault();
+    }
+  };
+
+  const placeProps = mergeProps(api.getPositionerProps(), { style: { zIndex: LEVEL } });
+  const positionerProps = machinePart(placeProps, 'burni-floating-panel__positioner');
+  const heldProps = mergeProps(api.getContentProps(), { onKeyDown: hold });
+  const contentProps = machinePart(
+    heldProps,
+    cx('burni-floating-panel', className),
+    surface.glass,
+    flat && surface.flat,
+    exiting ? surface.slabGone : surface.slab,
+    exiting && surface.leaving,
+    reset.focusRing,
+    styles.root,
+    api.open && styles.open,
+    maximized && styles.maximized,
+  );
+  const headProps = machinePart(api.getHeaderProps(), 'burni-floating-panel__head', dialogStyles.head, styles.head);
+  // A title bar keeps the arrow, as a window of the system does.
+  const barProps = mergeProps(api.getDragTriggerProps(), { style: { cursor: 'default' } });
+  const dragProps = machinePart(barProps, 'burni-floating-panel__drag', styles.drag);
+  const titleProps = machinePart(
+    api.getTitleProps(),
+    'burni-floating-panel__title',
+    dialogStyles.title,
+    styles.title,
+  );
+  const actionsProps = machinePart(api.getControlProps(), 'burni-floating-panel__actions', styles.actions);
+  const bodyProps = machinePart(
+    api.getBodyProps(),
+    'burni-floating-panel__body',
+    dialogStyles.bodyTall,
+    styles.body,
+  );
+  // One button there and back: Zag 1.49 has two and hides the pressed one, which drops the focus.
+  const minimizeProps = api.getStageTriggerProps({ stage: minimized ? 'default' : 'minimized' });
+  const maximizeProps = api.getStageTriggerProps({ stage: maximized ? 'default' : 'maximized' });
+
+  return portalToBody(
+    <div {...positionerProps}>
+      <div
+        ref={setPanel}
+        {...passthrough(elementProps)}
+        {...contentProps}
+      >
+        <div {...headProps}>
+          <div {...dragProps}>
+            <h2 {...titleProps}>{title}</h2>
+          </div>
+          <div {...actionsProps}>
+            {resizable && !maximized && (
+              <IconButton
+                label={minimized ? restoreLabel : minimizeLabel}
+                size="sm"
+                control={minimizeProps}
+                hideTooltip
+              >
+                <Icon name={minimized ? 'restore' : 'minus'} />
+              </IconButton>
+            )}
+            {resizable && !minimized && (
+              <IconButton
+                label={maximized ? restoreLabel : maximizeLabel}
+                size="sm"
+                control={maximizeProps}
+                hideTooltip
+              >
+                <Icon name={maximized ? 'restore' : 'maximize'} />
+              </IconButton>
+            )}
+            <IconButton
+              label={closeLabel}
+              size="sm"
+              onClick={close}
+              hideTooltip
+            >
+              <Icon name="close" />
+            </IconButton>
+          </div>
+        </div>
+        <div {...bodyProps}>{children}</div>
+        {resizable && !minimized && !maximized && (
+          <>
+            {EDGES
+              .map((axis) => {
+                const edgeProps = machinePart(
+                  api.getResizeTriggerProps({ axis }),
+                  'burni-floating-panel__edge',
+                  styles.edge,
+                );
+
+                return <div key={axis} {...edgeProps} />;
+              })}
+            {CORNERS
+              .map((axis) => {
+                const cornerProps = machinePart(
+                  api.getResizeTriggerProps({ axis }),
+                  'burni-floating-panel__corner',
+                  styles.corner,
+                );
+
+                return <div key={axis} {...cornerProps} />;
+              })}
+          </>
+        )}
+      </div>
+    </div>,
+  );
+};

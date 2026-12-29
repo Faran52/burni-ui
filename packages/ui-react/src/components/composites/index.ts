@@ -41,6 +41,11 @@ export {
 } from './drawer/Drawer.tsx';
 
 export {
+  type FloatingPanelProps,
+  FloatingPanel,
+} from './floating-panel/FloatingPanel.tsx';
+
+export {
   type LoaderProps,
   Loader,
 } from './loader/Loader.tsx';

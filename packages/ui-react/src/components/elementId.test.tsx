@@ -14,6 +14,7 @@ import {
   Drawer,
   Field,
   Fieldset,
+  FloatingPanel,
   HoverCard,
   Listbox,
   Menu,
@@ -141,6 +142,19 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-navigation-menu',
     element: <NavigationMenu id="mine" items={[]} />,
+  },
+  {
+    part: 'burni-floating-panel',
+    element: (
+      <FloatingPanel
+        id="mine"
+        open
+        title="Runs"
+        onClose={noop}
+      >
+        Body
+      </FloatingPanel>
+    ),
   },
   {
     part: 'burni-listbox',
