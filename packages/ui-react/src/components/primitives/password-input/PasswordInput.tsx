@@ -1,6 +1,7 @@
 import {
   cx,
   field,
+  part,
   passthrough,
   type PassthroughProps,
   passwordInputStyles as styles,
@@ -8,7 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as passwordInput from '@zag-js/password-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -102,7 +103,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
   });
   const api = passwordInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root, field.column);
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -154,11 +155,19 @@ export const PasswordInput: FC<PasswordInputProps> = ({
           type="button"
           {...visibilityTriggerProps}
         >
-          <Icon name={api.visible ? 'eyeOff' : 'eye'} size={14} />
+          <span {...part('burni-password-input__eye', styles.eye, api.visible && styles.eyeAway)}>
+            <Icon name="eye" size={14} />
+          </span>
+          <span {...part('burni-password-input__eye', styles.eye, !api.visible && styles.eyeAway)}>
+            <Icon name="eyeOff" size={14} />
+          </span>
         </button>
       </div>
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

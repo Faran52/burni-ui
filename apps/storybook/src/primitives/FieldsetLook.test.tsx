@@ -19,6 +19,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -132,8 +133,8 @@ describe('Fieldset', () => {
       error: 'Pick a day',
     });
 
-    const hint = '.burni-fieldset > .burni-field__hint';
-    const error = '.burni-fieldset > .burni-field__error';
+    const hint = '.burni-field__hint';
+    const error = '.burni-field__error';
 
     const first = gapBelow(BODY, hint);
     const second = gapBelow(hint, error);
@@ -175,6 +176,8 @@ describe('Fieldset', () => {
     const calm = parts.map(shown);
 
     await draw({ disabled: true });
+
+    await still(BODY);
 
     const faded = parts.map(shown);
     const [events] = styles('.burni-slider', 'pointer-events');

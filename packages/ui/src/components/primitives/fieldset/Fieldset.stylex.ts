@@ -2,7 +2,8 @@ import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
   root: {
-    display: 'grid',
+    display: 'flex',
+    flexDirection: 'column',
     gap: '10px',
     minWidth: 0,
     padding: 0,
@@ -22,10 +23,18 @@ export const styles = stylex.create({
     display: 'grid',
     gap: '14px',
     minWidth: 0,
+    transition: {
+      'default': 'opacity var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
-  // Once for the set, since a field inside does not know that it is disabled.
+  notes: {
+    '--note-gap': '10px',
+  },
+  // Once for the set: a field inside reads `--field-fade`.
   disabled: {
-    pointerEvents: 'none',
-    opacity: 0.5,
+    '--field-fade': '1',
+    'pointerEvents': 'none',
+    'opacity': 0.5,
   },
 });

@@ -48,7 +48,7 @@ export const styles = stylex.create({
   },
   disabled: {
     pointerEvents: 'none',
-    opacity: 0.5,
+    opacity: 'var(--field-fade, .5)',
   },
   sm: {
     '--burni-check-size': '14px',

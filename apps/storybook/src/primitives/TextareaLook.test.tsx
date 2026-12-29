@@ -10,6 +10,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -122,6 +123,8 @@ describe('Textarea', () => {
     const [ready] = styles(SHELL, 'opacity');
 
     await draw({ disabled: true });
+
+    await still(SHELL);
 
     const [dim] = styles(SHELL, 'opacity');
     const { disabled } = box();

@@ -7,6 +7,7 @@ import {
   type PassthroughProps,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
+import { FieldNotes } from '@internal';
 
 import type { FC, ReactNode } from 'react';
 
@@ -49,7 +50,7 @@ export const Field: FC<FieldProps> = ({
     required,
   };
 
-  const rootProps = part(cx('burni-field', className), field.root);
+  const rootProps = part(cx('burni-field', className), field.root, field.column);
 
   return (
     <div
@@ -63,8 +64,11 @@ export const Field: FC<FieldProps> = ({
         )}
       </label>
       {children(control)}
-      {api.showHint && <span {...api.getHintProps()}>{hint}</span>}
-      {api.showError && <span {...api.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={api}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

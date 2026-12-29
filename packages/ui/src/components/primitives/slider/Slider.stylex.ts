@@ -40,7 +40,7 @@ export const styles = stylex.create({
   },
   disabled: {
     pointerEvents: 'none',
-    opacity: 0.5,
+    opacity: 'var(--field-fade, .5)',
   },
   // Zag nests the range inside the track and places both, so the rail is the row's flexible bar.
   rail: {

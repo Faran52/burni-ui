@@ -11,6 +11,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -32,8 +33,10 @@ const draw = async (props: Partial<PasswordInputProps> = {}): Promise<void> => {
   );
 };
 
-const eye = (): string => {
-  return one(`${REVEAL} svg`).innerHTML;
+const eyes = async (): Promise<string[]> => {
+  await still(`${REVEAL} span`);
+
+  return styles(`${REVEAL} span`, 'opacity');
 };
 
 describe('PasswordInput', () => {
@@ -54,13 +57,19 @@ describe('PasswordInput', () => {
   it('crosses the eye out while the characters show', async () => {
     await draw({ visible: false });
 
-    const open = eye();
+    const open = await eyes();
 
     await draw({ visible: true });
 
-    const crossed = eye();
+    const passing = all(`${REVEAL} span`)
+      .flatMap((mark) => {
+        return mark.getAnimations();
+      });
+    const crossed = await eyes();
 
-    expect(crossed).not.toBe(open);
+    expect(open).toEqual(['1', '0']);
+    expect(passing.length).toBeGreaterThan(0);
+    expect(crossed).toEqual(['0', '1']);
   });
 
   it('lights the eye under a pointer, unless the field may only be read', async () => {
@@ -117,6 +126,8 @@ describe('PasswordInput', () => {
     });
 
     const { offsetHeight: tight } = one(SHELL);
+    await still(SHELL);
+
     const [dim] = styles(SHELL, 'opacity');
 
     expect([roomy, tight]).toEqual([36, 28]);

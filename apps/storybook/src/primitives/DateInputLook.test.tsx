@@ -14,6 +14,7 @@ import { userEvent } from 'vitest/browser';
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -113,6 +114,7 @@ describe('DateInput', () => {
     }).not.toBe(free);
 
     await draw({ disabled: true });
+    await still(SHELL);
 
     const [opacity] = styles(SHELL, 'opacity');
 

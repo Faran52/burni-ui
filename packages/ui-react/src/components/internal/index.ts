@@ -12,6 +12,11 @@ export {
 } from './collapsible/Collapsible.tsx';
 
 export {
+  type FieldNotesProps,
+  FieldNotes,
+} from './field-notes/FieldNotes.tsx';
+
+export {
   type CodeTokensProps,
   CodeTokens,
 } from './code-tokens/CodeTokens.tsx';

@@ -10,6 +10,7 @@ import { userEvent } from 'vitest/browser';
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -215,6 +216,7 @@ describe('ColorPicker', () => {
     const marks = styles('.burni-color-picker__mark', 'display');
 
     await draw({ disabled: true });
+    await still(TRIGGER);
 
     const [opacity] = styles(TRIGGER, 'opacity');
 

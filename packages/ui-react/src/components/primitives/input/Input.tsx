@@ -9,7 +9,7 @@ import {
   reset,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
-import { Icon } from '@internal';
+import { FieldNotes, Icon } from '@internal';
 
 import type { FC, ReactNode } from 'react';
 
@@ -81,7 +81,7 @@ export const Input: FC<InputProps> = ({
   });
 
   const clearable = value !== '' && !disabled && !readOnly;
-  const rootProps = part(cx('burni-field', className), field.root);
+  const rootProps = part(cx('burni-field', className), field.root, field.column);
 
   return (
     <div {...rootProps}>
@@ -127,8 +127,11 @@ export const Input: FC<InputProps> = ({
           </button>
         )}
       </div>
-      {api.showHint && <span {...api.getHintProps()}>{hint}</span>}
-      {api.showError && <span {...api.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={api}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

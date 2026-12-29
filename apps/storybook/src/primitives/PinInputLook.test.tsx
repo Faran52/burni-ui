@@ -293,7 +293,7 @@ describe('PinInput', () => {
     expect(finalOutlineStyle).toBe('none');
     const finalTransitionProperty = look('transition-property');
 
-    expect(finalTransitionProperty).toBe('box-shadow');
+    expect(finalTransitionProperty).toBe('box-shadow, opacity');
   });
 
   it('is dim and out of reach of a pointer and the keyboard while disabled', async () => {

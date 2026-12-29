@@ -8,6 +8,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { FieldNotes } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pinInput from '@zag-js/pin-input';
 import { mergeProps, normalizeProps } from '@zag-js/react';
@@ -126,7 +127,7 @@ const Pin: FC<PinInputProps> = ({
   });
   const api = pinInput.connect(service, normalizeProps);
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root, field.column);
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
@@ -174,8 +175,11 @@ const Pin: FC<PinInputProps> = ({
           })}
       </div>
       <input {...hiddenInputProps} />
-      {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
-      {described.showError && <span {...described.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={described}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };

@@ -76,6 +76,6 @@ export const styles = stylex.create({
   },
   disabled: {
     pointerEvents: 'none',
-    opacity: 0.5,
+    opacity: 'var(--field-fade, .5)',
   },
 });

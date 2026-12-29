@@ -92,7 +92,7 @@ export const styles = stylex.create({
   },
   disabled: {
     pointerEvents: 'none',
-    opacity: 0.55,
+    opacity: 'var(--field-fade, .55)',
   },
   /**
    * A Spinner given no size of its own follows the control it is in, which is what these two

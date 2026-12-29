@@ -6,6 +6,7 @@ import {
   type PassthroughProps,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
+import { FieldNotes } from '@internal';
 import {
   createContext,
   type FC,
@@ -64,8 +65,12 @@ export const Fieldset: FC<FieldsetProps> = ({
           {children}
         </DisabledContext>
       </div>
-      {api.showHint && <span {...api.getHintProps()}>{hint}</span>}
-      {api.showError && <span {...api.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={api}
+        hint={hint}
+        error={error}
+        style={styles.notes}
+      />
     </fieldset>
   );
 };

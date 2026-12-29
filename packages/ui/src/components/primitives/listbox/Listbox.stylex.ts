@@ -25,7 +25,7 @@ export const styles = stylex.create({
     maxHeight,
   }),
   disabled: {
-    opacity: 0.55,
+    opacity: 'var(--field-fade, .55)',
   },
   group: {
     display: 'grid',

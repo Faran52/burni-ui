@@ -1,0 +1,82 @@
+import {
+  collapsibleContent,
+  type DescriptionProps,
+  type ErrorProps,
+  field,
+  type FieldParts,
+  part,
+  type StyleArg,
+} from '@burni-ui/design';
+import { machinePart } from '@utils/propsUtils.ts';
+import { omit } from 'es-toolkit';
+import {
+  type FC,
+  type ReactNode,
+  useState,
+} from 'react';
+
+import { Collapsible } from '../collapsible/Collapsible.tsx';
+
+interface NoteProps {
+  readonly text: ReactNode;
+  readonly look: DescriptionProps & Partial<Pick<ErrorProps, 'role'>>;
+  readonly atEnd?: boolean | undefined;
+}
+
+export interface FieldNotesProps {
+  readonly api: FieldParts;
+  readonly hint: ReactNode;
+  readonly error: ReactNode;
+  readonly style?: StyleArg;
+}
+
+const Note: FC<NoteProps> = ({
+  text,
+  look,
+  atEnd = false,
+}) => {
+  const [last, setLast] = useState(text);
+  const present = text !== undefined;
+
+  if (present && text !== last) {
+    setLast(text);
+  }
+
+  return (
+    <Collapsible open={present}>
+      {(api) => {
+        const foldProps = machinePart(api.getContentProps(), 'burni-field__fold', collapsibleContent.block);
+
+        return (
+          <div {...foldProps}>
+            <div {...part('burni-field__slot', collapsibleContent.item, atEnd && field.noteEnd)}>
+              {present && <span {...look}>{text}</span>}
+              {!present && api.visible && (
+                <span {...omit(look, ['id', 'role'])} aria-hidden="true">{last}</span>
+              )}
+            </div>
+          </div>
+        );
+      }}
+    </Collapsible>
+  );
+};
+
+// What a field says under its control. A note on its way out is there for the eye alone.
+export const FieldNotes: FC<FieldNotesProps> = ({
+  api,
+  hint,
+  error,
+  style,
+}) => {
+  return (
+    <div {...part('burni-field__notes', field.notes, style)}>
+      <Note text={hint} look={api.getHintProps(field.note)} />
+      <Note
+        text={error}
+        look={api.getErrorProps(field.note)}
+        atEnd
+      />
+    </div>
+  );
+};

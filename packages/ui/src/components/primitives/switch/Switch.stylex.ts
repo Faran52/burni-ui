@@ -56,7 +56,7 @@ export const styles = stylex.create({
   },
   trackDisabled: {
     pointerEvents: 'none',
-    opacity: 0.5,
+    opacity: 'var(--field-fade, .5)',
   },
   thumb: {
     '--burni-lens-cover': {

@@ -11,8 +11,21 @@ export const styles = stylex.create({
       letterSpacing: 'normal',
     },
   },
-  reveal: {
+  eye: {
     display: 'flex',
+    gridRowStart: '1',
+    gridColumnStart: '1',
+    transition: {
+      'default': 'opacity var(--motion-state), scale var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  eyeAway: {
+    opacity: 0,
+    scale: '.9',
+  },
+  reveal: {
+    display: 'grid',
     flex: 'none',
     padding: '2px',
     color: {

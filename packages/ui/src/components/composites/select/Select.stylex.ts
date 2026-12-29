@@ -74,7 +74,7 @@ export const styles = stylex.create({
   },
   controlDisabled: {
     pointerEvents: 'none',
-    opacity: '.5',
+    opacity: 'var(--field-fade, .5)',
   },
   // The native control, for a form post or a list short enough that the platform picker is
   // better than anything a kit can draw. Pixel identical to Select until it opens.

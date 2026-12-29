@@ -8,6 +8,7 @@ import {
   textareaStyles as styles,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
+import { FieldNotes } from '@internal';
 
 import type { FC } from 'react';
 
@@ -65,7 +66,7 @@ export const Textarea: FC<TextareaProps> = ({
     invalid,
   });
 
-  const rootProps = part(cx('burni-field', className), field.root);
+  const rootProps = part(cx('burni-field', className), field.root, field.column);
 
   return (
     <div {...rootProps}>
@@ -97,8 +98,11 @@ export const Textarea: FC<TextareaProps> = ({
           )}
         />
       </div>
-      {api.showHint && <span {...api.getHintProps()}>{hint}</span>}
-      {api.showError && <span {...api.getErrorProps()}>{error}</span>}
+      <FieldNotes
+        api={api}
+        hint={hint}
+        error={error}
+      />
     </div>
   );
 };
