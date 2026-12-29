@@ -487,12 +487,25 @@ describe('a bounded table', () => {
 
     scroller?.scrollTo(0, 60);
 
+    await vi.waitFor(async () => {
+      const place = scroller?.scrollTop;
+
+      await nextFrame();
+      await nextFrame();
+
+      expect(scroller?.scrollTop).toBe(place);
+    });
+
+    // The window corrects its position by however much the font makes a row differ from its estimate.
+    const before = scroller?.scrollTop;
+
     await draw({
       ...waiting,
       rows: many(60),
     });
 
-    expect(scroller?.scrollTop).toBe(60);
+    expect(before).toBeGreaterThan(0);
+    expect(scroller?.scrollTop).toBe(before);
   });
 
   it('stays where it is when more rows are added after the ones it has', async () => {
