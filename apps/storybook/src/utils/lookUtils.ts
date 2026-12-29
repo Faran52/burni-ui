@@ -65,6 +65,19 @@ export const createStage = (): Stage => {
   return stage;
 };
 
+// Once nothing on it is on its way any more, such as a focus ring closing in.
+export const still = async (selector: string): Promise<void> => {
+  const finished = all(selector)
+    .flatMap((element) => {
+      return element.getAnimations();
+    })
+    .map(async (animation) => {
+      await animation.finished;
+    });
+
+  await Promise.all(finished);
+};
+
 // The whole page, since a popup is drawn outside what opened it.
 export const all = (selector: string): HTMLElement[] => {
   const found = document.querySelectorAll<HTMLElement>(selector);

@@ -30,6 +30,7 @@ export const TabsPanel: FC<TabsPanelProps> = ({
     cx('burni-tabs__panel', className),
     reset.focusRing,
     styles.panel,
+    api.turned,
   );
 
   return (

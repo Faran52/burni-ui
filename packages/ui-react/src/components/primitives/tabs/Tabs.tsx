@@ -4,10 +4,12 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
+  type StyleArg,
   tabsStyles as styles,
   track,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useTurn } from '@hooks/useTurn.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as tabs from '@zag-js/tabs';
@@ -24,7 +26,10 @@ import { useMaterialTier } from '../material/Material.tsx';
 
 import type { Props as MachineProps } from '@zag-js/tabs';
 
-export type TabsApi = tabs.Api;
+export interface TabsApi extends tabs.Api {
+  // How the panel that is shown comes in.
+  readonly turned: StyleArg;
+}
 
 export interface TabItem {
   readonly value: string;
@@ -99,9 +104,20 @@ export const Tabs: FC<TabsProps> = ({
       onChange(details.value);
     },
   });
+  const place = items
+    .findIndex((item) => {
+      return item.value === value;
+    });
+  const turned = useTurn(place);
   const api = useMemo(() => {
-    return tabs.connect(service, normalizeProps);
-  }, [service]);
+    const machine = tabs.connect(service, normalizeProps);
+    const turning: TabsApi = {
+      ...machine,
+      turned,
+    };
+
+    return turning;
+  }, [service, turned]);
   const vertical = orientation === 'vertical';
 
   const rootProps = machinePart(

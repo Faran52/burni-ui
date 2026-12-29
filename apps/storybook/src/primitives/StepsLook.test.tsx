@@ -33,6 +33,16 @@ const textOf = (selector: string): string[] => {
     });
 };
 
+// The number of a step that is done is there still, clear, with the tick drawn over it.
+const shownNumbers = (): string[] => {
+  const numbers = all('.burni-steps__number')
+    .map((number) => {
+      return number.ariaHidden === 'true' ? '' : number.textContent;
+    });
+
+  return numbers;
+};
+
 // The first step, one between, and past the last.
 const PLACES = [
   0,
@@ -46,9 +56,9 @@ describe('a step', () => {
 
     const marks = styles('.burni-steps__mark', 'background-color');
     const titles = styles('.burni-steps__title', 'color');
-    const bars = styles('.burni-steps__separator', 'background-color');
-    const numbers = textOf('.burni-steps__mark');
-    const ticks = all('.burni-steps__mark svg');
+    const bars = styles('.burni-steps__separator', 'background-size');
+    const numbers = shownNumbers();
+    const ticks = styles('.burni-steps__mark path', 'stroke-dashoffset');
     const distinct = new Set(marks);
 
     expect(distinct.size).toBe(3);
@@ -63,7 +73,11 @@ describe('a step', () => {
       '3',
     ]);
 
-    expect(ticks).toHaveLength(1);
+    expect(ticks).toEqual([
+      '0px',
+      '1px',
+      '1px',
+    ]);
   });
 
   it('is current on one tab only', async () => {
@@ -156,9 +170,45 @@ describe('the row of steps', () => {
     expect(lefts.size).toBe(1);
     expect(items[1]?.top).toBeGreaterThanOrEqual(items[0]?.bottom ?? Infinity);
     expect(bar.top).toBeGreaterThan(mark.bottom);
-    expect(bar.width).toBe(1);
-    expect(bar.height).toBe(12);
+    expect(bar.width).toBe(2);
+    expect(bar.height).toBe(14);
     expect(bar.left + (bar.width / 2)).toBeCloseTo(mark.left + (mark.width / 2), 0);
+  });
+});
+
+describe('the move from one step to the next', () => {
+  it('fills the bar, draws the tick and brings the panel in from the side it stands on', async () => {
+    await stage.draw(<Steps steps={STEPS} defaultStep={0} />);
+
+    const running = (selector: string): string[] => {
+      const animations = one(selector).getAnimations({ subtree: true });
+      const names = animations
+        .map((animation) => {
+          return animation instanceof CSSTransition ? animation.transitionProperty : 'enter';
+        });
+
+      return names;
+    };
+
+    const panel = '.burni-steps__panel:not([hidden])';
+    const atFirst = running(panel);
+
+    await userEvent.click(one(NEXT));
+
+    const bar = running('.burni-steps__separator');
+    const tick = running('.burni-steps__mark');
+    const [forward] = styles(panel, 'animation-name');
+    const entering = running(panel);
+
+    await userEvent.click(one(BACK));
+
+    const [back] = styles(panel, 'animation-name');
+
+    expect(atFirst).toEqual([]);
+    expect(bar).toEqual(['background-size']);
+    expect(tick).toContain('stroke-dashoffset');
+    expect(entering).toEqual(['enter']);
+    expect(back).not.toBe(forward);
   });
 });
 
@@ -198,7 +248,7 @@ describe('the way on', () => {
 
     await userEvent.click(one(NEXT));
 
-    const numbers = textOf('.burni-steps__mark');
+    const numbers = shownNumbers();
 
     expect(variants).toEqual(['ghost', 'primary']);
 

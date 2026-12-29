@@ -16,6 +16,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -529,6 +530,8 @@ describe('Slider', () => {
     const rest = look(THUMB, 'outline-style');
 
     await userEvent.tab();
+
+    await still(THUMB);
 
     const ring = [look(THUMB, 'outline-style'), look(THUMB, 'outline-offset')];
     const reached = document.activeElement === one(THUMB);

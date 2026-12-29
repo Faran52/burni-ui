@@ -140,6 +140,10 @@ export {
 } from './components/internal/track/Track.stylex.ts';
 
 export {
+  turn,
+} from './components/internal/turn/Turn.stylex.ts';
+
+export {
   styles as accordionStyles,
 } from './components/primitives/accordion/Accordion.stylex.ts';
 

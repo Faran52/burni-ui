@@ -231,8 +231,8 @@ export const Tour: FC<TourProps> = ({
   const contentProps = machinePart(
     api.getContentProps(),
     cx('burni-tour', className),
-    ...popSurface(flat, exiting),
     reset.focusRing,
+    ...popSurface(flat, exiting),
     styles.root,
   );
   const titleProps = machinePart(api.getTitleProps(), 'burni-tour__title', styles.title);

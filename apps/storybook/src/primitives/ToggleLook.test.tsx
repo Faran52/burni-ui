@@ -15,6 +15,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -144,6 +145,7 @@ describe('Toggle', () => {
 
     await draw();
     await userEvent.tab();
+    await still(TOGGLE);
 
     const focused = document.activeElement === one(TOGGLE);
     const ring = [

@@ -175,11 +175,11 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   const contentProps = machinePart(
     heldProps,
     cx('burni-floating-panel', className),
+    reset.focusRing,
     surface.glass,
     flat && surface.flat,
     exiting ? surface.slabGone : surface.slab,
     exiting && surface.leaving,
-    reset.focusRing,
     styles.root,
     api.open && styles.open,
     maximized && styles.maximized,

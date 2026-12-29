@@ -81,8 +81,8 @@ export const track = stylex.create({
   // Placed by the machine, which measures the selected item and writes `--left` and `--width` onto
   // this element along with the transition it drives them with.
   marker: {
-    '--transition-duration': 'var(--motion-fast)',
-    '--transition-timing-function': 'var(--motion-ease)',
+    '--transition-duration': 'var(--motion-toggle)',
+    '--transition-timing-function': 'var(--motion-pop-ease)',
     'insetBlock': '2px',
     'zIndex': 0,
     'width': 'var(--width)',

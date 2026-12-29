@@ -50,8 +50,8 @@ export const styles = stylex.create({
     display: 'grid',
     flex: 'none',
     placeItems: 'center',
-    width: '22px',
-    height: '22px',
+    width: '24px',
+    height: '24px',
     fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     fontVariantNumeric: 'tabular-nums',
@@ -60,19 +60,57 @@ export const styles = stylex.create({
     borderRadius: '999px',
     boxShadow: 'var(--sink-edge)',
     transition: {
-      'default': 'color var(--motion-state), background-color var(--motion-state)',
+      'default': `color var(--motion-toggle) var(--motion-toggle-ease),
+        background-color var(--motion-toggle) var(--motion-toggle-ease),
+        box-shadow var(--motion-toggle) var(--motion-toggle-ease)`,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   markCurrent: {
-    color: 'var(--foreground)',
-    backgroundColor: 'var(--accent)',
-    boxShadow: 'inset 0 0 0 1px var(--ring)',
+    color: 'var(--primary-text)',
+    backgroundColor: 'color-mix(in oklab, var(--primary) 16%, transparent)',
+    boxShadow: 'inset 0 0 0 1.5px var(--primary), 0 0 0 3px color-mix(in oklab, var(--primary) 16%, transparent)',
   },
   markComplete: {
     color: 'var(--primary-foreground)',
     backgroundColor: 'var(--primary)',
-    boxShadow: 'none',
+    boxShadow: 'inset 0 0 0 1.5px var(--primary), 0 0 0 0 transparent',
+  },
+  // The number and the tick share the mark, one going as the other is drawn.
+  number: {
+    gridColumnStart: '1',
+    gridRowStart: '1',
+    transition: {
+      'default': 'opacity var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  numberGone: {
+    opacity: 0,
+  },
+  tick: {
+    gridColumnStart: '1',
+    gridRowStart: '1',
+  },
+  tickLine: {
+    display: {
+      'default': null,
+      ':is(rect)': 'none',
+    },
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 2.6,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    strokeDasharray: '1 2',
+    strokeDashoffset: 1,
+    transition: {
+      'default': 'stroke-dashoffset var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  tickDrawn: {
+    strokeDashoffset: 0,
   },
   text: {
     display: 'grid',
@@ -84,6 +122,10 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    transition: {
+      'default': 'color var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   titleCurrent: {
     color: 'var(--foreground)',
@@ -98,20 +140,33 @@ export const styles = stylex.create({
   separator: {
     flex: '1',
     minWidth: '16px',
-    height: '1px',
-    backgroundColor: 'var(--hair)',
+    height: '2px',
+    backgroundColor: 'var(--border)',
+    // Laid over the rule and let out along it, so the way behind fills up rather than lighting up.
+    backgroundImage: 'linear-gradient(var(--primary) 0 0)',
+    backgroundRepeat: 'no-repeat',
+    backgroundSize: '0% 100%',
+    borderRadius: '999px',
+    transition: {
+      'default': 'background-size var(--motion-rise) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  separatorRtl: {
+    backgroundPosition: 'right',
   },
   separatorVertical: {
     flex: 'none',
     minWidth: 0,
-    width: '1px',
-    height: '12px',
+    width: '2px',
+    height: '14px',
     marginBlock: '2px',
-    // Centred under the mark: the trigger's 4px padding and half the 22px mark, less half the line.
-    marginInlineStart: '14.5px',
+    // Centred under the mark: the trigger's 4px padding and half the 24px mark, less half the line.
+    marginInlineStart: '15px',
+    backgroundSize: '100% 0%',
   },
   separatorComplete: {
-    backgroundColor: 'var(--primary)',
+    backgroundSize: '100% 100%',
   },
   panel: {
     display: {

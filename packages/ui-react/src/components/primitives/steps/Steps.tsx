@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   part,
   passthrough,
@@ -7,6 +8,7 @@ import {
   stepsStyles as styles,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useTurn } from '@hooks/useTurn.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
@@ -18,6 +20,7 @@ import {
 } from 'react';
 
 import { Button } from '../button/Button.tsx';
+import { useDirection } from '../material/Material.tsx';
 
 import type { StepInvalidDetails } from '@zag-js/steps';
 
@@ -88,6 +91,8 @@ export const Steps: FC<StepsProps> = ({
   });
 
   const api = steps.connect(service, normalizeProps);
+  const rtl = useDirection() === 'rtl';
+  const turned = useTurn(api.value);
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-steps', className), styles.root);
   const listProps = machinePart(
@@ -111,6 +116,7 @@ export const Steps: FC<StepsProps> = ({
             const itemProps = api.getItemProps({ index });
             const triggerProps = api.getTriggerProps({ index });
 
+            const tickStyle = [styles.tickLine, state.completed && styles.tickDrawn];
             const indicatorProps = machinePart(
               api.getIndicatorProps({ index }),
               'burni-steps__mark',
@@ -122,6 +128,7 @@ export const Steps: FC<StepsProps> = ({
               api.getSeparatorProps({ index }),
               'burni-steps__separator',
               styles.separator,
+              rtl && styles.separatorRtl,
               vertical && styles.separatorVertical,
               state.completed && styles.separatorComplete,
             );
@@ -151,7 +158,20 @@ export const Steps: FC<StepsProps> = ({
                   <span
                     {...indicatorProps}
                   >
-                    {state.completed ? <Icon name="check" size={12} /> : index + 1}
+                    <span
+                      aria-hidden={ariaAttr(state.completed)}
+                      {...part('burni-steps__number', styles.number, state.completed && styles.numberGone)}
+                    >
+                      {index + 1}
+                    </span>
+                    <Icon
+                      name="checkboxMark"
+                      size={18}
+                      shapeStyle={() => {
+                        return tickStyle;
+                      }}
+                      style={styles.tick}
+                    />
                   </span>
                   <span {...part('burni-steps__text', styles.text)}>
                     <span {...part('burni-steps__title', styles.title, state.current && styles.titleCurrent)}>
@@ -174,7 +194,7 @@ export const Steps: FC<StepsProps> = ({
 
       {items
         .map((item, index) => {
-          const contentProps = machinePart(api.getContentProps({ index }), 'burni-steps__panel', styles.panel);
+          const contentProps = machinePart(api.getContentProps({ index }), 'burni-steps__panel', styles.panel, turned);
 
           return (
             <div

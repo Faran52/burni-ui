@@ -12,6 +12,7 @@ import {
   all,
   createStage,
   one,
+  still,
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
@@ -297,6 +298,8 @@ describe('ImageCropper', () => {
     const before = look(CROP, 'outline-style');
 
     await userEvent.tab();
+
+    await still(CROP);
 
     const after = look(CROP, 'outline-style');
     const offset = look(CROP, 'outline-offset');

@@ -19,6 +19,7 @@ import {
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -155,6 +156,8 @@ describe('a scroll area', () => {
   it('takes the keyboard by name, inside a ring of its own, and scrolls', async () => {
     await draw({ 'aria-label': 'Run log' });
     await userEvent.tab();
+
+    await still(VIEW);
 
     const view = page.getByRole('region', { name: 'Run log' }).element();
     const ring = [

@@ -4,6 +4,15 @@ import * as stylex from '@stylexjs/stylex';
 // A machine that hides its input marks the part drawn for it, which never has focus itself.
 const FOCUSED = ':is(:focus-visible, [data-focus-visible])';
 
+// Closes in on what took the focus, as the ring of a Mac does. A panel with a motion of its own takes that
+// after this one, or it never leaves.
+const ringIn = stylex.keyframes({
+  from: {
+    outlineColor: 'transparent',
+    outlineOffset: '6px',
+  },
+});
+
 export const reset = stylex.create({
   bareButton: {
     padding: 0,
@@ -61,7 +70,16 @@ export const reset = stylex.create({
     },
     outlineColor: {
       default: null,
-      [FOCUSED]: 'var(--ring)',
+      [FOCUSED]: 'color-mix(in oklab, var(--ring) 75%, transparent)',
     },
+    animationName: {
+      default: null,
+      [FOCUSED]: ringIn,
+    },
+    animationDuration: {
+      'default': 'var(--motion-toggle)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    animationTimingFunction: 'var(--motion-pop-ease)',
   },
 });

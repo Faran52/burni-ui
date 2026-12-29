@@ -99,6 +99,18 @@ export const styles = stylex.create({
       default: 'hidden',
       [stylex.when.ancestor(CHOSEN, rowMarker)]: 'visible',
     },
+    opacity: {
+      default: 0,
+      [stylex.when.ancestor(CHOSEN, rowMarker)]: 1,
+    },
+    scale: {
+      default: '.7',
+      [stylex.when.ancestor(CHOSEN, rowMarker)]: '1',
+    },
+    transition: {
+      'default': 'visibility var(--motion-fast), opacity var(--motion-state), scale var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   hint: {
     flex: 'none',
