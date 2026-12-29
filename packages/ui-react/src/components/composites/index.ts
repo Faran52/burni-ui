@@ -108,3 +108,13 @@ export {
   type SidebarProps,
   Sidebar,
 } from './sidebar/Sidebar.tsx';
+
+export {
+  type SignaturePadProps,
+  SignaturePad,
+} from './signature-pad/SignaturePad.tsx';
+
+export {
+  type TimerProps,
+  Timer,
+} from './timer/Timer.tsx';

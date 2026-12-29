@@ -116,6 +116,12 @@ export {
 } from './eyebrow/Eyebrow.tsx';
 
 export {
+  type ColorPickerProps,
+  type ColorSwatch,
+  ColorPicker,
+} from './color-picker/ColorPicker.tsx';
+
+export {
   type FieldControlProps,
   type FieldProps,
   Field,
@@ -219,6 +225,11 @@ export {
   type ProgressLinearProps,
   ProgressLinear,
 } from './progress-linear/ProgressLinear.tsx';
+
+export {
+  type QRCodeProps,
+  QRCode,
+} from './qr-code/QRCode.tsx';
 
 export {
   type RadioGroupProps,

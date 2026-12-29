@@ -66,6 +66,8 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'segmented-control': 'Picks one of a few short options, like a view.',
     'toggle-group': 'A set of toggles that work as one control.',
     'switch': 'Turns a setting on or off at once.',
+    'color-picker': 'Picks a colour by eye, by code or from swatches.',
+    'signature-pad': 'A place to sign with a finger, a pen or the pointer.',
     'slider': 'Picks a value by feel from a range.',
     'file-upload': 'Takes files, dropped in or chosen.',
     'angle-slider': 'Sets an angle by turning a dial.',
@@ -84,6 +86,8 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'code-block': 'Several lines of code, coloured and copyable.',
     'code-line': 'One command, ready to copy.',
     'output-block': 'What a program printed.',
+    'qr-code': 'A link or a text to read with a phone.',
+    'timer': 'Counts down to nothing, or up from it.',
     'empty-state': 'What to show when there is nothing yet.',
   },
   'Feedback': {
@@ -110,9 +114,11 @@ const titleOf = (slug: string): string => {
   return slug
     .split('-')
     .map((word) => {
-      return `${word
-        .charAt(0)
-        .toUpperCase()}${word.slice(1)}`;
+      return word === 'qr'
+        ? 'QR'
+        : `${word
+          .charAt(0)
+          .toUpperCase()}${word.slice(1)}`;
     })
     .join('');
 };

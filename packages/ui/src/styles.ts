@@ -67,6 +67,14 @@ export {
 } from './components/composites/sidebar/Sidebar.stylex.ts';
 
 export {
+  styles as signaturePadStyles,
+} from './components/composites/signature-pad/SignaturePad.stylex.ts';
+
+export {
+  styles as timerStyles,
+} from './components/composites/timer/Timer.stylex.ts';
+
+export {
   code,
   syntax,
 } from './components/internal/code/Code.stylex.ts';
@@ -165,6 +173,10 @@ export {
 } from './components/primitives/checkbox/Checkbox.stylex.ts';
 
 export {
+  styles as colorPickerStyles,
+} from './components/primitives/color-picker/ColorPicker.stylex.ts';
+
+export {
   styles as disclosureCardStyles,
 } from './components/primitives/disclosure-card/DisclosureCard.stylex.ts';
 
@@ -261,6 +273,10 @@ export {
 export {
   styles as progressLinearStyles,
 } from './components/primitives/progress-linear/ProgressLinear.stylex.ts';
+
+export {
+  styles as qRCodeStyles,
+} from './components/primitives/qr-code/QRCode.stylex.ts';
 
 export {
   styles as radioGroupStyles,

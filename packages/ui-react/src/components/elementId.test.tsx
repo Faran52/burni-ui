@@ -13,6 +13,7 @@ import {
   Avatar,
   Calendar,
   Checkbox,
+  ColorPicker,
   Drawer,
   Field,
   Fieldset,
@@ -29,15 +30,18 @@ import {
   Popover,
   ProgressCircular,
   ProgressLinear,
+  QRCode,
   RatingGroup,
   ScrollArea,
   SegmentedControl,
   Select,
   Sidebar,
+  SignaturePad,
   Slider,
   Steps,
   Switch,
   Tabs,
+  Timer,
   ToggleGroup,
   Tooltip,
 } from './index.ts';
@@ -276,6 +280,27 @@ const placed: readonly Placed[] = [
     element: <ProgressLinear id="mine" value={40} />,
   },
   {
+    part: 'burni-color-picker__trigger',
+    element: (
+      <ColorPicker
+        id="mine"
+        label="Accent"
+        value="#0969da"
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-qr-code',
+    element: (
+      <QRCode
+        id="mine"
+        value="https://burni.dev"
+        label="The site"
+      />
+    ),
+  },
+  {
     part: 'burni-rating-group',
     element: (
       <RatingGroup
@@ -283,6 +308,17 @@ const placed: readonly Placed[] = [
         label="Quality"
         value={3}
         onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-signature-pad',
+    element: (
+      <SignaturePad
+        id="mine"
+        label="Signature"
+        value={[]}
+        onChange={noop}
       />
     ),
   },
@@ -353,6 +389,10 @@ const placed: readonly Placed[] = [
         One day
       </Tabs>
     ),
+  },
+  {
+    part: 'burni-timer',
+    element: <Timer id="mine" label="Tea" />,
   },
   {
     part: 'burni-toggle-group',
