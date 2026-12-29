@@ -30,6 +30,10 @@ export const styles = stylex.create({
       ':hover': 'var(--foreground)',
     },
   },
+  itemReadOnly: {
+    'cursor': 'default',
+    '--burni-radio-name-color': 'initial',
+  },
   itemDisabled: {
     pointerEvents: 'none',
     opacity: 0.5,
@@ -60,18 +64,6 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
     'transitionTimingFunction': 'var(--motion-ease)',
-    'outlineWidth': {
-      'default': 0,
-      ':is([data-focus-visible])': '2px',
-    },
-    'outlineStyle': {
-      'default': 'none',
-      ':is([data-focus-visible])': 'solid',
-    },
-    'outlineColor': {
-      'default': null,
-      ':is([data-focus-visible])': 'var(--ring)',
-    },
     'outlineOffset': '2px',
     '::after': {
       content: '""',

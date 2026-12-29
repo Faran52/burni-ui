@@ -126,4 +126,106 @@ describe('RadioGroup', () => {
 
     expect(neverRadioInvalid).toBe('true');
   });
+
+  it('posts what it draws while read-only, and whatever is pressed', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <form>
+        <RadioGroup
+          options={OPTIONS}
+          value="off"
+          onValueChange={onValueChange}
+          label="Digest"
+          name="digest"
+          readOnly
+        />
+      </form>,
+    );
+
+    const daily = screen.getByText('Once a day');
+
+    await user.click(daily);
+
+    const [form] = container.getElementsByTagName('form');
+    const posted = new FormData(form).get('digest');
+
+    expect(posted).toBe('off');
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('posts what its owner kept when the owner turns a press down', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <form>
+        <RadioGroup
+          options={OPTIONS}
+          value="off"
+          onValueChange={vi.fn()}
+          label="Digest"
+          name="digest"
+        />
+      </form>,
+    );
+
+    const daily = screen.getByText('Once a day');
+
+    await user.click(daily);
+
+    const [form] = container.getElementsByTagName('form');
+    const posted = new FormData(form).get('digest');
+
+    expect(posted).toBe('off');
+  });
+
+  it('posts nothing while it is disabled', () => {
+    const { container } = render(
+      <form>
+        <RadioGroup
+          options={OPTIONS}
+          value="off"
+          onValueChange={vi.fn()}
+          label="Digest"
+          name="digest"
+          disabled
+        />
+      </form>,
+    );
+
+    const [form] = container.getElementsByTagName('form');
+    const posted = new FormData(form).get('digest');
+
+    expect(posted).toBeNull();
+  });
+
+  it('says it is required, and belongs to the form it names', () => {
+    render(
+      <RadioGroup
+        options={OPTIONS}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Digest"
+        form="settings"
+        id="digest-group"
+        required
+      />,
+    );
+
+    const group = screen.getByRole('radiogroup');
+    const forms = screen.getAllByRole('radio')
+      .map((radio) => {
+        return radio.getAttribute('form');
+      });
+
+    expect(group.id).toBe('digest-group');
+    const needed = group.getAttribute('aria-required');
+
+    expect(needed).toBe('true');
+
+    expect(forms).toEqual([
+      'settings',
+      'settings',
+      'settings',
+    ]);
+  });
 });

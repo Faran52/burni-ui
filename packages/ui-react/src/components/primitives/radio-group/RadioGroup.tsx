@@ -11,7 +11,8 @@ import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as radio from '@zag-js/radio-group';
-import { normalizeProps } from '@zag-js/react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
+import { noop, omit } from 'es-toolkit';
 import { type FC, useId } from 'react';
 
 export interface RadioOption {
@@ -50,12 +51,13 @@ export const RadioGroup: FC<RadioGroupProps> = ({
   name,
   form,
   required,
-  readOnly,
+  readOnly = false,
   disabled = false,
   invalid,
   hint,
   error,
   className,
+  id: elementId,
   ...rest
 }) => {
   const id = useId();
@@ -69,6 +71,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
 
   const service = useMachine(radio.machine, {
     id,
+    ids: { root: elementId },
     value,
     orientation,
     name,
@@ -116,14 +119,24 @@ export const RadioGroup: FC<RadioGroupProps> = ({
               api.getItemProps(option),
               'burni-radio-group__option',
               styles.item,
+              readOnly && styles.itemReadOnly,
               state.disabled && styles.itemDisabled,
             );
             const itemControlProps = machinePart(
               api.getItemControlProps(option),
               'burni-radio-group__dot',
+              reset.focusRing,
               styles.dot,
               state.invalid && styles.dotInvalid,
             );
+            const radioProps = omit(api.getItemHiddenInputProps(option), ['defaultChecked']);
+            // Zag 1.49 has a read-only radio post nothing, and a press the caller refused post anyway.
+            const itemInputProps = mergeProps(radioProps, {
+              disabled: state.disabled,
+              checked: state.checked,
+              readOnly,
+              onChange: noop,
+            });
             const itemTextProps = machinePart(api.getItemTextProps(option), 'burni-radio-group__name', styles.name);
 
             return (
@@ -139,7 +152,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
                 >
                   {option.label}
                 </span>
-                <input {...api.getItemHiddenInputProps(option)} />
+                <input {...itemInputProps} />
               </label>
             );
           })}
