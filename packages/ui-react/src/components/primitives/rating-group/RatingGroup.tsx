@@ -139,7 +139,8 @@ export const RatingGroup: FC<RatingGroupProps> = ({
               'burni-rating-group__fill',
               styles.fill,
               state.highlighted && styles.fillOn,
-              state.half && styles.fillHalf,
+              // An unlit star waits as a half one, so half of it can light without the other half showing.
+              (state.half || (allowHalf && !state.highlighted)) && styles.fillHalf,
             );
 
             return (

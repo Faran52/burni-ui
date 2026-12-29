@@ -12,6 +12,14 @@ export const styles = stylex.create({
    * `when.*` key, though the compiler writes it correctly either way.
    */
   joined: {
+    // A run settles as one, or a gap opens beside the button that is held.
+    scale: {
+      'default': null,
+      ':active': {
+        default: '.985',
+        [stylex.when.ancestor('[data-joined]', joinedMarker)]: '1',
+      },
+    },
     // Over the next button, which would cover that side of the ring.
     zIndex: {
       'default': null,
@@ -72,26 +80,14 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
     // The two ramp stops by name, not `background`.
-    transitionProperty: '--burni-lit, --burni-shade, background-color, box-shadow, color, translate',
-
-    // Positional, against the list above. Everything hover touches shares one clock so the wash,
-    // the rim and the label read as a single move; the press keeps its own, quicker one.
+    transitionProperty: '--burni-lit, --burni-shade, background-color, box-shadow, color, opacity, scale',
+    // Down at once under the hand, and back on the clock of the wash.
     transitionDuration: {
-      'default': [
-        'var(--motion-hover)',
-        'var(--motion-hover)',
-        'var(--motion-hover)',
-        'var(--motion-hover)',
-        'var(--motion-hover)',
-        '90ms',
-      ].join(', '),
+      'default': 'var(--motion-hover)',
+      ':active': 'calc(var(--motion-fast) / 2)',
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
     transitionTimingFunction: 'var(--motion-ease)',
-    translate: {
-      'default': null,
-      ':active': '0 1px',
-    },
     outlineOffset: '2px',
   },
   disabled: {
@@ -108,7 +104,34 @@ export const styles = stylex.create({
     position: 'absolute',
     insetInlineStart: '50%',
     top: '50%',
+    display: 'flex',
     translate: '-50% -50%',
+    transition: {
+      'default': 'opacity var(--motion-state), visibility var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  busyEnter: {
+    opacity: {
+      'default': 1,
+      '@starting-style': 0,
+    },
+  },
+  busyLeft: {
+    visibility: 'hidden',
+    opacity: 0,
+  },
+  label: {
+    display: 'flex',
+    flexGrow: 1,
+    gap: 'inherit',
+    alignItems: 'inherit',
+    justifyContent: 'inherit',
+    minWidth: 0,
+    transition: {
+      'default': 'opacity var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   // Not `visibility`, which would take the button's accessible name with it.
   busyHidden: {
@@ -150,75 +173,70 @@ export const styles = stylex.create({
     'color': 'var(--foreground)',
     '--burni-lit': {
       'default': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
-      ':hover': 'color-mix(in oklab, color-mix(in oklab, var(--accent) 80%, #fff) var(--button-frost), transparent)',
+      ':hover':
+        'color-mix(in oklab, color-mix(in oklab, var(--accent) 80%, var(--lift)) var(--button-frost), transparent)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--accent) 94%, #000) var(--button-frost), transparent)',
     },
     '--burni-shade': {
       'default': 'color-mix(in oklab, var(--muted) var(--button-frost), transparent)',
       ':hover': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--muted) 96%, #000) var(--button-frost), transparent)',
     },
   },
+  // Cut with a fixed charcoal: a theme's own greys turn pale by day and wash the fill out.
   primary: {
-    'color': 'var(--foreground)',
+    'color': 'var(--primary-foreground)',
     '--burni-lit': {
-      'default': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
-      ':hover': 'color-mix(in oklab, var(--primary) 88%, var(--accent))',
+      'default': 'color-mix(in oklab, var(--primary) 78%, #2f3338)',
+      ':hover': 'color-mix(in oklab, var(--primary) 88%, #2f3338)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--primary) 78%, #2f3338) 86%, #000)',
     },
     '--burni-shade': {
-      'default': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
-      ':hover': 'color-mix(in oklab, var(--primary) 80%, var(--recess))',
+      'default': 'color-mix(in oklab, var(--primary) 72%, #0d1116)',
+      ':hover': 'color-mix(in oklab, var(--primary) 80%, #0d1116)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--primary) 72%, #0d1116) 86%, #000)',
     },
   },
   destructive: {
-    'color': 'var(--foreground)',
+    'color': '#fff',
     '--burni-lit': {
-      'default': 'color-mix(in oklab, var(--destructive) 74%, var(--accent))',
-      ':hover': 'color-mix(in oklab, var(--destructive) 84%, var(--accent))',
+      'default': 'color-mix(in oklab, var(--destructive) 74%, #2f3338)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 84%, #2f3338)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--destructive) 74%, #2f3338) 86%, #000)',
     },
     '--burni-shade': {
-      'default': 'color-mix(in oklab, var(--destructive) 68%, var(--recess))',
-      ':hover': 'color-mix(in oklab, var(--destructive) 76%, var(--recess))',
+      'default': 'color-mix(in oklab, var(--destructive) 68%, #0d1116)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 76%, #0d1116)',
+      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--destructive) 68%, #0d1116) 86%, #000)',
     },
   },
   ghost: {
-    'color': {
+    color: {
       'default': 'var(--muted-foreground)',
       ':hover': 'var(--foreground)',
     },
-    '--burni-lit': 'var(--accent)',
-    '--burni-shade': 'var(--muted)',
-    'backgroundColor': {
+    backgroundColor: {
       'default': 'transparent',
+      ':hover': 'var(--accent)',
       ':active': 'var(--muted)',
-    },
-    'backgroundImage': {
-      'default': 'none',
-      ':hover': `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
-    },
-    'boxShadow': {
-      'default': null,
-      ':hover': 'var(--shadow-raised)',
-      ':active': 'var(--shadow-pressed)',
     },
   },
   // data-tone is an untyped passthrough attribute, not a ButtonProps field.
   ghostDestructive: {
     color: {
       'default': 'var(--destructive-text)',
-      ':hover': 'color-mix(in oklab, var(--destructive-text) 80%, #fff)',
+      ':hover': 'color-mix(in oklab, var(--destructive-text) 80%, var(--lift))',
     },
     backgroundColor: {
       'default': 'transparent',
       ':hover': 'color-mix(in oklab, var(--destructive) 16%, transparent)',
+      ':active': 'color-mix(in oklab, var(--destructive) 26%, transparent)',
     },
-    backgroundImage: 'none',
   },
 
   flatBase: {
+    scale: '1',
     backdropFilter: 'none',
-    translate: {
-      'default': null,
-      ':active': '0',
-    },
   },
   flatSubtle: {
     backgroundColor: {

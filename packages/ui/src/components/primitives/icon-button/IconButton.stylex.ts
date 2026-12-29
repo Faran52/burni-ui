@@ -16,7 +16,8 @@ export const styles = stylex.create({
     color: 'var(--foreground)',
     backgroundColor: {
       'default': 'var(--accent)',
-      ':hover': 'color-mix(in oklab, var(--accent) 80%, #fff)',
+      ':hover': 'color-mix(in oklab, var(--accent) 80%, var(--lift))',
+      ':active': 'var(--muted)',
     },
     backgroundImage: 'none',
     boxShadow: 'var(--shadow-pressed)',

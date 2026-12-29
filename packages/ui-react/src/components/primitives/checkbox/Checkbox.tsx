@@ -106,11 +106,11 @@ export const Checkbox: FC<CheckboxProps> = ({
     'burni-checkbox__box',
     styles.box,
     api.checkedState !== false && styles.boxActive,
-    api.checked && styles.boxCheckedMark,
-    api.indeterminate && styles.boxIndeterminateMark,
     described.invalid && styles.boxInvalid,
   );
   const labelProps = machinePart(api.getLabelProps(), 'burni-checkbox__name');
+  const tick = [styles.markTick, api.checked && styles.markTickOn];
+  const dash = [styles.markDash, api.indeterminate && styles.markDashOn];
 
   return (
     <label
@@ -129,7 +129,7 @@ export const Checkbox: FC<CheckboxProps> = ({
           name="checkboxMark"
           size={16}
           shapeStyle={(tag) => {
-            return tag === 'rect' ? styles.markDash : styles.markTick;
+            return tag === 'rect' ? dash : tick;
           }}
           style={styles.mark}
           className="burni-checkbox__mark"

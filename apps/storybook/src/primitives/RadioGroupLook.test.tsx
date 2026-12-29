@@ -76,7 +76,7 @@ describe('RadioGroup', () => {
     const row = (right?.left ?? NaN) - (left?.right ?? NaN);
 
     expect(below?.left).toBe(above?.left);
-    expect(column).toBe(9);
+    expect(column).toBe(10);
     expect(right?.top).toBe(left?.top);
     expect(row).toBeCloseTo(18, 1);
   });
@@ -100,7 +100,7 @@ describe('RadioGroup', () => {
     await draw();
     await settle();
 
-    const [chosen, other] = styles(DOT, 'background-color');
+    const [chosen, other] = styles(DOT, 'background-image');
     const marks = all(DOT)
       .map((dot) => {
         return getComputedStyle(dot, '::after').scale;
@@ -207,9 +207,13 @@ describe('RadioGroup', () => {
 
     await userEvent.hover(one(OPTION));
 
+    await settle();
+
     const [hovered] = styles(NAME, 'color');
 
     await draw({ readOnly: true });
+
+    await settle();
 
     const [held] = styles(NAME, 'color');
 

@@ -74,6 +74,23 @@ describe('Checkbox', () => {
     expect(mixed).toBe(ticked);
   });
 
+  it('trades its tick for its dash, one fading as the other opens', async () => {
+    await draw({ checked: true });
+    await settle();
+    await draw({ checked: 'indeterminate' });
+
+    const moving = ['path', 'rect']
+      .map((shape) => {
+        return one(`.burni-checkbox__mark ${shape}`)
+          .getAnimations()
+          .flatMap((animation) => {
+            return animation instanceof CSSTransition ? animation.transitionProperty : [];
+          });
+      });
+
+    expect(moving).toEqual([['opacity', 'stroke-dashoffset'], ['scale']]);
+  });
+
   it('has two sizes, its mark filling either', async () => {
     const sizes: string[] = [];
 

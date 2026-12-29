@@ -18,9 +18,18 @@ export const styles = stylex.create({
     userSelect: 'none',
     borderRadius: 'var(--radius-sm)',
     WebkitTapHighlightColor: 'transparent',
+    scale: {
+      'default': null,
+      ':active': '.94',
+    },
+    transition: {
+      'default': 'scale var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   itemReadOnly: {
     cursor: 'default',
+    scale: '1',
   },
   empty: {
     gridColumnStart: '1',
@@ -42,12 +51,16 @@ export const styles = stylex.create({
     color: 'var(--primary)',
     opacity: 0,
     transition: {
-      'default': 'opacity var(--motion-state)',
+      'default': 'opacity var(--motion-hover) var(--motion-ease), width 0s var(--motion-hover)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   fillOn: {
     opacity: 1,
+    transition: {
+      'default': 'opacity var(--motion-hover) var(--motion-ease), width var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   fillHalf: {
     width: '50%',

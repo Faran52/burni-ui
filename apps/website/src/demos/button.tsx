@@ -64,7 +64,7 @@ export const Busy = () => {
       busy={busy}
       onClick={save}
     >
-      {busy ? 'Saving' : 'Save'}
+      Save
     </Button>
   );
 };

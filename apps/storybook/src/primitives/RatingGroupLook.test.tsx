@@ -101,6 +101,41 @@ describe('RatingGroup', () => {
     expect(fill?.[side]).toBe(whole?.[side]);
   });
 
+  it('keeps an unlit star half open where halves are allowed, and lights the rest of one in time', async () => {
+    await draw({
+      value: 1.5,
+      allowHalf: true,
+    });
+
+    const waiting = styles(FILL, 'width');
+
+    await draw({
+      value: 2,
+      allowHalf: true,
+    });
+
+    const moving = all(FILL)
+      .map((fill) => {
+        return fill.getAnimations().length;
+      });
+
+    expect(waiting).toEqual([
+      '20px',
+      '10px',
+      '10px',
+      '10px',
+      '10px',
+    ]);
+
+    expect(moving).toEqual([
+      0,
+      1,
+      0,
+      0,
+      0,
+    ]);
+  });
+
   it('shows what a press would choose, and forgets it when the pointer leaves', async () => {
     await draw({ value: 1 });
 

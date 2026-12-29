@@ -5,6 +5,14 @@ import * as stylex from '@stylexjs/stylex';
 // aria-hidden, and an input inside it leaves the whole control out of the accessibility tree.
 export const inputMarker = stylex.defineMarker();
 
+// The ring of `reset.focusRing`, for a box that never has the focus itself.
+const ringIn = stylex.keyframes({
+  from: {
+    outlineColor: 'transparent',
+    outlineOffset: '6px',
+  },
+});
+
 export const styles = stylex.create({
   // A run of related checkboxes, and the indent that says which ones a parent governs.
   group: {
@@ -26,7 +34,12 @@ export const styles = stylex.create({
     'WebkitTapHighlightColor': 'transparent',
     '--burni-checkbox-box-shadow': {
       'default': 'initial',
-      ':hover': 'var(--sink-edge), inset 0 0 0 1px rgb(255 255 255 / .12)',
+      ':hover': 'var(--sink-edge), inset 0 0 0 1px rgb(var(--veil) / .26)',
+      ':active': 'var(--sink-edge), inset 0 0 0 1px rgb(var(--veil) / .32), inset 0 0 0 16px rgb(var(--veil) / .07)',
+    },
+    '--burni-checkbox-press': {
+      'default': 'initial',
+      ':active': 'brightness(.86)',
     },
     '--burni-checkbox-label-color': {
       'default': 'initial',
@@ -44,44 +57,47 @@ export const styles = stylex.create({
     '--burni-check-size': '16px',
   },
   box: {
-    'position': 'relative',
-    'display': 'grid',
-    'flex': 'none',
-    'placeItems': 'center',
-    'width': 'var(--burni-check-size, 16px)',
-    'height': 'var(--burni-check-size, 16px)',
-    'marginBlockStart': '1px',
-    'backgroundColor': 'var(--sink)',
+    position: 'relative',
+    display: 'grid',
+    flex: 'none',
+    placeItems: 'center',
+    width: 'var(--burni-check-size, 16px)',
+    height: 'var(--burni-check-size, 16px)',
+    marginBlockStart: '1px',
+    backgroundColor: 'var(--sink)',
     // Declared here rather than only when ticked, and transparent until then: the registered stops
     // start at `#0000`.
-    'backgroundImage': `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
-    'borderRadius': 'var(--radius-xs)',
-    'boxShadow': 'var(--burni-checkbox-box-shadow, var(--sink-edge))',
-    'transitionProperty': '--burni-lit, --burni-shade, background-color, box-shadow',
-    'transitionDuration': {
+    backgroundImage: `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
+    borderRadius: 'var(--radius-xs)',
+    boxShadow: 'var(--burni-checkbox-box-shadow, var(--sink-edge), inset 0 0 0 1px rgb(var(--veil) / .18))',
+    transitionProperty: '--burni-lit, --burni-shade, background-color, box-shadow, filter',
+    transitionDuration: {
       'default': 'var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
-    'transitionTimingFunction': 'var(--motion-ease)',
-    '--burni-check-dash-offset': 1,
-    '--burni-check-rect-scale': 0,
-    'outline': {
+    transitionTimingFunction: 'var(--motion-ease)',
+    outline: {
       default: 'none',
-      [stylex.when.siblingBefore(':focus-visible', inputMarker)]: '2px solid var(--ring)',
+      [stylex.when.siblingBefore(':focus-visible', inputMarker)]:
+        '2px solid color-mix(in oklab, var(--ring) 75%, transparent)',
     },
-    'outlineOffset': '2px',
+    outlineOffset: '2px',
+    animationName: {
+      default: null,
+      [stylex.when.siblingBefore(':focus-visible', inputMarker)]: ringIn,
+    },
+    animationDuration: {
+      'default': 'var(--motion-toggle)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    animationTimingFunction: 'var(--motion-pop-ease)',
   },
   // Only the stops move. The gradient itself is on the box and is transparent until this runs.
   boxActive: {
-    '--burni-lit': 'color-mix(in oklab, var(--primary) 78%, var(--accent))',
-    '--burni-shade': 'color-mix(in oklab, var(--primary) 72%, var(--recess))',
+    '--burni-lit': 'color-mix(in oklab, var(--primary) 78%, #2f3338)',
+    '--burni-shade': 'color-mix(in oklab, var(--primary) 72%, #0d1116)',
     'boxShadow': 'var(--shadow-mark)',
-  },
-  boxCheckedMark: {
-    '--burni-check-dash-offset': '0',
-  },
-  boxIndeterminateMark: {
-    '--burni-check-rect-scale': '1',
+    'filter': 'var(--burni-checkbox-press, none)',
   },
   boxInvalid: {
     boxShadow: 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
@@ -103,6 +119,10 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     lineHeight: 1.45,
     color: 'var(--burni-checkbox-label-color, var(--foreground-2))',
+    transition: {
+      'default': 'color var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   detail: {
     display: 'block',
@@ -111,7 +131,7 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
   },
   // The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed to
-  // it rather than a rule written about its insides.
+  // it rather than a rule written about its insides. It fades out, and goes back to its start unseen.
   markTick: {
     fill: 'none',
     stroke: 'currentColor',
@@ -121,18 +141,36 @@ export const styles = stylex.create({
     // The path carries `pathLength="1"`, so SVG reports it as one unit long however the shape is
     // drawn and these numbers cannot be a guess at its real length, which is what they were.
     strokeDasharray: '1 2',
-    strokeDashoffset: 'var(--burni-check-dash-offset, 1)',
+    strokeDashoffset: 1,
+    opacity: 0,
     transition: {
-      'default': 'stroke-dashoffset 180ms var(--motion-ease)',
+      'default': 'opacity var(--motion-state), stroke-dashoffset 0s var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  markTickOn: {
+    strokeDashoffset: 0,
+    opacity: 1,
+    transition: {
+      'default': 'stroke-dashoffset var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   markDash: {
     fill: 'currentColor',
     transformOrigin: 'center',
-    scale: 'var(--burni-check-rect-scale, 0) 1',
+    scale: '0 1',
+    opacity: 0,
     transition: {
-      'default': 'scale 180ms var(--motion-ease)',
+      'default': 'opacity var(--motion-state), scale 0s var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  markDashOn: {
+    scale: '1 1',
+    opacity: 1,
+    transition: {
+      'default': 'scale var(--motion-toggle) var(--motion-toggle-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },

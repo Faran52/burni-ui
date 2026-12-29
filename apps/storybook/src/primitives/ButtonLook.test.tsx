@@ -12,12 +12,15 @@ import {
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
 
 const BUTTON = '.burni-button';
+const LABEL = '.burni-button__label';
+const BUSY = '.burni-button__busy';
 const TIERS = ['chrome', 'flat'] as const;
 const VARIANTS = [
   'primary',
@@ -132,6 +135,8 @@ describe('Button', () => {
 
     await draw({ busy: true });
 
+    await still(BUTTON);
+
     const { offsetWidth: busy } = one(BUTTON);
     const [opacity] = styles(BUTTON, 'opacity');
 
@@ -139,5 +144,35 @@ describe('Button', () => {
     expect(size).toBe('sm');
     expect(busy).toBe(idle);
     expect(opacity).toBe('0.55');
+  });
+
+  it('fades its label and its spinner past each other, and opens busy without a move', async () => {
+    const moving = (selector: string): number => {
+      return one(selector).getAnimations().length;
+    };
+
+    await draw({ busy: true });
+
+    const opened = [moving(LABEL), moving(BUSY)];
+
+    await draw({ busy: false });
+
+    const back = [moving(LABEL), moving(BUSY)];
+
+    await still(`${BUTTON}, ${LABEL}, ${BUSY}`);
+
+    const [visibility] = styles(BUSY, 'visibility');
+    const [label] = styles(LABEL, 'opacity');
+
+    await stage.draw(null);
+    await draw();
+    await draw({ busy: true });
+
+    const entering = [moving(LABEL), moving(BUSY)];
+
+    expect(opened).toEqual([0, 0]);
+    expect(back).toEqual([1, 2]);
+    expect([visibility, label]).toEqual(['hidden', '1']);
+    expect(entering).toEqual([1, 1]);
   });
 });

@@ -14,6 +14,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -192,6 +193,9 @@ describe('IconButton', () => {
     await draw({ busy: true });
 
     const { offsetWidth } = one(BUTTON);
+
+    await still('.burni-button__label');
+
     const [label] = styles('.burni-button__label', 'opacity');
     const [spinnerX, spinnerY] = centreOf('.burni-button__busy');
     const [x, y] = centreOf(BUTTON);

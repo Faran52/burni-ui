@@ -10,15 +10,15 @@ import {
   type StyleProp,
 } from '@burni-ui/design';
 import { mergeProps } from '@zag-js/react';
+import {
+  type ButtonHTMLAttributes,
+  type FC,
+  type ReactNode,
+  useState,
+} from 'react';
 
 import { useMaterialTier } from '../material/Material.tsx';
 import { Spinner } from '../spinner/Spinner.tsx';
-
-import type {
-  ButtonHTMLAttributes,
-  FC,
-  ReactNode,
-} from 'react';
 
 export type ButtonVariant = 'primary' | 'subtle' | 'ghost' | 'destructive';
 
@@ -69,6 +69,17 @@ export const Button: FC<ButtonProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
+  const [spinner, setSpinner] = useState({
+    busy,
+    turned: false,
+  });
+
+  if (spinner.busy !== busy) {
+    setSpinner({
+      busy,
+      turned: true,
+    });
+  }
 
   const rootProps = part(
     cx('burni-button', className),
@@ -86,6 +97,14 @@ export const Button: FC<ButtonProps> = ({
     style,
   );
 
+  // One that opens busy does not move, and one that was busy keeps its spinner to fade it out.
+  const spinnerProps = part(
+    'burni-button__busy',
+    styles.busyCentred,
+    spinner.turned && styles.busyEnter,
+    !busy && styles.busyLeft,
+  );
+
   return (
     <button
       type={type}
@@ -100,14 +119,12 @@ export const Button: FC<ButtonProps> = ({
     >
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}
-      {busy && (
-        <span {...part('burni-button__busy', styles.busyCentred)}>
+      {(busy || spinner.turned) && (
+        <span {...spinnerProps}>
           <Spinner />
         </span>
       )}
-      {busy
-        ? <span {...part('burni-button__label', styles.busyHidden)}>{children}</span>
-        : children}
+      <span {...part('burni-button__label', styles.label, busy && styles.busyHidden)}>{children}</span>
     </button>
   );
 };

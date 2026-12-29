@@ -25,7 +25,7 @@ export interface SegmentedControlProps<T extends string> extends PassthroughProp
   readonly value: T;
   readonly onChange: (value: T) => void;
   readonly label: string;
-  // The travelling thumb. Off by default, because one that has nowhere to travel is a fill.
+  // The travelling thumb. Without it the fill fades from one option to the next.
   readonly animated?: boolean | undefined;
   // Takes the container's width and shares it between the options, rather than hugging them.
   readonly fill?: boolean | undefined;
@@ -39,7 +39,7 @@ export const SegmentedControl = <T extends string>({
   value,
   onChange,
   label,
-  animated = false,
+  animated = true,
   fill = false,
   disabled = false,
   className,
@@ -82,6 +82,9 @@ export const SegmentedControl = <T extends string>({
     flat && track.markerFlat,
   );
 
+  // Until the machine has measured the option the thumb is hidden, and the option carries the fill.
+  const filled = !animated || indicatorProps.hidden === true;
+
   return (
     <div
       {...rootProps}
@@ -108,8 +111,8 @@ export const SegmentedControl = <T extends string>({
             track.item,
             fill && track.itemFill,
             selected && track.itemSelected,
-            selected && !animated && track.itemStill,
-            selected && !animated && flat && track.itemStillFlat,
+            selected && filled && track.itemStill,
+            selected && filled && flat && track.itemStillFlat,
             disabled && track.itemDisabled,
           );
 

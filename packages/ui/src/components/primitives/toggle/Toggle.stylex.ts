@@ -11,9 +11,13 @@ export const styles = stylex.create({
     display: 'flex',
     gap: '6px',
     alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: '28px',
+    minHeight: '28px',
     paddingBlock: '5px',
     paddingInline: '10px',
     fontSize: 'var(--text-body)',
+    fontWeight: 500,
     color: {
       'default': 'var(--muted-foreground)',
       ':hover': {
@@ -26,16 +30,20 @@ export const styles = stylex.create({
       'default': 'transparent',
       ':hover': 'var(--accent)',
       ':is([data-state="on"])': 'var(--accent)',
+      ':active': 'var(--muted)',
     },
-    borderRadius: 'var(--radius-sm)',
+    borderRadius: 'var(--radius-md)',
     boxShadow: {
       'default': 'none',
       ':is([data-state="on"])': 'inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .35)',
     },
-    transition: {
-      'default': 'color var(--motion-state), background-color var(--motion-state), box-shadow var(--motion-state)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    transitionProperty: 'color, background-color, box-shadow',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      ':active': 'calc(var(--motion-fast) / 2)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
     },
+    transitionTimingFunction: 'var(--motion-ease)',
     outlineOffset: '1px',
   },
   flat: {

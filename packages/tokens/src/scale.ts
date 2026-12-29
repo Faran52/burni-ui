@@ -48,8 +48,9 @@ export const elevation = {
   'shadow-raised':
     'inset 0 1px 0 rgb(255 255 255 / .13), inset 0 -1px 0 rgb(0 0 0 / .24), '
     + 'inset 0 0 0 1px rgb(255 255 255 / .07), 0 1px 1px rgb(0 0 0 / .4), 0 2px 6px rgb(0 0 0 / .22)',
+  // The clear layer pairs it with `shadow-raised`: a list whose insets do not line up cannot fade.
   'shadow-pressed':
-    'inset 0 1px 3px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .05), '
+    'inset 0 1px 3px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 0 0 0 transparent, '
     + '0 1px 1px rgb(0 0 0 / .25)',
   'shadow-panel': 'inset 0 -1px 0 rgb(0 0 0 / .16), 0 12px 40px rgb(0 0 0 / .34)',
   'shadow-sheet':

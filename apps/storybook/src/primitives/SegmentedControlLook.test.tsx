@@ -15,6 +15,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -56,7 +57,7 @@ const drawFlat = async (props: Partial<SegmentedControlProps<Letter>> = {}): Pro
 
 describe('SegmentedControl', () => {
   it('fills what is chosen, or lays a thumb under it, never both', async () => {
-    await stage.draw(control());
+    await stage.draw(control({ animated: false }));
 
     const [still, plain] = styles(OPTION, 'background-color');
     const [ink, faint] = styles(OPTION, 'color');
@@ -87,8 +88,32 @@ describe('SegmentedControl', () => {
     expect(thumbs).toEqual([0, 1]);
   });
 
-  it('takes the shadow off the fill and the thumb on flat', async () => {
+  it('slides its thumb to a new choice without being asked to', async () => {
     await stage.draw(control());
+
+    await expect.poll(() => {
+      return one(THUMB).offsetWidth;
+    }).toBeGreaterThan(0);
+
+    const { offsetLeft: from } = one(THUMB);
+
+    await stage.draw(control({ value: 'b' }));
+
+    await expect.poll(() => {
+      return one(THUMB).getAnimations().length;
+    }).toBeGreaterThan(0);
+
+    await still(THUMB);
+
+    const { offsetLeft: to } = one(THUMB);
+    const [, second] = all(OPTION);
+
+    expect(from).toBeLessThan(to);
+    expect(to).toBe(second?.offsetLeft);
+  });
+
+  it('takes the shadow off the fill and the thumb on flat', async () => {
+    await stage.draw(control({ animated: false }));
 
     const [fill] = styles(OPTION, 'box-shadow');
 
@@ -110,7 +135,7 @@ describe('SegmentedControl', () => {
   });
 
   it('hugs its options, or shares the whole width between them', async () => {
-    await stage.draw(control());
+    await stage.draw(control({ animated: false }));
 
     const { offsetWidth: hugged } = one(ROOT);
 
@@ -128,7 +153,7 @@ describe('SegmentedControl', () => {
   });
 
   it('rings the option the keyboard is on', async () => {
-    await stage.draw(control());
+    await stage.draw(control({ animated: false }));
     await userEvent.tab();
 
     await expect.poll(() => {
@@ -137,12 +162,15 @@ describe('SegmentedControl', () => {
   });
 
   it('dims its labels when disabled and keeps the fill', async () => {
-    await stage.draw(control());
+    await stage.draw(control({ animated: false }));
 
     const [ready] = styles(OPTION, 'color');
     const [fill] = styles(OPTION, 'background-color');
 
-    await stage.draw(control({ disabled: true }));
+    await stage.draw(control({
+      animated: false,
+      disabled: true,
+    }));
 
     await expect.poll(() => {
       return styles(OPTION, 'color')[0];

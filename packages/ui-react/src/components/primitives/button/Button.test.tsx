@@ -68,7 +68,8 @@ describe('Button', () => {
 
     const busySpinner = container.querySelector('.burni-spinner');
 
-    expect(busySpinner).toBeNull();
+    // It stays to fade out.
+    expect(busySpinner).not.toBeNull();
   });
 
   it('stands the spinner over the label at any size, so the width holds', () => {
@@ -93,6 +94,6 @@ describe('Button', () => {
 
     const lastLabelElement = container.querySelector('.burni-button__label');
 
-    expect(lastLabelElement).toBeNull();
+    expect(lastLabelElement).toBe(labelElement);
   });
 });
