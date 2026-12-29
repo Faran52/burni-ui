@@ -26,6 +26,10 @@ export {
 } from './components/composites/code-line/CodeLine.stylex.ts';
 
 export {
+  styles as datePickerStyles,
+} from './components/composites/date-picker/DatePicker.stylex.ts';
+
+export {
   styles as dialogStyles,
 } from './components/composites/dialog/Dialog.stylex.ts';
 

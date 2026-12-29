@@ -16,6 +16,7 @@ import {
   Checkbox,
   ColorPicker,
   DateInput,
+  DatePicker,
   Drawer,
   Field,
   Fieldset,
@@ -187,6 +188,17 @@ const placed: readonly Placed[] = [
     part: 'burni-date-input',
     element: (
       <DateInput
+        id="mine"
+        label="Visit"
+        value={null}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
+    part: 'burni-date-input',
+    element: (
+      <DatePicker
         id="mine"
         label="Visit"
         value={null}

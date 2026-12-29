@@ -12,6 +12,7 @@ import {
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
+import { leaveByTab } from '@utils/popupUtils.ts';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -161,27 +162,17 @@ export const ColorPicker: FC<ColorPickerProps> = ({
     }
   };
 
-  // The popup is drawn at the end of the page, so Tab would leave from there and not from the trigger.
-  const leaveByTab = (event: KeyboardEvent<HTMLElement>): void => {
-    const stops = Array.from(event.currentTarget.querySelectorAll(STOPS));
-    const { activeElement } = event.currentTarget.ownerDocument;
-    const index = stops
-      .findIndex((stop) => {
-        return stop.contains(activeElement);
+  const panelHandlers = {
+    onKeyDown: (event: KeyboardEvent<HTMLElement>): void => {
+      leaveByTab(event, {
+        stops: STOPS,
+        trigger: triggerRef.current,
+        onLeave: () => {
+          api.setOpen(false);
+        },
       });
-    const edge = event.shiftKey ? 0 : stops.length - 1;
-
-    if (event.key === 'Tab' && index === edge) {
-      if (event.shiftKey) {
-        event.preventDefault();
-      }
-
-      triggerRef.current?.focus();
-      api.setOpen(false);
-    }
+    },
   };
-
-  const panelHandlers = { onKeyDown: leaveByTab };
   const labelHandlers = {
     onClick: (event: MouseEvent<HTMLElement>): void => {
       event.preventDefault();

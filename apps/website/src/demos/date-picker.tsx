@@ -1,0 +1,59 @@
+import {
+  DatePicker,
+  type DateValue,
+  parseDate,
+} from '@burni-ui/react';
+import { useState } from 'react';
+
+const VISIT = parseDate('2026-03-09');
+const OPENS = parseDate('2026-03-04');
+const CLOSES = parseDate('2026-04-17');
+const TAKEN = ['2026-03-12', '2026-03-13'];
+
+export const Basic = () => {
+  const [value, setValue] = useState<DateValue | null>(VISIT);
+
+  return (
+    <DatePicker
+      label="Visit"
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
+// With no date yet, it opens on the month you name, or on today's.
+export const Empty = () => {
+  const [value, setValue] = useState<DateValue | null>(null);
+
+  return (
+    <DatePicker
+      label="Visit"
+      defaultFocusedValue={VISIT}
+      required
+      hint="Type a date or pick one."
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
+// Days outside the limits, and days that are taken, cannot be picked. One that is typed is kept, and drawn as wrong.
+export const Limits = () => {
+  const [value, setValue] = useState<DateValue | null>(VISIT);
+
+  return (
+    <DatePicker
+      label="Visit"
+      min={OPENS}
+      max={CLOSES}
+      isDateUnavailable={(date) => {
+        const day = date.toString();
+
+        return TAKEN.includes(day);
+      }}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};

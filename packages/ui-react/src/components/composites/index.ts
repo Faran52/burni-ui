@@ -39,6 +39,11 @@ export {
 } from './code-line/CodeLine.tsx';
 
 export {
+  type DatePickerProps,
+  DatePicker,
+} from './date-picker/DatePicker.tsx';
+
+export {
   type DialogProps,
   type DialogRole,
   type DialogSize,
