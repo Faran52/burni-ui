@@ -391,6 +391,7 @@ export {
 } from './components/primitives/textarea/Textarea.stylex.ts';
 
 export {
+  marker as toastMarker,
   styles as toastStyles,
 } from './components/primitives/toast/Toast.stylex.ts';
 

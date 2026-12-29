@@ -22,6 +22,7 @@ import {
   createStage,
   nextFrame,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -44,6 +45,20 @@ const settle = async (): Promise<void> => {
   await expect.poll(() => {
     return one(ROOT).getAnimations({ subtree: true }).length;
   }).toBe(0);
+};
+
+// Heard as it starts, so a slow machine cannot miss it.
+const hearScrim = (): string[] => {
+  const heard: string[] = [];
+
+  const scrim = one(SCRIM);
+
+  scrim
+    .addEventListener('transitionrun', ({ propertyName }) => {
+      heard.push(propertyName);
+    });
+
+  return heard;
 };
 
 const point = (target: Element, type: string, clientX: number, clientY: number): void => {
@@ -302,10 +317,13 @@ describe('opening and closing', () => {
     await draw(false);
 
     const outside = one('.outside');
+    const fades = hearScrim();
 
     outside.focus();
     await draw(true);
     await settle();
+
+    const arriving = [...fades];
 
     const inside = one(ROOT).contains(document.activeElement);
 
@@ -324,6 +342,8 @@ describe('opening and closing', () => {
     const shut = styles(SCRIM, 'display');
 
     expect(inside).toBe(true);
+    expect(arriving).toEqual(['opacity']);
+    expect(fades).toEqual(['opacity', 'opacity']);
     expect(furthest).toBeGreaterThan(600);
     expect(shut).toEqual(['none']);
 
@@ -399,19 +419,56 @@ describe('a swipe by the head', () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it('comes back when its owner keeps it open', async () => {
+  it('glides back with its scrim when let go too soon', async () => {
+    await stage.draw(<Owner side="bottom" onClose={vi.fn()} />);
+    await settle();
+
+    const { top: rest } = one(ROOT).getBoundingClientRect();
+    const fades = hearScrim();
+
+    await swipe(20);
+    await nextFrame();
+
+    const { length: held } = fades;
+
+    await new Promise((resolve) => {
+      setTimeout(resolve, 150);
+    });
+
+    point(document.body, 'pointerup', 450, 690);
+
+    await expect.poll(() => {
+      return fades;
+    }).toEqual(['opacity']);
+
+    await settle();
+    await still(SCRIM);
+
+    const { top } = one(ROOT).getBoundingClientRect();
+    const scrim = styles(SCRIM, 'opacity');
+
+    expect(held).toBe(0);
+    expect(top).toBe(rest);
+    expect(scrim).toEqual(['1']);
+  });
+
+  it('comes back when its owner keeps it open, and still slides out later', async () => {
     const onClose = vi.fn();
 
-    await stage.draw(
-      <Drawer
-        open
-        side="bottom"
-        title="Runs"
-        onClose={onClose}
-      >
-        Body
-      </Drawer>,
-    );
+    const draw = async (open: boolean): Promise<void> => {
+      await stage.draw(
+        <Drawer
+          open={open}
+          side="bottom"
+          title="Runs"
+          onClose={onClose}
+        >
+          Body
+        </Drawer>,
+      );
+    };
+
+    await draw(true);
 
     await settle();
 
@@ -427,6 +484,16 @@ describe('a swipe by the head', () => {
     await expect.poll(() => {
       return one(ROOT).getBoundingClientRect().top;
     }).toBe(rest);
+
+    const slid = new Promise<string>((resolve) => {
+      one(ROOT)
+        .addEventListener('animationstart', ({ animationName }) => {
+          resolve(animationName);
+        }, { once: true });
+    });
+
+    await draw(false);
+    await expect(slid).resolves.not.toBe('none');
   });
 
   it('does not move one that must be answered', async () => {

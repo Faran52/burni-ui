@@ -26,7 +26,24 @@ export const styles = stylex.create({
     inset: 0,
     zIndex: 60,
     backgroundColor: 'var(--scrim)',
-    opacity: 'calc(1 - var(--drawer-swipe-progress, 0))',
+    opacity: {
+      'default': 'calc(1 - var(--drawer-swipe-progress, 0))',
+      '@starting-style': 0,
+    },
+    // A transition, since Zag 1.49 turns the scrim's animations off for good after one swipe.
+    transitionProperty: {
+      'default': 'opacity',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    transitionDuration: {
+      'default': 'var(--motion-rise)',
+      ':is([data-swiping])': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+  },
+  scrimLeaving: {
+    opacity: 0,
+    transitionDuration: 'var(--motion-leave)',
   },
   positioner: {
     position: 'fixed',
@@ -90,7 +107,7 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     animationDuration: 'var(--motion-rise)',
-    animationTimingFunction: 'var(--motion-pop-ease)',
+    animationTimingFunction: 'var(--motion-ease)',
   },
   leaving: {
     animationName: {
@@ -98,12 +115,11 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
     animationDuration: 'var(--motion-leave)',
-    animationTimingFunction: 'var(--motion-leave-ease)',
+    animationTimingFunction: {
+      'default': 'var(--motion-leave-ease)',
+      ':is([data-swiping])': 'var(--motion-toggle-ease)',
+    },
     animationFillMode: 'forwards',
-  },
-  scrimLeaving: {
-    animationDuration: 'var(--motion-leave)',
-    animationTimingFunction: 'var(--motion-leave-ease)',
   },
   head: {
     position: 'relative',

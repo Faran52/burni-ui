@@ -50,7 +50,7 @@ const slabOut = stylex.keyframes({
   },
   to: {
     opacity: 0,
-    scale: '.97',
+    scale: '.98',
   },
 });
 

@@ -15,7 +15,9 @@ import { userEvent } from 'vitest/browser';
 import {
   all,
   createStage,
+  nextFrame,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -29,6 +31,7 @@ const stage = createStage();
 
 const TOAST = '.burni-toast';
 const TEXT = '.burni-toast__text';
+const CLOSE = '.burni-toast__close';
 const LONG = 60_000;
 const TONES = [
   'info',
@@ -81,6 +84,10 @@ const shown = (): string => {
       return text.textContent;
     })
     .join(' ');
+};
+
+const leaving = (): HTMLElement[] => {
+  return all(`${TOAST}[data-state="closed"]`);
 };
 
 describe('Toast', () => {
@@ -181,5 +188,144 @@ describe('Toast', () => {
 
     expect(one(TEXT).getBoundingClientRect().right).toBeLessThanOrEqual(edge);
     expect(one('.burni-toast__detail').getBoundingClientRect().right).toBeLessThanOrEqual(edge);
+  });
+
+  it('shows its close button to a pointer, with the text where it was', async () => {
+    await press(pushAll(['a']));
+    await expect.poll(shown).toBe('a');
+    await still(TOAST);
+
+    const [hidden] = styles(CLOSE, 'opacity');
+    const { left: rest } = one(TEXT).getBoundingClientRect();
+
+    await userEvent.hover(one(TOAST));
+
+    await expect.poll(() => {
+      return styles(CLOSE, 'opacity');
+    }).toEqual(['1']);
+
+    const { left } = one(TEXT).getBoundingClientRect();
+
+    expect(hidden).toBe('0');
+    expect(left).toBe(rest);
+  });
+
+  it('has faded before the ones after it close the gap', async () => {
+    await press(pushAll(['a', 'b']));
+    await expect.poll(shown).toBe('b a');
+    await still(TOAST);
+
+    const { top: first } = one(TOAST).getBoundingClientRect();
+
+    one(CLOSE).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect.poll(leaving).toHaveLength(1);
+
+    const durations = styles(TOAST, 'transition-duration')
+      .map(Number.parseFloat);
+
+    await expect.poll(shown).toBe('a');
+    await still(TOAST);
+
+    const { top } = one(TOAST).getBoundingClientRect();
+
+    expect(durations[0]).toBeLessThan((durations[1] ?? 0) / 2);
+    expect(top).toBe(first);
+  });
+});
+
+describe('a swipe', () => {
+  const point = (type: string, clientX: number, init: PointerEventInit = {}): void => {
+    one(TOAST).dispatchEvent(new PointerEvent(type, {
+      bubbles: true,
+      pointerId: 1,
+      buttons: 1,
+      clientX,
+      ...init,
+    }));
+  };
+
+  const place = (): number => {
+    return Math.round(one(TOAST).getBoundingClientRect().left);
+  };
+
+  const swiping = (): boolean => {
+    return one(TOAST).hasAttribute('data-swiping');
+  };
+
+  const open = async (): Promise<number> => {
+    await press(pushAll(['a']));
+    await expect.poll(shown).toBe('a');
+    await still(TOAST);
+
+    return place();
+  };
+
+  it('follows the hand, and comes back when let go too soon', async () => {
+    const rest = await open();
+
+    point('pointerdown', 100);
+    point('pointermove', 103);
+
+    const pressed = swiping();
+
+    point('pointermove', 80);
+    await expect.poll(swiping).toBe(true);
+
+    await expect.poll(place).toBe(rest - 20);
+    point('pointermove', 130);
+    const held = place();
+
+    point('pointerup', 130);
+    await expect.poll(place).toBe(rest);
+
+    expect(pressed).toBe(false);
+    expect(held).toBe(rest + 30);
+    const text = shown();
+
+    expect(text).toBe('a');
+  });
+
+  it.each([-1, 1])('takes it away once it is far enough, %i', async (way) => {
+    await open();
+
+    point('pointerdown', 100);
+    point('pointermove', 100 + (way * 90));
+    await expect.poll(swiping).toBe(true);
+    point('pointerup', 100 + (way * 90));
+
+    await expect.poll(shown).toBe('');
+  });
+
+  it('comes back when the system takes the pointer', async () => {
+    const rest = await open();
+
+    point('pointerdown', 100);
+    point('pointermove', 190);
+    await expect.poll(swiping).toBe(true);
+    point('pointercancel', 190);
+
+    await expect.poll(swiping).toBe(false);
+    await expect.poll(place).toBe(rest);
+    const text = shown();
+
+    expect(text).toBe('a');
+  });
+
+  it('leaves a mouse to select its text, and drops a finger lifted elsewhere', async () => {
+    const rest = await open();
+
+    point('pointerdown', 100, { pointerType: 'mouse' });
+    point('pointermove', 190);
+    point('pointerup', 190);
+    point('pointerdown', 100);
+    point('pointermove', 190, { buttons: 0 });
+    await nextFrame();
+
+    const moved = swiping();
+    const left = place();
+
+    expect(moved).toBe(false);
+    expect(left).toBe(rest);
   });
 });

@@ -1,15 +1,24 @@
 import * as stylex from '@stylexjs/stylex';
 
+// On the toast, so its close button can see the pointer come.
+export const marker = stylex.defineMarker();
+
 export const styles = stylex.create({
   // Placement, stacking and gap are the machine's, written inline off the store.
   stack: {
     padding: '14px',
     pointerEvents: 'none',
   },
-  // Zag places each toast absolutely and steps it through enter, stack and exit by these variables.
+  // `--lift` and `--offset` are Zag's, inline: which way the stack runs and how far along this one is.
   toast: {
-    translate: 'var(--x) var(--y)',
-    scale: 'var(--scale)',
+    translate: {
+      'default': 'var(--burni-toast-pull, 0px) calc(var(--lift) * var(--offset))',
+      ':not([data-mounted])': '0 calc(var(--lift) * (var(--offset) - 8px))',
+    },
+    scale: {
+      'default': '1',
+      ':is([data-state="closed"])': '.97',
+    },
     height: 'var(--height)',
     opacity: 'var(--opacity)',
     willChange: 'translate, opacity, scale',
@@ -17,14 +26,14 @@ export const styles = stylex.create({
       'default': 'translate, scale, opacity, height',
       '@media (prefers-reduced-motion: reduce)': 'opacity',
     },
+    // Gone before the ones after it have closed the gap.
     transitionDuration: {
       'default': 'var(--motion-rise)',
-      ':is([data-state="closed"])': 'var(--motion-leave)',
+      ':is([data-state="closed"])': 'var(--motion-fast)',
+      ':is([data-swiping])': '0s',
     },
-    transitionTimingFunction: {
-      'default': 'var(--motion-rise-ease)',
-      ':is([data-state="closed"])': 'var(--motion-leave-ease)',
-    },
+    transitionTimingFunction: 'var(--motion-toggle-ease)',
+    touchAction: 'pan-y',
     display: 'flex',
     gap: '9px',
     alignItems: 'flex-start',
@@ -122,5 +131,16 @@ export const styles = stylex.create({
       ':hover': 'rgb(var(--veil) / .08)',
     },
     outlineOffset: '1px',
+    opacity: {
+      'default': 0,
+      '@media (hover: none)': 1,
+      [stylex.when.ancestor(':hover', marker)]: 1,
+      ':focus-visible': 1,
+    },
+    transitionProperty: 'opacity, color, background-color',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
   },
 });

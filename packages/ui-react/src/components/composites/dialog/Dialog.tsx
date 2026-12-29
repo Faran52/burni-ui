@@ -140,7 +140,6 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
-  // The scrim does not fade in, and that is deliberate.
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   const backdropProps = machinePart(
     api.getBackdropProps(),
@@ -148,8 +147,8 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     styles.scrim,
     scrimStyle,
     mounted && styles.scrimOpen,
-    exiting && surface.fadeGone,
-    exiting && styles.leaving,
+    exiting ? styles.clearing : styles.dimming,
+    exiting ? styles.leaving : styles.arriving,
   );
   const positionerProps = machinePart(api.getPositionerProps(), 'burni-dialog__positioner', styles.positioner);
   const contentProps = machinePart(
@@ -159,7 +158,6 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     flat && surface.flat,
     exiting ? surface.slabGone : surface.slab,
     exiting ? styles.leaving : styles.arriving,
-    exiting && surface.leaving,
     styles.root,
     WIDTH[size],
     tall && styles.tall,
@@ -183,7 +181,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
           data-variant={variant}
         >
           <LayerContext value={layer}>
-            <div {...part('burni-dialog__head', styles.head, tall ? styles.headTall : styles.headPlain)}>
+            <div {...part('burni-dialog__head', styles.head, tall && styles.headTall)}>
               <div {...part('burni-dialog__heading', styles.heading)}>
                 <h2 {...titleProps}>
                   {title}
@@ -205,7 +203,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
                 </IconButton>
               )}
             </div>
-            <div {...part('burni-dialog__body', tall && styles.bodyTall)}>{children}</div>
+            <div {...part('burni-dialog__body', tall ? styles.bodyTall : styles.bodyPlain)}>{children}</div>
             {footer !== undefined && (
               <div {...part('burni-dialog__foot', styles.foot, tall && styles.footTall)}>{footer}</div>
             )}

@@ -162,7 +162,6 @@ export const Drawer: FC<DrawerProps> = ({
     api.getBackdropProps(),
     'burni-drawer__scrim',
     styles.scrim,
-    exiting && surface.fadeGone,
     exiting && styles.scrimLeaving,
   );
   const positionerProps = machinePart(

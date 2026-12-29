@@ -55,7 +55,7 @@ export const AlertDialog: FC<AlertDialogProps> = ({
       footer={(
         <>
           <Button
-            variant="ghost"
+            variant="subtle"
             busy={busy}
             onClick={onClose}
           >

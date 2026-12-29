@@ -19,7 +19,6 @@ const stage = createStage();
 const ROOT = '.burni-dialog';
 const SCRIM = '.burni-dialog__scrim';
 const NOTE = '.burni-dialog__note';
-const ACTION = '.burni-dialog__foot .burni-button:last-child';
 const ACTIONS = '.burni-dialog__foot .burni-button';
 const SIZES = [
   undefined,
@@ -32,6 +31,10 @@ const CORNER = {
     x: 5,
     y: 5,
   },
+};
+
+const variantOf = ({ dataset }: HTMLElement): string | undefined => {
+  return dataset.variant;
 };
 
 let drawn = 0;
@@ -131,20 +134,20 @@ describe('AlertDialog', () => {
     await draw();
     await settle();
 
-    const [quiet, primary] = styles(ACTIONS, 'background-image');
-    const filled = one(ACTION).dataset.variant;
+    const [, primary] = styles(ACTIONS, 'background-image');
+    const filled = all(ACTIONS).map(variantOf);
 
     await draw({ intent: 'destructive' });
     await settle();
 
-    const [still, destructive] = styles(ACTIONS, 'background-image');
-    const red = one(ACTION).dataset.variant;
+    const [, destructive] = styles(ACTIONS, 'background-image');
+    const red = all(ACTIONS).map(variantOf);
 
-    expect([quiet, still]).toEqual(['none', 'none']);
     expect(primary).not.toBe('none');
     expect(destructive).not.toBe('none');
     expect(destructive).not.toBe(primary);
-    expect([filled, red]).toEqual(['primary', 'destructive']);
+    expect(filled).toEqual(['subtle', 'primary']);
+    expect(red).toEqual(['subtle', 'destructive']);
   });
 
   it('starts on the way out, not on the action', async () => {

@@ -1,5 +1,18 @@
 import * as stylex from '@stylexjs/stylex';
 
+// The colour and never the opacity, which would take the glass off the window over it.
+const dim = stylex.keyframes({
+  from: {
+    backgroundColor: 'transparent',
+  },
+});
+
+const clear = stylex.keyframes({
+  to: {
+    backgroundColor: 'transparent',
+  },
+});
+
 export const styles = stylex.create({
   // Top-aligned, not centred: a dialog centred vertically walks up the screen as its content grows.
   scrim: {
@@ -13,10 +26,23 @@ export const styles = stylex.create({
     paddingLeft: '16px',
     backgroundColor: 'var(--scrim)',
   },
+  dimming: {
+    animationName: {
+      'default': dim,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  clearing: {
+    animationName: {
+      'default': clear,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationFillMode: 'forwards',
+  },
   // Composed after the shared surface, which carries the keyframes and the popover clock.
   arriving: {
     animationDuration: 'var(--motion-rise)',
-    animationTimingFunction: 'var(--motion-rise-ease)',
+    animationTimingFunction: 'var(--motion-pop-ease)',
   },
   leaving: {
     animationDuration: 'var(--motion-leave)',
@@ -59,9 +85,6 @@ export const styles = stylex.create({
     gap: '12px',
     alignItems: 'flex-start',
   },
-  headPlain: {
-    paddingBottom: '12px',
-  },
   headTall: {
     paddingTop: '18px',
     paddingRight: '20px',
@@ -76,7 +99,7 @@ export const styles = stylex.create({
   title: {
     margin: 0,
     fontSize: 'var(--text-value)',
-    fontWeight: 500,
+    fontWeight: 600,
     color: 'var(--foreground)',
   },
   note: {
@@ -86,6 +109,13 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     lineHeight: 1.55,
     color: 'var(--muted-foreground)',
+  },
+  // Nothing to say leaves no gap over the buttons.
+  bodyPlain: {
+    marginTop: {
+      'default': '12px',
+      ':empty': 0,
+    },
   },
   bodyTall: {
     flexGrow: 1,
@@ -98,12 +128,12 @@ export const styles = stylex.create({
     display: 'flex',
     gap: '8px',
     justifyContent: 'flex-end',
-    marginTop: '18px',
+    marginTop: '20px',
   },
   footTall: {
     paddingTop: '14px',
     paddingRight: '20px',
-    paddingBottom: '18px',
+    paddingBottom: '14px',
     paddingLeft: '20px',
     marginTop: 0,
     borderBlockStartWidth: '1px',

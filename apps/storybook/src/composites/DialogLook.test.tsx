@@ -167,6 +167,27 @@ describe('a dialog', () => {
 });
 
 describe('a plain dialog', () => {
+  it('leaves no gap for a body with nothing in it', async () => {
+    const bodies = [];
+    const contents = ['Body', null];
+
+    for (const children of contents) {
+      await stage.draw(
+        <Dialog
+          open
+          title="Rename"
+          onClose={vi.fn()}
+        >
+          {children}
+        </Dialog>,
+      );
+
+      bodies.push(...styles('.burni-dialog__body', 'margin-top'));
+    }
+
+    expect(bodies).toEqual(['12px', '0px']);
+  });
+
   it('pads itself once, and lets its body run as long as it is', async () => {
     await stage.draw(
       <Dialog
@@ -293,6 +314,8 @@ describe('opening and closing', () => {
     const [open] = styles(SCRIM, 'display');
     const [arriving] = styles(ROOT, 'animation-name');
     const [rise] = styles(ROOT, 'animation-duration');
+    const [dimming] = styles(SCRIM, 'animation-name');
+    const [dim] = styles(SCRIM, 'animation-duration');
 
     await settle();
     await draw(false);
@@ -306,6 +329,7 @@ describe('opening and closing', () => {
     const [leave] = styles(ROOT, 'animation-duration');
     const [scrimLeave] = styles(SCRIM, 'animation-duration');
     const [pointer] = styles(ROOT, 'pointer-events');
+    const [glass] = styles(ROOT, 'backdrop-filter');
 
     expect([
       shut,
@@ -317,7 +341,10 @@ describe('opening and closing', () => {
       'grid',
     ]);
 
-    expect(scrimGoing).not.toBe('none');
+    expect(dimming).not.toBe('none');
+    expect(dim).toBe(rise);
+    expect(glass).not.toBe('none');
+    expect(['none', dimming]).not.toContain(scrimGoing);
     expect(leave).not.toBe(rise);
     expect(scrimLeave).toBe(leave);
     expect(pointer).toBe('none');

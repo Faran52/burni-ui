@@ -1,7 +1,9 @@
 import {
+  dataAttr,
   part,
   reset,
   type StyleArg,
+  toastMarker,
   type ToastPosition,
   toastStyles as styles,
   type ToastTone,
@@ -15,6 +17,7 @@ import * as toast from '@zag-js/toast';
 import { type FC, useId } from 'react';
 
 import { useMaterialTier } from '../../material/Material.tsx';
+import { useSwipeAway } from '../hooks/useSwipeAway.ts';
 
 import { ToastIcon } from './ToastIcon.tsx';
 
@@ -103,11 +106,13 @@ const ToastRow: FC<ToastRowProps> = ({
   const api = toast.connect(service, normalizeProps);
   const flat = useMaterialTier() === 'flat';
   const type = toastTone(api.type);
+  const { swiping, ...handlers } = useSwipeAway(api.dismiss);
 
   const rootProps = machinePart(
     api.getRootProps(),
     'burni-toast',
     reset.focusRing,
+    toastMarker,
     styles.toast,
     TONE_TINT[type],
     flat && styles.toastFlat,
@@ -132,6 +137,8 @@ const ToastRow: FC<ToastRowProps> = ({
   return (
     <div
       {...rootProps}
+      {...handlers}
+      data-swiping={dataAttr(swiping)}
       data-tone={type}
     >
       {/* The machine's own live-region pair: what is announced is the text, never the markup. */}
