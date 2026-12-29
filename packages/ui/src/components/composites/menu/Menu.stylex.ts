@@ -50,4 +50,7 @@ export const styles = stylex.create({
     color: 'var(--faint)',
     rotate: '0deg',
   },
+  intoRtl: {
+    rotate: '180deg',
+  },
 });

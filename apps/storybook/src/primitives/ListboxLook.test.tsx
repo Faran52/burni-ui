@@ -96,11 +96,11 @@ describe('Listbox', () => {
   it('dims as a whole when disabled', async () => {
     await draw();
 
-    const [ready] = styles('.burni-listbox__content', 'opacity');
+    const [ready] = styles('.burni-listbox__well', 'opacity');
 
     await draw({ disabled: true });
 
-    const [dim] = styles('.burni-listbox__content', 'opacity');
+    const [dim] = styles('.burni-listbox__well', 'opacity');
 
     expect([ready, dim]).toEqual(['1', '0.55']);
   });

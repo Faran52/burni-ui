@@ -29,6 +29,8 @@ import {
   useMemo,
 } from 'react';
 
+import { SelectValue } from './partials/SelectValue.tsx';
+
 import type { Props as MachineProps } from '@zag-js/select';
 
 export type SelectOption = ListOption;
@@ -160,6 +162,13 @@ export const Select: FC<SelectProps> = ({
       return option.value === value;
     });
 
+  const waiting: SelectOption = {
+    value: '',
+    label: placeholder,
+  };
+
+  const labels = [waiting, ...options];
+
   const rootProps = machinePart(api.getRootProps(), cx('burni-select', className), styles.select);
   const labelProps = machinePart(api.getLabelProps(), 'burni-select__label', reset.srOnly);
   const triggerProps = machinePart(
@@ -196,10 +205,8 @@ export const Select: FC<SelectProps> = ({
         data-placeholder={dataAttr(chosen === undefined)}
       >
         <span {...part('burni-select__values', styles.valueStack)}>
-          <span {...part('burni-select__value', styles.value, chosen === undefined && styles.valuePlaceholder)}>
-            {chosen?.label ?? placeholder}
-          </span>
-          {!async && options
+          <SelectValue label={chosen?.label ?? placeholder} waiting={chosen === undefined} />
+          {!async && labels
             .map((option) => {
               return (
                 <span

@@ -1,5 +1,17 @@
 import * as stylex from '@stylexjs/stylex';
 
+const fadeIn = stylex.keyframes({
+  from: {
+    opacity: 0,
+  },
+});
+
+const fadeAway = stylex.keyframes({
+  from: {
+    opacity: 1,
+  },
+});
+
 export const styles = stylex.create({
   select: {
     // data-block arrives through the passthrough escape hatch rather than as a typed prop, so it
@@ -42,11 +54,11 @@ export const styles = stylex.create({
     },
     outlineWidth: 0,
     outlineStyle: 'none',
-    transition: 'box-shadow var(--motion-fast) var(--motion-ease), color var(--motion-fast)',
-    color: {
-      'default': 'var(--foreground)',
-      ':hover': 'var(--foreground)',
+    transition: {
+      'default': 'box-shadow var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
     },
+    color: 'var(--foreground)',
   },
   controlSm: {
     height: '28px',
@@ -79,7 +91,10 @@ export const styles = stylex.create({
   // The native control, for a form post or a list short enough that the platform picker is
   // better than anything a kit can draw. Pixel identical to Select until it opens.
   native: {
-    colorScheme: 'dark',
+    colorScheme: {
+      'default': 'dark',
+      ':is([data-theme="light"] *)': 'light',
+    },
   },
   nativeOption: {
     color: 'var(--foreground)',
@@ -87,6 +102,7 @@ export const styles = stylex.create({
   },
   // Every label shares one cell, so the trigger holds the widest and never moves on a choice.
   valueStack: {
+    position: 'relative',
     display: 'grid',
     flex: '1',
     gridTemplateColumns: 'minmax(0, 1fr)',
@@ -98,6 +114,26 @@ export const styles = stylex.create({
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+  },
+  valueArriving: {
+    animationName: {
+      'default': fadeIn,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-fast)',
+    animationTimingFunction: 'var(--motion-ease)',
+  },
+  // Out of the grid, so a longer label on its way out holds nothing open.
+  valueLeaving: {
+    position: 'absolute',
+    insetInline: 0,
+    opacity: 0,
+    animationName: {
+      'default': fadeAway,
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    animationDuration: 'var(--motion-fast)',
+    animationTimingFunction: 'var(--motion-ease)',
   },
   valueGhost: {
     visibility: 'hidden',
@@ -116,11 +152,18 @@ export const styles = stylex.create({
     color: 'var(--faint)',
     pointerEvents: 'none',
     rotate: '0deg',
-    transition: 'rotate var(--motion-fast) var(--motion-ease)',
+    transitionProperty: {
+      'default': 'rotate, color',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    transitionDuration: 'var(--motion-dismiss)',
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   markOpen: {
     color: 'var(--muted-foreground)',
     rotate: '180deg',
+    transitionDuration: 'var(--motion-pop)',
+    transitionTimingFunction: 'var(--motion-pop-ease)',
   },
   label: {
     marginInlineEnd: '8px',

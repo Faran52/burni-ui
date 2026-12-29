@@ -24,9 +24,17 @@ export const styles = stylex.create({
       default: '0deg',
       [stylex.when.ancestor('[data-open]', openMarker)]: '180deg',
     },
-    transition: {
-      'default': 'rotate var(--motion-state), color var(--motion-fast)',
+    transitionProperty: {
+      'default': 'rotate, color',
       '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    transitionDuration: {
+      default: 'var(--motion-dismiss)',
+      [stylex.when.ancestor('[data-open]', openMarker)]: 'var(--motion-pop)',
+    },
+    transitionTimingFunction: {
+      default: 'var(--motion-ease)',
+      [stylex.when.ancestor('[data-open]', openMarker)]: 'var(--motion-pop-ease)',
     },
   },
   // Offering what was typed rather than something that already existed, so it reads quieter than

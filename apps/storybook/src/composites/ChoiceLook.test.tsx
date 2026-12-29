@@ -517,7 +517,8 @@ describe('Select', () => {
         return ghost.getAttribute('aria-hidden') !== 'true';
       });
 
-    expect(ghosts).toHaveLength(2);
+    // The placeholder holds its width too.
+    expect(ghosts).toHaveLength(3);
     expect(heard).toEqual([]);
 
     await stage.draw(

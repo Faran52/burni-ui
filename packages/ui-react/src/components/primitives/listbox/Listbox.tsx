@@ -4,9 +4,11 @@ import {
   groupRuns,
   listboxStyles as styles,
   optionStyles,
+  part,
   passthrough,
   type PassthroughProps,
   reset,
+  surface,
 } from '@burni-ui/design';
 import { useListbox } from '@hooks/useListbox.ts';
 import { type ListOption, Option } from '@internal';
@@ -20,6 +22,7 @@ import {
 } from 'react';
 
 import { useInDisabledFieldset } from '../fieldset/Fieldset.tsx';
+import { ScrollArea } from '../scroll-area/ScrollArea.tsx';
 
 import type { SelectionMode } from '@zag-js/listbox';
 
@@ -138,10 +141,8 @@ export const Listbox: FC<ListboxProps> = ({
   const contentPartProps = machinePart(
     contentMergedProps,
     'burni-listbox__content',
-    reset.focusRing,
     styles.content,
-    styles.bound(maxHeight),
-    disabled && styles.disabled,
+    surface.scrollEdges,
   );
 
   return (
@@ -154,47 +155,49 @@ export const Listbox: FC<ListboxProps> = ({
       >
         {label}
       </span>
-      <div
-        {...contentPartProps}
-      >
-        {groupRuns(options)
-          .map((run, index) => {
-            if (run.group === undefined) {
-              return (
-                <Fragment key={run.items[0]?.value}>
-                  {run.items.map(row)}
-                </Fragment>
-              );
-            }
+      <div {...part('burni-listbox__well', styles.well, disabled && styles.disabled)}>
+        <ScrollArea maxHeight={maxHeight} viewportProps={contentPartProps}>
+          <div {...part('burni-listbox__rows', styles.rows)}>
+            {groupRuns(options)
+              .map((run, index) => {
+                if (run.group === undefined) {
+                  return (
+                    <Fragment key={run.items[0]?.value}>
+                      {run.items.map(row)}
+                    </Fragment>
+                  );
+                }
 
-            // The run, not the name: a non-contiguous group starts one every time it reappears.
-            const groupId = String(index);
+                // The run, not the name: a non-contiguous group starts one every time it reappears.
+                const groupId = String(index);
 
-            const itemGroupProps = machinePart(
-              api.getItemGroupProps({ id: groupId }),
-              'burni-listbox__group',
-              styles.group,
-            );
-            const itemGroupLabelProps = machinePart(
-              api.getItemGroupLabelProps({ htmlFor: groupId }),
-              'burni-optgroup__label',
-              optionStyles.groupLabel,
-            );
+                const itemGroupProps = machinePart(
+                  api.getItemGroupProps({ id: groupId }),
+                  'burni-listbox__group',
+                  styles.group,
+                );
+                const itemGroupLabelProps = machinePart(
+                  api.getItemGroupLabelProps({ htmlFor: groupId }),
+                  'burni-optgroup__label',
+                  optionStyles.groupLabel,
+                );
 
-            return (
-              <div
-                key={`group:${groupId}`}
-                {...itemGroupProps}
-              >
-                <div
-                  {...itemGroupLabelProps}
-                >
-                  {run.group}
-                </div>
-                {run.items.map(row)}
-              </div>
-            );
-          })}
+                return (
+                  <div
+                    key={`group:${groupId}`}
+                    {...itemGroupProps}
+                  >
+                    <div
+                      {...itemGroupLabelProps}
+                    >
+                      {run.group}
+                    </div>
+                    {run.items.map(row)}
+                  </div>
+                );
+              })}
+          </div>
+        </ScrollArea>
       </div>
     </div>
   );

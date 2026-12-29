@@ -2,7 +2,9 @@ import {
   part,
   popSurface,
   selectStyles as styles,
+  surface,
 } from '@burni-ui/design';
+import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
@@ -60,6 +62,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   children,
 }) => {
   const lowered = query?.toLowerCase();
+  const easedRef = useEasedHeight();
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const { setScrollNode } = list.window;
@@ -106,56 +109,60 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         {...part(
           'burni-listbox',
           ...popSurface(flat, exiting),
+          !exiting && surface.wide,
           styles.listbox,
           list.window.active && styles.listboxVirtual,
         )}
         hidden={!mounted}
       >
-        <ScrollArea
-          maxHeight="var(--burni-listbox-max, 15.5rem)"
-          viewportRef={scrollerRef}
-          viewportProps={machinePart(
+        <div ref={easedRef}>
+          <ScrollArea
+            maxHeight="var(--burni-listbox-max, 15.5rem)"
+            viewportRef={scrollerRef}
+            viewportProps={machinePart(
             // Zag hides its content the moment it closes; the rows stay while the panel leaves.
-            contentMergedProps,
-            'burni-listbox__scroller',
-            styles.listboxScroller,
-          )}
-        >
-          {loading !== undefined && (
-            <div {...part('burni-listbox__loading', styles.listboxBusy)}>{loading}</div>
-          )}
-          {loading === undefined && drawn && (list.window.active
-            ? (
-                <div
-                  {...sizerProps}
-                >
-                  {list.window.items
-                    .map((virtual) => {
-                      const row = list.rows[virtual.index];
+              contentMergedProps,
+              'burni-listbox__scroller',
+              styles.listboxScroller,
+              surface.scrollEdges,
+            )}
+          >
+            {loading !== undefined && (
+              <div {...part('burni-listbox__loading', styles.listboxBusy)}>{loading}</div>
+            )}
+            {loading === undefined && drawn && (list.window.active
+              ? (
+                  <div
+                    {...sizerProps}
+                  >
+                    {list.window.items
+                      .map((virtual) => {
+                        const row = list.rows[virtual.index];
 
-                      invariant(row !== undefined, 'The window only indexes rows it was given.');
+                        invariant(row !== undefined, 'The window only indexes rows it was given.');
 
-                      const rowProps = part('burni-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start));
+                        const rowProps = part('burni-listbox__row', styles.virtualRow, styles.rowOffset(virtual.start));
 
-                      return (
-                        <div
-                          key={virtual.key}
-                          data-index={virtual.index}
-                          ref={list.window.measure}
-                          {...rowProps}
-                        >
-                          {renderRow(row)}
-                        </div>
-                      );
-                    })}
-                </div>
-              )
-            : list.rows
-                .map((row) => {
-                  return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
-                }))}
-          {children}
-        </ScrollArea>
+                        return (
+                          <div
+                            key={virtual.key}
+                            data-index={virtual.index}
+                            ref={list.window.measure}
+                            {...rowProps}
+                          >
+                            {renderRow(row)}
+                          </div>
+                        );
+                      })}
+                  </div>
+                )
+              : list.rows
+                  .map((row) => {
+                    return <Fragment key={row.key}>{renderRow(row)}</Fragment>;
+                  }))}
+            {children}
+          </ScrollArea>
+        </div>
       </div>
     </div>,
   );

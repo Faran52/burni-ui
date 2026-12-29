@@ -114,7 +114,6 @@ export const styles = stylex.create({
   },
   hint: {
     flex: 'none',
-    fontFamily: 'var(--font-mono)',
     fontSize: 'var(--text-figure)',
     color: 'var(--muted-foreground)',
   },

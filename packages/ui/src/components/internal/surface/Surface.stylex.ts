@@ -12,7 +12,7 @@ const fadeOut = stylex.keyframes({
 // `scale` first, so it would multiply the placement.
 const popIn = stylex.keyframes({
   from: {
-    scale: '.92',
+    scale: '.96',
   },
   to: {
     scale: '1',
@@ -39,7 +39,7 @@ const popOut = stylex.keyframes({
   },
   to: {
     opacity: 0,
-    scale: '.92',
+    scale: '.98',
   },
 });
 
@@ -120,6 +120,30 @@ export const surface = stylex.create({
       ':is([data-placement^="top"], :has([data-placement^="top"]))': 'center bottom',
       ':is([data-placement^="left"], :has([data-placement^="left"]))': 'right center',
       ':is([data-placement^="right"], :has([data-placement^="right"]))': 'left center',
+    },
+  },
+  // Popper's start and end follow the direction, so each has its own.
+  corner: {
+    transformOrigin: {
+      'default': 'left top',
+      ':has([data-placement="bottom-end"], [data-placement="left-start"])': 'right top',
+      ':has([data-placement="top-start"], [data-placement="right-end"])': 'left bottom',
+      ':has([data-placement="top-end"], [data-placement="left-end"])': 'right bottom',
+    },
+  },
+  cornerRtl: {
+    transformOrigin: {
+      'default': 'right top',
+      ':has([data-placement="bottom-end"], [data-placement="right-start"])': 'left top',
+      ':has([data-placement="top-start"], [data-placement="left-end"])': 'right bottom',
+      ':has([data-placement="top-end"], [data-placement="right-end"])': 'left bottom',
+    },
+  },
+  // As wide as its control, where the pop would carry the far edge too far.
+  wide: {
+    animationName: {
+      'default': slabIn,
+      '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
   slab: {
@@ -227,6 +251,13 @@ export const surface = stylex.create({
     '::after': {
       display: 'none',
     },
+  },
+  // Rows run out under the edge they leave by, only as far as there is more to scroll to.
+  scrollEdges: {
+    maskImage: `linear-gradient(to bottom,
+      transparent, #000 min(16px, var(--scroll-area-overflow-y-start, 0px)),
+      #000 calc(100% - min(16px, var(--scroll-area-overflow-y-end, 0px))), transparent)`,
+    scrollPaddingBlock: '16px',
   },
   arrow: {
     '--arrow-background': 'var(--glass-fill)',

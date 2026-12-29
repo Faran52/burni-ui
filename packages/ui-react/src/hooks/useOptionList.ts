@@ -33,6 +33,8 @@ export interface OptionList {
 
 // A row with an icon and a detail line is taller, and measureElement corrects it on first paint.
 const ROW_ESTIMATE = 32;
+// Clear of the faded edge.
+const EDGE = 16;
 
 export const useOptionList = (options: readonly ListOption[], enabled: boolean): OptionList => {
   const rows = useMemo<readonly OptionRow[]>(() => {
@@ -96,7 +98,7 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     return out;
   }, [rows]);
 
-  const window = useWindow(keys, ROW_ESTIMATE, enabled);
+  const window = useWindow(keys, ROW_ESTIMATE, enabled, EDGE);
   const { scrollToIndex: scrollToRow } = window;
 
   const scrollToIndex = useCallback((details: ScrollToIndexDetails) => {

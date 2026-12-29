@@ -31,6 +31,8 @@ export const useWindow = (
   keys: readonly string[],
   estimate: number,
   enabled: boolean,
+  // How far a row that is scrolled to stays from the edge.
+  inset = 0,
 ): Windowed => {
   // State, not a ref: the virtualizer has to re-read the scroller on the render it attaches.
   const [node, setNode] = useState<HTMLElement | null>(null);
@@ -51,6 +53,8 @@ export const useWindow = (
       return key;
     },
     overscan: OVERSCAN,
+    scrollPaddingStart: inset,
+    scrollPaddingEnd: inset,
     initialRect: UNMEASURED,
     enabled,
   });

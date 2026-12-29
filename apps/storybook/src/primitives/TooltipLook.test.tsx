@@ -307,7 +307,7 @@ describe('how a tooltip comes and goes', () => {
 
     leaving?.finish();
 
-    expect(small).toEqual(['0.92']);
+    expect(small).toEqual(['0.96']);
     expect(opacity).toBeGreaterThan(0);
     expect(opacity).toBeLessThan(1);
     expect(moved).toBeLessThan(3);

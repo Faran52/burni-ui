@@ -5,9 +5,11 @@ import {
   menuStyles as styles,
   part,
   popSurface,
+  surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon, Option } from '@internal';
+import { useDirection } from '@primitives/material/Material.tsx';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -88,6 +90,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   detailLine,
 }) => {
   const id = useId();
+  const rtl = useDirection() === 'rtl';
   const service = useMachine(menu.machine, {
     id,
     positioning: SUBMENU_POSITIONING,
@@ -104,6 +107,8 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     menu.connect(parentService, normalizeProps).setChild(service);
     menu.connect(service, normalizeProps).setParent(parentService);
   }, [parentService, service]);
+
+  const into = [styles.into, rtl && styles.intoRtl];
 
   // Zag's trigger row takes no `disabled`, so a row that has it is drawn as a plain one.
   const triggerProps = item.disabled === true
@@ -124,7 +129,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
           <Icon
             name="chevronRight"
             size={12}
-            style={styles.into}
+            style={into}
             className="burni-menu__into"
           />
         )}
@@ -159,6 +164,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   exiting,
   className,
 }) => {
+  const rtl = useDirection() === 'rtl';
   const grouped = useMemo(() => {
     return groupBoundaries(items);
   }, [items]);
@@ -170,7 +176,12 @@ export const MenuPanel: FC<MenuPanelProps> = ({
       });
   }, [items]);
 
-  const rootProps = part(cx('burni-menu', className), ...popSurface(flat, exiting), styles.panel);
+  const rootProps = part(
+    cx('burni-menu', className),
+    ...popSurface(flat, exiting),
+    rtl ? surface.cornerRtl : surface.corner,
+    styles.panel,
+  );
   const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
 
   return (
@@ -186,6 +197,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
           contentMergedProps,
           'burni-menu__scroller',
           styles.scroller,
+          surface.scrollEdges,
         )}
       >
         {grouped
