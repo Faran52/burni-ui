@@ -365,8 +365,15 @@ describe('Slider', () => {
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(100);
   });
 
-  it('goes where the hand goes between two steps, and settles on one', async () => {
-    await draw({ step: 50 });
+  it.each([
+    ['ltr', 1],
+    ['rtl', -1],
+  ] as const)('goes where the hand goes between two steps, and settles on one, %s', async (dir, way) => {
+    await stage.draw(<Material dir={dir}><Owned step={50} /></Material>);
+
+    await expect.poll(() => {
+      return look(THUMB, 'visibility');
+    }).toBe('visible');
 
     const { left, top } = boxOf(CONTROL);
     const { left: knobLeft } = boxOf(THUMB);
@@ -401,11 +408,11 @@ describe('Slider', () => {
     ];
 
     for (const by of moves) {
-      pointer('pointermove', taken + by, CONTROL);
+      pointer('pointermove', taken + (way * by), CONTROL);
 
       await expect.poll(() => {
         return Math.round(boxOf(THUMB).left - knobLeft);
-      }).toBe(by);
+      }).toBe(way * by);
 
       const { width } = boxOf(FILL);
       const place = Math.round(width);
@@ -415,7 +422,7 @@ describe('Slider', () => {
 
     const stepped = shown();
 
-    pointer('pointerup', taken + 54, CONTROL);
+    pointer('pointerup', taken + (way * 54), CONTROL);
 
     await expect.poll(() => {
       return boxOf(THUMB).left - left;

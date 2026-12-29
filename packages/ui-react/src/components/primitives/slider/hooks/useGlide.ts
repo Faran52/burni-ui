@@ -84,10 +84,11 @@ export const useGlide = ({
       target,
     }) => {
       const { left, width } = currentTarget.getBoundingClientRect();
-      const thumb = target instanceof Element ? target.closest('[role="slider"]') : null;
-      const knob = thumb?.getBoundingClientRect();
+      const onKnob = target instanceof Element && target.closest('[role="slider"]') !== null;
       // Taken by its edge, the knob stays under the same point of the hand.
-      const offset = knob === undefined ? 0 : clientX - knob.left - knob.width / 2;
+      const reading = rtl ? 1 - along : along;
+      const middle = left + inset + reading * (width - inset * 2);
+      const offset = onKnob ? clientX - middle : 0;
 
       gripRef.current = {
         start: left + inset + offset,

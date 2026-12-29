@@ -1,4 +1,8 @@
-import { type Step, Steps } from '@burni-ui/react';
+import {
+  Material,
+  type Step,
+  Steps,
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -173,6 +177,21 @@ describe('the row of steps', () => {
     expect(bar.width).toBe(2);
     expect(bar.height).toBe(14);
     expect(bar.left + (bar.width / 2)).toBeCloseTo(mark.left + (mark.width / 2), 0);
+  });
+});
+
+describe('a reader from right to left', () => {
+  it('sees each bar fill from the step it leaves', async () => {
+    await stage.draw(<Material dir="rtl"><Steps steps={STEPS} step={1} /></Material>);
+
+    const [rtl] = styles('.burni-steps__separator', 'background-position-x');
+
+    await stage.draw(<Material key="ltr"><Steps steps={STEPS} step={1} /></Material>);
+
+    const [ltr] = styles('.burni-steps__separator', 'background-position-x');
+
+    expect(rtl).not.toBe(ltr);
+    expect(ltr).toBe('0%');
   });
 });
 
