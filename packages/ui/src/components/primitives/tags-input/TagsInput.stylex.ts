@@ -2,11 +2,16 @@ import * as stylex from '@stylexjs/stylex';
 
 // The field shell is a one-line box off the size scale. A wrapping row of tags takes it back.
 export const styles = stylex.create({
+  root: {
+    position: 'relative',
+  },
   shell: {
     flexWrap: 'wrap',
+    minWidth: 0,
     height: 'auto',
     minHeight: '36px',
     rowGap: '5px',
+    outlineStyle: 'none',
   },
   sm: {
     minHeight: '28px',
@@ -20,7 +25,10 @@ export const styles = stylex.create({
     maxWidth: '100%',
   },
   tagBody: {
-    display: 'inline-flex',
+    display: {
+      'default': 'inline-flex',
+      ':is([hidden])': 'none',
+    },
     gap: '3px',
     alignItems: 'center',
     maxWidth: '100%',
@@ -38,13 +46,16 @@ export const styles = stylex.create({
     },
     borderRadius: 'var(--radius-xs)',
   },
+  tagBodyPlain: {
+    paddingInlineEnd: '7px',
+  },
   tagText: {
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
   },
   tagInput: {
-    width: '9ch',
+    maxWidth: '100%',
     fontSize: 'var(--text-figure)',
     color: 'var(--foreground)',
     outlineWidth: 0,
@@ -59,7 +70,6 @@ export const styles = stylex.create({
       ':hover': 'var(--destructive)',
     },
     borderRadius: 'var(--radius-xs)',
-    outlineOffset: '1px',
   },
   control: {
     minWidth: '7ch',

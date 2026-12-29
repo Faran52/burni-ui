@@ -82,23 +82,16 @@ export const TagsInput: FC<TagsInputProps> = ({
   onValueInvalid,
   label,
   hideLabel = false,
-  placeholder,
   size = 'md',
   max = Infinity,
-  allowOverflow,
-  maxLength,
   delimiter = ',',
   addOnPaste = false,
   allowDuplicates = false,
   editable = true,
-  blurBehavior,
   validate,
   sanitizeValue,
-  autoFocus,
-  name,
-  form,
   required,
-  readOnly,
+  readOnly = false,
   invalid,
   disabled = false,
   hint,
@@ -130,14 +123,8 @@ export const TagsInput: FC<TagsInputProps> = ({
       'sanitizeValue',
     ]),
     id,
+    ids: { control: elementId },
     value: [...value],
-    allowOverflow,
-    maxLength,
-    blurBehavior,
-    autoFocus,
-    placeholder,
-    name,
-    form,
     required,
     readOnly,
     disabled,
@@ -165,16 +152,25 @@ export const TagsInput: FC<TagsInputProps> = ({
     ...(sanitizeValue !== undefined && { sanitizeValue }),
   });
   const api = tagsInput.connect(service, normalizeProps);
+  const interactive = !disabled && !readOnly;
 
-  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root);
+  const rootProps = machinePart(api.getRootProps(), cx('burni-field', className), field.root, styles.root);
   const labelProps = machinePart(
     api.getLabelProps(),
     'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
   );
+  const { id: labelId } = api.getLabelProps();
+  const readOnlyProps = {
+    ...described.getDescribedProps(),
+    'role': 'group',
+    'aria-labelledby': labelId,
+  };
+  // Zag 1.49 gives a read-only field a tab stop, and no name to read there.
   const controlMergedProps = mergeProps(
     api.getControlProps(),
+    readOnly ? readOnlyProps : {},
     described.getShellProps(styles.shell, styles[size]),
   );
   const inputProps = machinePart(
@@ -191,7 +187,14 @@ export const TagsInput: FC<TagsInputProps> = ({
     reset.focusRing,
     styles.clear,
   );
-  const hiddenInputProps = machinePart(api.getHiddenInputProps(), 'burni-tags-input__input');
+  // Zag 1.49 hides the posted input from the browser too, so an empty required one stops a form unsaid.
+  const postedProps = omit(api.getHiddenInputProps(), ['hidden']);
+  const reachableProps = mergeProps(postedProps, {
+    'aria-hidden': true,
+    'tabIndex': -1,
+    'onFocus': api.focus,
+  });
+  const hiddenInputProps = machinePart(reachableProps, 'burni-tags-input__input', reset.srOnly);
 
   return (
     <div {...rootProps}>
@@ -201,10 +204,7 @@ export const TagsInput: FC<TagsInputProps> = ({
         {label}
       </label>
       <div
-        {...passthrough({
-          ...elementProps,
-          id: elementId,
-        })}
+        {...passthrough(elementProps)}
         {...controlMergedProps}
       >
         {api.value
@@ -222,6 +222,7 @@ export const TagsInput: FC<TagsInputProps> = ({
               api.getItemPreviewProps(item),
               'burni-tags-input__tag-body',
               styles.tagBody,
+              !interactive && styles.tagBodyPlain,
             );
             const itemTextProps = machinePart(
               api.getItemTextProps(item),
@@ -232,7 +233,6 @@ export const TagsInput: FC<TagsInputProps> = ({
               api.getItemDeleteTriggerProps(item),
               'burni-tags-input__tag-remove',
               reset.bareButton,
-              reset.focusRing,
               styles.remove,
             );
             const itemInputProps = machinePart(
@@ -260,12 +260,14 @@ export const TagsInput: FC<TagsInputProps> = ({
                   >
                     {tag}
                   </span>
-                  <button
-                    type="button"
-                    {...itemDeleteTriggerProps}
-                  >
-                    <Icon name="close" size={10} />
-                  </button>
+                  {interactive && (
+                    <button
+                      type="button"
+                      {...itemDeleteTriggerProps}
+                    >
+                      <Icon name="close" size={10} />
+                    </button>
+                  )}
                 </span>
                 <input
                   {...itemInputProps}
@@ -275,14 +277,17 @@ export const TagsInput: FC<TagsInputProps> = ({
           })}
         <input
           {...described.getDescribedProps()}
+          aria-required={ariaAttr(required)}
           {...inputProps}
         />
-        <button
-          type="button"
-          {...clearTriggerProps}
-        >
-          <Icon name="close" size={12} />
-        </button>
+        {interactive && !api.empty && (
+          <button
+            type="button"
+            {...clearTriggerProps}
+          >
+            <Icon name="close" size={12} />
+          </button>
+        )}
       </div>
       <input {...hiddenInputProps} />
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}
