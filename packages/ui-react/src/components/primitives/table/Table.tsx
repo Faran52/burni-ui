@@ -166,6 +166,7 @@ export const Table = <Row,>({
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const previousRef = useRef('');
+  const loadedRef = useRef('');
   const scrollTabIndex = useScrollTabIndex(scrollRef);
 
   const nested = getChildren !== undefined;
@@ -188,12 +189,13 @@ export const Table = <Row,>({
   const held = Math.max(pages ? 0 : count ?? 0, flat.length);
   // The loader is a row, so the window measures and scrolls it like any other.
   const total = held + (hasMore ? 1 : 0);
-  const keys = useMemo(() => {
-    const present = flat
+  const present = useMemo(() => {
+    return flat
       .map((entry) => {
         return entry.key;
       });
-
+  }, [flat]);
+  const keys = useMemo(() => {
     const key = [...present, ...range(present.length, total)
       .map((index) => {
         return `pending:${String(index)}`;
@@ -202,12 +204,20 @@ export const Table = <Row,>({
     return present.length >= total
       ? present
       : key;
-  }, [flat, total]);
+  }, [present, total]);
 
   // Joined: a fresh array as a dep fires the effect every render.
   const order = useMemo(() => {
     return keys.join('\u0000');
   }, [keys]);
+  // Every key closed off, so a list that only grew starts with the one before it.
+  const loaded = useMemo(() => {
+    return present
+      .map((key) => {
+        return `${key}\u0000`;
+      })
+      .join('');
+  }, [present]);
   // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
   const rowWindow = useWindow(keys, ROW_ESTIMATE, (async || paging === 'infinite') && maxHeight !== undefined);
 
@@ -261,19 +271,21 @@ export const Table = <Row,>({
     }
   }, [order]);
 
-  // On the content, not the array: `rows` is a fresh identity whenever a caller sorts or filters
-  // inline, which reset a scrolled table on every unrelated render.
-  useEffect(() => {
-    if (scrollRef.current !== null) {
+  // Before paint, or it undoes a scroll made in between. Rows added after the rest move nobody.
+  useLayoutEffect(() => {
+    const grown = loaded.startsWith(loadedRef.current);
+
+    loadedRef.current = loaded;
+
+    if (scrollRef.current !== null && !grown) {
       scrollRef.current.scrollTop = 0;
     }
-  }, [order]);
+  }, [loaded]);
 
   const rootProps = part(
     cx('ljd-table', className),
     styles.table,
     layout === 'fixed' && styles.fixedLayout,
-    rowWindow.active && styles.windowedLayout,
     resizing !== undefined && styles.resizing,
   );
   const table = (

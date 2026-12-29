@@ -73,7 +73,7 @@ export const TableBody = <Row,>({
     const seen = openRef.current;
     const changed = rows
       .filter((entry) => {
-        return entry.parent !== undefined && seen.get(entry.key) !== entry.open;
+        return entry.parent !== undefined && (seen.get(entry.key) ?? false) !== entry.open;
       });
 
     // Rewritten rather than added to, so a row that leaves the table leaves the map with it.
