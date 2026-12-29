@@ -5,9 +5,12 @@ export const styles = stylex.create({
     // data-block arrives through the passthrough escape hatch rather than as a typed prop, so it
     // is matched on the element instead of keyed off a boolean that does not exist.
     display: {
-      'default': 'inline-flex',
-      ':is([data-block])': 'flex',
+      'default': 'inline-grid',
+      ':is([data-block])': 'grid',
     },
+    gridTemplateRows: 'auto',
+    rowGap: '5px',
+    gridTemplateColumns: 'minmax(0, 1fr)',
     width: {
       'default': 'auto',
       ':is([data-block])': '100%',
@@ -103,7 +106,10 @@ export const styles = stylex.create({
     color: 'var(--muted-foreground)',
   },
   mark: {
+    // Held to the control's row, so a hint below does not pull it off centre.
     position: 'absolute',
+    gridRowStart: '1',
+    gridRowEnd: '2',
     insetInlineEnd: '9px',
     display: 'grid',
     placeItems: 'center',

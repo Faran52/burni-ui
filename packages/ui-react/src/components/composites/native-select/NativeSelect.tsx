@@ -109,9 +109,12 @@ export const NativeSelect: FC<NativeSelectProps> = ({
                 );
               });
 
+            // By place, not by name: the same group can come up twice.
+            const key = `run-${String(index)}`;
+
             return group === undefined
-              ? <Fragment key={`run-${String(index)}`}>{run}</Fragment>
-              : <optgroup key={group} label={group}>{run}</optgroup>;
+              ? <Fragment key={key}>{run}</Fragment>
+              : <optgroup key={key} label={group}>{run}</optgroup>;
           })}
       </select>
       {described.showHint && <span {...described.getHintProps()}>{hint}</span>}

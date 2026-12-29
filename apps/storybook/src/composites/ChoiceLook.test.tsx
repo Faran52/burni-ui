@@ -2,6 +2,7 @@ import {
   Autocomplete,
   type ListOption,
   Material,
+  NativeSelect,
   Select,
 } from '@linteljs/design-react';
 import {
@@ -353,6 +354,40 @@ describe.each(KINDS)('$kind', ({
 
     expect(onValueChange).toHaveBeenCalledWith('b');
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+const NOTES = [{ hint: 'Any one of these' }, { error: 'Pick one of these' }] as const;
+
+describe('a note under a select', () => {
+  it.each([Select, NativeSelect])('sits below the control, which keeps its mark in its middle', async (Field) => {
+    const middle = (element: HTMLElement): number => {
+      const { top, height } = element.getBoundingClientRect();
+
+      return top + (height / 2);
+    };
+
+    for (const note of NOTES) {
+      await stage.draw(
+        <Field
+          label="Letter"
+          options={PLAIN}
+          value="a"
+          onValueChange={vi.fn()}
+          {...note}
+        />,
+      );
+
+      const control = one('.ljd-select__control');
+      const box = control.getBoundingClientRect();
+      const text = one('.ljd-field__hint, .ljd-field__error').getBoundingClientRect();
+      const mark = one('.ljd-select__mark');
+      const drift = Math.abs(middle(mark) - middle(control));
+
+      expect(text.top - box.bottom).toBe(5);
+      expect(text.left).toBe(box.left);
+      expect(drift).toBeLessThan(1);
+    }
   });
 });
 
