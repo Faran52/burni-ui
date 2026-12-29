@@ -5,6 +5,7 @@ import {
   it,
   vi,
 } from 'vitest';
+import { page as screen, userEvent } from 'vitest/browser';
 
 import {
   all,
@@ -96,6 +97,24 @@ describe('the range', () => {
 });
 
 describe('the steps', () => {
+  it('ask for the page either side', async () => {
+    const onPageChange = vi.fn();
+
+    await stage.draw(
+      <Pagination
+        label="Rows"
+        page={2}
+        count={90}
+        onPageChange={onPageChange}
+      />,
+    );
+
+    await userEvent.click(one(NEXT));
+    await userEvent.click(one(PREVIOUS));
+
+    expect(onPageChange.mock.calls).toEqual([[3], [1]]);
+  });
+
   it('hide where there is nowhere to go, and keep their space', async () => {
     const readings: string[] = [];
 
@@ -186,6 +205,7 @@ describe('the pages', () => {
     expect(widths).not.toContain(false);
     expect(distinct.size).toBe(1);
     expect(variants).toEqual(['subtle', 'ghost']);
+    expect(current.dataset.size).toBe('sm');
   });
 
   it('leave a gap for the ones not drawn, silent to a reader', async () => {
@@ -266,11 +286,13 @@ describe('the size control', () => {
       />,
     );
 
-    const { textContent } = one('.ljd-select__control');
+    const { textContent } = one('.ljd-select__value');
     const small = all('.ljd-pagination__size [data-size="sm"]');
+    const named = screen.getByRole('combobox', { name: 'Rows per page' }).elements();
 
     expect(none).toHaveLength(0);
-    expect(textContent).toContain('50');
+    expect(textContent).toBe('50');
+    expect(named).toHaveLength(1);
     expect(small.length).toBeGreaterThan(0);
   });
 });

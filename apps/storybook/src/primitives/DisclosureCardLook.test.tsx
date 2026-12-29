@@ -82,6 +82,15 @@ describe('a tone', () => {
 });
 
 describe('a card', () => {
+  it('stays as its owner says, however often it is pressed', async () => {
+    await stage.draw(<DisclosureCard summary="Run" open>Body</DisclosureCard>);
+    await userEvent.click(one('.ljd-dcard__trigger'));
+
+    const { open } = card();
+
+    expect(open).toBe('');
+  });
+
   it('draws no icon and no figure it was not given', async () => {
     await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
 
@@ -109,6 +118,29 @@ describe('a card', () => {
 });
 
 describe('an orientation', () => {
+  it('fills its container when it stands, and only its own width on its side', async () => {
+    await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
+
+    const { offsetWidth: standing } = one('.ljd-dcard');
+    const [row] = styles('.ljd-dcard__trigger', 'flex-direction');
+
+    await stage.draw(
+      <DisclosureCard
+        key="side"
+        summary="Run"
+        orientation="horizontal"
+      >
+        Body
+      </DisclosureCard>,
+    );
+
+    const { offsetWidth: side } = one('.ljd-dcard');
+
+    expect(standing).toBe(600);
+    expect(row).toBe('row');
+    expect(side).toBeLessThan(60);
+  });
+
   it('turns its mark four ways, one for each way it can stand', async () => {
     const turns: (string | undefined)[] = [];
 
