@@ -35,8 +35,10 @@ const stage = createStage();
 const CONTROL = '.burni-slider';
 const THUMB = '.burni-slider__thumb';
 const FILL = '.burni-slider__fill';
-const HELD_WIDTH = 46;
-const REST_WIDTH = 28;
+const HELD_WIDTH = 32;
+const REST_WIDTH = 20;
+const KNOB = '.burni-lens';
+const COVER = '.burni-lens__cover';
 
 const Owned: FC<OwnedProps> = ({ value: first = 40, ...props }) => {
   const [value, setValue] = useState(first);
@@ -236,7 +238,7 @@ describe('Slider', () => {
     const paints = [
       '.burni-slider__rail',
       FILL,
-      THUMB,
+      COVER,
     ]
       .map((selector) => {
         return look(selector, 'background-color');
@@ -263,8 +265,8 @@ describe('Slider', () => {
       600,
       6,
       30,
-      28,
-      18,
+      20,
+      16,
     ]);
 
     const middlesSeen = new Set(middles);
@@ -277,7 +279,7 @@ describe('Slider', () => {
     expect(corners).toEqual([
       '999px',
       '999px',
-      '9px',
+      '999px',
     ]);
 
     const finalHeight = look(FILL, 'height');
@@ -315,7 +317,7 @@ describe('Slider', () => {
     await draw({ onCommit });
 
     const { left, top } = boxOf(CONTROL);
-    const thin = look(THUMB, 'background-color');
+    const solid = look(COVER, 'opacity');
 
     const pointer = (type: string, x: number): void => {
       const event = new PointerEvent(type, {
@@ -334,10 +336,14 @@ describe('Slider', () => {
     await expect.poll(shown).toBe('50');
 
     await expect.poll(() => {
-      return widthOf(THUMB);
+      return widthOf(KNOB);
     }).toBe(HELD_WIDTH);
 
-    const held = look(THUMB, 'background-color');
+    await expect.poll(() => {
+      return look(COVER, 'opacity');
+    }).toBe('0.05');
+
+    const bend = look('.burni-lens__scene', 'filter');
     const cursor = look(CONTROL, 'cursor');
 
     pointer('pointermove', 600);
@@ -348,31 +354,82 @@ describe('Slider', () => {
     pointer('pointerup', 600);
 
     await expect.poll(() => {
-      return widthOf(THUMB);
+      return widthOf(KNOB);
     }).toBe(REST_WIDTH);
 
-    expect(held).not.toBe(thin);
+    expect(solid).toBe('1');
+    expect(bend).toContain('url(');
     expect(cursor).toBe('grabbing');
     expect(early).toBe(0);
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(100);
   });
 
-  it('is frosted on chrome and solid on flat', async () => {
-    const thumbs: (string | undefined)[][] = [];
+  it('has light on its edge on chrome, and is plain ink on flat', async () => {
+    const knobs: (readonly [number, string | undefined])[] = [];
 
     for (const tier of TIERS) {
       await draw({}, tier);
 
-      const thumb = [look(THUMB, 'backdrop-filter'), look(THUMB, 'background-color')];
+      const rims = all('.burni-lens__rim').length;
+      const ink = look(COVER, 'background-color');
 
-      thumbs.push(thumb);
+      knobs.push([rims, ink]);
     }
 
-    const [chrome, flat] = thumbs;
+    const [chrome, flat] = knobs;
 
-    expect(chrome?.[0]).toContain('blur');
-    expect(flat?.[0]).toBe('none');
+    expect(chrome?.[0]).toBe(1);
+    expect(flat?.[0]).toBe(0);
     expect(flat?.[1]).not.toBe(chrome?.[1]);
+  });
+
+  // The rail is cut and the copy laid by a sum of our own; Zag places the knob by another.
+  it.each([
+    {
+      thumbAlignment: 'contain',
+      rtl: false,
+    },
+    {
+      thumbAlignment: 'contain',
+      rtl: true,
+    },
+    {
+      thumbAlignment: 'center',
+      rtl: false,
+    },
+  ] as const)('lays the copy it bends right over the rail ($thumbAlignment, rtl $rtl)', async ({
+    thumbAlignment,
+    rtl,
+  }) => {
+    const values = [...ENDS, 25];
+
+    for (const value of values) {
+      await stage.draw(
+        <Material key={String(value)} dir={rtl ? 'rtl' : 'ltr'}>
+          <Slider
+            label="Volume"
+            value={value}
+            onChange={vi.fn()}
+            thumbAlignment={thumbAlignment}
+          />
+        </Material>,
+      );
+
+      await expect.poll(() => {
+        return look(THUMB, 'visibility');
+      }).toBe('visible');
+
+      const rail = boxOf('.burni-slider__rail');
+      const knob = boxOf(KNOB);
+      const lens = one(KNOB);
+      const copy = one('.burni-lens__copy');
+      const shift = Number.parseFloat(getComputedStyle(copy).translate);
+      const middle = knob.left + (knob.width / 2);
+      const start = middle - (lens.offsetWidth / 2) + shift;
+      const off = Math.abs(start - rail.left);
+
+      expect(off).toBeLessThan(0.6);
+    }
   });
 
   it('is reached by the keyboard, with a ring, unless it is disabled', async () => {

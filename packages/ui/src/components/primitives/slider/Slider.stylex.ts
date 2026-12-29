@@ -1,13 +1,5 @@
 import * as stylex from '@stylexjs/stylex';
 
-// On the root, so the thumb can see that the hand is holding it.
-export const draggingMarker = stylex.defineMarker();
-
-// Registered, not merely declared.
-export const vars = stylex.defineVars({
-  '--burni-thumb-alpha': stylex.types.number(1),
-});
-
 export const styles = stylex.create({
   row: {
     display: 'flex',
@@ -48,36 +40,28 @@ export const styles = stylex.create({
     backgroundColor: 'var(--primary)',
     borderRadius: '999px',
   },
-  // A lens at 1px: 7px of frost erased a 6px track completely.
+  copy: {
+    position: 'relative',
+    display: 'block',
+  },
+  // The knob's box at rest, which Zag measures and places. The lens grows out of it.
   thumb: {
     position: 'absolute',
-    width: '28px',
-    height: '18px',
-    overflow: 'hidden',
-    // Only the fill thins: animating `backdrop-filter` re-composites every frame.
-    [vars['--burni-thumb-alpha']]: {
-      default: 1,
-      [stylex.when.ancestor('[data-dragging]', draggingMarker)]: 0.34,
-    },
-    backgroundColor: `rgb(255 255 255 / ${vars['--burni-thumb-alpha']})`,
-    transitionProperty: '--burni-thumb-alpha',
-    transitionDuration: {
-      'default': 'var(--motion-fast)',
-      '@media (prefers-reduced-motion: reduce)': '0s',
-    },
-    transitionTimingFunction: 'var(--motion-ease)',
-    borderRadius: '9px',
-    boxShadow: 'var(--shadow-lens)',
-    isolation: 'isolate',
-    backdropFilter: 'blur(1px) saturate(150%) brightness(1.18)',
+    width: '20px',
+    height: '16px',
+    borderRadius: '999px',
     outlineOffset: '2px',
   },
-  // No glass to see through, so the thumb stays ink for the whole gesture. It still morphs:
-  // the morph is the control answering the hand and has nothing to do with the material.
   thumbFlat: {
-    backgroundColor: 'var(--foreground)',
-    backdropFilter: 'none',
+    '--burni-lens-cover': 'var(--foreground)',
   },
+  // Where Zag puts the knob: inside both ends of the rail, or with its middle on them.
+  place: (share: number) => ({
+    '--burni-lens-x': `calc(10px + ${String(share)} * (100cqw - 20px))`,
+  }),
+  placeOver: (share: number) => ({
+    '--burni-lens-x': `calc(${String(share)} * 100cqw)`,
+  }),
   value: {
     minWidth: '3ch',
     marginInlineStart: '12px',

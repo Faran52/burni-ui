@@ -1,8 +1,6 @@
 import {
   fill as FILL,
-  grab as GRAB,
   type MotionSpec,
-  release as RELEASE,
   reorder as REORDER,
   stagger as STAGGER,
   state as STATE,
@@ -27,20 +25,6 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)[a-z%]*$/;
 const FIGURE = /^[-\d.]+/;
-
-// Size only. The fill alpha rides `data-dragging`, so the thumb is right with no script.
-const LENS_REST = {
-  width: '28px',
-  height: '18px',
-  borderRadius: '9px',
-};
-const LENS_HELD = {
-  width: '46px',
-  height: '28px',
-  borderRadius: '14px',
-};
-const BAR_REST = { height: '6px' };
-const BAR_HELD = { height: '7px' };
 
 const positions = new WeakMap<HTMLElement, Map<Element, number>>();
 const travelling = new WeakMap<HTMLElement, Running>();
@@ -202,23 +186,4 @@ export const travel = (element: HTMLElement | null | undefined, {
 
   travelling.set(element, anim);
   void release(element, property, anim);
-};
-
-export const morphThumb = (control: HTMLElement | null, held: boolean): void => {
-  if (control === null || prefersReducedMotion()) {
-    return;
-  }
-
-  const thumb = control.querySelector<HTMLElement>('[data-part="thumb"]');
-  const bars = control.querySelectorAll<HTMLElement>('[data-part="track"], [data-part="range"]');
-  const spec = held ? GRAB : RELEASE;
-
-  if (thumb !== null) {
-    void animate(thumb, held ? LENS_HELD : LENS_REST, spec);
-  }
-
-  bars
-    .forEach((bar) => {
-      void animate(bar, held ? BAR_HELD : BAR_REST, spec);
-    });
 };

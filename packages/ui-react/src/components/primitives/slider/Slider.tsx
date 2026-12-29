@@ -1,28 +1,24 @@
 import {
   cx,
   field,
-  morphThumb,
+  lensPill,
+  lensStyles,
   part,
   passthrough,
   type PassthroughProps,
   reset,
-  sliderDraggingMarker as draggingMarker,
   sliderStyles as styles,
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as slider from '@zag-js/slider';
 import { omit } from 'es-toolkit';
-import {
-  type FC,
-  useEffect,
-  useId,
-  useRef,
-} from 'react';
+import { type FC, useId } from 'react';
 
-import { useMaterialTier } from '../material/Material.tsx';
+import { useDirection, useMaterialTier } from '../material/Material.tsx';
 
 import type { Props as MachineProps } from '@zag-js/slider';
 
@@ -67,6 +63,12 @@ export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshap
 // What the machine jumps by on PageUp when nobody says.
 const STEPS_PER_PAGE = 10;
 
+const LENS = {
+  width: 32,
+  height: 26,
+};
+const PILL = lensPill(LENS);
+
 export const Slider: FC<SliderProps> = ({
   value,
   onChange,
@@ -91,7 +93,7 @@ export const Slider: FC<SliderProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
-  const controlRef = useRef<HTMLDivElement>(null);
+  const rtl = useDirection() === 'rtl';
   const described = useField({
     disabled,
     hint,
@@ -141,22 +143,25 @@ export const Slider: FC<SliderProps> = ({
 
   const api = slider.connect(service, normalizeProps);
 
-  // The morph follows the machine, not the pointer.
-  useEffect(() => {
-    morphThumb(controlRef.current, api.dragging);
-  }, [api.dragging]);
+  const { dragging } = api;
+  const along = api.getThumbPercent(0);
+  const share = rtl ? 1 - along : along;
+  const rangeStyle = api.getRangeProps().style;
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-slider-field', className), field.root);
   const labelProps = machinePart(api.getLabelProps(), 'burni-slider__label', reset.srOnly);
   const controlProps = machinePart(
     api.getControlProps(),
     'burni-slider',
-    draggingMarker,
+    lensStyles.control,
+    dragging && lensStyles.controlHeld,
+    lensStyles.size(LENS.width, LENS.height, PILL),
+    thumbAlignment === 'contain' ? styles.place(share) : styles.placeOver(share),
     styles.root,
     readOnly && styles.readOnly,
     disabled && styles.disabled,
   );
-  const trackProps = machinePart(api.getTrackProps(), 'burni-slider__rail', styles.rail);
+  const trackProps = machinePart(api.getTrackProps(), 'burni-slider__rail', styles.rail, lensStyles.cut);
   const rangeProps = machinePart(api.getRangeProps(), 'burni-slider__fill', styles.fill);
   const thumbProps = machinePart(
     api.getThumbProps({ index: 0 }),
@@ -176,7 +181,6 @@ export const Slider: FC<SliderProps> = ({
       <span {...labelProps}>{label}</span>
       <div {...part('burni-slider-row', styles.row)}>
         <div
-          ref={controlRef}
           {...passthrough(elementProps)}
           {...controlProps}
         >
@@ -189,6 +193,18 @@ export const Slider: FC<SliderProps> = ({
           >
             {/* Zag 1.49 posts the value of a disabled slider. */}
             <input {...inputProps} disabled={disabled} />
+            <Lens
+              size={LENS}
+              held={dragging}
+              flat={flat}
+            >
+              <span {...part('burni-slider__copy', styles.rail, styles.copy)}>
+                <span
+                  style={rangeStyle}
+                  {...part('burni-slider__copy-fill', styles.fill)}
+                />
+              </span>
+            </Lens>
           </div>
         </div>
         {figure !== undefined && (

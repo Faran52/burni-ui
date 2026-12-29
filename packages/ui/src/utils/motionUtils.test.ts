@@ -1,8 +1,6 @@
 import {
   collapse,
-  grab,
   motionCss,
-  release,
   stagger,
 } from '@burni-ui/tokens';
 import { animate, spring } from 'motion';
@@ -17,7 +15,6 @@ import {
 import {
   fillBars,
   flipRows,
-  morphThumb,
   prefersReducedMotion,
   recordRows,
   travel,
@@ -281,11 +278,11 @@ describe('prefersReducedMotion', () => {
   });
 });
 
-describe('fillBars and morphThumb', () => {
+describe('fillBars', () => {
   const control = (): HTMLElement => {
     const element = document.createElement('div');
 
-    element.innerHTML = '<i data-part="fill"></i><i data-part="track"></i>';
+    element.innerHTML = '<i data-part="fill"></i>';
 
     return element;
   };
@@ -325,73 +322,11 @@ describe('fillBars and morphThumb', () => {
     expect(delays).toEqual(expected);
   });
 
-  it('grows the thumb and thickens the rail while it is held, and puts both back', () => {
-    const element = document.createElement('div');
-
-    element.innerHTML = '<i data-part="thumb"></i><i data-part="track"></i><i data-part="range"></i>';
-
-    const [
-      thumb,
-      rail,
-      range,
-    ] = element.children;
-    const thick = { height: '7px' };
-    const thin = { height: '6px' };
-
-    morphThumb(element, true);
-
-    expect(vi.mocked(animate).mock.calls).toEqual([
-      [
-        thumb,
-        expect.objectContaining({ width: '46px' }),
-        grab,
-      ],
-      [
-        rail,
-        thick,
-        grab,
-      ],
-      [
-        range,
-        thick,
-        grab,
-      ],
-    ]);
-
-    vi.mocked(animate).mockClear();
-    morphThumb(element, false);
-
-    expect(vi.mocked(animate).mock.calls).toEqual([
-      [
-        thumb,
-        expect.objectContaining({ width: '28px' }),
-        release,
-      ],
-      [
-        rail,
-        thin,
-        release,
-      ],
-      [
-        range,
-        thin,
-        release,
-      ],
-    ]);
-  });
-
-  it('morphs the rail of a control that has no thumb', () => {
-    morphThumb(control(), true);
-
-    expect(animate).toHaveBeenCalledOnce();
-  });
-
   it('holds still for a reader who asked for less motion', () => {
     reduceMotion();
     const fillBar = vi.spyOn(Element.prototype, 'animate');
 
     fillBars(control());
-    morphThumb(control(), true);
 
     const filled = fillBar.mock.calls.length;
 
@@ -406,7 +341,6 @@ describe('fillBars and morphThumb', () => {
     recordRows(null);
     flipRows(null);
     fillBars(null);
-    morphThumb(null, true);
 
     const absent = [null, undefined];
 
