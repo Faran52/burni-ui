@@ -67,15 +67,22 @@ export const createStage = (): Stage => {
 
 // Once nothing on it is on its way any more, such as a focus ring closing in.
 export const still = async (selector: string): Promise<void> => {
-  const finished = all(selector)
+  const moving = all(selector)
     .flatMap((element) => {
       return element.getAnimations();
+    })
+    .filter(({ playState }) => {
+      return playState === 'running';
     })
     .map(async (animation) => {
       await animation.finished;
     });
 
-  await Promise.all(finished);
+  if (moving.length > 0) {
+    // One that is cut short makes way for the next, or for rest.
+    await Promise.allSettled(moving);
+    await still(selector);
+  }
 };
 
 // The whole page, since a popup is drawn outside what opened it.
