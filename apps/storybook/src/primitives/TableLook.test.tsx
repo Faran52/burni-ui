@@ -1092,11 +1092,12 @@ describe('a windowed table', () => {
     const scroller = one('table').parentElement;
 
     await expect.poll(() => {
-      scroller?.scrollBy(0, 100);
+      // Less than the rows drawn past the edge, so none goes by unmeasured.
+      scroller?.scrollBy(0, 400);
 
       const skipped = Number(one('tr[data-key]').dataset.index);
 
-      return skipped > 2 && one('td[data-side="before"]').offsetHeight / skipped;
+      return skipped > 2 ? one('td[data-side="before"]').offsetHeight / skipped : 0;
     }).toBeGreaterThan(100);
   });
 
