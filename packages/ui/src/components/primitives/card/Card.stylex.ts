@@ -9,6 +9,7 @@ export const styles = stylex.create({
     // Undoes the button reset: a Card borrows it to be clickable, but it is a surface holding
     // arbitrary content, and user-select inherits into every figure and field inside it.
     userSelect: 'auto',
+    cursor: 'auto',
     padding: '16px',
     backgroundColor: {
       'default': 'color-mix(in oklab, var(--card) var(--card-frost, 62%), transparent)',
@@ -58,6 +59,11 @@ export const styles = stylex.create({
       ':focus-visible': 'var(--ring)',
     },
     outlineOffset: '2px',
+  },
+  // A button shrinks to its text and centres it; a card does neither.
+  button: {
+    width: '100%',
+    textAlign: 'start',
   },
   interactiveFlat: {
     backgroundColor: {

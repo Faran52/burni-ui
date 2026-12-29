@@ -36,6 +36,7 @@ export const Card: FC<CardProps> = ({
 }) => {
   const flat = useMaterialTier() === 'flat';
   const interactive = href !== undefined || onClick !== undefined;
+  const pressable = href === undefined && onClick !== undefined;
   const body = (
     <>
       {title !== undefined && (
@@ -55,6 +56,7 @@ export const Card: FC<CardProps> = ({
     styles.root,
     flat && styles.flat,
     interactive && styles.interactive,
+    pressable && styles.button,
     interactive && flat && styles.interactiveFlat,
     disabled && styles.disabled,
   );
