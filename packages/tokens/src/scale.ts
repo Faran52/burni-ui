@@ -17,13 +17,14 @@ export const fonts = {
   'font-mono': '"Geist Mono Variable", ui-monospace, "SF Mono", menlo, consolas, monospace',
 } as const;
 
-// Radius, read against a CIRCULAR corner, which is what the kit draws.
+// One corner per kind of thing, on the scale macOS 27 draws: a quarter of a control's height, and a
+// surface is rounder than what it holds. Knobs, rails and pills are capsules and take none of these.
 export const radius = {
   'radius-xs': '4px', /* small marks: checkboxes, tags */
-  'radius-sm': '5px', /* a control inside another control: a menu row in its panel */
-  'radius-md': '7px', /* controls: buttons, inputs, table row hover */
-  'radius-lg': '9px', /* surfaces: cards, panes, dialogs */
-  'radius-xl': '11px', /* the window frame, and a panel holding rows at radius-sm */
+  'radius-sm': '6px', /* a control inside another control: a menu row in its panel */
+  'radius-md': '8px', /* controls: buttons, inputs, table row hover */
+  'radius-lg': '12px', /* surfaces: cards, panes, and a popup, which holds rows at radius-sm */
+  'radius-xl': '16px', /* what stands over the page as a window does: dialogs, drawers */
 } as const;
 
 // The material.

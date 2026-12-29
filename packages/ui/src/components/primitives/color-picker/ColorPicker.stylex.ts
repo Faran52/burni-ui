@@ -50,7 +50,7 @@ export const styles = stylex.create({
     width: '256px',
     maxWidth: 'calc(100vw - 24px)',
     padding: '12px',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
     outlineStyle: 'none',
   },
   area: {

@@ -37,7 +37,7 @@ export const styles = stylex.create({
     padding: '20px',
     outlineWidth: 0,
     outlineStyle: 'none',
-    borderRadius: 'var(--radius-lg)',
+    borderRadius: 'var(--radius-xl)',
   },
   sm: {
     width: 'min(360px, 100%)',

@@ -21,7 +21,7 @@ export const styles = stylex.create({
     height: '72px',
     marginBottom: '6px',
     color: 'var(--faint)',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
   },
   title: {
     margin: 0,

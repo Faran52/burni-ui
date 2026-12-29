@@ -40,8 +40,8 @@ export const styles = stylex.create({
       insetBlock: '7px',
       insetInlineStart: 0,
       width: '3px',
-      borderStartEndRadius: '3px',
-      borderEndEndRadius: '3px',
+      borderStartEndRadius: '999px',
+      borderEndEndRadius: '999px',
       backgroundColor: {
         default: null,
         [LIT_ONLY]: 'var(--muted-foreground)',

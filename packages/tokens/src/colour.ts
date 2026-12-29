@@ -35,7 +35,7 @@ export const text = {
 // The accent is the reader's to change, so nothing may depend on its hue to carry meaning, and it
 // is bounded from both sides.
 export const accents = {
-  'primary': '#1a6fe0',
+  'primary': '#c2500f',
   'primary-foreground': '#ffffff',
   // The accent as text: the fill itself is 3.8:1 on the page.
   'primary-text': 'color-mix(in oklab, var(--primary) 70%, #fff)',
@@ -47,9 +47,9 @@ export const status = {
   // As text: the fill is 3.8:1 on its own tint over a popover.
   'ok-text': 'color-mix(in oklab, var(--ok) 85%, #fff)',
   'warn': '#d9a441',
-  'destructive': '#d9614c',
-  // As text: the fill is 4.2:1 on its own tint.
-  'destructive-text': 'color-mix(in oklab, var(--destructive) 80%, #fff)',
+  'destructive': '#c93a55',
+  // As text: the fill is 2.6:1 on its own tint.
+  'destructive-text': 'color-mix(in oklab, var(--destructive) 65%, #fff)',
 } as const;
 
 // Each clears 4.5:1 on an opaque code well and its tinted lines. Comment is its own grey: `--faint` does not.

@@ -9,7 +9,7 @@ export const styles = stylex.create({
   panel: {
     minWidth: '190px',
     overflow: 'hidden',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
     display: {
       'default': 'block',
       ':is([hidden])': 'none',

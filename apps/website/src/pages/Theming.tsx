@@ -15,7 +15,7 @@ import { linkTo } from '../utils/routeUtils.ts';
 const ACCENTS = [
   {
     value: accents.primary,
-    label: 'Blue',
+    label: 'Ember',
   },
   {
     value: '#0a7d5a',
@@ -26,8 +26,8 @@ const ACCENTS = [
     label: 'Purple',
   },
   {
-    value: '#b4430d',
-    label: 'Orange',
+    value: '#1a6fe0',
+    label: 'Blue',
   },
 ];
 

@@ -30,7 +30,7 @@ export const styles = stylex.create({
     },
     gap: '8px',
     padding: '12px',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
     outlineStyle: 'none',
   },
 });

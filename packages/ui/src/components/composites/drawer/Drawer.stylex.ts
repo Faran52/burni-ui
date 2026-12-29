@@ -65,7 +65,7 @@ export const styles = stylex.create({
     'maxHeight': '100%',
     'outlineWidth': 0,
     'outlineStyle': 'none',
-    'borderRadius': 'var(--radius-lg)',
+    'borderRadius': 'var(--radius-xl)',
     // The way back after a swipe that was let go too soon. The machine stops it under the finger.
     'transitionProperty': {
       'default': 'transform',
@@ -116,7 +116,7 @@ export const styles = stylex.create({
     width: '36px',
     height: '4px',
     backgroundColor: 'color-mix(in oklab, var(--foreground) 28%, transparent)',
-    borderRadius: '2px',
+    borderRadius: '999px',
   },
   body: {
     paddingBottom: '20px',

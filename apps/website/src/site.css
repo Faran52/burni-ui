@@ -48,7 +48,7 @@ a.hero-link:hover {
 }
 
 a:focus-visible {
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
@@ -125,7 +125,7 @@ a:focus-visible {
 .toc li a {
   display: block;
   padding: .25rem .5rem;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 .side [aria-current] {
@@ -170,7 +170,7 @@ a:focus-visible {
 .demo-frame {
   overflow: hidden;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-lg);
 }
 
 .demo-stage {
@@ -242,7 +242,7 @@ a:focus-visible {
   margin-inline-end: .5rem;
   vertical-align: -.2rem;
   border: 1px solid var(--raised);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 .home {
@@ -291,7 +291,7 @@ a.hero-link {
   padding: 1rem;
   background: var(--card);
   border: 1px solid var(--hair);
-  border-radius: 10px;
+  border-radius: var(--radius-lg);
 }
 
 .tile:hover {

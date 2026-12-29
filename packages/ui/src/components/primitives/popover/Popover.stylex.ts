@@ -10,7 +10,7 @@ export const styles = stylex.create({
     width: 'max-content',
     maxWidth: 'min(22rem, calc(100vw - 24px))',
     padding: '12px',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
   },
   // Only the close button is left to draw, so it floats and the text starts at the top beside it.
   headless: {

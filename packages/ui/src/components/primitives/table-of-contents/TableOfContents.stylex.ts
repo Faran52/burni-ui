@@ -56,7 +56,7 @@ export const styles = stylex.create({
     width: '2px',
     height: 'var(--height)',
     pointerEvents: 'none',
-    borderRadius: '1px',
+    borderRadius: '999px',
     backgroundColor: 'var(--primary)',
     translate: '0 var(--top)',
     transitionTimingFunction: 'var(--motion-pop-ease)',

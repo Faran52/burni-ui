@@ -50,7 +50,7 @@ export const styles = stylex.create({
     gap: '6px',
     width: 'min(320px, calc(100vw - 24px))',
     padding: '14px',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
   },
   title: {
     margin: 0,

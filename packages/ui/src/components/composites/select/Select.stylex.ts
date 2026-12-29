@@ -135,7 +135,7 @@ export const styles = stylex.create({
     minWidth: 'var(--reference-width)',
     maxWidth: 'max(20rem, var(--reference-width))',
     overflow: 'hidden',
-    borderRadius: 'var(--radius-xl)',
+    borderRadius: 'var(--radius-lg)',
     display: {
       'default': 'block',
       ':is([hidden])': 'none',

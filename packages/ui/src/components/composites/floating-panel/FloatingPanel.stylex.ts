@@ -7,7 +7,7 @@ export const styles = stylex.create({
   },
   root: {
     flexDirection: 'column',
-    borderRadius: 'var(--radius-lg)',
+    borderRadius: 'var(--radius-xl)',
   },
   maximized: {
     borderRadius: 0,
