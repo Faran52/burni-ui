@@ -14,6 +14,8 @@
     "typecheck": "pnpm -r typecheck",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:shard": "vitest run --coverage --coverage.thresholds.100=false --reporter=blob --reporter=default",
+    "test:merge": "vitest run --merge-reports --coverage",
     "build": "pnpm -r build",
     "check": "pnpm build && pnpm lint && pnpm lint:css && pnpm typecheck && pnpm test:coverage"
   },
