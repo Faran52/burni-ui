@@ -176,4 +176,25 @@ describe('Tabs', () => {
 
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  it('comes round to the first tab from the last, unless told not to', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+
+    render(
+      <Tabs
+        items={items}
+        value="shared"
+        onChange={onChange}
+        label="Scope"
+      >
+        {panels}
+      </Tabs>,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(onChange).toHaveBeenCalledWith('all');
+  });
 });

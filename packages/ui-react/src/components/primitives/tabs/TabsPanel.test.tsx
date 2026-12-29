@@ -35,6 +35,6 @@ describe('TabsPanel', () => {
   it('refuses to render outside the tabs that own it', () => {
     expect(() => {
       render(<TabsPanel value="all">Everything</TabsPanel>);
-    }).toThrow();
+    }).toThrow('TabsPanel must be rendered inside a <Tabs>.');
   });
 });

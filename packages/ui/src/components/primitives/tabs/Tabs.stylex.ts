@@ -14,6 +14,11 @@ export const styles = stylex.create({
     alignItems: 'stretch',
   },
   panel: {
+    flexGrow: {
+      'default': null,
+      ':is([data-orientation="vertical"])': 1,
+    },
+    minWidth: 0,
     alignSelf: 'stretch',
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',

@@ -1,4 +1,8 @@
-import { cx, tabsStyles as styles } from '@burni-ui/design';
+import {
+  cx,
+  reset,
+  tabsStyles as styles,
+} from '@burni-ui/design';
 import { machinePart } from '@utils/propsUtils.ts';
 import { invariant } from 'es-toolkit';
 
@@ -24,6 +28,7 @@ export const TabsPanel: FC<TabsPanelProps> = ({
   const contentProps = machinePart(
     api.getContentProps({ value }),
     cx('burni-tabs__panel', className),
+    reset.focusRing,
     styles.panel,
   );
 

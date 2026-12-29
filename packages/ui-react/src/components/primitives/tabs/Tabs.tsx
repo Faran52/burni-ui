@@ -74,8 +74,8 @@ export const Tabs: FC<TabsProps> = ({
   iconOnly = false,
   orientation = 'horizontal',
   activationMode = 'automatic',
-  children,
   loopFocus = true,
+  children,
   className,
   // The element's id, which the machine would otherwise take for its own.
   id: elementId,
@@ -88,10 +88,10 @@ export const Tabs: FC<TabsProps> = ({
   const service = useMachine(tabs.machine, {
     ...machineProps,
     id,
-    loopFocus,
     value,
     orientation,
     activationMode,
+    loopFocus,
     // The machine owns the list's accessible name; set beside its props it is overwritten.
     translations: { listLabel: label },
     onValueChange: (details) => {
