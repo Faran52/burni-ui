@@ -40,6 +40,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'pagination': 'Moves through a long list a page at a time.',
     'sidebar': 'The pages of an app, down its side.',
     'steps': 'Walks through a task in order.',
+    'table-of-contents': 'Links to the headings of a page, with the one in view marked.',
     'tabs': 'Switches between views of the same thing.',
     'skip-nav': 'Lets a keyboard user jump past the navigation.',
   },
@@ -47,6 +48,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'input': 'One line of text.',
     'textarea': 'Several lines of text.',
     'number-input': 'A number, typed or stepped.',
+    'date-input': 'A date, typed a part at a time.',
     'password-input': 'A secret, with a way to see it.',
     'pin-input': 'A short code, one box for each character.',
     'tags-input': 'Several short values in one field.',
@@ -70,6 +72,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'signature-pad': 'A place to sign with a finger, a pen or the pointer.',
     'slider': 'Picks a value by feel from a range.',
     'file-upload': 'Takes files, dropped in or chosen.',
+    'image-cropper': 'Cuts a picture down to the part that matters.',
     'angle-slider': 'Sets an angle by turning a dial.',
   },
   'Data display': {
@@ -107,6 +110,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'popover': 'A small panel beside the button that opened it.',
     'hover-card': 'A preview of what a link leads to.',
     'tooltip': 'A few words about a control.',
+    'tour': 'Steps that point at the parts of a page, one after another.',
   },
 };
 

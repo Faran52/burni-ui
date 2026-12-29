@@ -80,6 +80,11 @@ export {
 } from './checkbox/Checkbox.tsx';
 
 export {
+  type DateInputProps,
+  DateInput,
+} from './date-input/DateInput.tsx';
+
+export {
   type CardOrientation,
   type CardTone,
   type DisclosureCardProps,
@@ -313,6 +318,12 @@ export {
   type TableProps,
   Table,
 } from './table/Table.tsx';
+
+export {
+  type TableOfContentsItem,
+  type TableOfContentsProps,
+  TableOfContents,
+} from './table-of-contents/TableOfContents.tsx';
 
 export {
   type TabItem,

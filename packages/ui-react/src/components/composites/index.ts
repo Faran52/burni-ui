@@ -60,6 +60,14 @@ export {
 } from './floating-panel/FloatingPanel.tsx';
 
 export {
+  type CroppedImageOptions,
+  type ImageCrop,
+  type ImageCropperHandle,
+  type ImageCropperProps,
+  ImageCropper,
+} from './image-cropper/ImageCropper.tsx';
+
+export {
   type LoaderProps,
   Loader,
 } from './loader/Loader.tsx';
@@ -118,3 +126,9 @@ export {
   type TimerProps,
   Timer,
 } from './timer/Timer.tsx';
+
+export {
+  type TourProps,
+  type TourStep,
+  Tour,
+} from './tour/Tour.tsx';

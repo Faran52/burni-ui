@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 import { noop } from 'es-toolkit';
 import {
   describe,
@@ -14,12 +14,14 @@ import {
   Calendar,
   Checkbox,
   ColorPicker,
+  DateInput,
   Drawer,
   Field,
   Fieldset,
   FileUpload,
   FloatingPanel,
   HoverCard,
+  ImageCropper,
   Listbox,
   Marquee,
   Menu,
@@ -40,10 +42,12 @@ import {
   Slider,
   Steps,
   Switch,
+  TableOfContents,
   Tabs,
   Timer,
   ToggleGroup,
   Tooltip,
+  Tour,
 } from './index.ts';
 
 import type { ReactElement } from 'react';
@@ -72,6 +76,14 @@ const panes = [
   {
     id: 'editor',
     content: 'Editor',
+  },
+];
+
+const stops = [
+  {
+    id: 'files',
+    title: 'Files',
+    detail: 'Every file of the run.',
   },
 ];
 
@@ -171,6 +183,17 @@ const placed: readonly Placed[] = [
     element: <HoverCard id="mine" trigger="Ada">Wrote notes</HoverCard>,
   },
   {
+    part: 'burni-date-input',
+    element: (
+      <DateInput
+        id="mine"
+        label="Visit"
+        value={null}
+        onValueChange={noop}
+      />
+    ),
+  },
+  {
     part: 'burni-drawer',
     element: (
       <Drawer
@@ -211,6 +234,16 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Latest"
         items={[]}
+      />
+    ),
+  },
+  {
+    part: 'burni-image-cropper',
+    element: (
+      <ImageCropper
+        id="mine"
+        label="Photo"
+        src="data:,"
       />
     ),
   },
@@ -377,6 +410,15 @@ const placed: readonly Placed[] = [
     ),
   },
   {
+    part: 'burni-table-of-contents',
+    element: (
+      <TableOfContents
+        id="mine"
+        items={[]}
+      />
+    ),
+  },
+  {
     part: 'burni-tabs',
     element: (
       <Tabs
@@ -416,18 +458,32 @@ const placed: readonly Placed[] = [
       />
     ),
   },
+  {
+    part: 'burni-tour',
+    element: (
+      <Tour
+        id="mine"
+        open
+        steps={stops}
+        onClose={noop}
+      />
+    ),
+  },
 ];
 
 describe('an id from the caller', () => {
-  it.each(placed)('reaches $element.type.name', ({ part, element }) => {
+  it.each(placed)('reaches $element.type.name', async ({ part, element }) => {
     render(element);
 
-    const holders = Array.from(document.querySelectorAll('#mine'));
-    const names = holders
-      .map((holder) => {
-        return holder.classList.item(0);
-      });
+    // A tour opens a frame after it is asked to.
+    await waitFor(() => {
+      const holders = Array.from(document.querySelectorAll('#mine'));
+      const names = holders
+        .map((holder) => {
+          return holder.classList.item(0);
+        });
 
-    expect(names).toStrictEqual([part]);
+      expect(names).toStrictEqual([part]);
+    });
   });
 });

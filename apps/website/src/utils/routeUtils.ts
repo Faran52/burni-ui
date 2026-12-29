@@ -8,8 +8,17 @@ const subscribe = (onChange: () => void) => {
   };
 };
 
+let address = '';
+
+// A hash with no slash is a place on the page that is open, which stays open.
 const readHash = (): string => {
-  return window.location.hash.replace(/^#\/?/, '');
+  const { hash } = window.location;
+
+  if (hash === '' || hash.startsWith('#/')) {
+    address = hash.slice(2);
+  }
+
+  return address;
 };
 
 // In the hash, because GitHub Pages answers an unknown path with a 404.

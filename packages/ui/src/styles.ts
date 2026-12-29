@@ -38,6 +38,10 @@ export {
 } from './components/composites/floating-panel/FloatingPanel.stylex.ts';
 
 export {
+  styles as imageCropperStyles,
+} from './components/composites/image-cropper/ImageCropper.stylex.ts';
+
+export {
   styles as loaderStyles,
 } from './components/composites/loader/Loader.stylex.ts';
 
@@ -73,6 +77,10 @@ export {
 export {
   styles as timerStyles,
 } from './components/composites/timer/Timer.stylex.ts';
+
+export {
+  styles as tourStyles,
+} from './components/composites/tour/Tour.stylex.ts';
 
 export {
   code,
@@ -175,6 +183,10 @@ export {
 export {
   styles as colorPickerStyles,
 } from './components/primitives/color-picker/ColorPicker.stylex.ts';
+
+export {
+  styles as dateInputStyles,
+} from './components/primitives/date-input/DateInput.stylex.ts';
 
 export {
   styles as disclosureCardStyles,
@@ -328,6 +340,10 @@ export {
   styles as switchStyles,
   vars as switchVars,
 } from './components/primitives/switch/Switch.stylex.ts';
+
+export {
+  styles as tableOfContentsStyles,
+} from './components/primitives/table-of-contents/TableOfContents.stylex.ts';
 
 export {
   rowMarker as tableRowMarker,
