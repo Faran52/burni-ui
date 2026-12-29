@@ -12,6 +12,7 @@ import { normalizeProps } from '@zag-js/react';
 import { range } from 'es-toolkit';
 import {
   type FC,
+  type FocusEvent,
   type ReactNode,
   useId,
 } from 'react';
@@ -31,6 +32,16 @@ export interface MarqueeProps extends PassthroughProps, Pick<MachineProps, 'spee
   readonly side?: 'start' | 'end' | undefined;
   readonly className?: string | undefined;
 }
+
+// Chromium leaves a link that is only partly in view where it is.
+const showWhole = ({ target }: FocusEvent): void => {
+  if (target.matches(':focus-visible')) {
+    target.scrollIntoView({
+      block: 'nearest',
+      inline: 'nearest',
+    });
+  }
+};
 
 export const Marquee: FC<MarqueeProps> = ({
   items,
@@ -68,7 +79,7 @@ export const Marquee: FC<MarqueeProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <div {...viewportProps}>
+      <div {...viewportProps} onFocus={showWhole}>
         {range(api.contentCount)
           .map((index) => {
             const copy = index > 0;

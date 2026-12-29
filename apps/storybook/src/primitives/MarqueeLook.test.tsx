@@ -53,6 +53,9 @@ const ITEMS = NAMES
     return item;
   });
 
+// Wide enough for a link to lie across the edge of the view, whichever way the row moves.
+const CUT_OFF = { letterSpacing: '0.6px' };
+
 const FEW = ITEMS.slice(0, 2);
 
 const box = (selector: string): DOMRect => {
@@ -201,14 +204,14 @@ describe('a marquee', () => {
 
   it.each(['start', 'end'] as const)('towards the %s, shows the keyboard each link once', async (side) => {
     await stage.draw(
-      <>
+      <div style={CUT_OFF}>
         <Marquee
           items={ITEMS}
           label="News"
           side={side}
         />
         <button type="button">After</button>
-      </>,
+      </div>,
     );
 
     seek(0.6);
