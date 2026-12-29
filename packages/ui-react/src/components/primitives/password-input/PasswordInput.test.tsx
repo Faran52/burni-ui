@@ -125,4 +125,107 @@ describe('PasswordInput', () => {
 
     expect(controlErrormessage).toBe(alert.id);
   });
+
+  it('holds the eye while the field may only be read, since a press on it does nothing', () => {
+    const { rerender } = render(
+      <PasswordInput
+        value="hunter2"
+        onInput={vi.fn()}
+        label="Passphrase"
+      />,
+    );
+
+    const reveal = screen.getByRole<HTMLButtonElement>('button', { name: 'Show password' });
+    const { disabled: ready } = reveal;
+
+    rerender(
+      <PasswordInput
+        value="hunter2"
+        onInput={vi.fn()}
+        label="Passphrase"
+        readOnly
+      />,
+    );
+
+    const { disabled: readOnly } = reveal;
+
+    rerender(
+      <PasswordInput
+        value="hunter2"
+        onInput={vi.fn()}
+        label="Passphrase"
+        disabled
+      />,
+    );
+
+    const { disabled } = reveal;
+
+    expect([
+      ready,
+      readOnly,
+      disabled,
+    ]).toEqual([
+      false,
+      true,
+      true,
+    ]);
+  });
+
+  it('hands the box what it was given', () => {
+    render(
+      <PasswordInput
+        value="hunter2"
+        onInput={vi.fn()}
+        label="Passphrase"
+        placeholder="Twelve characters"
+        maxLength={64}
+        autoComplete="new-password"
+      />,
+    );
+
+    const {
+      value,
+      placeholder,
+      maxLength,
+      autocomplete,
+    } = screen.getByLabelText<HTMLInputElement>('Passphrase');
+
+    expect([
+      value,
+      placeholder,
+      maxLength,
+      autocomplete,
+    ]).toEqual([
+      'hunter2',
+      'Twelve characters',
+      64,
+      'new-password',
+    ]);
+  });
+
+  it('asks password managers to look away only when told to', () => {
+    const { rerender } = render(
+      <PasswordInput
+        value=""
+        onInput={vi.fn()}
+        label="Passphrase"
+      />,
+    );
+
+    const control = screen.getByLabelText('Passphrase');
+    const offered = Object.hasOwn(control.dataset, 'lpignore');
+
+    rerender(
+      <PasswordInput
+        value=""
+        onInput={vi.fn()}
+        label="Passphrase"
+        ignorePasswordManagers
+      />,
+    );
+
+    const refused = Object.hasOwn(control.dataset, 'lpignore');
+
+    expect([offered, refused]).toEqual([false, true]);
+  });
 });
