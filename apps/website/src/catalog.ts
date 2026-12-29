@@ -77,6 +77,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   },
   'Data display': {
     'table': 'Rows and columns, from a handful to thousands.',
+    'carousel': 'Slides in a row, a page of them at a time.',
     'accordion': 'Sections that open one at a time or together.',
     'disclosure': 'Shows or hides one piece of detail.',
     'disclosure-card': 'A card that opens to show more.',

@@ -10,6 +10,10 @@ export {
 } from './components/composites/calendar/Calendar.stylex.ts';
 
 export {
+  styles as carouselStyles,
+} from './components/composites/carousel/Carousel.stylex.ts';
+
+export {
   styles as clipboardStyles,
 } from './components/composites/clipboard/Clipboard.stylex.ts';
 

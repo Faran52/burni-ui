@@ -1,0 +1,294 @@
+import {
+  ariaAttr,
+  carouselStyles as styles,
+  cx,
+  part,
+  passthrough,
+  type PassthroughProps,
+  reset,
+} from '@burni-ui/design';
+import { useMachine } from '@hooks/useMachine.ts';
+import { useReducedMotion } from '@hooks/useReducedMotion.ts';
+import { Icon } from '@internal';
+import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
+import { IconButton } from '@primitives/icon-button/IconButton.tsx';
+import { useDirection } from '@primitives/material/Material.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
+import * as carousel from '@zag-js/carousel';
+import { mergeProps, normalizeProps } from '@zag-js/react';
+import { omit, range } from 'es-toolkit';
+import {
+  type FC,
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react';
+
+export interface CarouselItem {
+  readonly value: string;
+  readonly content: ReactNode;
+}
+
+export interface CarouselProps extends PassthroughProps {
+  readonly items: readonly CarouselItem[];
+  // Names the region, so two on one page are distinguishable.
+  readonly label: string;
+  readonly slidesPerPage?: number | undefined;
+  // Milliseconds each page stands before the next takes its place. Omit it and nothing moves by itself.
+  readonly autoplay?: number | undefined;
+  readonly previousLabel?: string | undefined;
+  readonly nextLabel?: string | undefined;
+  readonly pauseLabel?: string | undefined;
+  readonly playLabel?: string | undefined;
+  // Both count from one.
+  readonly slideLabel?: ((place: number, count: number) => string)
+    | undefined;
+  readonly pageLabel?: ((page: number) => string)
+    | undefined;
+  readonly className?: string | undefined;
+}
+
+const SPACING = '12px';
+const RING_ROOM = '2px';
+
+const placeOf = (place: number, count: number): string => {
+  return `${String(place)} of ${String(count)}`;
+};
+
+const goTo = (page: number): string => {
+  return `Go to page ${String(page)}`;
+};
+
+export const Carousel: FC<CarouselProps> = ({
+  items,
+  label,
+  slidesPerPage = 1,
+  autoplay,
+  previousLabel = 'Previous page',
+  nextLabel = 'Next page',
+  pauseLabel = 'Pause rotation',
+  playLabel = 'Start rotation',
+  slideLabel = placeOf,
+  pageLabel = goTo,
+  className,
+  id: elementId,
+  ...rest
+}) => {
+  const id = useId();
+  const rtl = useDirection() === 'rtl';
+  const still = useReducedMotion();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(true);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  const count = items.length;
+  const pages = Math.ceil(count / slidesPerPage);
+  const rotates = autoplay !== undefined && pages > 1 && !still;
+  const rotating = rotates && playing && !hovered && !focused;
+
+  const service = useMachine(carousel.machine, {
+    id,
+    ids: { root: elementId },
+    slideCount: count,
+    slidesPerPage,
+    spacing: SPACING,
+    padding: RING_ROOM,
+    loop: autoplay !== undefined,
+    autoplay: rotating && { delay: autoplay },
+    translations: {
+      item: (index, total) => {
+        return slideLabel(index + 1, total);
+      },
+      indicator: (index) => {
+        return pageLabel(index + 1);
+      },
+    },
+    onPageChange: () => {
+      const viewport = viewportRef.current;
+
+      // A slide that leaves with the focus in it would drop it on the page body.
+      if (viewport?.contains(document.activeElement) === true) {
+        viewport.focus({ preventScroll: true });
+      }
+    },
+    onAutoplayStatusChange: (details) => {
+      // Zag stops by itself for a swipe or a hidden tab, and the button has to say so.
+      if (rotating && !details.isPlaying) {
+        setPlaying(false);
+      }
+    },
+  });
+  const { send } = service;
+  const api = carousel.connect({
+    ...service,
+    // Zag 1.49 scrolls smoothly whatever the reader asked of motion.
+    send: (event) => {
+      send({
+        ...event,
+        instant: still,
+      });
+    },
+  }, normalizeProps);
+
+  // Zag 1.49 takes the arrow keys of the whole window in this state, from a field in a slide too.
+  const seizesKeys = service.state.matches('focus');
+
+  useEffect(() => {
+    if (seizesKeys) {
+      send({ type: 'VIEWPORT.BLUR' });
+    }
+  }, [seizesKeys, send]);
+
+  const onViewportKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
+    if (event.target !== event.currentTarget || event.altKey || event.ctrlKey || event.metaKey) {
+      return;
+    }
+
+    const moves = new Map([
+      [rtl ? 'ArrowLeft' : 'ArrowRight', api.scrollNext],
+      [rtl ? 'ArrowRight' : 'ArrowLeft', api.scrollPrev],
+      ['Home', () => {
+        api.scrollTo(0);
+      }],
+      ['End', () => {
+        api.scrollTo(pages - 1);
+      }],
+    ]);
+    const move = moves.get(event.key);
+
+    if (move !== undefined) {
+      event.preventDefault();
+      move();
+    }
+  };
+
+  const hold = {
+    onPointerEnter: () => {
+      setHovered(true);
+    },
+    onPointerLeave: () => {
+      setHovered(false);
+    },
+    onFocus: () => {
+      setFocused(true);
+    },
+    onBlur: () => {
+      setFocused(false);
+    },
+  };
+
+  const step = (control: ButtonProps['control'], back: boolean): ReactNode => {
+    const spent = back ? !api.canScrollPrev : !api.canScrollNext;
+    // A disabled button lets go of the focus it was pressed with.
+    const stepControl = {
+      ...control,
+      'disabled': undefined,
+      'aria-disabled': ariaAttr(spent),
+      'aria-label': back ? previousLabel : nextLabel,
+    };
+
+    const style = [styles.step, spent && styles.stepSpent];
+
+    return (
+      <Button
+        control={stepControl}
+        variant="ghost"
+        size="sm"
+        style={style}
+      >
+        <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={14} />
+      </Button>
+    );
+  };
+
+  // Reckoned here, since Zag 1.49 finds the slides in view only in a browser, and none added later.
+  const first = Math.max(0, Math.min(api.page * slidesPerPage, count - slidesPerPage));
+  const rootProps = machinePart(api.getRootProps(), cx('burni-carousel', className), styles.root);
+  const heldViewport = mergeProps(api.getItemGroupProps(), hold, { onKeyDown: onViewportKeyDown });
+  const heldPager = mergeProps(api.getControlProps(), hold);
+  const viewportProps = machinePart(heldViewport, 'burni-carousel__viewport', reset.focusRing, styles.viewport);
+  const pagerProps = machinePart(heldPager, 'burni-carousel__pager', styles.pager);
+  const previousStep = step(api.getPrevTriggerProps(), true);
+  const nextStep = step(api.getNextTriggerProps(), false);
+  const dotsProps = machinePart(api.getIndicatorGroupProps(), 'burni-carousel__dots', styles.dots);
+
+  return (
+    <div
+      {...rootProps}
+      aria-label={label}
+      {...passthrough(rest)}
+    >
+      <div
+        {...viewportProps}
+        ref={viewportRef}
+        role="group"
+        aria-label={label}
+      >
+        {items
+          .map((item, index) => {
+            const itemProps = omit(api.getItemProps({ index }), ['aria-hidden']);
+            const slideProps = machinePart(itemProps, 'burni-carousel__slide', styles.slide);
+
+            return (
+              <div
+                key={item.value}
+                {...slideProps}
+                inert={index < first || index >= first + slidesPerPage}
+              >
+                {item.content}
+              </div>
+            );
+          })}
+      </div>
+      {pages > 1 && (
+        <div {...part('burni-carousel__controls', styles.controls)}>
+          <div {...pagerProps}>
+            {previousStep}
+            <div {...dotsProps}>
+              {range(pages)
+                .map((page) => {
+                  const current = page === api.page;
+                  const indicatorProps = api.getIndicatorProps({ index: page });
+                  const dotProps = machinePart(
+                    indicatorProps,
+                    'burni-carousel__dot',
+                    reset.bareButton,
+                    reset.focusRing,
+                    styles.dot,
+                    current && styles.dotCurrent,
+                  );
+
+                  return (
+                    <button
+                      key={page}
+                      {...dotProps}
+                      type="button"
+                      aria-current={ariaAttr(current)}
+                    >
+                      <span {...part('burni-carousel__mark', styles.dotMark)} />
+                    </button>
+                  );
+                })}
+            </div>
+            {nextStep}
+          </div>
+          {rotates && (
+            <IconButton
+              label={playing ? pauseLabel : playLabel}
+              size="sm"
+              onClick={() => {
+                setPlaying(!playing);
+              }}
+            >
+              <Icon name={playing ? 'pause' : 'play'} size={14} />
+            </IconButton>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};

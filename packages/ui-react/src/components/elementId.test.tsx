@@ -12,6 +12,7 @@ import {
   Autocomplete,
   Avatar,
   Calendar,
+  Carousel,
   Checkbox,
   ColorPicker,
   DateInput,
@@ -435,6 +436,16 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-timer',
     element: <Timer id="mine" label="Tea" />,
+  },
+  {
+    part: 'burni-carousel',
+    element: (
+      <Carousel
+        id="mine"
+        label="Releases"
+        items={[]}
+      />
+    ),
   },
   {
     part: 'burni-toggle-group',

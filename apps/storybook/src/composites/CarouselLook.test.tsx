@@ -1,0 +1,441 @@
+import {
+  Carousel,
+  type CarouselProps,
+  Material,
+} from '@burni-ui/react';
+import { type FC, StrictMode } from 'react';
+import {
+  afterEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import {
+  all,
+  createStage,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
+
+const stage = createStage();
+
+const VIEWPORT = '.burni-carousel__viewport';
+const SLIDE = '.burni-carousel__slide';
+const DOT = '.burni-carousel__dot';
+const PREVIOUS = '[aria-label="Previous page"]';
+const NEXT = '[aria-label="Next page"]';
+const PAUSE = '[aria-label="Pause rotation"]';
+const START = '[aria-label="Start rotation"]';
+const FIELD = 'input[aria-label="Note 1"]';
+const QUICK = 250;
+
+const names = [
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+];
+
+const plain = names
+  .map((name) => {
+    const slide = {
+      value: name,
+      content: <p>{name}</p>,
+    };
+
+    return slide;
+  });
+
+const linked = names
+  .map((name) => {
+    const slide = {
+      value: name,
+      content: <a href={`#${name}`}>{name}</a>,
+    };
+
+    return slide;
+  });
+
+const noted = names
+  .map((name, index) => {
+    const slide = {
+      value: name,
+      content: <input aria-label={`Note ${String(index + 1)}`} defaultValue="abc" />,
+    };
+
+    return slide;
+  });
+
+const Drawn: FC<Partial<CarouselProps>> = (props) => {
+  return (
+    <StrictMode>
+      <Carousel
+        label="Releases"
+        items={plain}
+        {...props}
+      />
+    </StrictMode>
+  );
+};
+
+// What the eye sees, whatever the markup says.
+const seen = (): (string | null)[] => {
+  const box = one(VIEWPORT).getBoundingClientRect();
+
+  return all(SLIDE)
+    .filter((slide) => {
+      const { left, right } = slide.getBoundingClientRect();
+
+      return left >= box.left - 1 && right <= box.right + 1;
+    })
+    .map((slide) => {
+      return slide.textContent;
+    });
+};
+
+const reachable = (): (string | null)[] => {
+  return all(`${SLIDE}:not([inert])`)
+    .map((slide) => {
+      return slide.textContent;
+    });
+};
+
+const shows = async (...expected: string[]): Promise<void> => {
+  await expect.poll(seen).toEqual(expected);
+  await expect.poll(reachable).toEqual(expected);
+};
+
+const currentPage = (): number => {
+  return all(DOT)
+    .findIndex((dot) => {
+      return dot.getAttribute('aria-current') === 'true';
+    });
+};
+
+const focusedName = (): string | null | undefined => {
+  return document.activeElement?.getAttribute('aria-label');
+};
+
+const waitFor = async (time: number): Promise<void> => {
+  await new Promise((resolve) => {
+    setTimeout(resolve, time);
+  });
+};
+
+// Every page it stood on in a time long enough for several.
+const pagesOver = async (time: number): Promise<number> => {
+  const pages = new Set<number>();
+  const end = performance.now() + time;
+
+  while (performance.now() < end) {
+    pages.add(currentPage());
+    await waitFor(20);
+  }
+
+  return pages.size;
+};
+
+const elsewhere = async (): Promise<void> => {
+  await userEvent.unhover(one(VIEWPORT));
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe('Carousel', () => {
+  it('goes a page at a time, and keeps the focus at the end', async () => {
+    await stage.draw(<Drawn slidesPerPage={2} />);
+    await shows('One', 'Two');
+
+    const [spent] = styles(PREVIOUS, 'opacity');
+    const [ready] = styles(NEXT, 'opacity');
+
+    await userEvent.click(one(NEXT));
+    await shows('Three', 'Four');
+    await userEvent.keyboard('{Enter}');
+    await shows('Four', 'Five');
+
+    const focused = focusedName();
+    const [end] = styles(NEXT, 'opacity');
+
+    expect(focused).toBe('Next page');
+    expect(spent).toBe('0.35');
+    expect(ready).toBe('1');
+    expect(end).toBe('0.35');
+
+    await userEvent.click(one(PREVIOUS));
+    await shows('Three', 'Four');
+  });
+
+  it('goes to the page of a dot, and marks it', async () => {
+    await stage.draw(<Drawn />);
+
+    const [
+      ,
+      ,
+      third,
+    ] = all(DOT);
+
+    // No pointer, which would colour the dot under it.
+    third?.focus();
+
+    await userEvent.keyboard('{Enter}');
+    await shows('Three');
+
+    await expect.poll(() => {
+      const colours = new Set(styles(DOT, 'color'));
+
+      return colours.size;
+    }).toBe(2);
+
+    const [
+      first,
+      second,
+      marked,
+    ] = styles(DOT, 'color');
+
+    expect(first).toBe(second);
+    expect(marked).not.toBe(first);
+  });
+
+  it('shares the width between its slides, with a gap', async () => {
+    await stage.draw(<Drawn slidesPerPage={2} />);
+
+    const [one_, two] = all(SLIDE)
+      .map((slide) => {
+        return slide.getBoundingClientRect();
+      });
+    const viewport = one(VIEWPORT).getBoundingClientRect();
+    const gap = (two?.left ?? 0) - (one_?.right ?? 0);
+
+    expect(viewport.width).toBe(600);
+    expect(one_?.width).toBe(292);
+    expect(gap).toBe(12);
+  });
+
+  it('takes Tab past the slides that are off the view', async () => {
+    await stage.draw(<Drawn items={linked} />);
+    await userEvent.tab();
+
+    const inSlide = document.activeElement?.textContent;
+
+    await userEvent.tab();
+
+    const [mark] = styles(DOT, 'outline-style');
+    const after = focusedName();
+
+    expect(inSlide).toBe('One');
+    expect(after).toBe('Previous page');
+    expect(mark).toBe('none');
+
+    await userEvent.tab();
+
+    const [ring] = styles(DOT, 'outline-style');
+
+    expect(ring).toBe('solid');
+  });
+
+  it('turns its pages from the keyboard, the other way round from right to left', async () => {
+    await stage.draw(<Drawn />);
+    await userEvent.tab();
+
+    const [ring] = styles(VIEWPORT, 'outline-style');
+
+    expect(ring).toBe('solid');
+
+    await userEvent.keyboard('{ArrowRight}');
+    await shows('Two');
+    await userEvent.keyboard('{ArrowLeft}');
+    await shows('One');
+    await userEvent.keyboard('{End}');
+    await shows('Five');
+    await userEvent.keyboard('{Home}');
+    await shows('One');
+    await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}x');
+    await shows('One');
+  });
+
+  it('runs from right to left', async () => {
+    await stage.draw(<Material dir="rtl"><Drawn slidesPerPage={2} /></Material>);
+    await shows('One', 'Two');
+
+    const [first, second] = all(SLIDE)
+      .map((slide) => {
+        return slide.getBoundingClientRect().left;
+      });
+    const forward = one(NEXT).getBoundingClientRect().left;
+    const back = one(PREVIOUS).getBoundingClientRect().left;
+
+    expect(first).toBeGreaterThan(second ?? 0);
+    expect(forward).toBeLessThan(back);
+
+    await userEvent.click(one(NEXT));
+    await shows('Three', 'Four');
+
+    one(VIEWPORT).focus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await shows('Four', 'Five');
+    await userEvent.keyboard('{ArrowRight}');
+    await shows('Three', 'Four');
+
+    all(DOT)[1]?.focus();
+
+    await userEvent.keyboard('{ArrowLeft}');
+    await shows('Four', 'Five');
+
+    const focused = focusedName();
+
+    expect(focused).toBe('Go to page 3');
+  });
+
+  it('leaves the arrow keys to a field in a slide', async () => {
+    await stage.draw(<Drawn items={noted} />);
+    await userEvent.click(one(FIELD));
+    await userEvent.keyboard('{Home}{ArrowRight}x');
+
+    const field = one(FIELD);
+    const value = field instanceof HTMLInputElement && field.value;
+    const page = currentPage();
+
+    expect(value).toBe('axbc');
+    expect(page).toBe(0);
+  });
+
+  it('follows a swipe, and keeps the focus of the slide that left', async () => {
+    await stage.draw(<Drawn items={linked} />);
+    await userEvent.tab();
+
+    const viewport = one(VIEWPORT);
+
+    viewport.dispatchEvent(new TouchEvent('touchstart', { bubbles: true }));
+
+    viewport.scrollTo({
+      left: viewport.clientWidth,
+      behavior: 'instant',
+    });
+
+    await shows('Two');
+
+    const kept = document.activeElement === viewport;
+
+    expect(kept).toBe(true);
+  });
+
+  it('takes slides that come and go', async () => {
+    await stage.draw(<Drawn items={plain.slice(0, 2)} />);
+    await userEvent.click(one(NEXT));
+    await shows('Two');
+
+    await stage.draw(<Drawn />);
+    await shows('Two');
+    await userEvent.click(one(NEXT));
+    await shows('Three');
+
+    await stage.draw(<Drawn items={plain.slice(0, 2)} />);
+    await shows('Two');
+
+    const dots = all(DOT);
+    const page = currentPage();
+
+    expect(dots).toHaveLength(2);
+    expect(page).toBe(1);
+  });
+
+  it('moves by itself, round and round, and stands still under the pointer', async () => {
+    await stage.draw(<Drawn items={plain.slice(0, 2)} autoplay={QUICK} />);
+
+    await expect.poll(currentPage).toBe(1);
+    await expect.poll(currentPage).toBe(0);
+
+    await userEvent.hover(one(VIEWPORT));
+
+    const held = await pagesOver(QUICK * 4);
+
+    expect(held).toBe(1);
+
+    const at = currentPage();
+
+    await elsewhere();
+
+    await expect.poll(currentPage).not.toBe(at);
+  });
+
+  it('stands still while the focus is on it', async () => {
+    await stage.draw(<Drawn autoplay={QUICK} />);
+
+    one(NEXT).focus();
+
+    const held = await pagesOver(QUICK * 4);
+
+    expect(held).toBe(1);
+
+    const at = currentPage();
+
+    one(NEXT).blur();
+
+    await expect.poll(currentPage).not.toBe(at);
+  });
+
+  it('stops and starts from its button, the pointer still on it', async () => {
+    await stage.draw(<Drawn autoplay={QUICK} />);
+    await userEvent.click(one(PAUSE));
+
+    const stopped = await pagesOver(QUICK * 4);
+
+    expect(stopped).toBe(1);
+
+    await userEvent.click(one(START));
+
+    const started = await pagesOver(QUICK * 5);
+
+    expect(started).toBeGreaterThan(1);
+  });
+
+  it('says that it stopped when the tab was hidden', async () => {
+    await stage.draw(<Drawn autoplay={QUICK} />);
+
+    vi.spyOn(document, 'visibilityState', 'get')
+      .mockReturnValue('hidden');
+
+    document.dispatchEvent(new Event('visibilitychange'));
+
+    await expect.poll(() => {
+      return all(START).length;
+    }).toBe(1);
+  });
+
+  it('neither moves by itself nor slides for a reader who asked for less motion', async () => {
+    const query = Object.assign(new EventTarget(), {
+      media: '',
+      matches: true,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+    });
+
+    vi.spyOn(window, 'matchMedia')
+      .mockReturnValue(query);
+
+    await stage.draw(<Drawn autoplay={QUICK} />);
+
+    const still = await pagesOver(QUICK * 4);
+    const buttons = all(PAUSE).length;
+    const scrolled = vi.spyOn(one(VIEWPORT), 'scrollTo');
+
+    await userEvent.click(one(NEXT));
+    await shows('Two');
+
+    const smooth: unknown = expect.objectContaining({ behavior: 'smooth' });
+
+    expect(still).toBe(1);
+    expect(buttons).toBe(0);
+    expect(scrolled).toHaveBeenCalled();
+    expect(scrolled).not.toHaveBeenCalledWith(smooth);
+  });
+});

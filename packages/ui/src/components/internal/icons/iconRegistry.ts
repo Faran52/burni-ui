@@ -285,6 +285,40 @@ export const iconRegistry = {
       }
     ]
   },
+  pause: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "4",
+      "strokeLinecap": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M8 6v12M16 6v12"
+        }
+      }
+    ]
+  },
+  play: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "currentColor",
+      "stroke": "currentColor",
+      "strokeWidth": "1.6",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M7.5 5v14l11.5-7z"
+        }
+      }
+    ]
+  },
   plus: {
     "viewBox": "0 0 24 24",
     "attrs": {

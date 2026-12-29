@@ -18,6 +18,12 @@ export {
 } from './calendar/Calendar.tsx';
 
 export {
+  type CarouselItem,
+  type CarouselProps,
+  Carousel,
+} from './carousel/Carousel.tsx';
+
+export {
   type ClipboardProps,
   Clipboard,
 } from './clipboard/Clipboard.tsx';
