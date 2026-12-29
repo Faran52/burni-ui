@@ -12,6 +12,14 @@ export const styles = stylex.create({
    * `when.*` key, though the compiler writes it correctly either way.
    */
   joined: {
+    // Over the next button, which would cover that side of the ring.
+    zIndex: {
+      'default': null,
+      ':focus-visible': {
+        default: null,
+        [stylex.when.ancestor('[data-joined]', joinedMarker)]: 1,
+      },
+    },
     borderStartStartRadius: {
       'default': null,
       [stylex.when.ancestor('[data-joined]', joinedMarker)]: 0,

@@ -12,8 +12,6 @@ export const styles = stylex.create({
     gap: '10px',
   },
   groupChildren: {
-    display: 'grid',
-    gap: '10px',
     marginInlineStart: '25px',
   },
   root: {

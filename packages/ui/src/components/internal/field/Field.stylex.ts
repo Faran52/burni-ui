@@ -5,6 +5,8 @@ import * as stylex from '@stylexjs/stylex';
 export const field = stylex.create({
   root: {
     display: 'grid',
+    // An input asks for some 150px, and would hold the field open past its container.
+    gridTemplateColumns: 'minmax(0, 1fr)',
     gap: '5px',
   },
   label: {
