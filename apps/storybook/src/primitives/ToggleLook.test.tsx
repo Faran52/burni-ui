@@ -188,24 +188,27 @@ describe('Toggle', () => {
       mark.left - toggle.left,
       text.left - mark.right,
       toggle.right - text.right,
-      text.top - toggle.top,
+      toggle.height,
       hint.top - toggle.bottom,
     ]
       .map(Math.round);
     const middle = (mark.top + (mark.height / 2)) - (text.top + (text.height / 2));
+    const above = text.top - toggle.top;
+    const below = toggle.bottom - text.bottom;
     const radius = look('border-top-left-radius');
 
     expect(insets).toEqual([
       10,
       6,
       10,
-      8,
+      28,
       5,
     ]);
 
     const offMiddle = Math.abs(middle);
 
     expect(offMiddle).toBeLessThan(1);
+    expect(above).toBeCloseTo(below, 0);
     expect(toggle.width).toBeLessThan(hint.width);
     expect(radius).not.toBe('0px');
   });
