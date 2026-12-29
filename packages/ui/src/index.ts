@@ -88,3 +88,9 @@ export {
   type StyleProp,
   type Tone,
 } from './types/index.ts';
+
+export {
+  lensMap,
+  lensPill,
+  type LensSize,
+} from '@utils/lensUtils.ts';

@@ -21,6 +21,7 @@ import {
 const stage = createStage();
 
 const TRACK = '.burni-switch';
+const RAIL = '.burni-switch__rail';
 
 const draw = async (props: Partial<SwitchProps> = {}): Promise<void> => {
   await stage.draw(
@@ -55,11 +56,23 @@ describe('Switch', () => {
     const { left } = one('.burni-switch__text').getBoundingClientRect();
     const { right } = one(TRACK).getBoundingClientRect();
 
-    expect(bare).toEqual([40, 20]);
-    expect(labelled).toEqual([40, 20]);
+    expect(bare).toEqual([44, 20]);
+    expect(labelled).toEqual([44, 20]);
     expect(hidden).toEqual([1, 1]);
     expect(left - right).toBe(10);
     expect(mine).toHaveLength(1);
+  });
+
+  it('keeps its reason apart from its name', async () => {
+    await draw({
+      showLabel: true,
+      reason: 'Set by your team',
+    });
+
+    const { right } = one('.burni-switch__name').getBoundingClientRect();
+    const { left } = one('.burni-switch__text > :last-child').getBoundingClientRect();
+
+    expect(left - right).toBe(8);
   });
 
   it('rings its track when the keyboard reaches it', async () => {
@@ -110,7 +123,7 @@ describe('Switch', () => {
   it('is edged its own way on flat', async () => {
     await draw();
 
-    const [glass] = styles(TRACK, 'box-shadow');
+    const [glass] = styles(RAIL, 'box-shadow');
 
     await stage.draw(
       <Material key="flat" tier="flat">
@@ -122,7 +135,7 @@ describe('Switch', () => {
       </Material>,
     );
 
-    const [flat] = styles(TRACK, 'box-shadow');
+    const [flat] = styles(RAIL, 'box-shadow');
 
     expect(flat).not.toBe(glass);
   });

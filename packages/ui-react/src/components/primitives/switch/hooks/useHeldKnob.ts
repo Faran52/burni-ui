@@ -1,0 +1,89 @@
+import {
+  type MouseEvent,
+  type PointerEvent,
+  useRef,
+  useState,
+} from 'react';
+
+export interface HeldKnobOptions {
+  readonly checked: boolean;
+  readonly disabled: boolean;
+  readonly rtl: boolean;
+  readonly onCross: (checked: boolean) => void;
+}
+
+export interface HeldKnob {
+  readonly held: boolean;
+  readonly onPointerDown: (event: PointerEvent<HTMLElement>) => void;
+  readonly onPointerMove: (event: PointerEvent<HTMLElement>) => void;
+  readonly onPointerUp: () => void;
+  readonly onPointerCancel: () => void;
+  readonly onClick: (event: MouseEvent<HTMLElement>) => void;
+}
+
+// Less than this is a press with an unsteady hand.
+const SLOP = 4;
+
+// Zag presses a switch and has no drag for it.
+export const useHeldKnob = ({
+  checked,
+  disabled,
+  rtl,
+  onCross,
+}: HeldKnobOptions): HeldKnob => {
+  const [held, setHeld] = useState(false);
+  const startRef = useRef(0);
+  const draggedRef = useRef(false);
+
+  const letGo = (): void => {
+    setHeld(false);
+  };
+
+  const shown = held && !disabled;
+
+  const knob: HeldKnob = {
+    held: shown,
+    onPointerDown: ({
+      button,
+      clientX,
+      currentTarget,
+      pointerId,
+    }) => {
+      if (button !== 0) {
+        return;
+      }
+
+      currentTarget.setPointerCapture(pointerId);
+      startRef.current = clientX;
+      draggedRef.current = false;
+      setHeld(true);
+    },
+    onPointerMove: ({ clientX, currentTarget }) => {
+      if (!held) {
+        return;
+      }
+
+      draggedRef.current ||= Math.abs(clientX - startRef.current) > SLOP;
+
+      const { left, width } = currentTarget.getBoundingClientRect();
+      const right = clientX > left + width / 2;
+      const next = right !== rtl;
+
+      if (draggedRef.current && next !== checked) {
+        onCross(next);
+      }
+    },
+    onPointerUp: letGo,
+    onPointerCancel: letGo,
+    // The click that ends a drag would turn it back.
+    onClick: (event) => {
+      if (draggedRef.current) {
+        event.preventDefault();
+      }
+
+      draggedRef.current = false;
+    },
+  };
+
+  return knob;
+};

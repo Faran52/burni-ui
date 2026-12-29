@@ -112,6 +112,11 @@ export {
 } from './components/internal/icons/Icon.stylex.ts';
 
 export {
+  styles as lensStyles,
+  vars as lensVars,
+} from './components/internal/lens/Lens.stylex.ts';
+
+export {
   rowMarker as optionRowMarker,
   styles as optionStyles,
 } from './components/internal/option/Option.stylex.ts';

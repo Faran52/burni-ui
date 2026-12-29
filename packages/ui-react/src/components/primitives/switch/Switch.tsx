@@ -1,5 +1,7 @@
 import {
   cx,
+  lensPill,
+  lensStyles,
   part,
   passthrough,
   type PassthroughProps,
@@ -11,6 +13,7 @@ import {
 import { toggle as TOGGLE } from '@burni-ui/tokens';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { Lens } from '@internal/index.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as zagSwitch from '@zag-js/switch';
@@ -21,7 +24,9 @@ import {
   useRef,
 } from 'react';
 
-import { useMaterialTier } from '../material/Material.tsx';
+import { useDirection, useMaterialTier } from '../material/Material.tsx';
+
+import { useHeldKnob } from './hooks/useHeldKnob.ts';
 
 export interface SwitchProps extends PassthroughProps {
   // Controlled. The component holds no state of its own.
@@ -42,6 +47,12 @@ export interface SwitchProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+const LENS = {
+  width: 42,
+  height: 26,
+};
+const PILL = lensPill(LENS);
+
 export const Switch: FC<SwitchProps> = ({
   checked,
   onChange,
@@ -59,6 +70,7 @@ export const Switch: FC<SwitchProps> = ({
 }) => {
   const id = useId();
   const trackRef = useRef<HTMLSpanElement>(null);
+  const rtl = useDirection() === 'rtl';
   const flat = useMaterialTier() === 'flat';
   const previousRef = useRef(checked);
   const disabled = busy || reason !== undefined;
@@ -99,6 +111,13 @@ export const Switch: FC<SwitchProps> = ({
     previousRef.current = checked;
   }, [checked]);
 
+  const { held, ...handlers } = useHeldKnob({
+    checked,
+    disabled,
+    rtl,
+    onCross: api.setChecked,
+  });
+
   const rootProps = machinePart(
     api.getRootProps(),
     cx(showLabel ? 'burni-switch__label' : 'burni-switch-root', className),
@@ -109,13 +128,17 @@ export const Switch: FC<SwitchProps> = ({
     api.getControlProps(),
     'burni-switch',
     reset.focusRing,
+    lensStyles.control,
+    held && lensStyles.controlHeld,
+    lensStyles.size(LENS.width, LENS.height, PILL),
     styles.track,
-    styles.checkable,
-    flat && styles.trackCheckedFlat,
+    rtl && styles.trackRtl,
     disabled && styles.trackDisabled,
   );
   const thumbProps = machinePart(api.getThumbProps(), 'burni-switch__thumb', styles.thumb);
   const labelProps = machinePart(api.getLabelProps(), 'burni-switch__name');
+
+  const state = checked ? 'checked' : 'unchecked';
 
   return (
     <label
@@ -133,11 +156,27 @@ export const Switch: FC<SwitchProps> = ({
       <span
         ref={trackRef}
         {...controlProps}
+        {...handlers}
       >
-        <span {...thumbProps} />
+        <span
+          data-state={state}
+          {...part('burni-switch__rail', styles.rail, lensStyles.cut, flat && styles.railFlat)}
+        />
+        <span {...thumbProps}>
+          <Lens
+            size={LENS}
+            held={held}
+            flat={flat}
+          >
+            <span
+              data-state={state}
+              {...part('burni-switch__copy', styles.rail, styles.railCopy, flat && styles.railFlat)}
+            />
+          </Lens>
+        </span>
       </span>
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
-      <span {...part('burni-switch__text', !showLabel && reset.srOnly)}>
+      <span {...part('burni-switch__text', showLabel ? styles.text : reset.srOnly)}>
         <span {...labelProps}>{label}</span>
         {described.showHint && (
           <span {...described.getHintProps(styles.reason)}>{reason}</span>

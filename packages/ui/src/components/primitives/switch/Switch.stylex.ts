@@ -6,36 +6,49 @@ export const vars = stylex.defineVars({
 });
 
 export const styles = stylex.create({
-  // A true capsule, so it opts out of the global corner.
+  // The size macOS draws: a 26 by 16 knob, 2px from every edge.
   track: {
-    position: 'relative',
-    flex: 'none',
-    width: '40px',
-    height: '20px',
-    borderRadius: '999px',
-    transition: {
-      'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
-    outlineOffset: '2px',
-  },
-  // `data-state` is the machine's own attribute; the travel animation reads both ends off it.
-  checkable: {
+    '--burni-lens-x': `calc(15px + ${vars['--burni-switch-x']})`,
     [vars['--burni-switch-x']]: {
       'default': '0px',
-      ':is([data-state="checked"])': '12px',
+      ':is([data-state="checked"])': '14px',
     },
+    'position': 'relative',
+    'flex': 'none',
+    'width': '44px',
+    'height': '20px',
+    'borderRadius': '999px',
+    'outlineOffset': '2px',
+    'touchAction': 'pan-y',
+  },
+  trackRtl: {
+    '--burni-lens-x': `calc(29px - ${vars['--burni-switch-x']})`,
+  },
+  // Apart from the control, whose focus ring the cut under the knob would take with it.
+  rail: {
+    position: 'absolute',
+    inset: 0,
     backgroundColor: {
       'default': 'var(--sink)',
       ':is([data-state="checked"])': 'var(--primary)',
     },
+    borderRadius: '999px',
     boxShadow: {
       'default': 'var(--sink-edge)',
       ':is([data-state="checked"])':
         'inset 0 1px 2px rgb(0 0 0 / .18), inset 0 0 0 1px rgb(255 255 255 / .12)',
     },
+    transition: {
+      'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
-  trackCheckedFlat: {
+  // Past both ends of the rail, or the glass bends the gap beyond it into a dark crescent.
+  railCopy: {
+    inset: '-10px -8px auto',
+    height: '20px',
+  },
+  railFlat: {
     boxShadow: {
       'default': 'var(--sink-edge)',
       ':is([data-state="checked"])': 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
@@ -45,26 +58,17 @@ export const styles = stylex.create({
     pointerEvents: 'none',
     opacity: 0.5,
   },
-  // It stretches toward the direction of travel, which is why the origin is the leading edge
-  // rather than the centre: macOS grows the thing under the finger along the drag axis.
   thumb: {
-    position: 'absolute',
-    insetInlineStart: '2px',
-    top: '2px',
-    width: '24px',
-    height: '16px',
-    backgroundColor: {
+    '--burni-lens-cover': {
       'default': 'var(--muted-foreground)',
-      ':is([data-state="checked"])': 'color-mix(in oklab, #fff 86%, var(--primary))',
+      ':is([data-state="checked"])': '#fff',
     },
-    borderRadius: '999px',
-    boxShadow: 'var(--shadow-thumb)',
-    transformOrigin: 'left center',
-    translate: `${vars['--burni-switch-x']} 0`,
-    transition: {
-      'default': 'background-color var(--motion-toggle) var(--motion-toggle-ease)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
-    },
+    'position': 'absolute',
+    'top': '2px',
+    'left': 0,
+    'width': '26px',
+    'height': '16px',
+    'translate': 'calc(var(--burni-lens-x) - 13px) 0',
   },
   root: {
     position: 'relative',
@@ -79,6 +83,12 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',
     cursor: 'pointer',
+  },
+  text: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    columnGap: '8px',
+    alignItems: 'baseline',
   },
   reason: {
     fontSize: 'var(--text-figure)',

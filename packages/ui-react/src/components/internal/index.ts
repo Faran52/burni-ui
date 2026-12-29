@@ -36,3 +36,8 @@ export {
   type OptionPanelProps,
   OptionPanel,
 } from './option-panel/OptionPanel.tsx';
+
+export {
+  type LensProps,
+  Lens,
+} from './lens/Lens.tsx';
