@@ -20,6 +20,13 @@ const block = (entries: Readonly<Record<string, string>>): string => {
     .join('\n');
 };
 
+const EDGES = `
+  /* The lip of a well. Two insets: a shadow falling in from the top, and a hairline catching the
+     light all round, faint enough not to read as a border. */
+  --sink-edge:
+    inset 0 1px 2px rgb(0 0 0 / .22),
+    inset 0 0 0 1px rgb(255 255 255 / .06);`;
+
 // The flat tier redefines the role rather than every component redefining itself, so nothing
 // downstream needs to know which surface it is on.
 /*
@@ -29,14 +36,11 @@ const block = (entries: Readonly<Record<string, string>>): string => {
 const FLAT = `
 [data-material="flat"] {
   --sink-edge: inset 0 0 0 1px var(--input);
-}`;
+}
 
-const EDGES = `
-  /* The lip of a well. Two insets: a shadow falling in from the top, and a hairline catching the
-     light all round, faint enough not to read as a border. */
-  --sink-edge:
-    inset 0 1px 2px rgb(0 0 0 / .22),
-    inset 0 0 0 1px rgb(255 255 255 / .06);`;
+/* Nested only: on every chrome root it would beat a theme that redeclares the edge on :root. */
+[data-material="flat"] [data-material="chrome"] {${EDGES}
+}`;
 
 export const emitCss = (): string => {
   const lines = [

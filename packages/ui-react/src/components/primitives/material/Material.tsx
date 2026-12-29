@@ -18,8 +18,8 @@ export type Direction = 'ltr' | 'rtl';
 
 export interface MaterialProps extends PassthroughProps {
   readonly children: ReactNode;
+  // Either one unset, a nested Material keeps its parent's.
   readonly tier?: MaterialTier | undefined;
-  // Unset, a nested Material keeps its parent's.
   readonly dir?: Direction | undefined;
   readonly className?: string | undefined;
 }
@@ -39,12 +39,14 @@ export const useDirection = (): Direction => {
 
 export const Material: FC<MaterialProps> = ({
   children,
-  tier = 'chrome',
+  tier: ownTier,
   dir,
   className,
   ...rest
 }) => {
+  const parentTier = useMaterialTier();
   const inherited = useDirection();
+  const tier = ownTier ?? parentTier;
 
   const rootProps = part(cx('burni-material-root', className), styles.root);
 

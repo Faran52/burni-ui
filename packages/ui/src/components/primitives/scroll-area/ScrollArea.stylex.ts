@@ -6,6 +6,9 @@ const SHOWN = ':is([data-hover], [data-scrolling], [data-dragging])';
 export const styles = stylex.create({
   root: {
     display: 'grid',
+    // A row that may be shorter than its content, or a parent of a set height never makes it scroll.
+    gridTemplateRows: 'minmax(0, 1fr)',
+    maxHeight: '100%',
     overflow: 'hidden',
   },
   // The machine draws the thumb, so the one the browser draws would be a second bar.
@@ -42,6 +45,8 @@ export const styles = stylex.create({
       'default': 'none',
       ':is([data-overflow-x])': 'flex',
     },
+    // The thumb grows across its bar and keeps the machine's length along it.
+    flexDirection: 'column',
     height: '10px',
   },
   thumb: {

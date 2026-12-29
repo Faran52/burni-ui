@@ -37,6 +37,8 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   viewportRef,
   className,
   id: elementId,
+  'aria-label': elementLabel,
+  'aria-labelledby': elementLabelledby,
   ...rest
 }) => {
   const id = useId();
@@ -49,11 +51,16 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   });
   const api = scrollArea.connect(service, normalizeProps);
 
+  const named = elementLabel !== undefined || elementLabelledby !== undefined;
   const rootProps = machinePart(api.getRootProps(), cx('burni-scroll-area', className), styles.root);
   // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
   const viewportMergedProps = mergeProps(
     api.getViewportProps(),
-    { tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined },
+    {
+      tabIndex: api.hasOverflowX || api.hasOverflowY ? 0 : undefined,
+      // The name goes on what takes the focus, which needs a role that can hold one.
+      role: named ? 'region' : 'presentation',
+    },
     viewportProps,
   );
   const contentProps = machinePart(api.getContentProps(), 'burni-scroll-area__content');
@@ -92,6 +99,10 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
     >
       <div
         ref={viewportRef}
+        {...passthrough({
+          'aria-label': elementLabel,
+          'aria-labelledby': elementLabelledby,
+        })}
         {...viewportPartProps}
       >
         <div {...contentProps}>
