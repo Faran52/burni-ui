@@ -12,8 +12,12 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as editable from '@zag-js/editable';
-import { normalizeProps } from '@zag-js/react';
-import { type FC, useId } from 'react';
+import { mergeProps, normalizeProps } from '@zag-js/react';
+import {
+  type FC,
+  useId,
+  useRef,
+} from 'react';
 
 import type { Props as MachineProps } from '@zag-js/editable';
 
@@ -78,19 +82,12 @@ export const Editable: FC<EditableProps> = ({
   onValueRevert,
   label,
   hideLabel = false,
-  placeholder,
   activationMode = 'focus',
   submitMode = 'both',
   selectOnFocus = true,
   autoResize = true,
-  edit,
-  defaultEdit,
   onEditChange,
-  name,
-  form,
-  required,
-  readOnly,
-  maxLength,
+  readOnly = false,
   invalid,
   disabled = false,
   hint,
@@ -104,9 +101,8 @@ export const Editable: FC<EditableProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const previewRef = useRef<HTMLSpanElement>(null);
   const described = useField({
-    hideLabel,
-    disabled,
     hint,
     error,
     invalid,
@@ -118,16 +114,16 @@ export const Editable: FC<EditableProps> = ({
     ...machineProps,
     id,
     value,
-    placeholder,
+    activationMode,
+    submitMode,
+    selectOnFocus,
     autoResize,
-    edit,
-    defaultEdit,
-    name,
-    form,
-    required,
     readOnly,
-    maxLength,
     disabled,
+    // A preview that opens on focus would open again.
+    finalFocusEl: machineProps.finalFocusEl ?? (() => {
+      return activationMode === 'focus' ? null : previewRef.current;
+    }),
     invalid: described.invalid,
     // Unset, the machine labels the input "editable input", replacing the field name.
     translations: {
@@ -148,9 +144,6 @@ export const Editable: FC<EditableProps> = ({
     onEditChange: (details) => {
       onEditChange?.(details.edit);
     },
-    activationMode,
-    submitMode,
-    selectOnFocus,
   });
   const api = editable.connect(service, normalizeProps);
 
@@ -170,12 +163,18 @@ export const Editable: FC<EditableProps> = ({
     styles.control,
     described.invalid && styles.controlInvalid,
   );
+  const zagPreviewProps = api.getPreviewProps();
+  const previewName = [api.getLabelProps().id, zagPreviewProps.id].join(' ');
   const previewProps = machinePart(
-    api.getPreviewProps(),
+    mergeProps(zagPreviewProps, {
+      // Zag 1.49 names the button by its text alone, which is nothing at all while it is empty.
+      'aria-labelledby': zagPreviewProps.role === 'button' ? previewName : undefined,
+    }),
     'burni-editable__preview',
     reset.focusRing,
     styles.box,
     styles.preview,
+    readOnly && styles.previewReadOnly,
   );
   const controlProps = machinePart(api.getControlProps(), 'burni-editable__actions', styles.actions);
   const submitTriggerProps = machinePart(
@@ -213,6 +212,7 @@ export const Editable: FC<EditableProps> = ({
             {...inputProps}
           />
           <span
+            ref={previewRef}
             {...previewProps}
           />
         </div>

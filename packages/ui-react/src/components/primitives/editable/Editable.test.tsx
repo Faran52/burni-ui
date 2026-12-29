@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -22,6 +26,10 @@ describe('Editable', () => {
     const indexingRunText = screen.getByText('Indexing run');
 
     expect(indexingRunText).not.toBeNull();
+
+    const named = indexingRunText.hasAttribute('aria-labelledby');
+
+    expect(named).toBe(false);
 
     const textbox = screen.queryByRole('textbox');
 
@@ -191,5 +199,118 @@ describe('Editable', () => {
     await user.click(screen.getByRole('button', { name: 'Outside' }));
 
     expect(onEditChange).not.toHaveBeenCalled();
+  });
+
+  it.each(['click', 'dblclick'] as const)('names an empty button opened by %s', (activationMode) => {
+    render(
+      <Editable
+        value=""
+        onValueChange={vi.fn()}
+        label="Run name"
+        activationMode={activationMode}
+      />,
+    );
+
+    const runNameButton = screen.queryByRole('button', { name: 'Run name' });
+
+    expect(runNameButton).not.toBeNull();
+  });
+
+  it('gives focus to whatever its caller names instead', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <>
+        <Editable
+          value="Nightly"
+          onValueChange={vi.fn()}
+          label="Run name"
+          activationMode="click"
+          defaultEdit
+          finalFocusEl={() => {
+            return screen.getByRole('button', { name: 'Next' });
+          }}
+        />
+        <button type="button">Next</button>
+      </>,
+    );
+
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    await user.type(runNameTextbox, '{Enter}');
+
+    const nextButton = screen.getByRole('button', { name: 'Next' });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(nextButton);
+    });
+  });
+
+  it('stays closed after an edit when it is focus that opens it', async () => {
+    const user = userEvent.setup();
+    const onEditChange = vi.fn();
+
+    render(
+      <Editable
+        value="Nightly"
+        onValueChange={vi.fn()}
+        onEditChange={onEditChange}
+        label="Run name"
+        defaultEdit
+      />,
+    );
+
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    await user.type(runNameTextbox, '{Enter}');
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+
+    expect(onEditChange.mock.calls).toEqual([[false]]);
+  });
+
+  it('selects the text it opens on, unless told to leave it', async () => {
+    const { rerender } = render(
+      <Editable
+        key="all"
+        value="Nightly"
+        onValueChange={vi.fn()}
+        label="Run name"
+        defaultEdit
+      />,
+    );
+
+    const selected = (): number => {
+      const box = screen.getByRole<HTMLInputElement>('textbox', { name: 'Run name' });
+
+      return Number(box.selectionEnd) - Number(box.selectionStart);
+    };
+
+    await waitFor(() => {
+      const whole = selected();
+
+      expect(whole).toBe(7);
+    });
+
+    rerender(
+      <Editable
+        key="none"
+        value="Nightly"
+        onValueChange={vi.fn()}
+        label="Run name"
+        defaultEdit
+        selectOnFocus={false}
+      />,
+    );
+
+    const runNameTextbox = screen.getByRole('textbox', { name: 'Run name' });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(runNameTextbox);
+    });
+
+    const none = selected();
+
+    expect(none).toBe(0);
   });
 });

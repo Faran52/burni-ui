@@ -8,8 +8,6 @@ export const styles = stylex.create({
   },
   area: {
     display: 'inline-flex',
-    alignItems: 'center',
-    minWidth: 0,
   },
   // Shared by the preview and the input, so swapping one for the other moves nothing.
   box: {
@@ -19,6 +17,9 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-sm)',
   },
   preview: {
+    boxSizing: 'border-box',
+    // One line, so an empty preview is as tall as the input it becomes.
+    minHeight: 'calc(1lh + 8px)',
     color: {
       'default': 'var(--foreground)',
       ':is([data-placeholder-shown])': 'var(--muted-foreground)',
@@ -29,6 +30,10 @@ export const styles = stylex.create({
     },
     cursor: 'text',
     outlineOffset: '1px',
+  },
+  previewReadOnly: {
+    backgroundColor: 'transparent',
+    cursor: 'auto',
   },
   control: {
     minWidth: 0,
