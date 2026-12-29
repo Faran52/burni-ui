@@ -222,19 +222,13 @@ describe('Carousel', () => {
 
     viewport.style.scrollSnapType = 'none';
 
-    // Read as the scroll is heard: the machine settles on a page soon after.
-    const halves = await new Promise<number[]>((resolve) => {
-      viewport
-        .addEventListener('scroll', () => {
-          const widths = styles(mark, 'width')
-            .map(Number.parseFloat)
-            .map(Math.round);
+    // All in one go: a frame later the machine may have pulled it back to a page.
+    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+    viewport.dispatchEvent(new Event('scroll'));
 
-          resolve(widths);
-        }, { once: true });
-
-      viewport.scrollTo({ left: (viewport.scrollWidth - viewport.clientWidth) / 2 });
-    });
+    const halves = styles(mark, 'width')
+      .map(Number.parseFloat)
+      .map(Math.round);
 
     expect(halves).toEqual([13, 13]);
     expect(before).toBe('7px');
