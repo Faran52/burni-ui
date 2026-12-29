@@ -20,6 +20,8 @@ import { type FC, useId } from 'react';
 
 import { useDirection, useMaterialTier } from '../material/Material.tsx';
 
+import { useGlide } from './hooks/useGlide.ts';
+
 import type { Props as MachineProps } from '@zag-js/slider';
 
 type Reshaped
@@ -64,10 +66,12 @@ export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshap
 const STEPS_PER_PAGE = 10;
 
 const LENS = {
-  width: 32,
+  width: 42,
   height: 26,
 };
 const PILL = lensPill(LENS);
+// Half of the knob at rest.
+const INSET = 13;
 
 export const Slider: FC<SliderProps> = ({
   value,
@@ -144,8 +148,17 @@ export const Slider: FC<SliderProps> = ({
   const api = slider.connect(service, normalizeProps);
 
   const { dragging } = api;
-  const along = api.getThumbPercent(0);
-  const share = rtl ? 1 - along : along;
+  const contained = thumbAlignment === 'contain';
+  const {
+    along,
+    following,
+    onPointerDownCapture,
+  } = useGlide({
+    dragging,
+    along: api.getThumbPercent(0),
+    inset: contained ? INSET : 0,
+    rtl,
+  });
   const rangeStyle = api.getRangeProps().style;
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-slider-field', className), field.root);
@@ -156,8 +169,14 @@ export const Slider: FC<SliderProps> = ({
     lensStyles.control,
     dragging && lensStyles.controlHeld,
     lensStyles.size(LENS.width, LENS.height, PILL),
-    thumbAlignment === 'contain' ? styles.place(share) : styles.placeOver(share),
     styles.root,
+    following && styles.following,
+    styles.along(along),
+    styles.place,
+    !contained && styles.placeOver,
+    rtl && styles.placeRtl,
+    origin === 'center' && styles.fromCenter,
+    origin === 'end' && styles.fromEnd,
     readOnly && styles.readOnly,
     disabled && styles.disabled,
   );
@@ -183,6 +202,7 @@ export const Slider: FC<SliderProps> = ({
         <div
           {...passthrough(elementProps)}
           {...controlProps}
+          onPointerDownCapture={onPointerDownCapture}
         >
           <div {...trackProps}>
             <div {...rangeProps} />

@@ -35,8 +35,8 @@ const stage = createStage();
 const CONTROL = '.burni-slider';
 const THUMB = '.burni-slider__thumb';
 const FILL = '.burni-slider__fill';
-const HELD_WIDTH = 32;
-const REST_WIDTH = 20;
+const HELD_WIDTH = 42;
+const REST_WIDTH = 26;
 const KNOB = '.burni-lens';
 const COVER = '.burni-lens__cover';
 
@@ -265,7 +265,7 @@ describe('Slider', () => {
       600,
       6,
       30,
-      20,
+      26,
       16,
     ]);
 
@@ -362,6 +362,97 @@ describe('Slider', () => {
     expect(cursor).toBe('grabbing');
     expect(early).toBe(0);
     expect(onCommit).toHaveBeenCalledExactlyOnceWith(100);
+  });
+
+  it('goes where the hand goes between two steps, and settles on one', async () => {
+    await draw({ step: 50 });
+
+    const { left, top } = boxOf(CONTROL);
+    const { left: knobLeft } = boxOf(THUMB);
+
+    const pointer = (type: string, x: number, on: string): void => {
+      const event = new PointerEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+        buttons: type === 'pointerup' ? 0 : 1,
+        clientX: x,
+        clientY: top + 15,
+      });
+
+      one(on).dispatchEvent(event);
+    };
+
+    const places: number[] = [];
+    // Taken 5px from its edge, so 8px short of its middle.
+    const taken = knobLeft + 5;
+
+    pointer('pointerdown', taken, THUMB);
+
+    await expect.poll(() => {
+      return widthOf(KNOB);
+    }).toBe(HELD_WIDTH);
+
+    const moves = [
+      40,
+      47,
+      54,
+    ];
+
+    for (const by of moves) {
+      pointer('pointermove', taken + by, CONTROL);
+
+      await expect.poll(() => {
+        return Math.round(boxOf(THUMB).left - knobLeft);
+      }).toBe(by);
+
+      const { width } = boxOf(FILL);
+      const place = Math.round(width);
+
+      places.push(place);
+    }
+
+    const stepped = shown();
+
+    pointer('pointerup', taken + 54, CONTROL);
+
+    await expect.poll(() => {
+      return boxOf(THUMB).left - left;
+    }).toBeCloseTo(287, 0);
+
+    const placesSeen = new Set(places);
+
+    expect(placesSeen.size).toBe(3);
+    expect(stepped).toBe('50');
+  });
+
+  it.each([
+    [
+      'start',
+      0,
+      150,
+    ],
+    [
+      'center',
+      150,
+      300,
+    ],
+    [
+      'end',
+      150,
+      600,
+    ],
+  ] as const)('fills from the %s', async (origin, start, end) => {
+    await draw({
+      origin,
+      value: 25,
+    });
+
+    const { left } = boxOf(CONTROL);
+    const fill = boxOf(FILL);
+
+    expect(fill.left - left).toBeCloseTo(start, 0);
+    expect(fill.right - left).toBeCloseTo(end, 0);
   });
 
   it('has light on its edge on chrome, and is plain ink on flat', async () => {

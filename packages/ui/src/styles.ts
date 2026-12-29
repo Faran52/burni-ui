@@ -329,6 +329,7 @@ export {
 
 export {
   styles as sliderStyles,
+  vars as sliderVars,
 } from './components/primitives/slider/Slider.stylex.ts';
 
 export {
