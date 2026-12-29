@@ -120,7 +120,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
               'burni-radio-group__option',
               styles.item,
               readOnly && styles.itemReadOnly,
-              state.disabled && styles.itemDisabled,
+              (disabled || option.disabled === true) && styles.itemDisabled,
             );
             const itemControlProps = machinePart(
               api.getItemControlProps(option),

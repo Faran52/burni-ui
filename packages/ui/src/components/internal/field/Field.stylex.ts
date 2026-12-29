@@ -13,6 +13,10 @@ export const field = stylex.create({
     textTransform: 'uppercase',
     letterSpacing: '.07em',
   },
+  required: {
+    marginInlineStart: '3px',
+    color: 'var(--destructive-text)',
+  },
   shell: {
     display: 'flex',
     gap: '7px',

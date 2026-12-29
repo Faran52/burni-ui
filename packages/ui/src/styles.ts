@@ -161,6 +161,10 @@ export {
 } from './components/primitives/eyebrow/Eyebrow.stylex.ts';
 
 export {
+  styles as fieldsetStyles,
+} from './components/primitives/fieldset/Fieldset.stylex.ts';
+
+export {
   styles as hoverCardStyles,
 } from './components/primitives/hover-card/HoverCard.stylex.ts';
 
@@ -228,6 +232,10 @@ export {
 export {
   styles as radioGroupStyles,
 } from './components/primitives/radio-group/RadioGroup.stylex.ts';
+
+export {
+  styles as ratingGroupStyles,
+} from './components/primitives/rating-group/RatingGroup.stylex.ts';
 
 export {
   styles as scrollAreaStyles,

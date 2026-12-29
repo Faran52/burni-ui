@@ -21,6 +21,8 @@ import {
   useMemo,
 } from 'react';
 
+import { useInDisabledFieldset } from '../fieldset/Fieldset.tsx';
+
 import type { SelectionMode } from '@zag-js/listbox';
 
 export interface ListboxProps extends PassthroughProps {
@@ -74,6 +76,8 @@ export const Listbox: FC<ListboxProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const inDisabledFieldset = useInDisabledFieldset();
+  const locked = disabled || inDisabledFieldset;
 
   const collection = useMemo(() => {
     return listbox.collection({
@@ -105,7 +109,7 @@ export const Listbox: FC<ListboxProps> = ({
     highlightedValue,
     defaultHighlightedValue,
     selectionMode,
-    disabled,
+    disabled: locked,
     deselectable,
     disallowSelectAll,
     loopFocus,
@@ -151,7 +155,7 @@ export const Listbox: FC<ListboxProps> = ({
     hideLabel && reset.srOnly,
   );
   // Zag 1.49 marks only the options disabled, not the listbox.
-  const contentMergedProps = mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(disabled) });
+  const contentMergedProps = mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(locked) });
   const contentPartProps = machinePart(
     contentMergedProps,
     'burni-listbox__content',

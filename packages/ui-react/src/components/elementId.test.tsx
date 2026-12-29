@@ -12,6 +12,8 @@ import {
   Avatar,
   Checkbox,
   Drawer,
+  Field,
+  Fieldset,
   HoverCard,
   Listbox,
   Menu,
@@ -20,6 +22,7 @@ import {
   Popover,
   ProgressCircular,
   ProgressLinear,
+  RatingGroup,
   ScrollArea,
   SegmentedControl,
   Select,
@@ -104,6 +107,20 @@ const placed: readonly Placed[] = [
     ),
   },
   {
+    part: 'burni-field',
+    element: (
+      <Field id="mine" label="Start">
+        {(control) => {
+          return <input {...control} />;
+        }}
+      </Field>
+    ),
+  },
+  {
+    part: 'burni-fieldset',
+    element: <Fieldset id="mine" label="Range">Daily</Fieldset>,
+  },
+  {
     part: 'burni-hover-card__trigger',
     element: <HoverCard id="mine" trigger="Ada">Wrote notes</HoverCard>,
   },
@@ -184,6 +201,17 @@ const placed: readonly Placed[] = [
   {
     part: 'burni-progress',
     element: <ProgressLinear id="mine" value={40} />,
+  },
+  {
+    part: 'burni-rating-group',
+    element: (
+      <RatingGroup
+        id="mine"
+        label="Quality"
+        value={3}
+        onValueChange={noop}
+      />
+    ),
   },
   {
     part: 'burni-scroll-area',

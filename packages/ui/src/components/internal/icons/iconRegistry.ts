@@ -300,6 +300,23 @@ export const iconRegistry = {
       }
     ]
   },
+  star: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "currentColor",
+      "stroke": "currentColor",
+      "strokeWidth": "1.6",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"
+        }
+      }
+    ]
+  },
   success: {
     "viewBox": "0 0 24 24",
     "attrs": {

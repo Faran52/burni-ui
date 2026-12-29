@@ -105,6 +105,17 @@ export {
 } from './eyebrow/Eyebrow.tsx';
 
 export {
+  type FieldControlProps,
+  type FieldProps,
+  Field,
+} from './field/Field.tsx';
+
+export {
+  type FieldsetProps,
+  Fieldset,
+} from './fieldset/Fieldset.tsx';
+
+export {
   type HoverCardProps,
   HoverCard,
 } from './hover-card/HoverCard.tsx';
@@ -197,6 +208,11 @@ export {
   type RadioOption,
   RadioGroup,
 } from './radio-group/RadioGroup.tsx';
+
+export {
+  type RatingGroupProps,
+  RatingGroup,
+} from './rating-group/RatingGroup.tsx';
 
 export {
   type ScrollAreaProps,
