@@ -72,7 +72,16 @@ describe('Select', () => {
     );
 
     await user.click(screen.getByRole('combobox', { name: 'Agent' }));
-    await user.keyboard('{ArrowDown}{Enter}');
+    await user.keyboard('{ArrowDown}');
+
+    // Zag 1.49 reads the lit row from React's last render, which a loaded machine draws late.
+    await vi.waitFor(() => {
+      const lit = document.querySelector('[data-highlighted]')?.textContent;
+
+      expect(lit).toBe('Claude Code');
+    });
+
+    await user.keyboard('{Enter}');
 
     expect(onValueChange).toHaveBeenCalledWith('cc');
   });

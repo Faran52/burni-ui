@@ -102,7 +102,13 @@ describe('Menu', () => {
     const row = screen.getByRole('menuitem', { name: 'Share' });
     const shut = row.className;
 
-    await user.keyboard('{ArrowDown}{ArrowRight}');
+    await user.keyboard('{ArrowDown}');
+
+    await vi.waitFor(() => {
+      expect(row.dataset.highlighted).toBe('');
+    });
+
+    await user.keyboard('{ArrowRight}');
 
     const rowExpanded = row.getAttribute('aria-expanded');
 
