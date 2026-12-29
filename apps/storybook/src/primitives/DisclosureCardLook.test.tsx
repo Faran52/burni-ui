@@ -1,0 +1,214 @@
+import { DisclosureCard, Material } from '@linteljs/design-react';
+import {
+  describe,
+  expect,
+  it,
+} from 'vitest';
+import { userEvent } from 'vitest/browser';
+
+import {
+  all,
+  createStage,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
+
+const stage = createStage();
+
+const TONES = [
+  'neutral',
+  'warn',
+  'error',
+] as const;
+const ORIENTATIONS = ['vertical', 'horizontal'] as const;
+
+const STATES = [false, true] as const;
+
+const card = (): DOMStringMap => {
+  return one('.ljd-dcard').dataset;
+};
+
+describe('a tone', () => {
+  it('colours the card, its icon and its figure, and neutral takes none', async () => {
+    const surfaces: (string | undefined)[] = [];
+    const icons: (string | undefined)[] = [];
+    const figures: (string | undefined)[] = [];
+    const flags: (string | undefined)[] = [];
+
+    for (const tone of TONES) {
+      await stage.draw(
+        <DisclosureCard
+          key={tone}
+          tone={tone}
+          summary="Run"
+          icon={<svg width={12} height={12} />}
+          meta="2s"
+        >
+          Body
+        </DisclosureCard>,
+      );
+
+      const [surface] = styles('.ljd-dcard', 'background-color');
+      const [icon] = styles('.ljd-dcard__icon', 'color');
+      const [figure] = styles('.ljd-dcard__meta', 'color');
+      const { tone: flag } = card();
+
+      surfaces.push(surface);
+      icons.push(icon);
+      figures.push(figure);
+      flags.push(flag);
+    }
+
+    const [
+      neutral,
+      warn,
+      error,
+    ] = figures;
+    const apart = [surfaces, icons]
+      .map((colors) => {
+        return new Set(colors).size;
+      });
+
+    expect(apart).toEqual([3, 3]);
+    expect(warn).toBe(error);
+    expect(warn).not.toBe(neutral);
+
+    expect(flags).toEqual([
+      undefined,
+      'warn',
+      'error',
+    ]);
+  });
+});
+
+describe('a card', () => {
+  it('draws no icon and no figure it was not given', async () => {
+    await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
+
+    const extras = all('.ljd-dcard__icon, .ljd-dcard__meta');
+
+    expect(extras).toHaveLength(0);
+  });
+
+  it('is opaque on a flat surface and glass on any other', async () => {
+    await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
+
+    const [glass] = styles('.ljd-dcard', 'backdrop-filter');
+
+    await stage.draw(
+      <Material key="flat" tier="flat">
+        <DisclosureCard summary="Run">Body</DisclosureCard>
+      </Material>,
+    );
+
+    const [flat] = styles('.ljd-dcard', 'backdrop-filter');
+
+    expect(glass).not.toBe('none');
+    expect(flat).toBe('none');
+  });
+});
+
+describe('an orientation', () => {
+  it('turns its mark four ways, one for each way it can stand', async () => {
+    const turns: (string | undefined)[] = [];
+
+    for (const orientation of ORIENTATIONS) {
+      for (const open of STATES) {
+        await stage.draw(
+          <DisclosureCard
+            key={`${orientation}-${String(open)}`}
+            orientation={orientation}
+            defaultOpen={open}
+            summary="Run"
+          >
+            Body
+          </DisclosureCard>,
+        );
+
+        const [turn] = styles('.ljd-dcard__mark', 'rotate');
+
+        turns.push(turn);
+      }
+    }
+
+    expect(turns).toEqual([
+      '0deg',
+      '180deg',
+      '-90deg',
+      '90deg',
+    ]);
+  });
+
+  it('opens downwards when it stands, and sideways when it is on its side', async () => {
+    const grown: string[] = [];
+
+    for (const orientation of ORIENTATIONS) {
+      await stage.draw(
+        <DisclosureCard
+          key={orientation}
+          orientation={orientation}
+          summary="Run"
+          meta="2s"
+        >
+          A body with some width
+        </DisclosureCard>,
+      );
+
+      const { offsetWidth: width, offsetHeight: height } = one('.ljd-dcard');
+
+      await userEvent.click(one('.ljd-dcard__trigger'));
+
+      await expect.poll(() => {
+        return styles('.ljd-dcard__panel', 'opacity');
+      }).toEqual(['1']);
+
+      const { offsetWidth, offsetHeight } = one('.ljd-dcard');
+
+      grown.push(`${String(offsetWidth > width)} ${String(offsetHeight > height)}`);
+    }
+
+    expect(grown).toEqual(['false true', 'true false']);
+  });
+
+  it('reads down its side, and says which way it stands and whether it is open', async () => {
+    await stage.draw(<DisclosureCard summary="Run" meta="2s">Body</DisclosureCard>);
+
+    const upright = styles('.ljd-dcard__summary, .ljd-dcard__meta', 'writing-mode');
+    const { orientation: standing, open: shut } = card();
+    const [upRule] = styles('.ljd-dcard__body', 'box-shadow');
+
+    await stage.draw(
+      <DisclosureCard
+        key="side"
+        summary="Run"
+        meta="2s"
+        orientation="horizontal"
+        defaultOpen
+      >
+        Body
+      </DisclosureCard>,
+    );
+
+    const side = styles('.ljd-dcard__summary, .ljd-dcard__meta', 'writing-mode');
+    const { orientation, open } = card();
+    const [sideRule] = styles('.ljd-dcard__body', 'box-shadow');
+    const [direction] = styles('.ljd-dcard__trigger', 'flex-direction');
+
+    expect(upright).toEqual(['horizontal-tb', 'horizontal-tb']);
+    expect(side).toEqual(['vertical-rl', 'vertical-rl']);
+    expect([standing, orientation]).toEqual([undefined, 'horizontal']);
+    expect([shut, open]).toEqual([undefined, '']);
+    expect(sideRule).not.toBe(upRule);
+    expect(direction).toBe('column');
+  });
+
+  it('keeps its mark from a reader, who hears the button say it', async () => {
+    await stage.draw(<DisclosureCard summary="Run">Body</DisclosureCard>);
+
+    const hidden = one('.ljd-dcard__mark').getAttribute('aria-hidden');
+    const expanded = one('.ljd-dcard__trigger').getAttribute('aria-expanded');
+
+    expect(hidden).toBe('true');
+    expect(expanded).toBe('false');
+  });
+});

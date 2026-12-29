@@ -237,6 +237,48 @@ describe('a menu row', () => {
 });
 
 describe('a submenu', () => {
+  it('draws its own row with all its item carries', async () => {
+    const items: readonly MenuItem[] = [
+      {
+        value: 'purge',
+        label: 'Purge',
+        detail: 'Cannot be undone',
+        icon: <svg width={14} height={14} />,
+        intent: 'destructive',
+        items: SUB,
+      },
+      {
+        value: 'move',
+        label: 'Move',
+        disabled: true,
+        items: SUB,
+      },
+    ];
+
+    await stage.draw(
+      <Menu
+        trigger="Actions"
+        items={items}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    await open();
+
+    const purge = rowOf('Purge');
+    const move = rowOf('Move');
+    const { opacity } = getComputedStyle(move);
+    const icons = purge.querySelectorAll('.ljd-option__icon');
+    const [chevron] = styles('.ljd-menu__into', 'color');
+    const [ink] = styles('.ljd-option', 'color');
+
+    expect(purge.textContent).toContain('Cannot be undone');
+    expect(purge.dataset.intent).toBe('destructive');
+    expect(icons).toHaveLength(1);
+    expect(opacity).toBe('0.45');
+    expect(chevron).not.toBe(ink);
+  });
+
   it('opens beside its row, with one group heading and one rule between groups in the parent', async () => {
     await stage.draw(
       <Menu
