@@ -1,7 +1,6 @@
 import { useField } from '@hooks/useField.ts';
 import { Icon } from '@internal';
 import {
-  ariaAttr,
   cx,
   dataAttr,
   field,
@@ -62,7 +61,7 @@ export const Input: FC<InputProps> = ({
   name,
   form,
   required,
-  readOnly,
+  readOnly = false,
   maxLength,
   invalid,
   disabled = false,
@@ -81,6 +80,7 @@ export const Input: FC<InputProps> = ({
     invalid,
   });
 
+  const clearable = value !== '' && !disabled && !readOnly;
   const rootProps = part(cx('ljd-field', className), field.root);
 
   return (
@@ -88,7 +88,6 @@ export const Input: FC<InputProps> = ({
       <label {...api.getLabelProps()}>{label}</label>
       <div
         {...api.getShellProps()}
-        aria-disabled={ariaAttr(disabled)}
         {...passthrough(rest)}
       >
         {mark !== undefined && (
@@ -117,7 +116,7 @@ export const Input: FC<InputProps> = ({
           }}
           {...part('ljd-input__control', reset.bareInput, field.control, literal && styles.literal)}
         />
-        {onClear !== undefined && value !== '' && (
+        {onClear !== undefined && clearable && (
           <button
             type="button"
             aria-label={clearLabel}
