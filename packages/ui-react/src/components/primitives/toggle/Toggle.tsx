@@ -93,6 +93,7 @@ export const Toggle: FC<ToggleProps> = ({
           value={value}
           checked={pressed}
           form={form}
+          disabled={disabled}
           readOnly
         />
       )}

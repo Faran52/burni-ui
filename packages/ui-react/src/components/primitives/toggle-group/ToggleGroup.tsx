@@ -141,6 +141,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
               value={selected}
               checked
               form={form}
+              disabled={disabled}
               readOnly
             />
           );
