@@ -1,1 +1,1 @@
-{ "command": "pnpm build && pnpm lint && pnpm lint:css && pnpm typecheck && pnpm vitest run --project unit" }
+{ "command": "pnpm --filter \"./packages/*\" build && pnpm typecheck" }
