@@ -390,13 +390,17 @@ describe('DatePicker', () => {
 
     await userEvent.click(button);
 
-    const { textContent } = field();
+    // The machine takes the new value in an effect, a moment after the press.
+    await waitFor(() => {
+      const { textContent } = field();
+
+      expect(textContent).toBe('6/10/2026');
+    });
 
     await open(/June 10, 2026$/u);
 
     const marked = picked();
 
-    expect(textContent).toBe('6/10/2026');
     expect(marked).toEqual(['10']);
   });
 
