@@ -45,7 +45,7 @@ export default defineConfig({
         // Stories in a real browser: layout, motion and accessibility that happy-dom cannot measure.
         test: {
           name: 'browser',
-          include: ['apps/storybook/src/**/*.test.{ts,tsx}'],
+          include: ['apps/{storybook,website}/src/**/*.test.{ts,tsx}'],
           setupFiles: ['./apps/storybook/.storybook/vitest.setup.ts'],
           browser: {
             enabled: true,

@@ -9,3 +9,6 @@ coverage
 storybook-static
 .claude/worktrees
 .vitest
+
+# Built from the types and the demos by apps/website/scripts.
+apps/website/src/generated

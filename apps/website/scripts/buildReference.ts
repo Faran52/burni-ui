@@ -1,0 +1,250 @@
+import { mkdirSync, writeFileSync } from 'node:fs';
+import {
+  dirname,
+  relative,
+  resolve,
+  sep,
+} from 'node:path';
+
+import ts from 'typescript';
+
+interface FieldEntry {
+  readonly name: string;
+  readonly type: string;
+  readonly required: boolean;
+  readonly initial: string | null;
+  readonly about: string;
+}
+
+interface ShapeEntry {
+  readonly name: string;
+  readonly fields: readonly FieldEntry[];
+}
+
+interface ComponentEntry extends ShapeEntry {
+  readonly slug: string;
+  readonly tier: string;
+  readonly shapes: readonly ShapeEntry[];
+}
+
+const PACKAGE = resolve(import.meta.dirname, '../../../packages/ui-react');
+const COMPONENTS = resolve(PACKAGE, 'src/components');
+const OUT = resolve(import.meta.dirname, '../src/generated/reference.ts');
+const SOURCE = resolve(PACKAGE, 'src');
+const SUFFIX = 'Props';
+
+const configPath = resolve(PACKAGE, 'tsconfig.json');
+
+const readFile = (path: string): string | undefined => {
+  return ts.sys.readFile(path);
+};
+
+const config = ts.parseJsonConfigFileContent(
+  ts.readConfigFile(configPath, readFile).config,
+  ts.sys,
+  PACKAGE,
+);
+const entryPath = resolve(COMPONENTS, 'index.ts');
+const program = ts.createProgram([entryPath], config.options);
+const checker = program.getTypeChecker();
+
+const commentAbove = (node: ts.Node): string => {
+  const text = node
+    .getSourceFile()
+    .getFullText();
+  const start = node.getFullStart();
+  const ranges = ts.getLeadingCommentRanges(text, start) ?? [];
+
+  return ranges
+    .map((range) => {
+      return text
+        .slice(range.pos, range.end)
+        .replaceAll(/^\/\/|^\/\*\*?|\*\/$/g, '')
+        .replaceAll('\n *', ' ')
+        .replaceAll(/\s+/g, ' ')
+        .trim();
+    })
+    .join(' ');
+};
+
+const initialsOf = (declaration: ts.Declaration | undefined): ReadonlyMap<string, string> => {
+  const found = new Map<string, string>();
+  const render = declaration !== undefined && ts.isVariableDeclaration(declaration)
+    ? declaration.initializer
+    : undefined;
+  const pattern = render !== undefined && ts.isArrowFunction(render) ? render.parameters[0]?.name : undefined;
+
+  if (pattern !== undefined && ts.isObjectBindingPattern(pattern)) {
+    pattern.elements
+      .forEach((element) => {
+        if (element.initializer !== undefined) {
+          const name = element.propertyName ?? element.name;
+
+          found.set(name.getText(), element.initializer.getText());
+        }
+      });
+  }
+
+  return found;
+};
+
+const isOurs = (node: ts.Node): boolean => {
+  return node
+    .getSourceFile()
+    .fileName.startsWith(SOURCE);
+};
+
+// A union of shapes lists every field any member has, and a field some member lacks is optional.
+const signaturesOf = (type: ts.Type): readonly ts.PropertySignature[] => {
+  const members = type.isUnion() ? type.types : [type];
+  const found = new Map<string, ts.PropertySignature>();
+
+  members
+    .flatMap((member) => {
+      return checker.getPropertiesOfType(member);
+    })
+    .forEach((property) => {
+      const signature = property.declarations?.find(ts.isPropertySignature);
+
+      if (signature !== undefined && isOurs(signature) && !found.has(property.name)) {
+        found.set(property.name, signature);
+      }
+    });
+
+  const all = [...found.values()];
+
+  return all;
+};
+
+const toField = (signature: ts.PropertySignature, initials: ReadonlyMap<string, string>): FieldEntry => {
+  const name = signature.name.getText();
+  const type = signature.type?.getText() ?? 'unknown';
+
+  const field = {
+    name,
+    type: type
+      .replaceAll(/\s+/g, ' ')
+      .replace(/^\| /, '')
+      .replace(/ \| undefined$/, '')
+      .replace(/^\((.*)\)$/, '$1'),
+    required: signature.questionToken === undefined,
+    initial: initials.get(name) ?? null,
+    about: commentAbove(signature),
+  };
+
+  return field;
+};
+
+const NO_INITIALS: ReadonlyMap<string, string> = new Map();
+
+// The types a field names, and the ones those name in turn.
+const shapesOf = (signatures: readonly ts.PropertySignature[]): readonly ShapeEntry[] => {
+  const found = new Map<string, ShapeEntry>();
+
+  const visit = (node: ts.Node): void => {
+    if (ts.isTypeReferenceNode(node)) {
+      const symbol = checker.getSymbolAtLocation(node.typeName);
+      const target = symbol !== undefined && (symbol.flags & ts.SymbolFlags.Alias) !== 0
+        ? checker.getAliasedSymbol(symbol)
+        : symbol;
+      const declaration = target?.declarations?.[0];
+      const name = target?.name ?? '';
+
+      if (declaration !== undefined && isOurs(declaration) && !found.has(name)) {
+        const fields = signaturesOf(checker.getTypeAtLocation(declaration));
+
+        if (fields.length > 0) {
+          found.set(name, {
+            name,
+            fields: fields
+              .map((field) => {
+                return toField(field, NO_INITIALS);
+              }),
+          });
+
+          fields.forEach(visit);
+        }
+      }
+    }
+
+    ts.forEachChild(node, visit);
+  };
+
+  signatures.forEach(visit);
+
+  const all = [...found.values()];
+
+  return all;
+};
+
+const entry = program.getSourceFile(entryPath);
+const moduleSymbol = entry === undefined ? undefined : checker.getSymbolAtLocation(entry);
+
+if (moduleSymbol === undefined) {
+  throw new Error(`No exports found in ${entryPath}`);
+}
+
+const exported = new Map(checker
+  .getExportsOfModule(moduleSymbol)
+  .map((symbol) => {
+    const target = (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
+    const pair = [symbol.name, target] as const;
+
+    return pair;
+  }));
+
+const reference = [...exported]
+  .flatMap(([name, symbol]) => {
+    const props = exported.get(`${name}${SUFFIX}`);
+    const declaration = props?.declarations?.[0];
+
+    if (props === undefined || declaration === undefined) {
+      const undocumented: readonly ComponentEntry[] = [];
+
+      return undocumented;
+    }
+
+    const [tier = '', slug = ''] = relative(COMPONENTS, declaration.getSourceFile().fileName).split(sep);
+    const signatures = signaturesOf(checker.getDeclaredTypeOfSymbol(props));
+    const initials = initialsOf(symbol.declarations?.[0]);
+    const component: readonly ComponentEntry[] = [{
+      slug,
+      name,
+      tier,
+      fields: signatures
+        .map((signature) => {
+          return toField(signature, initials);
+        }),
+      shapes: shapesOf(signatures),
+    }];
+
+    return component;
+  })
+  .toSorted((left, right) => {
+    return left.name.localeCompare(right.name);
+  });
+
+mkdirSync(dirname(OUT), { recursive: true });
+
+writeFileSync(OUT, `// Generated by scripts/buildReference.ts from the components' own types. Do not edit.
+export interface Field {
+  readonly name: string;
+  readonly type: string;
+  readonly required: boolean;
+  readonly initial: string | null;
+  readonly about: string;
+}
+
+export interface Shape {
+  readonly name: string;
+  readonly fields: readonly Field[];
+}
+
+export interface Component extends Shape {
+  readonly slug: string;
+  readonly tier: string;
+  readonly shapes: readonly Shape[];
+}
+
+export const reference: readonly Component[] = ${JSON.stringify(reference, null, 2)};
+`);

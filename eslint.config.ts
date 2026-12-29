@@ -88,6 +88,9 @@ const config = [
       '**/.claude/**',
       // Generated from assets/svgs by scripts/buildIcons.ts.
       '**/iconRegistry.ts',
+      // The script layer reads a page as TSX.
+      '**/index.html',
+      '**/website/src/generated/**',
       // Generated from the folder layout by scripts/buildStyles.ts.
       '**/ui/src/styles.ts',
     ],

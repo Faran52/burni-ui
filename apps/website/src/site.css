@@ -1,0 +1,333 @@
+@import "@burni-ui/tokens/tokens.css";
+@import "@burni-ui/design/styles.css";
+
+:root {
+  color-scheme: dark;
+  --top: 3.25rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: calc(var(--top) + 1rem);
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+  color: var(--foreground-2);
+  background: var(--background);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+.lead {
+  font-size: 1.0625rem;
+  color: var(--muted-foreground);
+}
+
+:where(.top, .side, .toc, .hero-link) a,
+a.hero-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+:where(.top, .side, .toc) a:hover,
+a.hero-link:hover {
+  color: var(--foreground);
+}
+
+a:focus-visible {
+  border-radius: 4px;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  gap: 2rem;
+  align-items: center;
+  height: var(--top);
+  padding-inline: 1.5rem;
+  background: var(--chrome);
+  border-bottom: 1px solid var(--border);
+}
+
+.top nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.top .brand {
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+.top [aria-current] {
+  color: var(--foreground);
+}
+
+.shell {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr) 11rem;
+  max-width: 88rem;
+  margin-inline: auto;
+}
+
+.side,
+.toc {
+  position: sticky;
+  top: var(--top);
+  align-self: start;
+  max-height: calc(100vh - var(--top));
+  padding: 1.5rem 1rem;
+  overflow-y: auto;
+}
+
+.side {
+  height: calc(100vh - var(--top));
+  border-right: 1px solid var(--hair);
+}
+
+.side h2,
+.toc h2 {
+  margin: 1.25rem 0 .25rem .5rem;
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+}
+
+.toc h2 {
+  margin-top: 0;
+}
+
+.side ul,
+.toc ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.side li a,
+.toc li a {
+  display: block;
+  padding: .25rem .5rem;
+  border-radius: 6px;
+}
+
+.side [aria-current] {
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+.side-empty {
+  margin: 1rem .5rem;
+  color: var(--muted-foreground);
+}
+
+.page {
+  min-width: 0;
+  padding: 2rem 2.5rem 6rem;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.page h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.375rem;
+}
+
+.page h3 {
+  margin: 0 0 .25rem;
+  font-size: 1rem;
+}
+
+.demo {
+  margin-bottom: 2.5rem;
+}
+
+.demo p {
+  margin: 0 0 .75rem;
+  color: var(--muted-foreground);
+}
+
+.demo-frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.demo-stage {
+  padding: 2rem;
+  background: var(--card);
+}
+
+.demo-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: .375rem .5rem;
+  border-top: 1px solid var(--hair);
+}
+
+.api {
+  margin-bottom: 2rem;
+}
+
+.api table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.api th,
+.api td {
+  padding: .5rem .75rem .5rem 0;
+  font-weight: 400;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--hair);
+}
+
+.api thead th {
+  color: var(--muted-foreground);
+}
+
+.api code {
+  font-family: var(--font-mono);
+  font-size: .8125rem;
+  overflow-wrap: anywhere;
+}
+
+.api tbody th code {
+  color: var(--foreground);
+}
+
+.api-required {
+  display: block;
+  font-size: .75rem;
+  color: var(--primary-text);
+}
+
+.home {
+  max-width: 72rem;
+  padding: 4rem 1.5rem 6rem;
+  margin-inline: auto;
+}
+
+.home h2 {
+  margin: 3rem 0 1rem;
+  font-size: 1.125rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 4rem;
+  align-items: center;
+  margin-bottom: 5rem;
+}
+
+.hero h1 {
+  margin: 1rem 0;
+  font-size: clamp(2rem, 5vw, 3.25rem);
+  line-height: 1.1;
+}
+
+.hero-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  font-weight: 600;
+}
+
+a.hero-link {
+  color: var(--primary-text);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: .75rem;
+}
+
+.tile {
+  position: relative;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+}
+
+.tile:hover {
+  border-color: var(--border);
+}
+
+.tile p {
+  margin: .25rem 0 0;
+  color: var(--muted-foreground);
+}
+
+@media (width < 72rem) {
+  .shell {
+    grid-template-columns: 14rem minmax(0, 1fr);
+  }
+
+  .toc {
+    display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .shell,
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+    height: auto;
+    max-height: 16rem;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .page {
+    padding-inline: 1.25rem;
+  }
+
+  .api thead {
+    display: none;
+  }
+
+  .api tr {
+    display: block;
+    padding-block: .75rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .api tbody :is(th, td) {
+    display: block;
+    padding: .125rem 0;
+    border: 0;
+  }
+
+  .api td[data-label]::before {
+    margin-inline-end: .5rem;
+    color: var(--muted-foreground);
+    content: attr(data-label);
+  }
+}
