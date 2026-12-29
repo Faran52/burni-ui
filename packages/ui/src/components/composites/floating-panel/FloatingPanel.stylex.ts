@@ -25,7 +25,6 @@ export const styles = stylex.create({
     paddingInlineStart: '16px',
   },
   title: {
-    margin: 0,
     overflow: 'hidden',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',

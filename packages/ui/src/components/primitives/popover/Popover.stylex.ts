@@ -28,10 +28,12 @@ export const styles = stylex.create({
     justifyContent: 'space-between',
   },
   title: {
+    margin: 0,
     fontSize: 'var(--text-ui)',
     color: 'var(--foreground)',
   },
   note: {
+    margin: 0,
     fontSize: 'var(--text-body)',
     lineHeight: 1.6,
     color: 'var(--muted-foreground)',

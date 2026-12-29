@@ -59,6 +59,9 @@ export const styles = stylex.create({
     gap: '12px',
     alignItems: 'flex-start',
   },
+  headPlain: {
+    paddingBottom: '12px',
+  },
   headTall: {
     paddingTop: '18px',
     paddingRight: '20px',
@@ -66,16 +69,20 @@ export const styles = stylex.create({
     paddingLeft: '20px',
   },
   heading: {
+    alignSelf: 'center',
     flexGrow: 1,
     minWidth: 0,
   },
   title: {
+    margin: 0,
     fontSize: 'var(--text-value)',
     fontWeight: 500,
     color: 'var(--foreground)',
   },
   note: {
     marginTop: '6px',
+    marginInline: 0,
+    marginBottom: 0,
     fontSize: 'var(--text-body)',
     lineHeight: 1.55,
     color: 'var(--muted-foreground)',

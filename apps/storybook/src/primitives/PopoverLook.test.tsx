@@ -67,9 +67,11 @@ describe('a popover', () => {
     await draw({ note: 'Applies at once' });
 
     const { textContent } = one('.burni-popover__note');
+    const margins = styles('.burni-popover__title, .burni-popover__note', 'margin');
 
     expect(bare).toHaveLength(0);
     expect(textContent).toBe('Applies at once');
+    expect(margins).toEqual(['0px', '0px']);
   });
 
   it('floats its close button beside the text when its title is only for a reader', async () => {

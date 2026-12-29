@@ -378,4 +378,30 @@ describe('opening and closing', () => {
       return onClose.mock.calls.length;
     }).toBe(1);
   });
+
+  it.each(['dialog', 'tall'] as const)('leaves no browser margin round its title and note, %s', async (variant) => {
+    await stage.draw(
+      <Dialog
+        open
+        variant={variant}
+        title="Rename"
+        note="For everyone"
+        onClose={vi.fn()}
+      >
+        Body
+      </Dialog>,
+    );
+
+    await settle();
+
+    const { bottom: foot } = one('.burni-dialog__note').getBoundingClientRect();
+    const { top: body } = one('.burni-dialog__body').getBoundingClientRect();
+
+    const title = styles('.burni-dialog__title', 'margin');
+    const note = styles('.burni-dialog__note', 'margin');
+
+    expect(title).toEqual(['0px']);
+    expect(note).toEqual(['6px 0px 0px']);
+    expect(body - foot).toBeGreaterThanOrEqual(12);
+  });
 });

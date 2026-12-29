@@ -172,7 +172,7 @@ export const Dialog: FC<DialogProps> = ({
           data-variant={variant}
         >
           <LayerContext value={layer}>
-            <div {...part('burni-dialog__head', styles.head, tall && styles.headTall)}>
+            <div {...part('burni-dialog__head', styles.head, tall ? styles.headTall : styles.headPlain)}>
               <div {...part('burni-dialog__heading', styles.heading)}>
                 <h2 {...titleProps}>
                   {title}
