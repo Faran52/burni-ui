@@ -37,8 +37,8 @@ Toasts need one `ToastProvider` at the root. Nothing else needs a provider.
 
 ### Theme
 
-Custom properties without a prefix are the public theme. Redeclare them on `:root`, or on any
-element to change what is inside it:
+Custom properties without a prefix are the public theme. Redeclare them on `:root`: some are worked
+out there from others, and popups are drawn at the end of the body, so a change further in misses them.
 
 ```css
 :root {

@@ -223,6 +223,28 @@ a:focus-visible {
   color: var(--primary-text);
 }
 
+.guide > p {
+  max-width: 44rem;
+}
+
+.guide > p a {
+  color: var(--primary-text);
+}
+
+.guide > [role="radiogroup"] {
+  margin-block: 1rem;
+}
+
+.swatch {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  margin-inline-end: .5rem;
+  vertical-align: -.2rem;
+  border: 1px solid var(--raised);
+  border-radius: 4px;
+}
+
 .home {
   max-width: 72rem;
   padding: 4rem 1.5rem 6rem;

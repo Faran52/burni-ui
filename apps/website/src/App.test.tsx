@@ -8,9 +8,11 @@ import {
   it,
   vi,
 } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
 import { App } from './App.tsx';
 import { categories } from './catalog.ts';
+import { guides } from './guides.ts';
 import { linkTo } from './utils/routeUtils.ts';
 
 import './site.css';
@@ -86,6 +88,42 @@ describe('website', () => {
 
     expect(tiles).toEqual(wanted);
     expect(found).toEqual([]);
+  });
+
+  it.each(guides)('shows the $slug guide', async ({ slug, title }) => {
+    const logged = vi.spyOn(console, 'error');
+
+    window.location.hash = linkTo('guides', slug);
+    root.render(<App />);
+    await settled();
+
+    const heading = document.querySelector('h1');
+    const found = await violations();
+
+    expect(heading?.textContent).toBe(title);
+    expect(logged).not.toHaveBeenCalled();
+    expect(found).toEqual([]);
+  });
+
+  it('repaints the whole site in the accent that is picked, and only while the guide is open', async () => {
+    window.location.hash = linkTo('guides', 'theming');
+    root.render(<App />);
+    await settled();
+
+    const { documentElement } = document;
+    const before = getComputedStyle(documentElement).getPropertyValue('--primary');
+
+    await userEvent.click(page.getByText('Green', { exact: true }));
+
+    await expect.poll(() => {
+      return getComputedStyle(documentElement).getPropertyValue('--primary');
+    }).toBe('#0a7d5a');
+
+    window.location.hash = linkTo();
+
+    await expect.poll(() => {
+      return getComputedStyle(documentElement).getPropertyValue('--primary');
+    }).toBe(before);
   });
 
   it.each(slugs)('shows %s with its examples and its API', async (slug) => {

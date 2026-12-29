@@ -1,0 +1,117 @@
+import { CodeBlock, SegmentedControl } from '@burni-ui/react';
+import {
+  accents,
+  lines,
+  radius,
+  status,
+  surfaces,
+  text,
+} from '@burni-ui/tokens';
+import { useEffect, useState } from 'react';
+
+import { TokenTable } from '../partials/TokenTable.tsx';
+import { linkTo } from '../utils/routeUtils.ts';
+
+const ACCENTS = [
+  {
+    value: accents.primary,
+    label: 'Blue',
+  },
+  {
+    value: '#0a7d5a',
+    label: 'Green',
+  },
+  {
+    value: '#7a4fd6',
+    label: 'Purple',
+  },
+  {
+    value: '#b4430d',
+    label: 'Orange',
+  },
+];
+
+const FLAT = `<Material tier="flat">
+  <Table label="Invoices" columns={columns} rows={rows} />
+</Material>`;
+
+export const Theming = () => {
+  const [accent, setAccent] = useState<string>(accents.primary);
+
+  useEffect(() => {
+    const { style } = document.documentElement;
+
+    style.setProperty('--primary', accent);
+
+    return () => {
+      style.removeProperty('--primary');
+    };
+  }, [accent]);
+
+  return (
+    <>
+      <p className="lead">Every colour, radius and shadow is a CSS custom property. Redeclare one to change it.</p>
+
+      <h2>Change the accent</h2>
+      <p>Pick a colour: this whole site follows, because it is built with the kit.</p>
+      <SegmentedControl
+        label="Accent"
+        options={ACCENTS}
+        value={accent}
+        onChange={setAccent}
+      />
+      <CodeBlock code={`:root {\n  --primary: ${accent};\n}`} language="css" />
+      <p>
+        Put it on :root. The focus ring and the accent as text are worked out there from --primary, and popups are
+        drawn at the end of the body, so a change further in misses them. White text sits on the accent: keep the
+        two at a contrast of 4.5 or more, or change --primary-foreground as well.
+      </p>
+
+      <h2>Glass or flat</h2>
+      <p>
+        <a href={linkTo('components', 'material')}>Material</a>
+        {' '}
+        has two tiers. chrome is glass and shadow, for controls that float over content. flat is for the content
+        itself.
+      </p>
+      <CodeBlock code={FLAT} language="tsx" />
+
+      <h2>Comfort settings</h2>
+      <p>The kit follows the reader’s system settings for reduced motion and for more contrast. You set nothing.</p>
+
+      <h2>Colours</h2>
+      <p>Each name is a role, not a shade. --faint and --dim are for marks and disabled text, not for reading.</p>
+      <TokenTable
+        title="Surfaces"
+        tokens={surfaces}
+        swatch
+      />
+      <TokenTable
+        title="Lines"
+        tokens={lines}
+        swatch
+      />
+      <TokenTable
+        title="Text"
+        tokens={text}
+        swatch
+      />
+      <TokenTable
+        title="Accent"
+        tokens={accents}
+        swatch
+      />
+      <TokenTable
+        title="Status"
+        tokens={status}
+        swatch
+      />
+
+      <h2>Shape</h2>
+      <TokenTable title="Radius" tokens={radius} />
+
+      <h2>What not to touch</h2>
+      <p>Properties that start with --burni- belong to one component and can change in any release.</p>
+    </>
+  );
+};

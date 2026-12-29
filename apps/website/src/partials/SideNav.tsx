@@ -2,6 +2,7 @@ import { Input } from '@burni-ui/react';
 import { useState } from 'react';
 
 import { categories } from '../catalog.ts';
+import { guides } from '../guides.ts';
 import { linkTo } from '../utils/routeUtils.ts';
 
 interface SideNavProps {
@@ -34,7 +35,7 @@ export const SideNav = ({ current }: SideNavProps) => {
     });
 
   return (
-    <nav className="side" aria-label="Components">
+    <nav className="side" aria-label="Documentation">
       <Input
         label="Search components"
         hideLabel
@@ -42,6 +43,26 @@ export const SideNav = ({ current }: SideNavProps) => {
         value={query}
         onInput={setQuery}
       />
+      {wanted === '' && (
+        <section>
+          <h2>Guides</h2>
+          <ul>
+            {guides
+              .map((guide) => {
+                return (
+                  <li key={guide.slug}>
+                    <a
+                      href={linkTo('guides', guide.slug)}
+                      aria-current={guide.slug === current ? 'page' : undefined}
+                    >
+                      {guide.title}
+                    </a>
+                  </li>
+                );
+              })}
+          </ul>
+        </section>
+      )}
       {shown.length === 0 && <p className="side-empty">Nothing matches.</p>}
       {shown
         .map((category) => {

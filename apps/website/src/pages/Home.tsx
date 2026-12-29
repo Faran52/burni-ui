@@ -43,7 +43,7 @@ export const Home = () => {
           <h1>React components with the feel of a Mac.</h1>
           <p className="lead">Springs, glass and full keyboard support, built on Zag and StyleX.</p>
           <CodeLine text="npm install @burni-ui/react @burni-ui/design @burni-ui/tokens" />
-          <a className="hero-link" href={linkTo('components', 'button')}>Browse the components</a>
+          <a className="hero-link" href={linkTo('guides', 'getting-started')}>Get started</a>
         </div>
         <Card title="Preferences">
           <Stack gap="lg">
