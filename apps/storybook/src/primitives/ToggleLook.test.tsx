@@ -208,6 +208,23 @@ describe('Toggle', () => {
     expect(radius).not.toBe('0px');
   });
 
+  it('is named by its label whatever it draws, and draws the label when given nothing else', async () => {
+    await draw();
+
+    const plain = one(TOGGLE).textContent;
+    const notes = all('.burni-field__hint, .burni-field__error');
+
+    await draw({ children: 'B' });
+
+    const toggle = one(TOGGLE);
+    const name = toggle.getAttribute('aria-label');
+
+    expect(plain).toBe('Bold');
+    expect(notes).toHaveLength(0);
+    expect(toggle.textContent).toBe('B');
+    expect(name).toBe('Bold');
+  });
+
   it('fades between its looks', async () => {
     await draw();
 

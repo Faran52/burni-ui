@@ -86,7 +86,7 @@ export const Toggle: FC<ToggleProps> = ({
         {children ?? label}
       </button>
       {/* Not a checkbox: a form's reset would untick it under a toggle that is still drawn pressed. */}
-      {name !== undefined && pressed && (
+      {pressed && (
         <input
           type="hidden"
           name={name}

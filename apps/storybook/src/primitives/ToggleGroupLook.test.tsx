@@ -177,6 +177,42 @@ describe('ToggleGroup', () => {
     expect(wrapped).toBe('Beta');
   });
 
+  it('is a tab stop only while it holds something to press', async () => {
+    const stops: boolean[] = [];
+    const stopped = ITEMS
+      .map((item) => {
+        const off = {
+          ...item,
+          disabled: true,
+        };
+
+        return off;
+      });
+
+    const cases = [
+      {},
+      { disabled: true },
+      { items: stopped },
+    ];
+
+    for (const props of cases) {
+      await draw(props);
+      await userEvent.click(document.body);
+      await userEvent.tab();
+
+      const group = one('.burni-toggle-group');
+      const reached = group.contains(document.activeElement);
+
+      stops.push(reached);
+    }
+
+    expect(stops).toEqual([
+      true,
+      false,
+      false,
+    ]);
+  });
+
   it('draws its hint and its error only when it has them', async () => {
     await draw();
 

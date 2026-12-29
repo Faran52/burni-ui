@@ -145,6 +145,18 @@ describe('Stack', () => {
     expect(lines).toEqual([false, true]);
   });
 
+  it('keeps a column in one line, though it may wrap', async () => {
+    await stage.draw(
+      <Stack wrap>
+        <div />
+      </Stack>,
+    );
+
+    const { flexWrap } = getComputedStyle(one(STACK));
+
+    expect(flexWrap).toBe('nowrap');
+  });
+
   it('is no wider than its container, whatever it holds', async () => {
     await stage.draw(
       <div style={BOUND}>

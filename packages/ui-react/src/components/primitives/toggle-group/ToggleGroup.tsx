@@ -12,6 +12,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toggleGroup from '@zag-js/toggle-group';
+import { omit } from 'es-toolkit';
 import { type FC, useId } from 'react';
 
 import { useMaterialTier } from '../material/Material.tsx';
@@ -90,8 +91,15 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   });
   const api = toggleGroup.connect(service, normalizeProps);
 
+  const reachable = !disabled && items
+    .some((item) => {
+      return item.disabled !== true;
+    });
+  const machineProps = api.getRootProps();
+
   const rootProps = machinePart(
-    api.getRootProps(),
+    // Zag 1.49 keeps the root a tab stop when it holds nothing to pass the focus on to.
+    reachable ? machineProps : omit(machineProps, ['tabIndex']),
     cx('burni-toggle-group', className),
     track.root,
     orientation === 'vertical' && styles.vertical,
@@ -132,19 +140,16 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
             );
           })}
       </div>
-      {name !== undefined && value
+      {value
         .map((selected) => {
           return (
             <input
               key={selected}
-              type="checkbox"
-              hidden
+              type="hidden"
               name={name}
               value={selected}
-              checked
               form={form}
               disabled={disabled}
-              readOnly
             />
           );
         })}
