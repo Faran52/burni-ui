@@ -1,8 +1,4 @@
-import axe from 'axe-core';
-import { createRoot, type Root } from 'react-dom/client';
 import {
-  afterEach,
-  beforeEach,
   describe,
   expect,
   it,
@@ -10,73 +6,26 @@ import {
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { App } from './App.tsx';
 import { categories } from './catalog.ts';
 import { guides } from './guides.ts';
 import { linkTo, OVERVIEW } from './utils/routeUtils.ts';
 import {
   accentOf,
   change,
-  DEFAULTS,
 } from './utils/settingsUtils.ts';
-
-import './site.css';
-
-const examples = import.meta.glob('./demos/*.tsx', { eager: true });
-
-const slugs = categories
-  .flatMap((category) => {
-    return category.entries;
-  })
-  .map((entry) => {
-    return entry.slug;
-  });
-
-const settled = (): Promise<void> => {
-  return vi.waitFor(() => {
-    const moving = document.getAnimations()
-      .filter((animation) => {
-        return animation.playState === 'running' && animation.effect?.getComputedTiming().iterations !== Infinity;
-      });
-    const heading = document.querySelector('h1');
-
-    expect(heading).not.toBeNull();
-    expect(moving).toHaveLength(0);
-  }, { timeout: 5000 });
-};
-
-const violations = async (): Promise<readonly string[]> => {
-  const { violations: found } = await axe.run(document);
-
-  return found
-    .map((violation) => {
-      return `${violation.id}: ${violation.nodes[0]?.html ?? ''}`;
-    });
-};
+import {
+  mountSite,
+  settled,
+  slugs,
+  violations,
+} from './utils/siteUtils.tsx';
 
 describe('website', () => {
-  let root: Root;
-  let host: HTMLElement;
-
-  beforeEach(async () => {
-    document.documentElement.lang = 'en';
-    document.title = 'burni-ui';
-    await page.viewport(1280, 900);
-    host = document.createElement('div');
-    document.body.append(host);
-    root = createRoot(host);
-  });
-
-  afterEach(() => {
-    root.unmount();
-    host.remove();
-    vi.restoreAllMocks();
-    change(DEFAULTS);
-  });
+  const { draw } = mountSite();
 
   it('opens on a home page that leads to every kind of component', async () => {
     window.location.hash = linkTo();
-    root.render(<App />);
+    draw();
     await settled();
 
     const links = [...document.querySelectorAll('main .kind a')]
@@ -98,7 +47,7 @@ describe('website', () => {
     const logged = vi.spyOn(console, 'error');
 
     window.location.hash = linkTo('components');
-    root.render(<App />);
+    draw();
     await settled();
 
     const tiles = [...document.querySelectorAll('.tile')];
@@ -136,7 +85,7 @@ describe('website', () => {
     const logged = vi.spyOn(console, 'error');
 
     window.location.hash = linkTo('guides', slug);
-    root.render(<App />);
+    draw();
     await settled();
 
     const heading = document.querySelector('h1');
@@ -149,7 +98,7 @@ describe('website', () => {
 
   const openSettings = async (): Promise<void> => {
     window.location.hash = linkTo();
-    root.render(<App />);
+    draw();
     await settled();
     await userEvent.click(page.getByRole('button', { name: 'Settings' }));
   };
@@ -172,7 +121,7 @@ describe('website', () => {
     const ember = rootStyle('--primary');
 
     window.location.hash = linkTo('guides', 'theming');
-    root.render(<App />);
+    draw();
     await settled();
     await userEvent.click(page.getByText('Green', { exact: true }));
 
@@ -272,7 +221,7 @@ describe('website', () => {
 
   const open = async (...parts: readonly string[]): Promise<void> => {
     window.location.hash = linkTo(...parts);
-    root.render(<App />);
+    draw();
     await settled();
   };
 
@@ -481,37 +430,5 @@ describe('website', () => {
     await userEvent.click(link);
     await expect.poll(titleNow).toBe('Toggle');
     await expect.element(heading).toHaveFocus();
-  });
-
-  it.each(slugs)('can be read by daylight, %s', async (slug) => {
-    change({ theme: 'light' });
-    window.location.hash = linkTo('components', slug);
-    root.render(<App />);
-    await settled();
-
-    const found = await violations();
-
-    expect(found).toEqual([]);
-  });
-
-  it.each(slugs)('shows %s with its examples and its API', async (slug) => {
-    const logged = vi.spyOn(console, 'error');
-    const file = examples[`./demos/${slug}.tsx`];
-
-    window.location.hash = linkTo('components', slug);
-    root.render(<App />);
-    await settled();
-
-    const count = file === undefined || file === null ? 0 : Object.keys(file).length;
-
-    expect(count).toBeGreaterThan(0);
-    const shown = document.querySelectorAll('.demo');
-    const tables = document.querySelectorAll('.api');
-    const found = await violations();
-
-    expect(shown).toHaveLength(count);
-    expect(tables.length).toBeGreaterThan(0);
-    expect(logged).not.toHaveBeenCalled();
-    expect(found).toEqual([]);
   });
 });
