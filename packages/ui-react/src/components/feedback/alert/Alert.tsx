@@ -27,6 +27,8 @@ export interface AlertProps extends PassthroughProps {
   readonly action?: ReactNode;
   // Error is something that failed, warn is something to know before acting.
   readonly tone?: Tone | undefined;
+  // Read out as it appears. One that is on the page from the start has nothing to interrupt.
+  readonly live?: boolean | undefined;
   // Draws the close button. Called once the alert has folded up, for the caller to take it away.
   readonly onDismiss?: (() => void)
     | undefined;
@@ -47,6 +49,7 @@ export const Alert: FC<AlertProps> = ({
   title,
   action,
   tone = 'error',
+  live = false,
   onDismiss,
   closeLabel = 'Close',
   className,
@@ -60,10 +63,12 @@ export const Alert: FC<AlertProps> = ({
 
     return returnFocus(root);
   }, [returnFocus]);
+  const liveRole = tone === 'error' ? 'alert' : 'status';
   const rootProps = part(cx('burni-alert', className), styles.root, TONE[tone]);
 
   return (
     <div
+      role={live ? liveRole : undefined}
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...rootProps}

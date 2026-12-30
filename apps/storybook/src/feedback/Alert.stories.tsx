@@ -17,6 +17,7 @@ const meta = {
   args: {
     children: 'The index is a day old, so these counts may be behind.',
     tone: 'error',
+    live: false,
   },
 
   argTypes: {
@@ -33,6 +34,10 @@ const meta = {
     },
     children: { control: 'text' },
     title: { control: 'text' },
+    live: {
+      control: 'boolean',
+      description: 'Read out by a screen reader as it appears: at once for an error, politely for the rest.',
+    },
     action: { control: false },
     onDismiss: { control: false },
     className: { table: { disable: true } },

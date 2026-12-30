@@ -44,6 +44,22 @@ const Dismissable: FC = () => {
 };
 
 describe('Alert', () => {
+  it.each([
+    ['error', 'alert'],
+    ['warn', 'status'],
+  ] as const)('is read out when told to, a tone of %s as %s', (tone, role) => {
+    const { rerender } = render(<Alert tone={tone}>disk full</Alert>);
+
+    const quiet = screen.queryByRole(role);
+
+    rerender(<Alert live tone={tone}>disk full</Alert>);
+
+    const { textContent } = screen.getByRole(role);
+
+    expect(quiet).toBeNull();
+    expect(textContent).toContain('disk full');
+  });
+
   it('marks the tone in shape as well as colour, and leaves neutral unmarked', () => {
     const { rerender } = render(<Alert tone="warn">read only</Alert>);
 

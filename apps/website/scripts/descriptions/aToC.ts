@@ -37,6 +37,8 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
       + 'to what had it before the alert.',
     tone: 'Sets the colour and the mark. `error` is for something that failed, `warn` for something to know '
       + 'before acting.',
+    live: 'Has a screen reader read it out when it appears: at once for `error`, and after what is being said for '
+      + 'the other tones. Leave it off for one that is there from the start.',
   },
   AlertDialog: {
     open: 'Whether it is shown. The caller owns this.',
@@ -216,9 +218,11 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     maxHeight: 'The height past which it scrolls, as a CSS length. Without it the block is as tall as the program.',
   },
   CodeLine: {
-    text: 'The command or line to show, and what the copy button copies. Its spaces and line breaks are kept.',
+    text: 'The command or line to show, with its spaces and line breaks. The copy button copies it, '
+      + 'unless `copyText` is set.',
     language: 'The language to colour. Without it the text is drawn plain.',
     maxHeight: 'The height past which the text scrolls, as a CSS length.',
+    copyText: 'What the copy button copies, where the text shown is only a part of it.',
   },
   ColorPicker: {
     value: 'The colour: hex, `rgb()`, `hsl()` or a colour name. Anything else is read as black.',
