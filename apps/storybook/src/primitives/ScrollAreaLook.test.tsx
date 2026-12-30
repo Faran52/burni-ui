@@ -67,6 +67,11 @@ const draw = async (props: Partial<ScrollAreaProps> = {}, dir: 'ltr' | 'rtl' = '
   await expect.poll(() => {
     return styles(BAR, 'display');
   }).toEqual(['flex', 'flex']);
+
+  // The bars make room for the corner a moment after they show.
+  await expect.poll(() => {
+    return box(`${BAR}${ACROSS}`).width;
+  }).toBeLessThan(box(ROOT).width);
 };
 
 beforeEach(async () => {
