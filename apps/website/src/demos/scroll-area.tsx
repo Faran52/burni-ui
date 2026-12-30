@@ -12,7 +12,7 @@ const LINES = Array.from({ length: 20 }, (_, index) => {
 // It scrolls once the content is taller than its maximum height.
 export const Basic = () => {
   return (
-    <ScrollArea label="Log" maxHeight="9rem">
+    <ScrollArea label="Lines" maxHeight="9rem">
       <Stack gap="sm">
         {LINES
           .map((line) => {
@@ -46,7 +46,7 @@ const BOX = { height: 120 };
 // What is too wide scrolls sideways.
 export const Sideways = () => {
   return (
-    <ScrollArea label="Log">
+    <ScrollArea label="Badges">
       <div style={WIDE}>
         {LINES
           .map((line) => {

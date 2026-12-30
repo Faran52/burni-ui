@@ -118,7 +118,7 @@ export const SideNav = ({ current, onFollow }: SideNavProps) => {
         />
       </div>
       <div className="side-list">
-        <ScrollArea label="Pages" viewportRef={viewRef}>
+        <ScrollArea label="Documentation pages" viewportRef={viewRef}>
           {groups.length === 0 && <p className="side-empty">Nothing matches.</p>}
           {groups
             .map((group) => {
