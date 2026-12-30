@@ -35,6 +35,8 @@ const meta = {
       control: 'text',
       description: 'The block scrolls, never the page.',
     },
+    copyLabel: { control: 'text' },
+    copiedLabel: { control: 'text' },
     formatLength: { table: { disable: true } },
     className: { table: { disable: true } },
   },

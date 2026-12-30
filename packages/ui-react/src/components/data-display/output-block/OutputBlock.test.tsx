@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import {
   describe,
   expect,
@@ -31,6 +32,28 @@ describe('OutputBlock', () => {
     const ausgabe6ZeichenText = screen.getByText(/Ausgabe · 6 Zeichen/u);
 
     expect(ausgabe6ZeichenText).not.toBeNull();
+  });
+
+  it('copies the whole text and not the part it draws, and says so in the words it is given', async () => {
+    const user = userEvent.setup();
+    const text = 'x'.repeat(20_050);
+
+    render(
+      <OutputBlock
+        label="Ausgabe"
+        text={text}
+        copyLabel="Kopieren"
+        copiedLabel="Kopiert"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Kopieren' }));
+
+    const copied = await navigator.clipboard.readText();
+    const done = await screen.findByRole('button', { name: 'Kopiert' });
+
+    expect(copied).toBe(text);
+    expect(done).not.toBeNull();
   });
 
   it('never cuts an emoji in half', () => {

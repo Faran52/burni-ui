@@ -19,6 +19,8 @@ export interface OutputBlockProps extends PassthroughProps {
   // The kit's own wording is English, and this is how a caller replaces it.
   readonly formatLength?: ((chars: number) => string)
     | undefined;
+  readonly copyLabel?: string | undefined;
+  readonly copiedLabel?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -42,6 +44,8 @@ export const OutputBlock: FC<OutputBlockProps> = ({
   text,
   maxHeight = '20rem',
   formatLength = countChars,
+  copyLabel,
+  copiedLabel,
   className,
   ...rest
 }) => {
@@ -61,7 +65,13 @@ export const OutputBlock: FC<OutputBlockProps> = ({
         {length}
       </span>
       <div {...part('burni-output-block__body', styles.body)}>
-        <CodeLine text={body} maxHeight={maxHeight} />
+        <CodeLine
+          text={body}
+          copyText={text}
+          maxHeight={maxHeight}
+          copyLabel={copyLabel}
+          copiedLabel={copiedLabel}
+        />
       </div>
     </div>
   );

@@ -25,6 +25,10 @@ const meta = {
       control: 'text',
       description: 'Absent draws the text as it is, because output is not code. Any alias a fence carries otherwise.',
     },
+    copyText: {
+      control: 'text',
+      description: 'What the button copies, where the text drawn is only a part of it.',
+    },
     copyLabel: { control: 'text' },
     copiedLabel: { control: 'text' },
     className: { table: { disable: true } },

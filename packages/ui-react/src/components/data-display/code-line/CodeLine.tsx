@@ -27,6 +27,8 @@ export interface CodeLineProps extends PassthroughProps {
   readonly language?: string | undefined;
   // Bounded, the text scrolls inside the well, so the well keeps its edge and its copy button.
   readonly maxHeight?: string | undefined;
+  // What the copy button takes, where the text drawn is only a part of it.
+  readonly copyText?: string | undefined;
   readonly copyLabel?: string | undefined;
   readonly copiedLabel?: string | undefined;
   readonly className?: string | undefined;
@@ -36,6 +38,7 @@ export const CodeLine: FC<CodeLineProps> = ({
   text,
   language,
   maxHeight,
+  copyText = text,
   copyLabel,
   copiedLabel,
   className,
@@ -79,7 +82,7 @@ export const CodeLine: FC<CodeLineProps> = ({
       </pre>
       <div {...part('burni-code-line__copy', codeStyles.copy, styles.copy)}>
         <Clipboard
-          value={text}
+          value={copyText}
           copyLabel={copyLabel}
           copiedLabel={copiedLabel}
         />
