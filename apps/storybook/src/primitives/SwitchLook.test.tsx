@@ -46,13 +46,16 @@ const sizeOf = (selector: string): readonly number[] => {
 
 describe('Switch', () => {
   it('is a whole track with its name for a reader only, or drawn beside it', async () => {
-    await draw({ className: 'mine' });
+    await draw({
+      className: 'mine',
+      hideLabel: true,
+    });
 
-    const bare = sizeOf(TRACK);
-    const hidden = sizeOf('.burni-switch__text');
+    const bare = sizeOf('.mine');
+    const hidden = sizeOf('.burni-switch__name');
     const mine = all('.mine');
 
-    await draw({ showLabel: true });
+    await draw();
 
     const labelled = sizeOf(TRACK);
     const { left } = one('.burni-switch__text').getBoundingClientRect();
@@ -67,7 +70,6 @@ describe('Switch', () => {
 
   it('keeps its reason apart from its name', async () => {
     await draw({
-      showLabel: true,
       reason: 'Set by your team',
     });
 
@@ -75,6 +77,19 @@ describe('Switch', () => {
     const { left } = one('.burni-field__hint').getBoundingClientRect();
 
     expect(left - right).toBe(8);
+  });
+
+  it('draws its hint though its name is hidden, as far from the track as a name is', async () => {
+    await draw({
+      hint: 'Runs at night',
+      hideLabel: true,
+    });
+
+    const { left, height } = one('.burni-field__hint').getBoundingClientRect();
+    const { right } = one(TRACK).getBoundingClientRect();
+
+    expect(height).toBeGreaterThan(10);
+    expect(left - right).toBe(10);
   });
 
   it('rings its track when the keyboard reaches it', async () => {
@@ -184,7 +199,6 @@ describe('Switch', () => {
 
   it('draws its hint beside the name, and dims while it is disabled', async () => {
     await draw({
-      showLabel: true,
       hint: 'Runs at night',
       disabled: true,
     });

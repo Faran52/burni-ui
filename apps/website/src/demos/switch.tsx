@@ -8,7 +8,6 @@ export const Basic = () => {
   return (
     <Switch
       label="Index new sessions"
-      showLabel
       checked={on}
       onCheckedChange={setOn}
     />
@@ -23,21 +22,18 @@ export const HintAndDisabled = () => {
     <Stack gap="md">
       <Switch
         label="Dim the screen"
-        showLabel
         checked={on}
         onCheckedChange={setOn}
         hint="After five minutes."
       />
       <Switch
         label="Use mobile data"
-        showLabel
         disabled
         checked={on}
         onCheckedChange={setOn}
       />
       <Switch
         label="Share usage data"
-        showLabel
         checked={on}
         onCheckedChange={setOn}
         reason="Your organisation manages this setting."
@@ -53,7 +49,6 @@ export const Invalid = () => {
   return (
     <Switch
       label="Accept the new terms"
-      showLabel
       checked={on}
       onCheckedChange={setOn}
       invalid={!on}
@@ -70,14 +65,12 @@ export const BusyAndError = () => {
     <Stack gap="md">
       <Switch
         label="Sync settings"
-        showLabel
         busy
         checked={sync}
         onCheckedChange={setSync}
       />
       <Switch
         label="Back up nightly"
-        showLabel
         checked={backup}
         onCheckedChange={setBackup}
         error="The backup folder could not be reached."

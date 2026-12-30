@@ -46,7 +46,7 @@ export interface SwitchProps extends PassthroughProps {
   readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
-  readonly showLabel?: boolean | undefined;
+  readonly hideLabel?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -69,7 +69,7 @@ export const Switch: FC<SwitchProps> = ({
   invalid,
   hint,
   error,
-  showLabel = false,
+  hideLabel = false,
   className,
   id: elementId,
   ...rest
@@ -128,9 +128,9 @@ export const Switch: FC<SwitchProps> = ({
 
   const rootProps = machinePart(
     api.getRootProps(),
-    cx(showLabel ? 'burni-switch__label' : 'burni-switch-root', className),
+    cx('burni-switch-root', className),
     styles.root,
-    showLabel && styles.label,
+    hideLabel && styles.rootBare,
   );
   const controlProps = machinePart(
     api.getControlProps(),
@@ -144,7 +144,7 @@ export const Switch: FC<SwitchProps> = ({
     blocked && styles.trackDisabled,
   );
   const thumbProps = machinePart(api.getThumbProps(), 'burni-switch__thumb', styles.thumb);
-  const labelProps = machinePart(api.getLabelProps(), 'burni-switch__name');
+  const labelProps = machinePart(api.getLabelProps(), 'burni-switch__name', hideLabel && reset.srOnly);
 
   const state = checked ? 'checked' : 'unchecked';
 
@@ -196,14 +196,14 @@ export const Switch: FC<SwitchProps> = ({
         </span>
       </span>
       {/* Always drawn: the input's `aria-labelledby` points at it, so omitting it leaves no name. */}
-      <span {...part('burni-switch__text', showLabel ? styles.text : reset.srOnly)}>
+      <span {...part('burni-switch__text', styles.text)}>
         <span {...labelProps}>{label}</span>
         <FieldNotes
           api={described}
           hint={note}
           error={error}
           inline
-          style={showLabel && styles.notes}
+          style={hideLabel ? styles.notesAlone : styles.notes}
         />
       </span>
     </label>

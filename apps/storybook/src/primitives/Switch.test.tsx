@@ -24,7 +24,6 @@ const Owner: FC = () => {
       checked={checked}
       onCheckedChange={setChecked}
       label="Index"
-      showLabel
     />
   );
 };
@@ -116,7 +115,6 @@ const draw = async ({
           checked={on}
           onCheckedChange={change}
           label="Index"
-          showLabel
         />
       </Material>
     );

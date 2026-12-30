@@ -170,7 +170,7 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
   },
   SegmentedControl: {
     options: 'Two to four choices. For more, use a `Select`.',
-    value: 'The value of the chosen option. One is always chosen.',
+    value: 'The value of the chosen option, or `null` while none is chosen yet.',
     onValueChange: 'Fires when another option is chosen, with its value.',
     label: 'Names the control for a screen reader. It is not drawn.',
     animated: 'Slides the mark from one option to the next. Without it the mark fades.',
@@ -292,8 +292,8 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
   Switch: {
     checked: 'Whether it is on.',
     onCheckedChange: 'Fires when the reader turns it on or off, with the new state. It should take effect at once.',
-    label: 'Names the switch for a screen reader. Set `showLabel` to draw it too.',
-    showLabel: 'Draws the label beside the switch.',
+    label: 'Names the switch, and is drawn beside it.',
+    hideLabel: 'Hides the label, which still names the switch for a screen reader.',
     name: POSTED_NAME,
     value: 'What is posted under `name` while it is on.',
     busy: 'Set it while the change is saved: the switch waits.',

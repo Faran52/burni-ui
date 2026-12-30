@@ -23,7 +23,6 @@ export const InCard = () => {
     <Stack gap="md" align="stretch">
       <Switch
         label="Loading"
-        showLabel
         checked={loading}
         onCheckedChange={setLoading}
       />

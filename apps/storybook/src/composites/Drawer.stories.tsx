@@ -35,7 +35,6 @@ const Settings: FC = () => {
         label="Reduce motion"
         checked={calm}
         onCheckedChange={setCalm}
-        showLabel
       />
     </Stack>
   );

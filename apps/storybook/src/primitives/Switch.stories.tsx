@@ -20,7 +20,6 @@ const meta = {
   args: {
     checked: true,
     label: 'Index new sessions',
-    showLabel: true,
     busy: false,
     disabled: false,
     value: 'on',
@@ -30,7 +29,7 @@ const meta = {
   argTypes: {
     checked: { control: 'boolean' },
     label: { control: 'text' },
-    showLabel: {
+    hideLabel: {
       control: 'boolean',
       description: 'Hidden, the label stays the accessible name.',
     },
@@ -74,7 +73,7 @@ export default meta;
 export const Playground: Story = {};
 
 export const LabelHidden: Story = {
-  args: { showLabel: false },
+  args: { hideLabel: true },
 };
 
 export const Busy: Story = {

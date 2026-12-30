@@ -58,7 +58,6 @@ describe('Switch', () => {
         checked={false}
         onCheckedChange={onCheckedChange}
         label="Index"
-        showLabel
       />,
     );
 
@@ -77,7 +76,6 @@ describe('Switch', () => {
         onCheckedChange={onCheckedChange}
         label="Index"
         reason="Locked"
-        showLabel
       />,
     );
 

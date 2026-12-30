@@ -16,7 +16,6 @@ export const Basic = () => {
     <Popover trigger="Filters" title="Filters">
       <Switch
         label="Failed only"
-        showLabel
         checked={failed}
         onCheckedChange={setFailed}
       />

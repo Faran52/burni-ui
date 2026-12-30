@@ -186,7 +186,6 @@ const FIELDS: readonly (readonly [string, (said: Said) => ReactNode])[] = [
     return (
       <Switch
         label="Wi-Fi"
-        showLabel
         checked={false}
         onCheckedChange={noop}
         reason={hint}
@@ -298,7 +297,6 @@ describe('the note under a control', () => {
       return (
         <Switch
           label="Wi-Fi"
-          showLabel
           checked={false}
           onCheckedChange={noop}
           reason={said.hint}

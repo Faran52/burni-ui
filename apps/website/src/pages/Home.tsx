@@ -70,13 +70,11 @@ export const Home = () => {
             />
             <Switch
               label="Show weekends"
-              showLabel
               checked={weekends}
               onCheckedChange={setWeekends}
             />
             <Switch
               label="Play sounds"
-              showLabel
               checked={sounds}
               onCheckedChange={setSounds}
             />

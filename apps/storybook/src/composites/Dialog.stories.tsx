@@ -36,13 +36,11 @@ const Settings: FC = () => {
         label="Reduce motion"
         checked={calm}
         onCheckedChange={setCalm}
-        showLabel
       />
       <Switch
         label="Follow the system theme"
         checked={system}
         onCheckedChange={setSystem}
-        showLabel
       />
       <p>
         The body scrolls and the head and foot stay pinned, which is the whole reason the tall variant

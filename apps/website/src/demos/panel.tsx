@@ -24,13 +24,11 @@ export const WithControls = () => {
       <Stack gap="md">
         <Switch
           label="Email me when a run fails"
-          showLabel
           checked={email}
           onCheckedChange={setEmail}
         />
         <Switch
           label="Send a weekly report"
-          showLabel
           checked={weekly}
           onCheckedChange={setWeekly}
         />

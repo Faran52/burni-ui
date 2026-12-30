@@ -75,17 +75,19 @@ export const styles = stylex.create({
   },
   root: {
     position: 'relative',
-    display: 'inline-flex',
-    userSelect: 'none',
-    WebkitTapHighlightColor: 'transparent',
-  },
-  label: {
     display: 'flex',
     gap: '10px',
     alignItems: 'center',
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',
     cursor: 'pointer',
+    userSelect: 'none',
+    WebkitTapHighlightColor: 'transparent',
+  },
+  // As wide as the switch, until a note stands beside it.
+  rootBare: {
+    display: 'inline-flex',
+    gap: 0,
   },
   text: {
     display: 'flex',
@@ -99,5 +101,10 @@ export const styles = stylex.create({
     '--note-lead': '8px',
     'marginBlockStart': 0,
     'marginInlineStart': 'calc(-1 * var(--note-lead))',
+  },
+  notesAlone: {
+    '--note-gap': '0px',
+    '--note-lead': '10px',
+    'marginBlockStart': 0,
   },
 });

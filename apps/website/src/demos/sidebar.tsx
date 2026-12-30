@@ -84,7 +84,6 @@ export const Collapsed = () => {
       <Switch
         label="Collapsed"
         checked={collapsed}
-        showLabel
         onCheckedChange={setCollapsed}
       />
       <Sidebar
@@ -127,7 +126,6 @@ export const WithoutIcons = () => {
       <Switch
         label="Collapsed"
         checked={collapsed}
-        showLabel
         onCheckedChange={setCollapsed}
       />
       <Sidebar

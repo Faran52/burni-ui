@@ -79,7 +79,6 @@ export const UntilFixed = () => {
     <Stack gap="md" align="stretch">
       <Switch
         label="Offline"
-        showLabel
         checked={offline}
         onCheckedChange={setOffline}
       />
