@@ -2,17 +2,21 @@ import {
   BarRow,
   type BarRowItem,
   type BarRowProps,
+  Material,
 } from '@burni-ui/react';
 import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import {
   all,
   createStage,
   one,
+  running,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -59,76 +63,97 @@ const draw = async (props: Partial<BarRowProps> = {}): Promise<void> => {
   );
 };
 
-const running = (): Animation[] => {
-  return all(FILL)
-    .flatMap((bar) => {
-      return bar.getAnimations();
-    });
-};
-
 const shares = (): number[] => {
-  const { width } = one('.burni-bar__track').getBoundingClientRect();
+  return all('.burni-bar__track')
+    .map((track) => {
+      const { left, width } = track.getBoundingClientRect();
+      const { right } = track.children[0]?.getBoundingClientRect() ?? track.getBoundingClientRect();
 
-  return all(FILL)
-    .map((bar) => {
-      const { width: filled } = bar.getBoundingClientRect();
-
-      return Math.round((filled / width) * 100);
+      return Math.round(((right - left) / width) * 100);
     });
 };
 
-const land = (): void => {
-  for (const animation of running()) {
-    animation.finish();
-  }
+const land = async (): Promise<void> => {
+  await still(FILL);
 };
 
 describe('BarRow', () => {
-  it('grows each bar from nothing to its share of the largest', async () => {
+  it('draws each bar at its share of the largest, with nothing moving as it opens', async () => {
     await draw();
 
-    for (const animation of running()) {
-      animation.pause();
-      animation.currentTime = 0;
-    }
+    const moving = running(FILL);
+    const drawn = shares();
 
-    const start = shares();
-
-    land();
-
-    const end = shares();
-
-    expect(start).toEqual([0, 0]);
-    expect(end).toEqual([100, 50]);
+    expect(moving).toEqual([]);
+    expect(drawn).toEqual([100, 50]);
   });
 
-  it('grows again when a figure or the ceiling changes, and not for a new list of the same ones', async () => {
-    await draw();
-    land();
+  it('fills from the right in a page that reads that way', async () => {
+    await stage.draw(
+      <div dir="rtl">
+        <Material dir="rtl">
+          <BarRow
+            label="Tools"
+            rows={PLAIN}
+            formatValue={String}
+          />
+        </Material>
+      </div>,
+    );
 
+    const { left, width } = all('.burni-bar__track')[1]?.getBoundingClientRect() ?? new DOMRect();
+    const { left: end } = all(FILL)[1]?.getBoundingClientRect() ?? new DOMRect();
+
+    expect((end - left) / width).toBeCloseTo(0.5, 1);
+  });
+
+  it('slides to a new share and trades the figure, and does neither for the same ones', async () => {
+    const trade = vi.spyOn(Element.prototype, 'animate');
+
+    await draw();
     await draw({ rows: [...PLAIN] });
 
-    const same = running().length;
+    const same = trade.mock.calls.length;
 
     await draw({ max: 20 });
 
-    const raised = running().length;
+    const raised = running(FILL);
+    const kept = trade.mock.calls.length;
 
-    land();
+    await land();
 
     const end = shares();
+    const changed = PLAIN
+      .map((row) => {
+        const grown: BarRowItem = {
+          ...row,
+          value: 20,
+        };
+
+        return grown;
+      });
 
     await draw({
       max: 20,
-      rows: ROWS.slice(1),
+      rows: changed,
     });
 
-    const changed = running().length;
+    const traded = trade.mock.contexts.length;
 
-    expect(same).toBe(0);
-    expect(raised).toBe(2);
+    trade.mockRestore();
+
+    expect([
+      same,
+      kept,
+      traded,
+    ]).toEqual([
+      0,
+      0,
+      2,
+    ]);
+
+    expect(raised).toEqual(['transform', 'transform']);
     expect(end).toEqual([50, 25]);
-    expect(changed).toBe(1);
   });
 
   it('draws no bar when every figure is nothing', async () => {
@@ -143,7 +168,7 @@ describe('BarRow', () => {
       });
 
     await draw({ rows: zero });
-    land();
+    await land();
 
     const end = shares();
 

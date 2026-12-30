@@ -2,11 +2,9 @@ import {
   cx,
   dataAttr,
   flattenRows,
-  flipRows,
   part,
   passthrough,
   type PassthroughProps,
-  recordRows,
   reset,
   tableScrollMarker as scrollMarker,
   tableStyles as styles,
@@ -165,7 +163,6 @@ export const Table = <Row,>({
 }: TableProps<Row>): ReactNode => {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const previousRef = useRef('');
   const loadedRef = useRef('');
   const scrollTabIndex = useScrollTabIndex(scrollRef);
 
@@ -205,9 +202,6 @@ export const Table = <Row,>({
   }, [present, total]);
 
   // Joined: a fresh array as a dep fires the effect every render.
-  const order = useMemo(() => {
-    return keys.join('\u0000');
-  }, [keys]);
   // Every key closed off, so a list that only grew starts with the one before it.
   const loaded = useMemo(() => {
     return present
@@ -243,29 +237,6 @@ export const Table = <Row,>({
     move,
     end,
   } = useColumnResize(onColumnResize);
-
-  // Layout, not effect: after paint the row draws at its destination first, then jumps back.
-  useLayoutEffect(() => {
-    const before = previousRef.current;
-
-    previousRef.current = order;
-
-    // A set, because key-against-key is quadratic in the row count.
-    const keys = order.split('\u0000');
-    const seen = new Set(before.split('\u0000'));
-    const reordered = seen.size === keys.length
-      && keys
-        .every((key) => {
-          return seen.has(key);
-        });
-
-    if (reordered) {
-      flipRows(bodyRef.current);
-    }
-    else {
-      recordRows(bodyRef.current);
-    }
-  }, [order]);
 
   // Before paint, or it undoes a scroll made in between. Rows added after the rest move nobody.
   useLayoutEffect(() => {

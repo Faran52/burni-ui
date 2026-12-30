@@ -13,22 +13,18 @@ export const vars = stylex.defineVars({
   // a dynamic style mangles a bare custom property name and the rule reading it would not match.
   '--burni-table-max': 'none',
   '--burni-row-depth': stylex.types.number(0),
-  '--burni-row-i': stylex.types.number(0),
 });
 
 const FROSTED = 'color-mix(in oklab, var(--card) 88%, transparent)';
 // Light over whatever is behind: an opaque --hair is 1.13:1 on a card and vanishes there.
 const RULE = 'rgb(var(--veil) / .08)';
 
+const WASH = 'rgb(var(--veil) / .05)';
+// Opaque enough to keep hiding what passes under it, and as light as the wash beside it.
+const FROSTED_WASH = 'color-mix(in oklab, color-mix(in oklab, var(--card) 95%, var(--lift)) 88%, transparent)';
+
 const rowIn = stylex.keyframes({
-  from: {
-    opacity: '0',
-    transform: 'translateY(-4px)',
-  },
-  to: {
-    opacity: '1',
-    transform: 'none',
-  },
+  from: { opacity: '0' },
 });
 
 export const styles = stylex.create({
@@ -65,10 +61,15 @@ export const styles = stylex.create({
     marginBlockStart: '2px',
     boxShadow: `inset 0 1px 0 ${RULE}`,
   },
+  body: {
+    transition: {
+      'default': 'opacity var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
   busyBody: {
     pointerEvents: 'none',
     opacity: '.45',
-    transition: 'opacity 220ms',
   },
   headCell: {
     position: 'relative',
@@ -82,6 +83,10 @@ export const styles = stylex.create({
     letterSpacing: '.06em',
     whiteSpace: 'nowrap',
     boxShadow: 'inset 0 -1px 0 var(--border)',
+    transition: {
+      'default': 'color var(--motion-state), background-color var(--motion-state), backdrop-filter var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   // A sticky surface is earned by overlap, not by existing: a head that takes a fill before
   // anything has scrolled under it reads as a patch stuck to a translucent card.
@@ -123,14 +128,27 @@ export const styles = stylex.create({
       'default': 'inherit',
       ':hover': 'var(--foreground-2)',
     },
+    transition: {
+      'default': 'color var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
     outlineOffset: '3px',
+  },
+  // The arrow goes inside, so the label ends where the figures under it do.
+  sortButtonEnd: {
+    flexDirection: 'row-reverse',
+    verticalAlign: 'top',
   },
   sortIcon: {
     opacity: '0',
-    transition: 'opacity var(--motion-fast)',
+    // An explicit base: a rotate transition from the initial `none` cannot interpolate.
+    rotate: '0deg',
+    transition: {
+      'default': 'opacity var(--motion-state), rotate var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   sortIconActive: {
-    color: 'var(--primary)',
     opacity: '1',
   },
   sortIconDescending: {
@@ -151,6 +169,7 @@ export const styles = stylex.create({
     'backgroundColor': {
       default: 'transparent',
       [stylex.when.ancestor('[data-scrolled]', scrollMarker)]: FROSTED,
+      [stylex.when.ancestor(':hover', rowMarker)]: FROSTED_WASH,
     },
     'backdropFilter': {
       default: null,
@@ -158,16 +177,20 @@ export const styles = stylex.create({
     },
     // The seam, and the same rule as the sticky head: it appears once something is under it.
     '::after': {
-      backgroundImage: 'linear-gradient(to right, rgb(0 0 0 / .22), transparent)',
+      backgroundImage: 'linear-gradient(to right, var(--sink-deep), transparent)',
       content: '""',
-      display: {
-        default: 'none',
-        [stylex.when.ancestor('[data-scrolled]', scrollMarker)]: 'block',
-      },
       insetBlock: 0,
       insetInlineEnd: 0,
+      opacity: {
+        default: 0,
+        [stylex.when.ancestor('[data-scrolled]', scrollMarker)]: 1,
+      },
       pointerEvents: 'none',
       position: 'absolute',
+      transition: {
+        'default': 'opacity var(--motion-state)',
+        '@media (prefers-reduced-motion: reduce)': 'none',
+      },
       translate: '100% 0',
       width: '14px',
     },
@@ -178,8 +201,14 @@ export const styles = stylex.create({
   cell: {
     backgroundColor: {
       default: 'transparent',
-      [stylex.when.ancestor(':hover', rowMarker)]: 'var(--accent)',
+      [stylex.when.ancestor(':hover', rowMarker)]: WASH,
     },
+    transitionProperty: 'background-color, backdrop-filter, border-radius',
+    transitionDuration: {
+      'default': 'var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
     paddingBlock: '9px',
     paddingInline: '10px',
     verticalAlign: 'middle',
@@ -351,8 +380,7 @@ export const styles = stylex.create({
   tableMax: (value: string) => ({
     [vars['--burni-table-max']]: value,
   }),
-  rowPosition: (index: number, depth: number) => ({
-    [vars['--burni-row-i']]: index,
+  rowDepth: (depth: number) => ({
     [vars['--burni-row-depth']]: depth,
   }),
   spacerHeight: (height: number) => ({
@@ -362,19 +390,12 @@ export const styles = stylex.create({
     padding: 0,
   },
   row: {},
-  /**
-   * Only for a table that draws all its rows. `backwards` holds a row at opacity 0 until its
-   * delay elapses, and a windowed row carries its absolute index, so row 4,999 waits 140 seconds.
-   * A row arriving because it was scrolled to is not data arriving, and does not announce itself.
-   */
   rowEnter: {
     animationName: {
       'default': rowIn,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    animationDuration: '260ms',
+    animationDuration: 'var(--motion-hover)',
     animationTimingFunction: 'var(--motion-ease)',
-    animationFillMode: 'backwards',
-    animationDelay: `calc(${vars['--burni-row-i']} * 28ms)`,
   },
 });

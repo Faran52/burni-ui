@@ -12,6 +12,7 @@ import {
   type RefObject,
   useLayoutEffect,
   useRef,
+  useState,
 } from 'react';
 
 import { TableRow } from './TableRow.tsx';
@@ -64,8 +65,10 @@ export const TableBody = <Row,>({
   moreLabel,
   offset,
 }: TableBodyProps<Row>): ReactNode => {
-  const bodyProps = part('burni-table__body', busy && styles.busyBody);
-  const openRef = useRef(new Map<string, boolean>());
+  const bodyProps = part('burni-table__body', styles.body, busy && styles.busyBody);
+  const openRef = useRef<Map<string, boolean>>(undefined);
+  const [firstRows] = useState(rows);
+  const added = rows !== firstRows && !window.active;
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
   // so a list peels away from the row that owns it rather than all of it landing at once.
@@ -73,15 +76,16 @@ export const TableBody = <Row,>({
     const seen = openRef.current;
     const changed = rows
       .filter((entry) => {
-        return entry.parent !== undefined && (seen.get(entry.key) ?? false) !== entry.open;
+        return seen !== undefined && entry.parent !== undefined && (seen.get(entry.key) ?? false) !== entry.open;
       });
 
-    // Rewritten rather than added to, so a row that leaves the table leaves the map with it.
-    seen.clear();
+    // Built afresh, so a row that leaves the table leaves the map with it.
+    openRef.current = new Map(rows
+      .map((entry) => {
+        const seenRow: readonly [string, boolean] = [entry.key, entry.open];
 
-    for (const entry of rows) {
-      seen.set(entry.key, entry.open);
-    }
+        return seenRow;
+      }));
 
     const [opening, closing] = partition(changed, (entry) => {
       return entry.open;
@@ -155,7 +159,7 @@ export const TableBody = <Row,>({
         />
       )}
       {visible
-        .map(({ entry, index }, position) => {
+        .map(({ entry, index }) => {
           const measure = window.active ? window.measure : undefined;
 
           if (entry === undefined) {
@@ -186,7 +190,7 @@ export const TableBody = <Row,>({
               columns={columns}
               entry={entry}
               index={index}
-              position={position}
+              added={added}
               last={index === total - 1}
               nested={nested}
               expanded={expanded}

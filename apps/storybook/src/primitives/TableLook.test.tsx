@@ -21,6 +21,8 @@ import {
   createStage,
   nextFrame,
   one,
+  running,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -285,47 +287,57 @@ describe('a row', () => {
   });
 });
 
-it('carries rows to new places when they are put in order, and not when some leave', async () => {
+it('puts its rows in a new order without carrying them over one another', async () => {
+  const held = many(3);
+
+  await draw({ rows: held });
+  await draw({ rows: held.toReversed() });
+
+  const carried = all('tbody > tr')
+    .flatMap((row) => {
+      return row.getAnimations();
+    });
+  const places = new Set(styles('tbody > tr', 'transform'));
+
+  expect(carried).toEqual([]);
+  expect([...places]).toEqual(['none']);
+});
+
+it('fades in a row that is added, and none that it opened with', async () => {
+  const held = many(3);
+
+  await draw({ rows: held.slice(0, 2) });
+
+  const atFirst = styles('tbody > tr', 'animation-name');
+
+  await draw({ rows: held });
+
   const [
     first,
     second,
-    third,
-  ] = many(3);
+    added,
+  ] = styles('tbody > tr', 'animation-name');
 
-  const rowsOf = (...held: readonly (Run | undefined)[]): LookProps => {
-    const present: LookProps = {
-      rows: held
-        .filter((run) => {
-          return run !== undefined;
-        }),
-    };
+  expect(atFirst).toEqual(['none', 'none']);
+  expect([first, second]).toEqual(['none', 'none']);
+  expect(added).not.toBe('none');
+});
 
-    return present;
-  };
+it('eases the wash of the row under the pointer', async () => {
+  await draw();
 
-  // Past what a row's own entrance moves it.
-  const carried = (): number => {
-    return all('tbody > tr')
-      .filter((row) => {
-        const { m42 } = new DOMMatrix(getComputedStyle(row).transform);
+  const eased: string[] = [];
 
-        return Math.abs(m42) > 10;
-      }).length;
-  };
+  one('tbody')
+    .addEventListener('transitionrun', ({ propertyName }) => {
+      eased.push(propertyName);
+    });
 
-  await draw(rowsOf(first, second, third));
-  await draw(rowsOf(second, third));
+  await userEvent.hover(one('td:nth-child(2)'));
 
-  for (let frame = 0; frame < 5; frame += 1) {
-    const moved = carried();
-
-    expect(moved).toBe(0);
-    await nextFrame();
-  }
-
-  await draw(rowsOf(third, second));
-
-  await expect.poll(carried, { interval: 16 }).toBeGreaterThan(0);
+  await expect.poll(() => {
+    return eased;
+  }).toContain('background-color');
 });
 
 describe('a sorted head', () => {
@@ -378,19 +390,25 @@ describe('a sorted head', () => {
     const upright = styles('th svg', 'rotate');
 
     expect(upright).toEqual([
-      'none',
-      'none',
-      'none',
+      '0deg',
+      '0deg',
+      '0deg',
     ]);
 
     await sortedBy('descending');
 
+    const turning = running('th svg');
+
+    await still('th svg');
+
     const turned = styles('th svg', 'rotate');
 
+    expect(turning).toContain('rotate');
+
     expect(turned).toEqual([
-      'none',
+      '0deg',
       '180deg',
-      'none',
+      '0deg',
     ]);
   });
 });
@@ -1120,12 +1138,8 @@ describe('a windowed table', () => {
     expect(spacers).toEqual(['true true', 'true true']);
   });
 
-  it('brings a row in by its place on screen, not its place in the list', async () => {
+  it('does not bring in a row that is only scrolled to', async () => {
     await draw(windowed);
-
-    const [first, second] = styles('tr[data-key]', 'animation-delay').map(Number.parseFloat);
-
-    expect(second).toBeGreaterThan(Number(first));
 
     one('table').parentElement?.scrollTo(0, 5000);
 
@@ -1133,9 +1147,9 @@ describe('a windowed table', () => {
       return Number(one('tr[data-key]').dataset.index);
     }).toBeGreaterThan(50);
 
-    const [far] = styles('tr[data-key]', 'animation-delay').map(Number.parseFloat);
+    const entrances = new Set(styles('tr[data-key]', 'animation-name'));
 
-    expect(far).toBe(first);
+    expect([...entrances]).toEqual(['none']);
   });
 
   it('windows an infinite table without being asked, and no other', async () => {

@@ -33,19 +33,27 @@ export const styles = stylex.create({
     textDecoration: 'none',
     cursor: 'pointer',
     backgroundColor: {
-      'default': 'transparent',
+      'default': 'color-mix(in oklab, var(--card) var(--card-frost, 62%), transparent)',
       ':hover': 'color-mix(in oklab, var(--popover) 72%, transparent)',
       ':active': 'color-mix(in oklab, var(--muted) 94%, transparent)',
     },
     boxShadow: {
-      'default': null,
+      'default': 'var(--shadow-card)',
       ':hover': 'var(--shadow-card-lift)',
       ':active': 'var(--shadow-card-press)',
     },
-    transition: {
-      'default': 'background-color var(--motion-state), box-shadow var(--motion-state)',
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    scale: {
+      'default': '1',
+      ':active': '.99',
     },
+    transitionProperty: 'background-color, box-shadow, scale',
+    // Down at once under the hand, and back on the clock of the wash.
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      ':active': 'calc(var(--motion-fast) / 2)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
     outlineWidth: {
       'default': 0,
       ':focus-visible': '2px',
@@ -67,12 +75,12 @@ export const styles = stylex.create({
   },
   interactiveFlat: {
     backgroundColor: {
-      'default': 'transparent',
+      'default': 'var(--card)',
       ':hover': 'var(--accent)',
       ':active': 'var(--muted)',
     },
     boxShadow: {
-      'default': null,
+      'default': 'var(--hairline)',
       ':hover': 'inset 0 0 0 1px var(--raised)',
       ':active': 'inset 0 0 0 1px var(--raised)',
     },
@@ -82,8 +90,9 @@ export const styles = stylex.create({
     opacity: 0.42,
   },
   title: {
-    marginBottom: '13px',
-    fontSize: 'var(--text-eyebrow)',
+    marginBottom: '12px',
+    fontSize: 'var(--text-figure)',
+    fontWeight: 600,
     color: 'var(--muted-foreground)',
     textTransform: 'uppercase',
     letterSpacing: '.07em',

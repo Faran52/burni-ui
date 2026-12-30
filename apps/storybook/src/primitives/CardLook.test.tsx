@@ -55,19 +55,39 @@ describe('Card', () => {
     await draw();
 
     const [still] = styles(CARD, 'cursor');
-    const [solid] = styles(CARD, 'background-color');
     const { interactive: none } = one(CARD).dataset;
 
     await draw({ href: '#there' });
 
     const [link] = styles(CARD, 'cursor');
-    const [clear] = styles(CARD, 'background-color');
     const { interactive } = one(CARD).dataset;
 
     expect(still).not.toBe('pointer');
     expect(link).toBe('pointer');
-    expect(clear).not.toBe(solid);
     expect([none, interactive]).toEqual([undefined, '']);
+  });
+
+  it('eases its lift under the pointer, and settles under a press', async () => {
+    const eased: string[] = [];
+
+    await draw({ onClick: vi.fn() });
+
+    one(CARD)
+      .addEventListener('transitionrun', ({ propertyName }) => {
+        eased.push(propertyName);
+      });
+
+    await userEvent.hover(one(CARD));
+
+    await expect.poll(() => {
+      return eased;
+    }).toEqual(expect.arrayContaining(['background-color', 'box-shadow']));
+
+    await userEvent.click(one(CARD));
+
+    await expect.poll(() => {
+      return eased;
+    }).toContain('scale');
   });
 
   it('answers a press, and neither presses nor leads anywhere when disabled', async () => {

@@ -2,17 +2,15 @@ import {
   barRowStyles as styles,
   cx,
   dataAttr,
-  fillBars,
   part,
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
-import {
-  type FC,
-  type ReactNode,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { useFigureTrade } from '@hooks/useFigureTrade.ts';
+
+import { useDirection } from '../material/Material.tsx';
+
+import type { FC, ReactNode } from 'react';
 
 export interface BarRowItem {
   readonly key: string;
@@ -35,6 +33,52 @@ export interface BarRowProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+interface BarProps {
+  readonly row: BarRowItem;
+  readonly ratio: number;
+  readonly figure: string;
+  readonly trailing: boolean;
+}
+
+const FULL = 100;
+
+const Bar: FC<BarProps> = ({
+  row,
+  ratio,
+  figure,
+  trailing,
+}) => {
+  const figureRef = useFigureTrade(figure);
+  const side = useDirection() === 'rtl' ? 1 : -1;
+  const fill = styles.extent(side * (1 - ratio) * FULL);
+
+  return (
+    <li {...part('burni-bar', styles.row)}>
+      <div {...part('burni-bar__label-cell', styles.labelCell)}>
+        <span {...part('burni-bar__label', styles.label)}>
+          {row.label}
+        </span>
+        {row.qualifier !== undefined && (
+          <span {...part('burni-bar__qualifier', styles.qualifier)}>
+            {row.qualifier}
+          </span>
+        )}
+      </div>
+      <div {...part('burni-bar__track', styles.track)}>
+        <span {...part('burni-bar__fill', styles.fill, fill)} />
+      </div>
+      <span ref={figureRef} {...part('burni-bar__value', styles.figure)}>
+        {figure}
+      </span>
+      {trailing && (
+        <span {...part('burni-bar__trailing', styles.figure)}>
+          {row.trailing}
+        </span>
+      )}
+    </li>
+  );
+};
+
 export const BarRow: FC<BarRowProps> = ({
   rows,
   max,
@@ -43,7 +87,6 @@ export const BarRow: FC<BarRowProps> = ({
   className,
   ...rest
 }) => {
-  const ref = useRef<HTMLUListElement>(null);
   const trailing = rows
     .some((row) => {
       return row.trailing !== undefined;
@@ -53,18 +96,11 @@ export const BarRow: FC<BarRowProps> = ({
       return row.value;
     });
   const ceiling = max ?? Math.max(0, ...values);
-  // The figures, not `rows`, which a caller may build anew on every render.
-  const figures = values.join(' ');
-
-  useLayoutEffect(() => {
-    fillBars(ref.current);
-  }, [figures, ceiling]);
 
   const rootProps = part(cx('burni-bars', className), styles.list, trailing && styles.listTrailing);
 
   return (
     <ul
-      ref={ref}
       aria-label={label}
       data-trailing={dataAttr(trailing)}
       {...passthrough(rest)}
@@ -72,39 +108,14 @@ export const BarRow: FC<BarRowProps> = ({
     >
       {rows
         .map((row) => {
-          const ratio = ceiling === 0 ? 0 : row.value / ceiling;
-
-          const fillProps = part('burni-bar__fill', styles.fill, styles.extent(ratio));
-
           return (
-            <li key={row.key} {...part('burni-bar', styles.row)}>
-              <div {...part('burni-bar__label-cell', styles.labelCell)}>
-                <span {...part('burni-bar__label', styles.label)}>
-                  {row.label}
-                </span>
-                {row.qualifier !== undefined && (
-                  <span {...part('burni-bar__qualifier', styles.qualifier)}>
-                    {row.qualifier}
-                  </span>
-                )}
-              </div>
-              <div {...part('burni-bar__track', styles.track)}>
-                {/* The resting state is the real width, set here rather than by the animation, so a
-                  bar is correct before any script runs and after one is skipped. */}
-                <span
-                  data-part="fill"
-                  {...fillProps}
-                />
-              </div>
-              <span {...part('burni-bar__value', styles.figure)}>
-                {formatValue(row.value)}
-              </span>
-              {trailing && (
-                <span {...part('burni-bar__trailing', styles.figure)}>
-                  {row.trailing}
-                </span>
-              )}
-            </li>
+            <Bar
+              key={row.key}
+              row={row}
+              ratio={ceiling === 0 ? 0 : row.value / ceiling}
+              figure={formatValue(row.value)}
+              trailing={trailing}
+            />
           );
         })}
     </ul>

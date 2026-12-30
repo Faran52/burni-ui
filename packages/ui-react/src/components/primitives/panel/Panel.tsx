@@ -31,10 +31,10 @@ export const Panel: FC<PanelProps> = ({
   return (
     <Card className={cx('burni-panel', className)} {...rest}>
       {title !== undefined && titleAs === 'h2' && (
-        <h2 {...part('burni-panel__title', styles.heading, styles.h2, styles.title)}>{title}</h2>
+        <h2 {...part('burni-panel__title', styles.heading, styles.h2)}>{title}</h2>
       )}
       {title !== undefined && titleAs === 'h3' && (
-        <h3 {...part('burni-panel__title', styles.heading, styles.title)}>{title}</h3>
+        <h3 {...part('burni-panel__title', styles.heading)}>{title}</h3>
       )}
       {title !== undefined && titleAs !== 'h2' && titleAs !== 'h3' && (
         <Eyebrow

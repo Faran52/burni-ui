@@ -16,6 +16,11 @@ export const styles = stylex.create({
     'color': 'var(--burni-badge-text)',
     'backgroundColor': 'color-mix(in oklab, var(--burni-badge-ink) 14%, transparent)',
     'borderRadius': 'var(--radius-xs)',
+    'transition': {
+      'default': 'color var(--motion-hover), background-color var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    'transitionTimingFunction': 'var(--motion-ease)',
     '--burni-badge-ink': 'var(--muted-foreground)',
     '--burni-badge-text': 'var(--burni-badge-ink)',
   },

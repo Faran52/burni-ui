@@ -21,6 +21,12 @@ export const styles = stylex.create({
     overflowWrap: 'break-word',
     color: 'var(--foreground)',
   },
+  // A line of text cannot be moved; a box can.
+  figure: {
+    display: 'inline-block',
+    maxWidth: '100%',
+    verticalAlign: 'top',
+  },
   hint: {
     marginTop: '3px',
     marginBottom: 0,

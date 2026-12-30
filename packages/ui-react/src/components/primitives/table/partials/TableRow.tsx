@@ -9,14 +9,15 @@ import {
   tableStyles as styles,
 } from '@burni-ui/design';
 import { Icon } from '@internal';
+import {
+  type FC,
+  type ReactNode,
+  type Ref,
+  useState,
+} from 'react';
 
 import { useDirection } from '../../material/Material.tsx';
 
-import type {
-  FC,
-  ReactNode,
-  Ref,
-} from 'react';
 import type { Column } from '../Table.tsx';
 
 interface TwistyProps {
@@ -30,9 +31,8 @@ export interface TableRowProps<Row> {
   readonly columns: readonly Column<Row>[];
   readonly entry: FlatRow<Row>;
   readonly index: number;
-  // Where the row sits on screen, which is what the entrance stagger counts. The row number would
-  // delay row 4,999 by 140 seconds behind `animation-fill-mode: backwards`.
-  readonly position: number;
+  // Added to a table already on the page, rather than drawn with it or scrolled to.
+  readonly added: boolean;
   readonly last: boolean;
   readonly nested: boolean;
   readonly expanded: ReadonlySet<string>;
@@ -87,7 +87,7 @@ export const TableRow = <Row,>({
   columns,
   entry,
   index,
-  position,
+  added,
   last,
   nested,
   expanded,
@@ -98,14 +98,15 @@ export const TableRow = <Row,>({
   offset,
 }: TableRowProps<Row>): ReactNode => {
   const child = entry.parent !== undefined;
+  const [entering] = useState(added && !child);
 
   const rowProps = part(
     'burni-table__row',
     styles.row,
-    styles.rowEnter,
+    entering && styles.rowEnter,
     rowMarker,
     child && styles.openable,
-    styles.rowPosition(position, entry.depth),
+    styles.rowDepth(entry.depth),
   );
 
   return (

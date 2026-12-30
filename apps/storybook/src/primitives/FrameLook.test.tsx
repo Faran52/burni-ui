@@ -280,7 +280,7 @@ describe('Panel', () => {
     const gap = box('.body').top - box('.burni-panel__title').bottom;
     const above = box('.burni-panel__title').top - box('.burni-panel').top;
 
-    expect(gap).toBeCloseTo(13, 0);
+    expect(gap).toBeCloseTo(12, 0);
     expect(above).toBeCloseTo(16, 0);
   });
 });

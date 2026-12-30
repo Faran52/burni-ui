@@ -11,10 +11,7 @@ export {
 } from '@internal/icons/iconRegistry.ts';
 
 export {
-  fillBars,
-  flipRows,
   prefersReducedMotion,
-  recordRows,
   travel,
   type Travel,
 } from '@utils/motionUtils.ts';

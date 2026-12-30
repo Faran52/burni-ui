@@ -14,7 +14,6 @@ const {
   AppendPaging,
   FrozenColumn,
   NestedRows,
-  Sorting,
 } = composeStories(stories);
 
 const ID_COLUMN: readonly Column<string>[] = [
@@ -25,9 +24,6 @@ const ID_COLUMN: readonly Column<string>[] = [
   },
 ];
 
-// Past what a row's own entrance moves it.
-const ROW_RISE_PX = 10;
-
 const scrollerOf = (): HTMLElement => {
   const scroller = page.getByRole('table').element().parentElement;
 
@@ -37,20 +33,6 @@ const scrollerOf = (): HTMLElement => {
 
   return scroller;
 };
-
-it('carries its rows to their new places when it is sorted', async () => {
-  await Sorting.run();
-  await userEvent.click(page.getByRole('button', { name: /Turns/ }));
-
-  await expect.poll(() => {
-    const bodyRows = [...document.querySelectorAll<HTMLElement>('tbody > tr')];
-
-    return bodyRows
-      .some((row) => {
-        return Math.abs(new DOMMatrix(getComputedStyle(row).transform).m42) > ROW_RISE_PX;
-      });
-  }, { interval: 16 }).toBe(true);
-});
 
 it('says it has scrolled, which lifts the head off the rows', async () => {
   await FrozenColumn.run();

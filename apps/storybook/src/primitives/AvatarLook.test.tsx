@@ -26,7 +26,7 @@ const shown = (): string[] => {
     .filter((selector) => {
       return all(selector)
         .some((element) => {
-          return element.checkVisibility();
+          return element.checkVisibility({ visibilityProperty: true });
         });
     });
 };
@@ -70,6 +70,24 @@ describe('Avatar', () => {
 
     await stage.draw(<Avatar name="Ada Lovelace" />);
     await expect.poll(shown).toEqual([FALLBACK]);
+  });
+
+  it('fades the picture in over the letters', async () => {
+    await stage.draw(<Avatar name="Ada Lovelace" />);
+
+    const eased: string[] = [];
+
+    stage
+      .host()
+      .addEventListener('transitionrun', ({ propertyName }) => {
+        eased.push(propertyName);
+      });
+
+    await stage.draw(<Avatar name="Ada Lovelace" src={PICTURE} />);
+
+    await expect.poll(() => {
+      return eased;
+    }).toEqual(expect.arrayContaining(['opacity', 'visibility']));
   });
 
   it('keeps the letters when the picture cannot be read', async () => {

@@ -63,6 +63,7 @@ const SortLabel = <Row,>({
             reset.bareButton,
             reset.focusRing,
             styles.sortButton,
+            column.align === 'end' && styles.sortButtonEnd,
           )}
           onClick={() => {
             sort(column.key);

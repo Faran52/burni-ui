@@ -5,16 +5,17 @@ export const styles = stylex.create({
   heading: {
     marginTop: 0,
     marginInline: 0,
+    marginBottom: '12px',
     fontSize: 'var(--text-ui)',
     fontWeight: 600,
     overflowWrap: 'break-word',
-    color: 'var(--foreground-2)',
+    color: 'var(--foreground)',
   },
   h2: {
     fontSize: 'var(--text-value)',
   },
   title: {
     display: 'block',
-    marginBottom: '13px',
+    marginBottom: '12px',
   },
 });

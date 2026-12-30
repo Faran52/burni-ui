@@ -108,3 +108,17 @@ export const styles = (selector: string, property: string): string[] => {
       return getComputedStyle(element).getPropertyValue(property);
     });
 };
+
+// The styles on their way to another value.
+export const running = (selector: string): string[] => {
+  return all(selector)
+    .flatMap((element) => {
+      return element.getAnimations();
+    })
+    .filter((animation) => {
+      return animation instanceof CSSTransition;
+    })
+    .map((animation) => {
+      return animation.transitionProperty;
+    });
+};

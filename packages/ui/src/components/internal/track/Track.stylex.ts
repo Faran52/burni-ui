@@ -8,7 +8,7 @@ import * as stylex from '@stylexjs/stylex';
 
 // Opaque role tokens only. An alpha fill renders differently on glass and on a panel, and a
 // segmented control sits on both.
-const SELECTED = 'inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .35)';
+const SELECTED = 'var(--shadow-mark)';
 
 export const track = stylex.create({
   root: {

@@ -8,6 +8,10 @@ export const styles = stylex.create({
     gap: '6px',
     alignItems: 'center',
     whiteSpace: 'nowrap',
+    transition: {
+      'default': 'color var(--motion-hover) var(--motion-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   success: {
     color: 'var(--ok-text)',

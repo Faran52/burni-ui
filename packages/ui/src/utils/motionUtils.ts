@@ -1,10 +1,4 @@
-import {
-  fill as FILL,
-  type MotionSpec,
-  reorder as REORDER,
-  stagger as STAGGER,
-  state as STATE,
-} from '@burni-ui/tokens';
+import { type MotionSpec, state as STATE } from '@burni-ui/tokens';
 import { animate } from 'motion';
 
 type Running = ReturnType<typeof animate>;
@@ -26,84 +20,12 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 const NUMBER = /^-?(?:\d+(?:\.\d+)?|\.\d+)[a-z%]*$/;
 const FIGURE = /^[-\d.]+/;
 
-const positions = new WeakMap<HTMLElement, Map<Element, number>>();
 const travelling = new WeakMap<HTMLElement, Running>();
 
 export const prefersReducedMotion = (): boolean => {
   return typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
     && window.matchMedia(REDUCED_MOTION_QUERY).matches;
-};
-
-// `offsetTop`, not a rect: a rect includes transforms, so mid-flight it records the paint.
-export const recordRows = (container: HTMLElement | null): void => {
-  if (container === null) {
-    return;
-  }
-
-  const before = new Map<Element, number>();
-
-  for (const child of container.querySelectorAll<HTMLElement>(':scope > *')) {
-    before.set(child, child.offsetTop);
-  }
-
-  positions.set(container, before);
-};
-
-// Motion's `layout` prop is React-only; every adapter uses this instead.
-export const flipRows = (container: HTMLElement | null): void => {
-  if (container === null || prefersReducedMotion()) {
-    return;
-  }
-
-  const before = positions.get(container);
-
-  if (before === undefined) {
-    recordRows(container);
-
-    return;
-  }
-
-  for (const child of container.querySelectorAll<HTMLElement>(':scope > *')) {
-    const was = before.get(child);
-    const dy = was === undefined ? 0 : was - child.offsetTop;
-
-    if (dy !== 0) {
-      // `y`, not `transform`: Motion composes that string itself and the raw write loses.
-      animate(child, { y: [dy, 0] }, REORDER);
-    }
-  }
-
-  recordRows(container);
-};
-
-// Past about a dozen the last bar waits on nothing the reader is still watching.
-const MAX_STAGGERED = 12;
-const MS_PER_SECOND = 1000;
-const EMPTY_BAR: Keyframe[] = [
-  {
-    transform: 'scaleX(0)',
-    offset: 0,
-  },
-];
-
-export const fillBars = (list: HTMLElement | null): void => {
-  if (list === null || prefersReducedMotion()) {
-    return;
-  }
-
-  const bars = list.querySelectorAll<HTMLElement>('[data-part="fill"]');
-
-  bars
-    .forEach((bar, index) => {
-      // No last frame: the bar ends wherever the stylesheet puts it, and nothing is left inline.
-      bar.animate(EMPTY_BAR, {
-        duration: FILL.duration * MS_PER_SECOND,
-        easing: `cubic-bezier(${FILL.ease.join(', ')})`,
-        delay: Math.min(index, MAX_STAGGERED) * STAGGER * MS_PER_SECOND,
-        fill: 'backwards',
-      });
-    });
 };
 
 const release = async (element: HTMLElement, property: string, anim: Running): Promise<void> => {

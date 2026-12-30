@@ -4,6 +4,7 @@ import {
   part,
   type PassthroughProps,
 } from '@burni-ui/design';
+import { useFigureTrade } from '@hooks/useFigureTrade.ts';
 
 import { Card } from '../card/Card.tsx';
 import { Eyebrow } from '../eyebrow/Eyebrow.tsx';
@@ -27,6 +28,8 @@ export const MetricCard: FC<MetricCardProps> = ({
   className,
   ...rest
 }) => {
+  const figureRef = useFigureTrade(value);
+
   return (
     <Card className={cx('burni-metric-card', className)} {...rest}>
       <Eyebrow
@@ -41,7 +44,7 @@ export const MetricCard: FC<MetricCardProps> = ({
       </Eyebrow>
       <p {...part('burni-metric-card__value', styles.value)}>
         {/* Keeps a minus sign before its figure in a page that runs right to left. */}
-        <bdi>{value}</bdi>
+        <bdi ref={figureRef} {...part('burni-metric-card__figure', styles.figure)}>{value}</bdi>
       </p>
       {hint !== undefined && (
         <p {...part('burni-metric-card__hint', styles.hint)}>{hint}</p>

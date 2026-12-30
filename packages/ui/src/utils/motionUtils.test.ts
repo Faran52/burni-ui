@@ -1,7 +1,6 @@
 import {
   collapse,
   motionCss,
-  stagger,
 } from '@burni-ui/tokens';
 import { animate, spring } from 'motion';
 import {
@@ -13,10 +12,7 @@ import {
 } from 'vitest';
 
 import {
-  fillBars,
-  flipRows,
   prefersReducedMotion,
-  recordRows,
   travel,
 } from './motionUtils.ts';
 
@@ -68,68 +64,9 @@ const reduceMotion = (): void => {
   vi.spyOn(window, 'matchMedia').mockReturnValue(query);
 };
 
-const rowAt = (top: number): HTMLElement => {
-  const row = document.createElement('div');
-
-  vi.spyOn(row, 'offsetTop', 'get').mockReturnValue(top);
-
-  return row;
-};
-
-const listOf = (...rows: readonly HTMLElement[]): HTMLElement => {
-  const list = document.createElement('div');
-
-  list.append(...rows);
-
-  return list;
-};
-
 beforeEach(() => {
   vi.restoreAllMocks();
   vi.mocked(animate).mockClear();
-});
-
-describe('flipRows', () => {
-  it('moves a row from where it was, and leaves a new or still one alone', () => {
-    const moved = rowAt(0);
-    const still = rowAt(40);
-    const list = listOf(moved, still);
-
-    // The first call has nothing to compare with, so it only takes the places down.
-    flipRows(list);
-
-    expect(animate).not.toHaveBeenCalled();
-
-    vi.spyOn(moved, 'offsetTop', 'get').mockReturnValue(80);
-    list.append(rowAt(120));
-    flipRows(list);
-
-    expect(animate).toHaveBeenCalledExactlyOnceWith(moved, { y: [-80, 0] }, expect.anything());
-  });
-
-  it('takes the places down again after each move, so the next starts from there', () => {
-    const row = rowAt(0);
-    const list = listOf(row);
-
-    recordRows(list);
-    vi.spyOn(row, 'offsetTop', 'get').mockReturnValue(80);
-    flipRows(list);
-    flipRows(list);
-
-    expect(animate).toHaveBeenCalledOnce();
-  });
-
-  it('moves nothing for a reader who asked for less motion', () => {
-    const row = rowAt(0);
-    const list = listOf(row);
-
-    recordRows(list);
-    vi.spyOn(row, 'offsetTop', 'get').mockReturnValue(80);
-    reduceMotion();
-    flipRows(list);
-
-    expect(animate).not.toHaveBeenCalled();
-  });
 });
 
 describe('travel', () => {
@@ -278,70 +215,9 @@ describe('prefersReducedMotion', () => {
   });
 });
 
-describe('fillBars', () => {
-  const control = (): HTMLElement => {
-    const element = document.createElement('div');
-
-    element.innerHTML = '<i data-part="fill"></i>';
-
-    return element;
-  };
-
-  it('fills each bar from nothing, a little after the one before it, up to the thirteenth', () => {
-    const list = document.createElement('div');
-
-    for (let index = 0; index < 15; index += 1) {
-      const bar = list.appendChild(document.createElement('i'));
-
-      bar.dataset.part = 'fill';
-    }
-
-    const fillBar = vi.spyOn(Element.prototype, 'animate');
-
-    fillBars(list);
-
-    const { calls, contexts } = fillBar.mock;
-    const bars = Array.from(list.children);
-    const frames = new Set(calls
-      .map(([keyframes]) => {
-        return JSON.stringify(keyframes);
-      }));
-    const delays = calls
-      .map(([, options]) => {
-        return typeof options === 'object' ? options.delay : undefined;
-      });
-    const expected = bars
-      .map((_, index) => {
-        return Math.min(index, 12) * stagger * 1000;
-      });
-
-    fillBar.mockRestore();
-
-    expect(contexts).toEqual(bars);
-    expect([...frames]).toEqual(['[{"transform":"scaleX(0)","offset":0}]']);
-    expect(delays).toEqual(expected);
-  });
-
-  it('holds still for a reader who asked for less motion', () => {
-    reduceMotion();
-    const fillBar = vi.spyOn(Element.prototype, 'animate');
-
-    fillBars(control());
-
-    const filled = fillBar.mock.calls.length;
-
-    fillBar.mockRestore();
-
-    expect(filled).toBe(0);
-    expect(animate).not.toHaveBeenCalled();
-  });
-
+describe('an element that is not there', () => {
   // A ref is null until React attaches it, and an effect may read it then.
-  it('does nothing with an element that is not there', () => {
-    recordRows(null);
-    flipRows(null);
-    fillBars(null);
-
+  it('is left out of it', () => {
     const absent = [null, undefined];
 
     for (const missing of absent) {

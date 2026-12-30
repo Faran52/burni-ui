@@ -49,15 +49,19 @@ export const styles = stylex.create({
     borderRadius: '999px',
     boxShadow: 'var(--sink-edge)',
   },
-  extent: (ratio: number) => ({
-    transform: `scaleX(${String(ratio)})`,
+  // Slid, not squeezed, which would flatten its round end.
+  extent: (offset: number) => ({
+    transform: `translateX(${String(offset)}%)`,
   }),
   fill: {
     display: 'block',
     height: '100%',
     backgroundColor: 'var(--primary)',
     borderRadius: '999px',
-    transformOrigin: 'left',
+    transition: {
+      'default': 'transform var(--motion-toggle) var(--motion-toggle-ease)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   figure: {
     fontFamily: 'var(--font-mono)',
