@@ -637,7 +637,6 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-content: safe center center;
-  justify-items: center;
   height: 9rem;
   overflow: hidden;
   background:
@@ -650,9 +649,9 @@ h3 {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  width: 125%;
+  width: 100%;
   padding: 1.25rem;
-  scale: .8;
+  zoom: .8;
 }
 
 /* What fills the width it is given, and has none of its own to be centred by. */
@@ -675,7 +674,7 @@ h3 {
 .preview[data-slug="qr-code"] .preview-example {
   grid-template-columns: auto;
   justify-content: center;
-  scale: .55;
+  zoom: .55;
 }
 
 .sketch {
