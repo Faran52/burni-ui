@@ -1,9 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
 const breathe = stylex.keyframes({
-  '0%': { opacity: 0.55 },
+  '0%': { opacity: 0.6 },
   '50%': { opacity: 1 },
-  '100%': { opacity: 0.55 },
+  '100%': { opacity: 0.6 },
 });
 
 export const styles = stylex.create({
@@ -13,11 +13,11 @@ export const styles = stylex.create({
     alignItems: 'center',
   },
   mark: {
-    marginBlockEnd: '14px',
+    marginBlockEnd: '12px',
     color: 'var(--primary)',
   },
   // The glyph breathes inside the ring rather than turning with it: two things turning at two
-  // rates read as a mechanism, not as waiting.
+  // rates read as a mechanism, not as waiting. One breath is two turns of the ring.
   glyph: {
     display: 'grid',
     placeItems: 'center',
@@ -26,7 +26,7 @@ export const styles = stylex.create({
       'default': breathe,
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
-    animationDuration: '2.4s',
+    animationDuration: '2s',
     animationTimingFunction: 'ease-in-out',
     animationIterationCount: 'infinite',
   },

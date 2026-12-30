@@ -20,6 +20,20 @@ const draw = async (props: Partial<SectionHeaderProps> = {}): Promise<void> => {
   await stage.draw(<SectionHeader label="Projects" {...props} />);
 };
 
+// Where the letters stand: an empty inline block sits on their line.
+const baselineOf = (selector: string): number => {
+  const foot = document.createElement('span');
+
+  foot.style.display = 'inline-block';
+  one(selector).append(foot);
+
+  const { bottom } = foot.getBoundingClientRect();
+
+  foot.remove();
+
+  return bottom;
+};
+
 const letters = (selector: string): string[] => {
   const properties = [
     'text-transform',
@@ -62,6 +76,21 @@ describe('SectionHeader', () => {
     expect(casing).toBe('plain');
     expect(size).not.toBe('30px');
     expect(clear).not.toBe('rgb(255, 0, 0)');
+  });
+
+  it.each(['eyebrow', 'plain'] as const)('stands its count on the line of its %s label', async (casing) => {
+    await draw({
+      casing,
+      count: 1204,
+      action: 'New',
+    });
+
+    const label = baselineOf('.burni-section-header__label');
+    const count = baselineOf('.burni-section-header__count');
+    const [spacing] = styles('.burni-section-header__count', 'letter-spacing');
+
+    expect(count).toBeCloseTo(label, 1);
+    expect(spacing).toBe('normal');
   });
 
   it('leaves the action at the far end in its own letters', async () => {

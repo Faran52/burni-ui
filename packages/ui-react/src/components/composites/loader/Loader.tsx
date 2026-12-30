@@ -5,6 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
+import { useFigureTrade } from '@hooks/useFigureTrade.ts';
 import { Spinner } from '@primitives/spinner/Spinner.tsx';
 
 import type { FC, ReactNode } from 'react';
@@ -23,6 +24,7 @@ export const Loader: FC<LoaderProps> = ({
   className,
   ...rest
 }) => {
+  const stageRef = useFigureTrade<HTMLParagraphElement>(label);
   const mark = part('burni-loader__mark', styles.mark);
 
   const rootProps = part(cx('burni-loader', className), styles.root);
@@ -41,7 +43,7 @@ export const Loader: FC<LoaderProps> = ({
           </span>
         )}
       </Spinner>
-      <p {...part('burni-loader__stage', styles.stage)}>{label}</p>
+      <p ref={stageRef} {...part('burni-loader__stage', styles.stage)}>{label}</p>
     </div>
   );
 };

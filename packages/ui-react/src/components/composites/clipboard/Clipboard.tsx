@@ -81,11 +81,13 @@ export const Clipboard: FC<ClipboardProps> = ({
         className={cx('burni-clipboard', className)}
         {...rest}
       >
-        <span hidden={copied} {...part('burni-clipboard__copy', styles.indicator)}>
-          <Icon name="copy" />
-        </span>
-        <span hidden={!copied} {...part('burni-clipboard__copied', styles.indicator)}>
-          <Icon name="check" />
+        <span {...part('burni-clipboard__marks', styles.marks)}>
+          <span {...part('burni-clipboard__copy', styles.indicator, copied && styles.away)}>
+            <Icon name="copy" />
+          </span>
+          <span {...part('burni-clipboard__copied', styles.indicator, !copied && styles.away)}>
+            <Icon name="check" />
+          </span>
         </span>
       </IconButton>
       {/* A toast says it already. */}

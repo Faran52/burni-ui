@@ -41,11 +41,9 @@ export const Alert: FC<AlertProps> = ({
       {...rootProps}
     >
       {tone !== 'neutral' && (
-        <Icon
-          name={tone}
-          size={13}
-          className="burni-alert__mark"
-        />
+        <span {...part('burni-alert__mark', styles.mark)}>
+          <Icon name={tone} size={14} />
+        </span>
       )}
       <span {...part('burni-alert__text', styles.text)}>{children}</span>
     </p>

@@ -16,6 +16,7 @@ import { userEvent } from 'vitest/browser';
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -43,7 +44,7 @@ const draw = async (props: Partial<ClipboardProps> = {}): Promise<void> => {
 const marks = (): string => {
   const shown = [COPY, COPIED]
     .map((mark) => {
-      return styles(mark, 'display').join(' ');
+      return styles(mark, 'visibility').join(' ');
     });
 
   return shown.join(' ');
@@ -79,7 +80,7 @@ afterEach(() => {
 
 describe('Clipboard', () => {
   it('trades its mark for a tick in the same place, then goes back, and keeps the focus', async () => {
-    await draw({ timeout: 400 });
+    await draw({ timeout: 1000 });
 
     const rest = marks();
     const size = sizeOf();
@@ -87,21 +88,45 @@ describe('Clipboard', () => {
     const copyMiddle = middleOf(`${COPY} svg`);
 
     await userEvent.click(one(BUTTON));
-    await expect.poll(marks).toBe('none flex');
+    await expect.poll(marks).toBe('hidden visible');
+
+    await still(`${COPY}, ${COPIED}`);
 
     const tickMiddle = middleOf(`${COPIED} svg`);
     const after = sizeOf();
 
-    expect(rest).toBe('flex none');
+    expect(rest).toBe('visible hidden');
     expect(copyMiddle).toEqual(middle);
     expect(tickMiddle).toEqual(middle);
     expect(after).toEqual(size);
 
-    await expect.poll(marks).toBe('flex none');
+    await expect.poll(marks, { timeout: 5000 }).toBe('visible hidden');
 
     const focused = document.activeElement === one(BUTTON);
 
     expect(focused).toBe(true);
+  });
+
+  it('fades one mark out as the other fades in', async () => {
+    await draw();
+
+    const pair = [COPY, COPIED];
+    const faded = new Set<string>();
+
+    for (const mark of pair) {
+      one(mark)
+        .addEventListener('transitionrun', ({ propertyName }) => {
+          if (propertyName === 'opacity') {
+            faded.add(mark);
+          }
+        });
+    }
+
+    await userEvent.click(one(BUTTON));
+
+    await expect.poll(() => {
+      return faded.size;
+    }).toBe(pair.length);
   });
 
   it('is a small ghost until it is told otherwise', async () => {

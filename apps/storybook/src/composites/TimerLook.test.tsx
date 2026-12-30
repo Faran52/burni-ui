@@ -1,12 +1,19 @@
 import { Timer } from '@burni-ui/react';
 import {
+  afterEach,
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
-import { createStage, one } from '../utils/lookUtils.ts';
+import { holdHalfway } from '../utils/holdUtils.ts';
+import {
+  createStage,
+  one,
+  styles,
+} from '../utils/lookUtils.ts';
 
 const stage = createStage();
 
@@ -39,6 +46,10 @@ const written = (): string | null => {
 const widthOf = (selector: string): number => {
   return one(selector).getBoundingClientRect().width;
 };
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('Timer', () => {
   it('runs a short countdown out, and holds its width all the way', async () => {
@@ -78,6 +89,25 @@ describe('Timer', () => {
 
     expect(pause).toBe(start);
     expect(resume).toBe(start);
+  });
+
+  it('fades the next word in on a button that stays', async () => {
+    const held = holdHalfway();
+
+    await stage.draw(<Timer label="Lap" />);
+
+    const atFirst = held.length;
+
+    await press('Start');
+    await expect.poll(actionLabel).toBe('Pause');
+
+    const [word] = styles('.burni-timer__word', 'opacity');
+    const [button] = styles(ACTION, 'opacity');
+    const share = Number(word);
+
+    expect(atFirst).toBe(0);
+    expect(share).toBeLessThan(1);
+    expect(button).toBe('1');
   });
 
   it('is no wider than what it holds', async () => {

@@ -1,23 +1,33 @@
 import * as stylex from '@stylexjs/stylex';
 
-// The same breath the Loader uses, so everything waiting in this kit waits the same way.
-const breathe = stylex.keyframes({
-  '0%': { opacity: 0.55 },
-  '50%': { opacity: 1 },
-  '100%': { opacity: 0.55 },
+// Across in the first part of the cycle, then a rest.
+const sweep = stylex.keyframes({
+  '0%': { translate: '-100% 0' },
+  '60%': { translate: '100% 0' },
+  '100%': { translate: '100% 0' },
 });
 
 export const styles = stylex.create({
   base: {
-    display: 'block',
-    backgroundColor: 'var(--accent)',
-    borderRadius: 'var(--radius-xs)',
-    animationName: {
-      'default': breathe,
-      '@media (prefers-reduced-motion: reduce)': 'none',
+    'position': 'relative',
+    'display': 'block',
+    'overflow': 'hidden',
+    'backgroundColor': 'var(--accent)',
+    'borderRadius': 'var(--radius-xs)',
+    '::after': {
+      content: '""',
+      position: 'absolute',
+      inset: 0,
+      backgroundImage: 'linear-gradient(90deg, transparent, rgb(var(--veil) / .04), transparent)',
+      translate: '-100% 0',
+      animationName: {
+        'default': sweep,
+        '@media (prefers-reduced-motion: reduce)': 'none',
+      },
+      animationDuration: '3s',
+      animationTimingFunction: 'ease-in-out',
+      animationIterationCount: 'infinite',
     },
-    animationDuration: '1.4s',
-    animationIterationCount: 'infinite',
   },
   round: {
     flex: 'none',

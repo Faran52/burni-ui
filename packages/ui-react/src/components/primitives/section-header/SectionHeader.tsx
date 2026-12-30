@@ -49,12 +49,14 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
           {icon}
         </span>
       )}
-      <span {...part('burni-section-header__label')}>{label}</span>
-      {count !== undefined && (
-        <span {...part('burni-section-header__count', styles.count)}>
-          {count.toLocaleString()}
-        </span>
-      )}
+      <span {...part('burni-section-header__title', styles.title)}>
+        <span {...part('burni-section-header__label')}>{label}</span>
+        {count !== undefined && (
+          <span {...part('burni-section-header__count', styles.count)}>
+            {count.toLocaleString()}
+          </span>
+        )}
+      </span>
       {action !== undefined && (
         <span {...part('burni-section-header__action', styles.action)}>
           {action}

@@ -6,6 +6,7 @@ import {
   reset,
   timerStyles as styles,
 } from '@burni-ui/design';
+import { useFigureTrade } from '@hooks/useFigureTrade.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Button } from '@primitives/button/Button.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -71,6 +72,8 @@ const Clock: FC<TimerProps> = ({
   const clock = clockOf(api.time, countdown);
   const complete = countdown && idle && clock.over;
   const idleLabel = api.paused ? resumeLabel : startLabel;
+  const word = api.running ? pauseLabel : idleLabel;
+  const wordRef = useFigureTrade<HTMLSpanElement>(word);
 
   // One button for all three, so the focus stays where it was pressed.
   const press = (): void => {
@@ -100,7 +103,9 @@ const Clock: FC<TimerProps> = ({
     <div {...passthrough(rest)} {...rootProps}>
       <div {...timeProps}>{clock.text}</div>
       <div {...controlsProps}>
-        <Button style={styles.action} onClick={press}>{api.running ? pauseLabel : idleLabel}</Button>
+        <Button style={styles.action} onClick={press}>
+          <span ref={wordRef} {...part('burni-timer__word', styles.word)}>{word}</span>
+        </Button>
         <Button variant="ghost" onClick={startOver}>{resetLabel}</Button>
       </div>
       <span role="status" {...part('burni-timer__status', reset.srOnly)}>{complete && completeLabel}</span>

@@ -22,4 +22,7 @@ export const styles = stylex.create({
   action: {
     minWidth: '84px',
   },
+  word: {
+    display: 'block',
+  },
 });

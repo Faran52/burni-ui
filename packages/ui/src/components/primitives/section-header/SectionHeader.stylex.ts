@@ -22,6 +22,14 @@ export const styles = stylex.create({
     fontSize: 'var(--text-ui)',
     color: 'var(--foreground-2)',
   },
+  // The words stand on one line whatever their letters, and the mark and the action centre on it.
+  title: {
+    display: 'flex',
+    gap: '6px',
+    alignItems: 'baseline',
+    minWidth: 0,
+    overflowWrap: 'anywhere',
+  },
   mark: {
     display: 'flex',
     flex: 'none',
@@ -32,6 +40,7 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 400,
     fontVariantNumeric: 'tabular-nums',
+    letterSpacing: 'normal',
     color: 'var(--muted-foreground)',
   },
   action: {

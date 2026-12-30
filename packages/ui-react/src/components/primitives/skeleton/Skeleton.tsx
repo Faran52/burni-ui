@@ -7,7 +7,7 @@ import {
   type StyleProp,
 } from '@burni-ui/design';
 
-import type { FC } from 'react';
+import type { AnimationEvent, FC } from 'react';
 
 export interface SkeletonProps extends PassthroughProps {
   // A cap, not a fixed measure: it still shrinks into a narrow column.
@@ -18,6 +18,15 @@ export interface SkeletonProps extends PassthroughProps {
   // The composition escape hatch, for a shape this does not name: a radius, a mask, an aspect.
   readonly style?: StyleProp;
 }
+
+// Counted from when the page opened, so bars drawn at different times sweep as one.
+const joinClock = ({ currentTarget }: AnimationEvent<HTMLElement>): void => {
+  currentTarget
+    .getAnimations({ subtree: true })
+    .forEach((animation) => {
+      animation.startTime = 0;
+    });
+};
 
 // Decorative: what is loading is announced by whatever owns the region, and a row of bars
 // announced one by one is noise.
@@ -42,6 +51,7 @@ export const Skeleton: FC<SkeletonProps> = ({
       aria-hidden="true"
       {...passthrough(rest)}
       {...rootProps}
+      onAnimationStart={joinClock}
     />
   );
 };

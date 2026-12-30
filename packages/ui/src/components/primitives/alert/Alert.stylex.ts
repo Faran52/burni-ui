@@ -1,25 +1,41 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // One ink drives the wash and the ring, and the text too unless the tone names a text colour.
+  // One ink drives the wash, the ring and the mark. The words keep the ink of the page.
   root: {
     'display': 'flex',
     'gap': '8px',
-    'alignItems': 'center',
-    'paddingBlock': '7px',
-    'paddingInline': '10px',
+    'alignItems': 'baseline',
+    'paddingBlock': '8px',
+    'paddingInline': '12px',
     'margin': 0,
     'fontSize': 'var(--text-body)',
     'lineHeight': 1.5,
     'color': 'var(--burni-alert-text)',
-    'backgroundColor': 'color-mix(in oklab, var(--burni-alert-ink) 12%, transparent)',
+    'backgroundColor': 'color-mix(in oklab, var(--burni-alert-ink) 9%, transparent)',
     'borderRadius': 'var(--radius-md)',
-    'boxShadow': 'inset 0 0 0 1px color-mix(in oklab, var(--burni-alert-ink) 34%, transparent)',
+    'boxShadow': 'inset 0 0 0 1px color-mix(in oklab, var(--burni-alert-ink) 20%, transparent)',
+    'transition': {
+      'default': 'color var(--motion-hover), background-color var(--motion-hover), box-shadow var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    'transitionTimingFunction': 'var(--motion-ease)',
     '--burni-alert-ink': 'var(--muted-foreground)',
     '--burni-alert-text': 'var(--burni-alert-ink)',
   },
+  // An empty line of its own to stand on, so it keeps to the first one however many follow.
+  mark: {
+    'display': 'flex',
+    'flex': 'none',
+    'alignItems': 'center',
+    '::before': {
+      content: '"\\200b"',
+    },
+  },
   text: {
+    flex: '1',
     minWidth: 0,
+    color: 'var(--foreground-2)',
     overflowWrap: 'anywhere',
   },
   info: {
