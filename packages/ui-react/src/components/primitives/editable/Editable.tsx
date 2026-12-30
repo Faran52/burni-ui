@@ -154,14 +154,20 @@ export const Editable: FC<EditableProps> = ({
     field.label,
     hideLabel && reset.srOnly,
   );
-  const areaProps = machinePart(api.getAreaProps(), 'burni-editable__area', styles.area);
+  const areaProps = machinePart(
+    api.getAreaProps(),
+    'burni-editable__area',
+    styles.area,
+    !readOnly && styles.areaReady,
+    api.editing && styles.areaEditing,
+    api.editing && described.invalid && styles.areaInvalid,
+  );
   const inputProps = machinePart(
     api.getInputProps(),
     'burni-editable__control',
     reset.bareInput,
     styles.box,
     styles.control,
-    described.invalid && styles.controlInvalid,
   );
   const zagPreviewProps = api.getPreviewProps();
   const previewName = [api.getLabelProps().id, zagPreviewProps.id].join(' ');

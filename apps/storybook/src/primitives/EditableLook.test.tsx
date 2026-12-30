@@ -11,6 +11,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -18,6 +19,7 @@ const stage = createStage();
 
 const PREVIEW = '.burni-editable__preview';
 const CONTROL = '.burni-editable__control';
+const AREA = '.burni-editable__area';
 const NOTES = '.burni-field__hint, .burni-field__error';
 
 let drawn = 0;
@@ -53,6 +55,17 @@ const boxOf = (selector: string): readonly number[] => {
   ];
 
   return box;
+};
+
+const heard = (selector: string): ReadonlySet<string> => {
+  const properties = new Set<string>();
+
+  one(selector)
+    .addEventListener('transitionrun', ({ propertyName }) => {
+      properties.add(propertyName);
+    });
+
+  return properties;
 };
 
 describe('Editable', () => {
@@ -96,14 +109,35 @@ describe('Editable', () => {
   it('shows its two buttons only while it is being edited', async () => {
     await draw();
 
-    const closed = styles('.burni-editable__actions button', 'display');
+    const closed = styles('.burni-editable__actions button', 'visibility');
 
     await draw({ defaultEdit: true });
 
-    const open = styles('.burni-editable__actions button', 'display');
+    const open = styles('.burni-editable__actions button', 'visibility');
 
-    expect(closed).toEqual(['none', 'none']);
-    expect(open).toEqual(['flex', 'flex']);
+    expect(closed).toEqual(['hidden', 'hidden']);
+    expect(open).toEqual(['visible', 'visible']);
+  });
+
+  it('eases the well and its buttons in around text that has already traded places', async () => {
+    await draw();
+
+    const well = heard(AREA);
+    const button = heard('.burni-editable__submit');
+
+    await userEvent.click(one(PREVIEW));
+
+    const [text] = styles(CONTROL, 'visibility');
+
+    await expect.poll(() => {
+      return Array.from(well);
+    }).toEqual(expect.arrayContaining(['background-color', 'box-shadow']));
+
+    await expect.poll(() => {
+      return Array.from(button);
+    }).toContain('opacity');
+
+    expect(text).toBe('visible');
   });
 
   it('sets its buttons beside the box, and cuts text too long for the row', async () => {
@@ -125,17 +159,19 @@ describe('Editable', () => {
     await draw();
     await userEvent.hover(one(PREVIEW));
 
-    const [ready] = styles(PREVIEW, 'background-color');
+    await still(AREA);
+
+    const [ready] = styles(AREA, 'background-color');
     const [text] = styles(PREVIEW, 'cursor');
 
     await draw({ readOnly: true });
     await userEvent.hover(one(PREVIEW));
 
-    const [still] = styles(PREVIEW, 'background-color');
+    const [quiet] = styles(AREA, 'background-color');
     const [plain] = styles(PREVIEW, 'cursor');
 
     expect(ready).not.toBe('rgba(0, 0, 0, 0)');
-    expect(still).toBe('rgba(0, 0, 0, 0)');
+    expect(quiet).toBe('rgba(0, 0, 0, 0)');
     expect([text, plain]).toEqual(['text', 'auto']);
   });
 
@@ -196,9 +232,11 @@ describe('Editable', () => {
         return document.activeElement;
       }).toBe(control);
 
-      edges.push(...styles(CONTROL, 'box-shadow'));
+      await still(AREA);
+      edges.push(...styles(AREA, 'box-shadow'));
       control.blur();
-      edges.push(...styles(CONTROL, 'box-shadow'));
+      await still(AREA);
+      edges.push(...styles(AREA, 'box-shadow'));
     }
 
     const distinct = new Set(edges);

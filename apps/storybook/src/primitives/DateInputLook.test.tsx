@@ -12,6 +12,7 @@ import {
 import { userEvent } from 'vitest/browser';
 
 import {
+  all,
   createStage,
   one,
   still,
@@ -87,6 +88,8 @@ describe('DateInput', () => {
       return styles(SHELL, 'box-shadow')[0];
     }).not.toBe(calm);
 
+    await still(SEGMENT);
+
     const [first, ...others] = fills();
 
     expect(before).toEqual([
@@ -99,9 +102,53 @@ describe('DateInput', () => {
     expect(others).toEqual([CLEAR, CLEAR]);
   });
 
+  it('fades its highlight from one segment to the next, over text typed at once', async () => {
+    await draw({ value: null });
+    await userEvent.tab();
+    await still(SEGMENT);
+
+    const faded: string[] = [];
+
+    one(GROUP)
+      .addEventListener('transitionrun', ({ propertyName }) => {
+        if (propertyName === 'background-color') {
+          faded.push(propertyName);
+        }
+      });
+
+    await userEvent.keyboard('12');
+
+    const [month] = all(SEGMENT);
+
+    await expect.poll(() => {
+      return faded;
+    }).toEqual(['background-color', 'background-color']);
+
+    expect(month?.textContent).toBe('12');
+  });
+
+  it('draws what stands between the digits quieter than them', async () => {
+    await draw();
+
+    const [digit] = styles(SEGMENT, 'color');
+    const [slash] = styles('.burni-date-input__literal', 'color');
+
+    await draw({ value: null });
+
+    const [waiting] = styles(SEGMENT, 'color');
+    const inks = new Set([
+      digit,
+      slash,
+      waiting,
+    ]);
+
+    expect(inks.size).toBe(3);
+  });
+
   it('looks held when it cannot be changed', async () => {
     await draw();
     await userEvent.tab();
+    await still(SEGMENT);
 
     const [free] = fills();
 

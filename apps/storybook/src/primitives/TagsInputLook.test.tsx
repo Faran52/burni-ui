@@ -1,5 +1,6 @@
 import { TagsInput, type TagsInputProps } from '@burni-ui/react';
 import {
+  afterEach,
   describe,
   expect,
   it,
@@ -7,6 +8,7 @@ import {
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
@@ -22,6 +24,8 @@ const TEXT = '.burni-tags-input__tag-text';
 const EDIT = '.burni-tags-input__tag-control';
 const REMOVE = '.burni-tags-input__tag-remove';
 const CLEAR = '.burni-tags-input__clear';
+const DISC = '.burni-tags-input__clear-disc';
+const TAG = '.burni-tags-input__tag';
 const CONTROL = '.burni-tags-input__control';
 const NOTES = '.burni-field__hint, .burni-field__error';
 const WINDOW = {
@@ -49,6 +53,21 @@ const draw = async (props: Partial<TagsInputProps> = {}): Promise<void> => {
     />,
   );
 };
+
+// The same field throughout, handed another value.
+const hand = async (value: readonly string[]): Promise<void> => {
+  await stage.draw(
+    <TagsInput
+      label="Topics"
+      value={value}
+      onValueChange={vi.fn()}
+    />,
+  );
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('TagsInput', () => {
   it('pads a tag evenly once there is no button at its end', async () => {
@@ -143,7 +162,7 @@ describe('TagsInput', () => {
     }
 
     expect(heights).toEqual([28, 36]);
-    expect(insets).toEqual([4, 5]);
+    expect(insets).toEqual([4, 7]);
   });
 
   it('lights the tag the keyboard is on', async () => {
@@ -180,19 +199,170 @@ describe('TagsInput', () => {
     expect(ending).toBe('ellipsis');
   });
 
-  it.each([REMOVE, CLEAR])('answers a pointer on %s', async (button) => {
+  it.each([[REMOVE, REMOVE], [CLEAR, DISC]])('answers a pointer on %s', async (button, lit) => {
     await draw();
 
-    const [rest] = styles(button, 'color');
-    const [padding] = styles(button, 'padding-top');
+    const [rest] = styles(lit, 'background-color');
 
     await userEvent.hover(one(button));
 
     await expect.poll(() => {
-      return styles(button, 'color')[0];
+      return styles(lit, 'background-color')[0];
     }).not.toBe(rest);
+  });
 
-    expect(padding).toBe('2px');
+  it('stands its clear button at the end of the first row, and shares that row while there is room', async () => {
+    stage.host().style.width = '250px';
+    await draw({ value: ['react', 'zag'] });
+
+    const {
+      right,
+      top,
+      bottom,
+    } = one(SHELL).getBoundingClientRect();
+    const disc = one(DISC).getBoundingClientRect();
+    const tops = all(`${BODY}, ${CONTROL}`)
+      .map((element) => {
+        return element.offsetTop;
+      });
+    const rows = new Set(tops);
+
+    expect(right - disc.right).toBeCloseTo(11);
+    expect(disc.top - top).toBeCloseTo(bottom - disc.bottom);
+    expect(disc.width).toBe(16);
+    expect(rows.size).toBe(1);
+  });
+
+  it('keeps the place of its clear button while there is nothing to clear', async () => {
+    await draw({ value: [] });
+
+    const { width } = one(CLEAR).getBoundingClientRect();
+    const [shown] = styles(CLEAR, 'visibility');
+
+    expect(width).toBeGreaterThan(0);
+    expect(shown).toBe('hidden');
+  });
+
+  it('settles a tag in and leaves the others where they are', async () => {
+    const held = holdHalfway();
+
+    await hand(['react', 'zag']);
+
+    const first = held.length;
+
+    await hand([
+      'react',
+      'zag',
+      'stylex',
+    ]);
+
+    const opacities = styles(TAG, 'opacity').map(Number);
+    const [
+      react,
+      zag,
+      stylex,
+    ] = opacities;
+
+    expect(first).toBe(0);
+    expect([react, zag]).toEqual([1, 1]);
+    expect(stylex).toBeGreaterThan(0);
+    expect(stylex).toBeLessThan(1);
+  });
+
+  it('fades a tag out where it stood while the next ones close the gap', async () => {
+    await hand([
+      'react',
+      'react',
+      'zag',
+    ]);
+
+    const [
+      ,
+      second,
+      third,
+    ] = all(TAG);
+    const left = second?.offsetLeft;
+    const start = third?.getBoundingClientRect().left ?? NaN;
+    const held = holdHalfway();
+
+    await hand(['react', 'zag']);
+
+    const [
+      ,
+      zag,
+      ghost,
+    ] = all(TAG);
+    const midway = zag?.getBoundingClientRect().left ?? NaN;
+    const stood = ghost?.offsetLeft;
+    const [ghostOpacity] = styles(`${TAG}[inert]`, 'opacity');
+
+    held
+      .forEach((animation) => {
+        animation.finish();
+      });
+
+    await expect.poll(() => {
+      return all(TAG).length;
+    }).toBe(2);
+
+    const end = zag?.getBoundingClientRect().left ?? NaN;
+    const faded = Number(ghostOpacity);
+
+    expect(stood).toBe(left);
+    expect(faded).toBeLessThan(1);
+    expect(midway).toBeGreaterThan(end);
+    expect(midway).toBeLessThan(start);
+  });
+
+  it('fades a tag in on the row it moves to, and keeps one edited in place still', async () => {
+    stage.host().style.width = '250px';
+
+    await hand([
+      'typescript',
+      'accessibility',
+      'motion',
+    ]);
+
+    const held = holdHalfway();
+
+    await hand([
+      'typescript',
+      'accessibility',
+      'edited',
+    ]);
+
+    const { length: edited } = held;
+
+    await hand(['accessibility', 'edited']);
+
+    const [stays, crosses] = styles(TAG, 'opacity').map(Number);
+
+    expect(edited).toBe(0);
+    expect(stays).toBe(1);
+    expect(crosses).toBeLessThan(1);
+  });
+
+  it('eases its well to the rows it holds', async () => {
+    stage.host().style.width = '250px';
+    await hand(['react']);
+
+    holdHalfway();
+
+    await hand([
+      'react',
+      'x'.repeat(20),
+      'y'.repeat(20),
+    ]);
+
+    const { offsetHeight: full } = one('.burni-tags-input__tags');
+
+    await expect.poll(() => {
+      return one(SHELL).offsetHeight;
+    }).toBeLessThan(full);
+
+    const { offsetHeight: midway } = one(SHELL);
+
+    expect(midway).toBeGreaterThan(36);
   });
 
   it('keeps room to type beside its tags, and takes a new row for it', async () => {
@@ -243,6 +413,8 @@ describe('TagsInput', () => {
   });
 
   it('swaps a tag for the box that edits it', async () => {
+    // Inside the window, or the first press scrolls the tag from under the second.
+    stage.host().style.width = '300px';
     await draw();
 
     const before = styles(BODY, 'display');

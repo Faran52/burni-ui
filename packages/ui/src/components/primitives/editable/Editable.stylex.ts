@@ -6,8 +6,40 @@ export const styles = stylex.create({
     gap: '6px',
     alignItems: 'center',
   },
+  // The well, so it can ease in while the text and the input trade places at once.
   area: {
     display: 'inline-flex',
+    minWidth: 0,
+    borderRadius: 'var(--radius-sm)',
+    transitionProperty: 'background-color, box-shadow',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+  },
+  areaReady: {
+    backgroundColor: {
+      'default': 'transparent',
+      ':hover': 'rgb(var(--veil) / .05)',
+    },
+    boxShadow: {
+      'default': 'none',
+      ':hover': 'inset 0 0 0 1px rgb(var(--veil) / .09)',
+    },
+  },
+  areaEditing: {
+    backgroundColor: 'var(--sink)',
+    boxShadow: {
+      'default': 'var(--sink-edge)',
+      ':focus-within': 'var(--ring-expanded)',
+    },
+  },
+  areaInvalid: {
+    boxShadow: {
+      'default': 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
+      ':focus-within': 'var(--ring-invalid)',
+    },
   },
   // Shared by the preview and the input, so swapping one for the other moves nothing.
   box: {
@@ -24,33 +56,17 @@ export const styles = stylex.create({
       'default': 'var(--foreground)',
       ':is([data-placeholder-shown])': 'var(--muted-foreground)',
     },
-    backgroundColor: {
-      'default': 'transparent',
-      ':hover': 'var(--accent)',
-    },
     cursor: 'text',
     outlineOffset: '1px',
   },
   previewReadOnly: {
-    backgroundColor: 'transparent',
     cursor: 'auto',
   },
   control: {
     minWidth: 0,
     color: 'var(--foreground)',
-    backgroundColor: 'var(--sink)',
-    boxShadow: {
-      'default': 'var(--sink-edge)',
-      ':focus': 'var(--ring-expanded)',
-    },
     outlineWidth: 0,
     outlineStyle: 'none',
-  },
-  controlInvalid: {
-    boxShadow: {
-      'default': 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
-      ':focus': 'var(--ring-invalid)',
-    },
   },
   actions: {
     display: 'flex',
@@ -58,9 +74,15 @@ export const styles = stylex.create({
     gap: '3px',
   },
   action: {
-    display: {
-      'default': 'flex',
-      ':is([hidden])': 'none',
+    // Its place is kept while it is away, so long text is cut at the same letter.
+    display: 'flex',
+    visibility: {
+      'default': 'visible',
+      ':is([hidden])': 'hidden',
+    },
+    opacity: {
+      'default': 1,
+      ':is([hidden])': 0,
     },
     padding: '4px',
     color: {
@@ -69,10 +91,17 @@ export const styles = stylex.create({
     },
     backgroundColor: {
       'default': 'transparent',
-      ':hover': 'var(--accent)',
+      ':hover': 'rgb(var(--veil) / .06)',
+      ':active': 'rgb(var(--veil) / .12)',
     },
     borderRadius: 'var(--radius-xs)',
     outlineOffset: '1px',
+    transitionProperty: 'opacity, visibility, color, background-color',
+    transitionDuration: {
+      'default': 'var(--motion-fast)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   disabled: {
     pointerEvents: 'none',

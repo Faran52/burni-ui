@@ -2,12 +2,16 @@ import {
   ariaAttr,
   cx,
   field,
+  inputStyles,
+  part,
   passthrough,
   type PassthroughProps,
   reset,
   tagsInputStyles as styles,
 } from '@burni-ui/design';
+import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { useField } from '@hooks/useField.ts';
+import { useFlow } from '@hooks/useFlow.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -104,6 +108,8 @@ export const TagsInput: FC<TagsInputProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const wellRef = useFlow();
+  const tagsRef = useEasedHeight();
   const described = useField({
     hideLabel,
     size,
@@ -184,12 +190,16 @@ export const TagsInput: FC<TagsInputProps> = ({
     'burni-tags-input__control',
     reset.bareInput,
     field.control,
+    styles.control,
   );
+  const clearMachine = omit(api.getClearTriggerProps(), ['hidden']);
+  const clearProps = mergeProps(clearMachine, { disabled: api.empty });
   const clearTriggerProps = machinePart(
-    api.getClearTriggerProps(),
+    clearProps,
     'burni-tags-input__clear',
     reset.bareButton,
     reset.focusRing,
+    inputStyles.clear,
     styles.clear,
   );
   // Zag 1.49 hides the posted input from the browser too, so an empty required one stops a form unsaid.
@@ -211,86 +221,103 @@ export const TagsInput: FC<TagsInputProps> = ({
       <div
         {...passthrough(elementProps)}
         {...controlMergedProps}
+        ref={wellRef}
       >
-        {api.value
-          .map((tag, index) => {
-            const item = {
-              index,
-              value: tag,
-            };
+        <div
+          {...part('burni-tags-input__tags', styles.tags, interactive && styles.tagsClearable)}
+          ref={tagsRef}
+        >
+          {api.value
+            .map((tag, index) => {
+              const nth = api.value
+                .slice(0, index)
+                .filter((earlier) => {
+                  return earlier === tag;
+                }).length;
+              const item = {
+                index,
+                value: tag,
+              };
 
-            const itemMergedProps = mergeProps(
-              api.getItemProps(item),
-              { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) },
-            );
-            const itemPreviewProps = machinePart(
-              api.getItemPreviewProps(item),
-              'burni-tags-input__tag-body',
-              styles.tagBody,
-              !interactive && styles.tagBodyPlain,
-            );
-            const itemTextProps = machinePart(
-              api.getItemTextProps(item),
-              'burni-tags-input__tag-text',
-              styles.tagText,
-            );
-            const itemDeleteTriggerProps = machinePart(
-              api.getItemDeleteTriggerProps(item),
-              'burni-tags-input__tag-remove',
-              reset.bareButton,
-              styles.remove,
-            );
-            const itemInputProps = machinePart(
-              api.getItemInputProps(item),
-              'burni-tags-input__tag-control',
-              reset.bareInput,
-              styles.tagInput,
-            );
+              const itemMergedProps = mergeProps(
+                api.getItemProps(item),
+                { 'aria-disabled': ariaAttr(api.getItemState(item).disabled) },
+              );
+              const itemPreviewProps = machinePart(
+                api.getItemPreviewProps(item),
+                'burni-tags-input__tag-body',
+                styles.tagBody,
+                !interactive && styles.tagBodyPlain,
+              );
+              const itemTextProps = machinePart(
+                api.getItemTextProps(item),
+                'burni-tags-input__tag-text',
+                styles.tagText,
+              );
+              const itemDeleteTriggerProps = machinePart(
+                api.getItemDeleteTriggerProps(item),
+                'burni-tags-input__tag-remove',
+                reset.bareButton,
+                styles.remove,
+              );
+              const itemInputProps = machinePart(
+                api.getItemInputProps(item),
+                'burni-tags-input__tag-control',
+                reset.bareInput,
+                styles.tagInput,
+              );
 
-            return (
-              <span
-                key={`${tag}-${String(index)}`}
-                {...machinePart(
-                  // Zag 1.49 says a tag is disabled with `data-disabled` only.
-                  itemMergedProps,
-                  'burni-tags-input__tag',
-                  styles.tag,
-                )}
-              >
+              return (
                 <span
-                  {...itemPreviewProps}
+                  key={`${tag}-${String(nth)}`}
+                  {...machinePart(
+                  // Zag 1.49 says a tag is disabled with `data-disabled` only.
+                    itemMergedProps,
+                    'burni-tags-input__tag',
+                    styles.tag,
+                  )}
                 >
                   <span
-                    {...itemTextProps}
+                    {...itemPreviewProps}
                   >
-                    {tag}
-                  </span>
-                  {interactive && (
-                    <button
-                      type="button"
-                      {...itemDeleteTriggerProps}
+                    <span
+                      {...itemTextProps}
                     >
-                      <Icon name="close" size={10} />
-                    </button>
-                  )}
+                      {tag}
+                    </span>
+                    {interactive && (
+                      <button
+                        type="button"
+                        {...itemDeleteTriggerProps}
+                      >
+                        <Icon name="close" size={10} />
+                      </button>
+                    )}
+                  </span>
+                  <input
+                    {...itemInputProps}
+                  />
                 </span>
-                <input
-                  {...itemInputProps}
-                />
-              </span>
-            );
-          })}
-        <input
-          {...described.getDescribedProps()}
-          aria-required={ariaAttr(required)}
-          {...inputProps}
-        />
-        {interactive && !api.empty && (
+              );
+            })}
+          <input
+            {...described.getDescribedProps()}
+            aria-required={ariaAttr(required)}
+            {...inputProps}
+          />
+        </div>
+        {interactive && (
           <button
             type="button"
             {...clearTriggerProps}
           >
-            <Icon name="close" size={12} />
+            <span {...part('burni-tags-input__clear-disc', inputStyles.disc)}>
+              <Icon
+                name="close"
+                size={10}
+                style={inputStyles.cross}
+              />
+            </span>
           </button>
         )}
       </div>

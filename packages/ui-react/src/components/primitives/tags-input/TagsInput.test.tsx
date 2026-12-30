@@ -319,11 +319,11 @@ describe('TagsInput', () => {
       />,
     );
 
-    const clear = screen.queryByRole('button');
+    const clear = screen.getByRole<HTMLButtonElement>('button', { name: 'Clear all' });
     const control = screen.getByPlaceholderText('Add a topic');
     const boxes = screen.getAllByRole('textbox');
 
-    expect(clear).toBeNull();
+    expect(clear.disabled).toBe(true);
     expect(boxes).toEqual([control]);
 
     const needed = control.getAttribute('aria-required');

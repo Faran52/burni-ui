@@ -29,6 +29,10 @@ export const styles = stylex.create({
       'default': 'transparent',
       ':focus': 'var(--primary)',
     },
+    transition: {
+      'default': 'color var(--motion-state), background-color var(--motion-state)',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
   },
   placeholder: {
     color: {
@@ -44,7 +48,7 @@ export const styles = stylex.create({
     },
   },
   literal: {
-    color: 'var(--muted-foreground)',
+    color: 'var(--faint)',
     whiteSpace: 'pre',
   },
 });
