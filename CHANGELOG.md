@@ -12,6 +12,9 @@ To change when you update:
 
 New:
 
+- `Diff` draws the hunks of a patch, file by file, with the line numbers of both sides.
+- `Prose` and `proseElements` style longer text. Give the elements to a Markdown parser, such as
+  `react-markdown`, as its `components`.
 - `Input` has `trailing`, for a unit, a shortcut or a button at the end of the field.
 - `Editable` has `fill`, to take the full width.
 - `AlertDialog` has `dismissable`. Set it to `false` for a question that has to be answered.

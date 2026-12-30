@@ -150,6 +150,8 @@ const config = [
     files: [
       '**/code-block/CodeBlock.tsx',
       '**/code-line/CodeLine.tsx',
+      '**/diff/partials/DiffFileView.tsx',
+      '**/prose/partials/ProseTable.tsx',
       '**/table/Table.tsx',
     ],
     rules: {

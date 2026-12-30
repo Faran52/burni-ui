@@ -55,6 +55,16 @@ export const D_TO_H: Readonly<Record<string, Descriptions>> = {
     finalFocusEl: FOCUS_ON_CLOSE,
     restoreFocus: RESTORE_FOCUS,
   },
+  Diff: {
+    hunks: 'The hunks to draw, in order. Those of one file are drawn together.',
+    language: 'The language to colour, by any of its short names. Without it, the name of each file says.',
+  },
+  DiffHunk: {
+    file: 'The file the hunk is in. Without it, the hunk has no strip above it.',
+    oldStart: 'The number of its first line before the change.',
+    newStart: 'The number of its first line after the change.',
+    lines: 'The lines as a unified diff writes them: a space, a plus or a minus, and then the text.',
+  },
   Disclosure: {
     summary: 'The line that is always shown, and opens the rest when pressed.',
     children: 'What is shown when it is open.',

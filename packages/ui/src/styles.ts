@@ -29,6 +29,10 @@ export {
 } from './components/data-display/code-line/CodeLine.stylex.ts';
 
 export {
+  styles as diffStyles,
+} from './components/data-display/diff/Diff.stylex.ts';
+
+export {
   styles as disclosureCardStyles,
 } from './components/data-display/disclosure-card/DisclosureCard.stylex.ts';
 
@@ -53,6 +57,10 @@ export {
 export {
   styles as outputBlockStyles,
 } from './components/data-display/output-block/OutputBlock.stylex.ts';
+
+export {
+  styles as proseStyles,
+} from './components/data-display/prose/Prose.stylex.ts';
 
 export {
   styles as qRCodeStyles,

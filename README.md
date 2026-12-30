@@ -10,7 +10,7 @@ Behaviour comes from [Zag](https://zagjs.com) and styles from [StyleX](https://s
 
 **[Documentation and live examples](https://faran52.github.io/burni-ui/)**
 
-- **89 components**, from a button to a date picker, a table and a tour.
+- **91 components**, from a button to a date picker, a table and a tour.
 - **Glass or flat.** Glass that bends what is behind it, as clear as you set it, or plain surfaces.
 - **Dark and light**, repainted by one accent colour.
 - **For every reader.** Works from the keyboard, checked for accessibility, still for reduced motion.

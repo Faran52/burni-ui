@@ -129,6 +129,9 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
     orientation: 'Which way the bar runs: `horizontal` or `vertical`.',
     locale: 'The language and region the value is written for.',
   },
+  Prose: {
+    children: 'What the parser drew, or elements of your own from `proseElements`.',
+  },
   QRCode: {
     value: 'What a scan reads, up to 2,331 bytes. Anything longer throws an error.',
     label: 'Says where the code leads. A screen reader hears this and not the value.',

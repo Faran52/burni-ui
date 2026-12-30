@@ -208,6 +208,22 @@ const toField = (
 
 const NO_INITIALS: ReadonlyMap<string, string> = new Map();
 
+const entry = program.getSourceFile(entryPath);
+const moduleSymbol = entry === undefined ? undefined : checker.getSymbolAtLocation(entry);
+
+if (moduleSymbol === undefined) {
+  throw new Error(`No exports found in ${entryPath}`);
+}
+
+const exported = new Map(checker
+  .getExportsOfModule(moduleSymbol)
+  .map((symbol) => {
+    const target = (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
+    const pair = [symbol.name, target] as const;
+
+    return pair;
+  }));
+
 // The types a field names, and the ones those name in turn.
 const shapesOf = (signatures: readonly ts.PropertySignature[]): readonly ShapeEntry[] => {
   const found = new Map<string, ShapeEntry>();
@@ -221,8 +237,14 @@ const shapesOf = (signatures: readonly ts.PropertySignature[]): readonly ShapeEn
       const declaration = target?.declarations?.[0];
       const name = target?.name ?? '';
 
-      if (declaration !== undefined && isOurs(declaration) && !found.has(name)) {
-        const fields = signaturesOf(checker.getTypeAtLocation(declaration));
+      // A type of the framework-free half is the reader's to fill in once this half exports it.
+      const own = declaration !== undefined && isOurs(declaration);
+      const passedOn = !own && target !== undefined && exported.get(name) === target;
+
+      if (declaration !== undefined && (own || passedOn) && !found.has(name)) {
+        const fields = signaturesOf(checker.getTypeAtLocation(declaration), (field) => {
+          return isOurs(field) || passedOn;
+        });
 
         if (fields.length > 0) {
           found.set(name, {
@@ -247,22 +269,6 @@ const shapesOf = (signatures: readonly ts.PropertySignature[]): readonly ShapeEn
 
   return all;
 };
-
-const entry = program.getSourceFile(entryPath);
-const moduleSymbol = entry === undefined ? undefined : checker.getSymbolAtLocation(entry);
-
-if (moduleSymbol === undefined) {
-  throw new Error(`No exports found in ${entryPath}`);
-}
-
-const exported = new Map(checker
-  .getExportsOfModule(moduleSymbol)
-  .map((symbol) => {
-    const target = (symbol.flags & ts.SymbolFlags.Alias) === 0 ? symbol : checker.getAliasedSymbol(symbol);
-    const pair = [symbol.name, target] as const;
-
-    return pair;
-  }));
 
 const reference = [...exported]
   .flatMap(([name, symbol]) => {

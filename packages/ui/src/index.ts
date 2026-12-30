@@ -35,6 +35,15 @@ export {
 } from '@utils/codeUtils.ts';
 
 export {
+  diffFiles,
+  type DiffFile,
+  type DiffHunk,
+  type DiffMark,
+  type DiffRow,
+  type DiffSection,
+} from '@utils/diffUtils.ts';
+
+export {
   fieldProps,
   type ControlProps,
   type DescribedProps,

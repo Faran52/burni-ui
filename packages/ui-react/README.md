@@ -6,7 +6,7 @@
 [![React](https://img.shields.io/npm/dependency-version/@burni-ui/react/peer/react?style=for-the-badge&logo=react)](https://www.npmjs.com/package/@burni-ui/react)
 
 React components with the feel of macOS: springs, glass and full keyboard support, built on Zag and
-StyleX. The [documentation](https://faran52.github.io/burni-ui/) has live examples and the API of all 89.
+StyleX. The [documentation](https://faran52.github.io/burni-ui/) has live examples and the API of all 91.
 
 ```sh
 npm install @burni-ui/react @burni-ui/design @burni-ui/tokens

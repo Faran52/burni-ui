@@ -38,6 +38,12 @@ export {
 } from './code-line/CodeLine.tsx';
 
 export {
+  type DiffHunk,
+  type DiffProps,
+  Diff,
+} from './diff/Diff.tsx';
+
+export {
   type DisclosureProps,
   Disclosure,
 } from './disclosure/Disclosure.tsx';
@@ -70,6 +76,13 @@ export {
   type OutputBlockProps,
   OutputBlock,
 } from './output-block/OutputBlock.tsx';
+
+export {
+  type ProseElementProps,
+  type ProseProps,
+  Prose,
+  proseElements,
+} from './prose/Prose.tsx';
 
 export {
   type QRCodeProps,

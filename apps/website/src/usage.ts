@@ -342,6 +342,14 @@ export const USAGE: Readonly<Partial<Record<string, Usage>>> = {
     use: ['A few values of the same kind are compared.'],
     avoid: ['Use MetricCard for one figure.', 'Use ProgressLinear for how far along one thing is.'],
   },
+  'diff': {
+    use: ['Readers go through what changed in a file, with the line numbers of both sides.'],
+    avoid: ['Use CodeBlock to mark a line or two in a sample.'],
+  },
+  'prose': {
+    use: ['You show Markdown. Give `proseElements` to your parser as its `components`.'],
+    avoid: ['Use Table for data to sort or select. A table in Prose is only read.'],
+  },
   'code-block': {
     use: ['Readers read several lines of code, or see what changed in them.'],
     avoid: ['Use CodeLine for one command.', 'Use OutputBlock for what a program printed.'],
