@@ -46,6 +46,20 @@ export const Limits = () => {
   );
 };
 
+// In the middle of the window, where the choice counts on Done. A phone does this by itself.
+export const Modal = () => {
+  const [value, setValue] = useState<string | null>('09:30');
+
+  return (
+    <TimePicker
+      label="Start"
+      modal
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
 // An error says what to do, and marks the field invalid.
 export const HintAndError = () => {
   const [value, setValue] = useState<string | null>(null);

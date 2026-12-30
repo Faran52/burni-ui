@@ -100,6 +100,10 @@ export const WholeDay: Story = {
   },
 };
 
+export const Modal: Story = {
+  args: { modal: true },
+};
+
 export const Limits: Story = {
   args: {
     min: '08:30',

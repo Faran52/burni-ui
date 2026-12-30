@@ -1,11 +1,6 @@
-import { useNarrowWindow } from '@hooks/useNarrowWindow.ts';
+import { usePickerOpening } from '@hooks/usePickerOpening.ts';
 import { useInDisabledFieldset } from '@primitives/fieldset/Fieldset.tsx';
-import { mergeProps } from '@zag-js/react';
-import {
-  type FC,
-  useRef,
-  useState,
-} from 'react';
+import { type FC, useRef } from 'react';
 
 import { usePopupMonth } from './hooks/usePopupMonth.ts';
 import { ModalPicker } from './partials/ModalPicker.tsx';
@@ -79,12 +74,6 @@ export const DatePicker: FC<DatePickerProps> = ({
 }) => {
   const triggerRef = useRef<HTMLButtonElement>(null);
   const inert = useInDisabledFieldset() || disabled;
-  const narrow = useNarrowWindow();
-  const wanted = modal ?? narrow;
-  // The way it last opened, which a window that is resized or turned does not change until it opens again.
-  const [opened, setOpened] = useState<boolean>();
-  const [windowOpen, setWindowOpen] = useState(false);
-  const [opening, setOpening] = useState(0);
   const month = {
     value,
     onValueChange,
@@ -111,26 +100,19 @@ export const DatePicker: FC<DatePickerProps> = ({
   const { api, controlId } = popup;
   const { open: popupOpen } = api;
 
-  const popupButton = api.getTriggerProps();
-  const windowTrigger = {
-    // By which a popup that closes in a window made narrow finds the button to give the focus back to.
-    'id': popupButton.id,
-    'disabled': inert,
-    'aria-label': triggerLabel,
-    'aria-haspopup': 'dialog',
-    'aria-expanded': windowOpen,
-    'onClick': () => {
-      setOpened(true);
-      setOpening(opening + 1);
-      setWindowOpen(true);
-    },
-  } as const;
-  const popupTrigger = mergeProps(popupButton, {
-    onClick: () => {
-      setOpened(false);
-    },
+  const {
+    asWindow,
+    windowOpen,
+    closeWindow,
+    opening,
+    triggerProps,
+  } = usePickerOpening({
+    modal,
+    popupOpen,
+    popupButton: api.getTriggerProps(),
+    disabled: inert,
+    triggerLabel,
   });
-  const byWindow = windowOpen || (wanted && !popupOpen);
 
   return (
     <>
@@ -149,17 +131,15 @@ export const DatePicker: FC<DatePickerProps> = ({
         controlId={controlId}
         open={windowOpen || popupOpen}
         triggerRef={triggerRef}
-        triggerProps={byWindow ? windowTrigger : popupTrigger}
+        triggerProps={triggerProps}
       />
-      {opened ?? wanted
+      {asWindow
         ? (
             <ModalPicker
               key={opening}
               {...month}
               open={windowOpen}
-              onClose={() => {
-                setWindowOpen(false);
-              }}
+              onClose={closeWindow}
               triggerRef={triggerRef}
               triggerLabel={triggerLabel}
               cancelLabel={cancelLabel}

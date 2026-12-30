@@ -12,6 +12,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { TimePicker, type TimePickerProps } from './TimePicker.tsx';
@@ -33,7 +34,7 @@ const Owner: FC<Partial<TimePickerProps>> = ({ value: initial = '09:30', ...prop
 };
 
 const posted = (): FormDataEntryValue[] => {
-  const form = screen.getByRole<HTMLFormElement>('form');
+  const form = screen.getByRole<HTMLFormElement>('form', { hidden: true });
   const data = new FormData(form);
 
   const values = data.values();
@@ -382,5 +383,132 @@ describe('TimePicker', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(button);
     });
+  });
+});
+
+const press = async (name: string): Promise<void> => {
+  const button = screen.getByRole('button', { name });
+
+  await userEvent.click(button);
+};
+
+const halves = (): boolean[] => {
+  return screen.getAllByRole<HTMLInputElement>('radio')
+    .map(({ checked }) => {
+      return checked;
+    });
+};
+
+describe('TimePicker, with no time', () => {
+  it('has neither half of the day chosen, until one is pressed or a time is', async () => {
+    render(<Owner value={null} />);
+    await open();
+
+    const before = halves();
+
+    await userEvent.click(screen.getByRole('radio', { name: 'AM' }));
+
+    const after = halves();
+    const [time] = posted();
+
+    expect(before).toEqual([false, false]);
+    expect(after).toEqual([true, false]);
+    expect(time).toMatch(/^(?:0\d|1[01]):/u);
+  });
+
+  it('has the one half chosen that its limits leave', async () => {
+    render(
+      <Owner
+        value={null}
+        min="13:00"
+        max="17:00"
+      />,
+    );
+
+    await open();
+
+    const chosen = halves();
+
+    expect(chosen).toEqual([false, true]);
+  });
+});
+
+describe('TimePicker, modal', () => {
+  it('holds the time until Done, and gives the focus back', async () => {
+    render(<Owner modal />);
+    await open();
+
+    const face = dial();
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(face);
+    });
+
+    const before = screen.queryByText('9:30 AM');
+
+    await userEvent.keyboard('{ArrowUp}');
+
+    const after = screen.queryByText('10:30 AM');
+    const held = posted();
+
+    await press('Done');
+
+    const sent = posted();
+    const button = screen.getByRole('button', { name: 'Choose a time' });
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+
+    expect(before).not.toBeNull();
+    expect(after).not.toBeNull();
+    expect(held).toEqual(['09:30']);
+    expect(sent).toEqual(['10:30']);
+  });
+
+  it('drops the time on Cancel, and starts from its own again', async () => {
+    render(<Owner modal cancelLabel="Annuler" />);
+    await open();
+
+    const face = dial();
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(face);
+    });
+
+    await userEvent.keyboard('{ArrowUp}');
+    await press('Annuler');
+
+    const kept = posted();
+
+    await open();
+
+    const written = screen.queryByText('9:30 AM');
+
+    expect(kept).toEqual(['09:30']);
+    expect(written).not.toBeNull();
+  });
+
+  it('asks for a time while there is none, and changes nothing on Done', async () => {
+    const onValueChange = vi.fn<(value: string | null) => void>();
+
+    render(
+      <TimePicker
+        label="Start"
+        modal
+        value={null}
+        onValueChange={onValueChange}
+        doneLabel="Terminer"
+      />,
+    );
+
+    await open();
+
+    const note = screen.queryByText('Choose a time');
+
+    await press('Terminer');
+
+    expect(note).not.toBeNull();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 });

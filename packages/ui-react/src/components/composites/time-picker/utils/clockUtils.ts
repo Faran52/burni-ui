@@ -91,10 +91,18 @@ const UNITS: Readonly<Record<ClockPart, Unit>> = {
   },
 };
 
-const writtenAt = (locale: string, minutes: number, options = TIME_ONLY): Intl.DateTimeFormatPart[] => {
+const partsAt = (locale: string, minutes: number, options = TIME_ONLY): Intl.DateTimeFormatPart[] => {
   const date = atMinutes(TIME_DAY, minutes).toDate('UTC');
 
   return new DateFormatter(locale, options).formatToParts(date);
+};
+
+export const writtenAt = (locale: string, minutes: number): string => {
+  return partsAt(locale, minutes)
+    .map(({ value }) => {
+      return value;
+    })
+    .join('');
 };
 
 const partOf = (parts: readonly Intl.DateTimeFormatPart[], kind: Intl.DateTimeFormatPartTypes): string => {
@@ -109,7 +117,7 @@ const partOf = (parts: readonly Intl.DateTimeFormatPart[], kind: Intl.DateTimeFo
 };
 
 export const wordsAt = (locale: string, minutes: number): ClockWords => {
-  const parts = writtenAt(locale, minutes);
+  const parts = partsAt(locale, minutes);
   const kinds = parts
     .map(({ type }) => {
       return type;
@@ -234,7 +242,7 @@ export const marksOf = (unit: ClockUnit, {
     .map((count) => {
       const minutes = withCount(unit, at, count);
       const place = placeOf(unit, minutes, halved);
-      const written = writtenAt(locale, minutes, place.inner ? TWO_DIGITS : TIME_ONLY);
+      const written = partsAt(locale, minutes, place.inner ? TWO_DIGITS : TIME_ONLY);
 
       const mark: ClockMark = {
         ...place,

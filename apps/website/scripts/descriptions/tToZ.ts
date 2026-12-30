@@ -124,6 +124,10 @@ export const T_TO_Z: Readonly<Record<string, Descriptions>> = {
     max: 'The latest time allowed, as `HH:mm`.',
     minuteStep: 'The minutes between two stops of the dial. Any minute can still be typed.',
     emptyTimeLabel: 'What a screen reader is told while no time is chosen.',
+    modal: 'Opens the dial in a dialog, where a choice counts once it is confirmed. When not set, it does so in a '
+      + 'window as narrow as a phone.',
+    cancelLabel: 'The text of the button that drops the choice in a `modal` dial.',
+    doneLabel: 'The text of the button that confirms the choice in a `modal` dial.',
     name: POSTED_NAME,
     locale: 'The language and region, which decide the order and the names of the parts.',
   },

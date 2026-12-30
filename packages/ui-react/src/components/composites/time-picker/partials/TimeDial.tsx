@@ -189,7 +189,11 @@ export const TimeDial: FC<TimeDialProps> = ({
   };
   const half = countAt('half', at);
   const otherHalf = withCount('half', at, 1 - half);
+  const oneHalf = isBarred('half', otherHalf, limits);
   const empty = minutes === null;
+  // None is chosen before the time is, unless the limits leave only one.
+  const unchosen = empty && !oneHalf;
+  const ownHalf = half === 0 ? 'am' : 'pm';
   const unset = empty ? `, ${emptyLabel}` : '';
 
   const faceProps = machinePart(
@@ -230,12 +234,14 @@ export const TimeDial: FC<TimeDialProps> = ({
 
           return option;
         })}
-      value={half === 0 ? 'am' : 'pm'}
-      onValueChange={() => {
-        choose(otherHalf);
+      value={unchosen ? null : ownHalf}
+      onValueChange={(value) => {
+        const next = withCount('half', at, HALVES.indexOf(value));
+
+        choose(next);
       }}
       label={nameOf('dayPeriod')}
-      disabled={isBarred('half', otherHalf, limits)}
+      disabled={oneHalf}
     />
   );
 

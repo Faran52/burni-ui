@@ -1,5 +1,6 @@
 import { popSurface, timePickerStyles as styles } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { usePickerOpening } from '@hooks/usePickerOpening.ts';
 import {
   minutesOf,
   readTime,
@@ -20,6 +21,7 @@ import {
 
 import { PickerField } from '../date-picker/partials/PickerField.tsx';
 
+import { ModalDial } from './partials/ModalDial.tsx';
 import { TimeDial } from './partials/TimeDial.tsx';
 import { WHOLE_DAY } from './utils/clockUtils.ts';
 
@@ -39,6 +41,11 @@ export interface TimePickerProps extends Omit<DateInputProps, Reshaped> {
   readonly triggerLabel?: string | undefined;
   // What a screen reader is told of the time while none is chosen.
   readonly emptyTimeLabel?: string | undefined;
+  // Opens in the middle of the window, and holds the choice until it is confirmed. Left out, it does so on a phone.
+  readonly modal?: boolean | undefined;
+  // The two buttons under a modal dial.
+  readonly cancelLabel?: string | undefined;
+  readonly doneLabel?: string | undefined;
 }
 
 const POSITIONING = {
@@ -59,6 +66,9 @@ export const TimePicker: FC<TimePickerProps> = ({
   disabled = false,
   triggerLabel = 'Choose a time',
   emptyTimeLabel = 'No time',
+  modal,
+  cancelLabel = 'Cancel',
+  doneLabel = 'Done',
   ...field
 }) => {
   const id = useId();
@@ -98,10 +108,35 @@ export const TimePicker: FC<TimePickerProps> = ({
     ...popSurface(flat, exiting),
     styles.panel,
   );
-  const triggerProps = {
+  const popupButton = {
     ...api.getTriggerProps(),
     'disabled': inert,
     'aria-label': triggerLabel,
+  };
+  const {
+    asWindow,
+    windowOpen,
+    closeWindow,
+    opening,
+    triggerProps,
+  } = usePickerOpening({
+    modal,
+    popupOpen: open,
+    popupButton,
+    disabled: inert,
+    triggerLabel,
+  });
+  const dial = {
+    minutes: time && minutesOf(time),
+    onMinutesChange: (minutes: number): void => {
+      const next = readTime('00:00').add({ minutes });
+
+      onValueChange(write(next));
+    },
+    limits,
+    step: minuteStep,
+    locale,
+    emptyLabel: emptyTimeLabel,
   };
 
   return (
@@ -121,35 +156,40 @@ export const TimePicker: FC<TimePickerProps> = ({
         locale={locale}
         disabled={disabled}
         controlId={controlId}
-        open={open}
+        open={windowOpen || open}
         triggerRef={triggerRef}
         triggerProps={triggerProps}
       />
-      {portal(
-        <div {...api.getPositionerProps()}>
-          <div
-            ref={setNode}
-            {...contentProps}
-            aria-label={label}
-            hidden={!mounted}
-          >
-            <TimeDial
-              key={String(mounted)}
-              faceRef={faceRef}
-              minutes={time && minutesOf(time)}
-              onMinutesChange={(minutes) => {
-                const next = readTime('00:00').add({ minutes });
-
-                onValueChange(write(next));
-              }}
-              limits={limits}
-              step={minuteStep}
-              locale={locale}
-              emptyLabel={emptyTimeLabel}
+      {asWindow
+        ? (
+            <ModalDial
+              key={opening}
+              {...dial}
+              open={windowOpen}
+              onClose={closeWindow}
+              triggerRef={triggerRef}
+              label={label}
+              triggerLabel={triggerLabel}
+              cancelLabel={cancelLabel}
+              doneLabel={doneLabel}
             />
-          </div>
-        </div>,
-      )}
+          )
+        : portal(
+            <div {...api.getPositionerProps()}>
+              <div
+                ref={setNode}
+                {...contentProps}
+                aria-label={label}
+                hidden={!mounted}
+              >
+                <TimeDial
+                  key={String(mounted)}
+                  {...dial}
+                  faceRef={faceRef}
+                />
+              </div>
+            </div>,
+          )}
     </>
   );
 };

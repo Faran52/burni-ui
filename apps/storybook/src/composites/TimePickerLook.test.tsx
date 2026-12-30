@@ -5,11 +5,13 @@ import {
 } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
+  beforeEach,
   describe,
   expect,
   it,
 } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { page, userEvent } from 'vitest/browser';
 
 import {
   createStage,
@@ -34,6 +36,18 @@ const MINUTES = `${PANEL} .burni-time-dial__plain [data-unit="minute"]`;
 const TURN = '--burni-clock-turn';
 const OUTER = 86;
 const INNER = 55;
+
+const DIALOG = '.burni-time-picker__dialog';
+
+const { innerWidth: usualWidth, innerHeight: usualHeight } = window;
+
+beforeEach(async () => {
+  await page.viewport(900, 844);
+});
+
+afterEach(async () => {
+  await page.viewport(usualWidth, usualHeight);
+});
 
 const Owner: FC<Partial<TimePickerProps>> = ({ value: initial = '09:30', ...props }) => {
   const [value, setValue] = useState(initial);
@@ -241,5 +255,80 @@ describe('TimePicker', () => {
 
     expect(panel.top - field.bottom).toBe(6);
     expect(panel.right).toBeCloseTo(field.right, 0);
+  });
+});
+
+describe('TimePicker, on a phone', () => {
+  it('opens in the middle of the window, as wide as its dial, and gives the time on Done', async () => {
+    await page.viewport(390, 844);
+    await stage.draw(<Owner />);
+    await userEvent.click(one(TRIGGER));
+
+    await expect.poll(() => {
+      return document.activeElement?.getAttribute('role');
+    }).toBe('slider');
+
+    await still(DIALOG);
+
+    const {
+      top,
+      bottom,
+      left,
+      right,
+      width,
+    } = one(DIALOG).getBoundingClientRect();
+    const face = one(`${DIALOG} .burni-time-dial`).getBoundingClientRect();
+    const popups = document.querySelectorAll(PANEL);
+
+    await userEvent.keyboard('{ArrowUp}');
+
+    const held = posted();
+
+    await userEvent.click(one(`${DIALOG} [data-variant="primary"]`));
+
+    await expect.poll(() => {
+      return document.activeElement;
+    }).toBe(one(TRIGGER));
+
+    const sent = posted();
+
+    expect((top + bottom) / 2).toBeCloseTo(422, 0);
+    expect((left + right) / 2).toBeCloseTo(document.documentElement.clientWidth / 2, 0);
+    expect(width).toBe(face.width + 40);
+    expect(popups).toHaveLength(0);
+    expect(held).toBe('09:30');
+    expect(sent).toBe('10:30');
+  });
+
+  it('opens by its field when it is told not to be modal', async () => {
+    await page.viewport(390, 844);
+    await stage.draw(<Owner modal={false} />);
+    await open();
+
+    const dialogs = document.querySelectorAll(DIALOG);
+
+    expect(dialogs).toHaveLength(0);
+  });
+});
+
+describe('TimePicker, with no time', () => {
+  it('marks neither half of the day, and the half that is pressed', async () => {
+    await stage.draw(<Owner value={null} />);
+    await open();
+
+    const [am, pm] = styles(`${PANEL} .burni-segmented__option`, 'color');
+    const before = document.querySelectorAll(`${PANEL} .burni-segmented__thumb:not([hidden])`);
+
+    await userEvent.click(one(`${PANEL} .burni-segmented__option:nth-of-type(2)`));
+    await still(`${PANEL} .burni-segmented__option`);
+
+    const [away, chosen] = styles(`${PANEL} .burni-segmented__option`, 'color');
+
+    const time = posted();
+
+    expect(am).toBe(pm);
+    expect(before).toHaveLength(0);
+    expect(chosen).not.toBe(away);
+    expect(time).toBe('21:00');
   });
 });

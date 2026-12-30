@@ -21,8 +21,8 @@ export interface SegmentedOption<T extends string> {
 export interface SegmentedControlProps<T extends string> extends PassthroughProps {
   // Two to four. Past that it is a Select.
   readonly options: readonly SegmentedOption<T>[];
-  // Controlled, and always one of them. There is no unset state.
-  readonly value: T;
+  // Controlled. Null is none of them yet, and nothing goes back to it by hand.
+  readonly value: T | null;
   readonly onValueChange: (value: T) => void;
   readonly label: string;
   // The travelling thumb. Without it the fill fades from one option to the next.
