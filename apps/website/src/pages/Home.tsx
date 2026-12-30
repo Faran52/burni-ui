@@ -5,9 +5,11 @@ import {
   Card,
   CodeLine,
   type DateValue,
+  LinkOverlay,
   MetricCard,
   parseDate,
   ProgressCircular,
+  ProgressLinear,
   SegmentedControl,
   Slider,
   Stack,
@@ -17,8 +19,11 @@ import {
 import { useState } from 'react';
 
 import { categories } from '../catalog.ts';
-import { Tiles } from '../partials/Tiles.tsx';
-import { linkTo, placeOf } from '../utils/routeUtils.ts';
+import {
+  linkTo,
+  OVERVIEW,
+  placeOf,
+} from '../utils/routeUtils.ts';
 
 const VIEWS = [
   {
@@ -36,6 +41,37 @@ const VIEWS = [
 ];
 
 const VOLUME = 60;
+
+const percent = (value: number): string => {
+  return `${String(value)}%`;
+};
+
+const NAMES_SHOWN = 4;
+
+const COUNT = categories
+  .flatMap(({ entries }) => {
+    return entries;
+  })
+  .length;
+
+const FACTS = [
+  {
+    title: `${String(COUNT)} components`,
+    text: 'From a button to a date picker, a table and a tour, with an example and an API for each.',
+  },
+  {
+    title: 'Glass or flat',
+    text: 'Glass that bends what is behind it, as clear as you set it, or plain surfaces for dense pages.',
+  },
+  {
+    title: 'Your colour',
+    text: 'One accent repaints everything, in light and in dark. Try it under Settings, in the corner.',
+  },
+  {
+    title: 'For every reader',
+    text: 'Works from the keyboard, is tested for accessibility, and keeps still for reduced motion.',
+  },
+];
 
 const VISIT = parseDate('2026-03-09');
 
@@ -82,7 +118,12 @@ export const Home = () => {
               label="Volume"
               value={volume}
               onValueChange={setVolume}
+              formatValue={percent}
             />
+            <Stack direction="row" gap="sm">
+              <Button variant="primary">Save</Button>
+              <Button>Cancel</Button>
+            </Stack>
           </Stack>
         </Card>
         <Card className="stage-month">
@@ -99,17 +140,24 @@ export const Home = () => {
             hint="12 more than yesterday"
           />
           <Card title="Backup">
-            <Stack
-              direction="row"
-              gap="lg"
-              align="center"
-            >
-              <ProgressCircular
-                label="Backing up"
+            <Stack gap="lg">
+              <Stack
+                direction="row"
+                gap="lg"
+                align="center"
+              >
+                <ProgressCircular
+                  label="Backing up"
+                  value={volume}
+                  showValue
+                />
+                <Status tone="success">All files are safe</Status>
+              </Stack>
+              <ProgressLinear
+                label="Photos"
                 value={volume}
                 showValue
               />
-              <Status tone="success">All files are safe</Status>
             </Stack>
           </Card>
         </div>
@@ -117,7 +165,44 @@ export const Home = () => {
 
       <CodeLine text="npm install @burni-ui/react @burni-ui/design @burni-ui/tokens" />
 
-      <Tiles categories={categories} />
+      <ul className="facts">
+        {FACTS
+          .map(({ title, text }) => {
+            return (
+              <li key={title}>
+                <h2>{title}</h2>
+                <p>{text}</p>
+              </li>
+            );
+          })}
+      </ul>
+
+      <section className="kinds" aria-labelledby="kinds">
+        <h2 id="kinds">What is in it</h2>
+        <ul className="tiles">
+          {categories
+            .map(({
+              slug,
+              title,
+              entries,
+            }) => {
+              const names = entries
+                .slice(0, NAMES_SHOWN)
+                .map((entry) => {
+                  return entry.title;
+                })
+                .join(', ');
+
+              return (
+                <li className="tile kind" key={slug}>
+                  <LinkOverlay href={linkTo('components', OVERVIEW, slug)}>{title}</LinkOverlay>
+                  <span className="kind-count">{entries.length}</span>
+                  <p>{`${names} and more`}</p>
+                </li>
+              );
+            })}
+        </ul>
+      </section>
     </main>
   );
 };

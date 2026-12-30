@@ -13,7 +13,7 @@ import { page, userEvent } from 'vitest/browser';
 import { App } from './App.tsx';
 import { categories } from './catalog.ts';
 import { guides } from './guides.ts';
-import { linkTo } from './utils/routeUtils.ts';
+import { linkTo, OVERVIEW } from './utils/routeUtils.ts';
 import {
   accentOf,
   change,
@@ -74,24 +74,62 @@ describe('website', () => {
     change(DEFAULTS);
   });
 
-  it('opens on a home page that links to every component', async () => {
+  it('opens on a home page that leads to every kind of component', async () => {
     window.location.hash = linkTo();
     root.render(<App />);
     await settled();
 
-    const links = [...document.querySelectorAll('main .tile a')]
+    const links = [...document.querySelectorAll('main .kind a')]
       .map((link) => {
         return link.getAttribute('href');
       });
 
-    const wanted = slugs
-      .map((slug) => {
-        return linkTo('components', slug);
+    const wanted = categories
+      .map(({ slug }) => {
+        return linkTo('components', OVERVIEW, slug);
       });
     const found = await violations();
 
     expect(links).toEqual(wanted);
     expect(found).toEqual([]);
+  });
+
+  it('shows each component in its tile once it is near, for the eye alone', async () => {
+    const logged = vi.spyOn(console, 'error');
+
+    window.location.hash = linkTo('components');
+    root.render(<App />);
+    await settled();
+
+    const tiles = [...document.querySelectorAll('.tile')];
+    const far = document.querySelector('[data-slug="spinner"] .preview-example');
+
+    expect(far).toBeNull();
+
+    for (const tile of tiles) {
+      tile.scrollIntoView();
+
+      await expect.poll(() => {
+        return tile.querySelector('.preview-example, .sketch');
+      }).not.toBeNull();
+    }
+
+    const reachable = tiles
+      .filter((tile) => {
+        return tile.querySelector('.preview[inert][aria-hidden="true"]') === null;
+      });
+    const links = [...document.querySelectorAll('main .tile a:not([inert] a)')]
+      .map((link) => {
+        return link.getAttribute('href');
+      });
+    const wanted = slugs
+      .map((slug) => {
+        return linkTo('components', slug);
+      });
+
+    expect(reachable).toEqual([]);
+    expect(links).toEqual(wanted);
+    expect(logged).not.toHaveBeenCalled();
   });
 
   it.each(guides)('shows the $slug guide', async ({ slug, title }) => {

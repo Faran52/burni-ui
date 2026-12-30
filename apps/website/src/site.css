@@ -597,8 +597,8 @@ h3 {
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
-  gap: .75rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
   padding: 0;
   margin: 0;
   font-size: var(--text-ui);
@@ -607,21 +607,241 @@ h3 {
 
 .tile {
   position: relative;
-  padding: .875rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: box-shadow var(--motion-hover) var(--motion-ease);
+  transition:
+    box-shadow var(--motion-hover) var(--motion-ease),
+    translate var(--motion-pop) var(--motion-pop-ease);
 }
 
 .tile:hover {
   box-shadow: var(--shadow-card-lift);
+  translate: 0 -2px;
 }
 
 .tile p {
   margin: .125rem 0 0;
   color: var(--muted-foreground);
   text-wrap: pretty;
+}
+
+.tile-words {
+  padding: .75rem 1rem 1rem;
+}
+
+.preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-content: safe center center;
+  justify-items: center;
+  height: 9rem;
+  overflow: hidden;
+  background:
+    radial-gradient(80% 120% at 0% 0%, color-mix(in oklab, var(--primary) 9%, transparent), transparent),
+    var(--recess);
+  border-bottom: 1px solid var(--hair);
+}
+
+.preview-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 125%;
+  padding: 1.25rem;
+  scale: .8;
+}
+
+/* What fills the width it is given, and has none of its own to be centred by. */
+.preview:is(
+  [data-slug="accordion"],
+  [data-slug="aspect-ratio"],
+  [data-slug="disclosure"],
+  [data-slug="divider-label"],
+  [data-slug="pane-divider"],
+  [data-slug="progress-linear"],
+  [data-slug="signature-pad"],
+  [data-slug="steps"],
+  [data-slug="table-of-contents"],
+  [data-slug="slider"]
+)
+  .preview-example {
+  justify-items: stretch;
+}
+
+.preview[data-slug="qr-code"] .preview-example {
+  grid-template-columns: auto;
+  justify-content: center;
+  scale: .55;
+}
+
+.sketch {
+  position: relative;
+  display: block;
+  width: 11rem;
+  height: 6.5rem;
+}
+
+.sketch-anchor,
+.sketch-panel,
+.sketch-line,
+.sketch-action {
+  display: block;
+}
+
+.sketch-anchor {
+  position: absolute;
+  inset: 0 auto auto 50%;
+  width: 3.75rem;
+  height: 1.375rem;
+  background: rgb(var(--veil) / .14);
+  border-radius: var(--radius-sm);
+  translate: -50%;
+}
+
+.sketch-panel {
+  position: absolute;
+  inset: 2rem 1.25rem auto;
+  display: grid;
+  gap: .5rem;
+  padding: .75rem;
+  background: color-mix(in srgb, var(--glass) var(--glass-opacity), transparent);
+  border-radius: var(--radius-md);
+  box-shadow: var(--rim), var(--shadow-panel);
+}
+
+.sketch-line {
+  height: .375rem;
+  background: rgb(var(--veil) / .22);
+  border-radius: 999px;
+}
+
+.sketch-line:nth-child(2) {
+  width: 85%;
+}
+
+.sketch-line:nth-child(3) {
+  width: 60%;
+}
+
+.sketch-action {
+  justify-self: end;
+  width: 2.25rem;
+  height: .875rem;
+  background: var(--primary);
+  border-radius: var(--radius-xs);
+}
+
+.sketch:is([data-kind="dialog"], [data-kind="alert-dialog"], [data-kind="floating-panel"], [data-kind="drawer"]) {
+  background: rgb(var(--veil) / .05);
+  border-radius: var(--radius-md);
+}
+
+.sketch:is([data-kind="dialog"], [data-kind="alert-dialog"], [data-kind="floating-panel"], [data-kind="drawer"])
+  .sketch-anchor,
+.sketch:is([data-kind="menu"], [data-kind="hover-card"], [data-kind="tooltip"], [data-kind="skip-nav"])
+  .sketch-action,
+.sketch:is([data-kind="tooltip"], [data-kind="skip-nav"], [data-kind="toast"]) .sketch-line:nth-child(n + 2),
+.sketch[data-kind="alert-dialog"] .sketch-line:nth-child(3),
+.sketch[data-kind="toast"] .sketch-anchor {
+  display: none;
+}
+
+.sketch:is([data-kind="dialog"], [data-kind="alert-dialog"]) .sketch-panel {
+  inset: 50% 1.5rem auto;
+  translate: 0 -50%;
+}
+
+.sketch[data-kind="alert-dialog"] .sketch-action {
+  background: var(--destructive);
+}
+
+.sketch[data-kind="drawer"] .sketch-panel {
+  inset: .375rem .375rem .375rem 50%;
+  align-content: start;
+}
+
+.sketch[data-kind="floating-panel"] .sketch-panel {
+  inset: .875rem .75rem auto 2.25rem;
+  padding-block-start: 1.5rem;
+}
+
+.sketch[data-kind="tooltip"] .sketch-panel {
+  inset: 1.125rem 2.25rem auto;
+  padding: .625rem;
+}
+
+.sketch[data-kind="tooltip"] .sketch-anchor {
+  inset-block-start: 3.5rem;
+}
+
+.sketch[data-kind="toast"] .sketch-panel {
+  inset: auto 0 .75rem 1.5rem;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+.sketch[data-kind="skip-nav"] .sketch-panel {
+  inset: .5rem auto auto .5rem;
+  width: 6rem;
+}
+
+.sketch[data-kind="skip-nav"] .sketch-anchor {
+  inset: 2.75rem .5rem .5rem;
+  width: auto;
+  height: auto;
+  translate: none;
+}
+
+.sketch[data-kind="tour"] .sketch-anchor {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 1.5rem 2rem;
+  padding: 0;
+  margin: 3.5rem 0 0;
+  list-style: none;
+}
+
+.facts h2 {
+  margin: 0 0 .25rem;
+  font-size: 1rem;
+}
+
+.facts p {
+  margin: 0;
+  color: var(--muted-foreground);
+  text-wrap: pretty;
+}
+
+.kinds h2 {
+  margin: 3.5rem 0 1rem;
+  font-size: 1.375rem;
+}
+
+.kind {
+  display: grid;
+  align-content: start;
+  grid-template-columns: 1fr auto;
+  gap: 0 .5rem;
+  padding: 1rem 1.125rem 1.125rem;
+  font-size: var(--text-ui);
+}
+
+.kind p {
+  grid-column: 1 / -1;
+}
+
+.kind-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
 }
 
 @media (width < 76rem) {

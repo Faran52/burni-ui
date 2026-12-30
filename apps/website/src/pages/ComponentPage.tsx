@@ -9,15 +9,12 @@ import { Neighbours } from '../partials/Neighbours.tsx';
 import { Page } from '../partials/Page.tsx';
 import { UsageLists } from '../partials/UsageLists.tsx';
 import { USAGE } from '../usage.ts';
+import { demoOf } from '../utils/demoUtils.ts';
 import { linkTo, placeOf } from '../utils/routeUtils.ts';
-
-import type { ComponentType } from 'react';
 
 interface ComponentPageProps {
   readonly slug: string;
 }
-
-const MODULES = import.meta.glob<Readonly<Record<string, ComponentType>>>('../demos/*.tsx', { eager: true });
 
 export const ComponentPage = ({ slug }: ComponentPageProps) => {
   const place = placeOf('components', slug);
@@ -51,7 +48,6 @@ export const ComponentPage = ({ slug }: ComponentPageProps) => {
       return component.name;
     });
   const examples = demos[slug] ?? [];
-  const module = MODULES[`../demos/${slug}.tsx`];
   const usage = USAGE[slug];
 
   const usagePlace = placeOf('components', slug, 'when-to-use');
@@ -118,7 +114,7 @@ export const ComponentPage = ({ slug }: ComponentPageProps) => {
         <h2 id={examplesPlace}>Examples</h2>
         {examples
           .map((demo) => {
-            const render = module?.[demo.name];
+            const render = demoOf(slug, demo.name);
 
             return render !== undefined && (
               <Demo

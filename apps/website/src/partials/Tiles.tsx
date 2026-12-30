@@ -6,6 +6,8 @@ import {
   placeOf,
 } from '../utils/routeUtils.ts';
 
+import { Preview } from './Preview.tsx';
+
 import type { Category } from '../catalog.ts';
 
 interface TilesProps {
@@ -23,8 +25,11 @@ export const Tiles = ({ categories }: TilesProps) => {
               .map((entry) => {
                 return (
                   <li className="tile" key={entry.slug}>
-                    <LinkOverlay href={linkTo('components', entry.slug)}>{entry.title}</LinkOverlay>
-                    <p>{entry.summary}</p>
+                    <Preview slug={entry.slug} />
+                    <div className="tile-words">
+                      <LinkOverlay href={linkTo('components', entry.slug)}>{entry.title}</LinkOverlay>
+                      <p>{entry.summary}</p>
+                    </div>
                   </li>
                 );
               })}
