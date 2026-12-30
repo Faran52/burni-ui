@@ -8,6 +8,8 @@ import {
 
 import ts from 'typescript';
 
+import { COMMON, OWN } from './descriptions.ts';
+
 interface FieldEntry {
   readonly name: string;
   readonly type: string;
@@ -129,13 +131,49 @@ const signaturesOf = (type: ts.Type, isListed = isOurs): readonly ts.PropertySig
   return all;
 };
 
-const toField = (signature: ts.PropertySignature, initials: ReadonlyMap<string, string>): FieldEntry => {
+const undescribed = new Set<string>();
+const used = new Set<string>();
+
+// `OWN` may replace a comment written for whoever maintains the kit. `COMMON` only fills a gap.
+const describe = (owner: string, name: string, comment: string): string => {
+  const own = OWN[owner]?.[name];
+
+  if (own !== undefined) {
+    used.add(`${owner}.${name}`);
+
+    return own;
+  }
+
+  if (comment !== '') {
+    return comment;
+  }
+
+  const common = COMMON[name];
+
+  if (common === undefined) {
+    undescribed.add(`${owner}.${name}`);
+
+    return '';
+  }
+
+  used.add(name);
+
+  return common;
+};
+
+const toField = (
+  owner: string,
+  signature: ts.PropertySignature,
+  initials: ReadonlyMap<string, string>,
+): FieldEntry => {
   const name = signature.name.getText();
   const type = signature.type?.getText() ?? 'unknown';
   const [about = '', documented] = commentAbove(signature).split('@default');
   const initial = documented
     ?.replace(/^Value/, '')
     .trim();
+
+  const described = describe(owner, name, about.trim());
 
   const field = {
     name,
@@ -146,7 +184,7 @@ const toField = (signature: ts.PropertySignature, initials: ReadonlyMap<string, 
       .replace(/^\((.*)\)$/, '$1'),
     required: signature.questionToken === undefined,
     initial: initials.get(name) ?? initial ?? null,
-    about: about.trim(),
+    about: described,
   };
 
   return field;
@@ -175,7 +213,7 @@ const shapesOf = (signatures: readonly ts.PropertySignature[]): readonly ShapeEn
             name,
             fields: fields
               .map((field) => {
-                return toField(field, NO_INITIALS);
+                return toField(name, field, NO_INITIALS);
               }),
           });
 
@@ -238,7 +276,7 @@ const reference = [...exported]
       tier,
       fields: signatures
         .map((signature) => {
-          return toField(signature, initials);
+          return toField(name, signature, initials);
         }),
       shapes: shapesOf(signatures),
     }];
@@ -248,6 +286,29 @@ const reference = [...exported]
   .toSorted((left, right) => {
     return left.name.localeCompare(right.name);
   });
+
+const unused = [
+  ...Object.keys(COMMON),
+  ...Object.entries(OWN)
+    .flatMap(([owner, fields]) => {
+      return Object.keys(fields)
+        .map((name) => {
+          return `${owner}.${name}`;
+        });
+    }),
+]
+  .filter((key) => {
+    return !used.has(key);
+  });
+
+if (undescribed.size > 0 || unused.length > 0) {
+  const missing = [...undescribed].join(', ');
+  const stale = unused.join(', ');
+
+  throw new Error(`scripts/descriptions.ts does not match the kit.
+Without a description: ${missing === '' ? 'none' : missing}
+Described but not there: ${stale === '' ? 'none' : stale}`);
+}
 
 mkdirSync(dirname(OUT), { recursive: true });
 
