@@ -29,12 +29,12 @@ const items = [
   },
 ];
 
-const renderTabs = (onChange: (value: string) => void): ReactElement => {
+const renderTabs = (onValueChange: (value: string) => void): ReactElement => {
   return (
     <Tabs
       items={items}
       value="all"
-      onChange={onChange}
+      onValueChange={onValueChange}
       label="Scope"
     >
       {items
@@ -48,23 +48,23 @@ const renderTabs = (onChange: (value: string) => void): ReactElement => {
 describe('Material', () => {
   it('hands its direction to every machine, so arrows follow the reading order', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
-    render(<Material dir="rtl">{renderTabs(onChange)}</Material>);
+    render(<Material dir="rtl">{renderTabs(onValueChange)}</Material>);
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowLeft}');
 
-    expect(onChange).toHaveBeenCalledWith('mine');
+    expect(onValueChange).toHaveBeenCalledWith('mine');
   });
 
   it('keeps its parent\'s direction when nested without one', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
-    render(<Material dir="rtl"><Material tier="flat">{renderTabs(onChange)}</Material></Material>);
+    render(<Material dir="rtl"><Material tier="flat">{renderTabs(onValueChange)}</Material></Material>);
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowLeft}');
 
-    expect(onChange).toHaveBeenCalledWith('mine');
+    expect(onValueChange).toHaveBeenCalledWith('mine');
   });
 });

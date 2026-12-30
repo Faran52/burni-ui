@@ -18,7 +18,7 @@ import { type FC, useId } from 'react';
 export interface PasswordInputProps extends PassthroughProps {
   // Controlled. The machine owns whether the characters show, not what they are.
   readonly value: string;
-  readonly onInput: (value: string) => void;
+  readonly onValueChange: (value: string) => void;
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
   readonly placeholder?: string | undefined;
@@ -48,7 +48,7 @@ export interface PasswordInputProps extends PassthroughProps {
 
 export const PasswordInput: FC<PasswordInputProps> = ({
   value,
-  onInput,
+  onValueChange,
   label,
   hideLabel = false,
   placeholder,
@@ -148,7 +148,7 @@ export const PasswordInput: FC<PasswordInputProps> = ({
           form={form}
           maxLength={maxLength}
           onChange={(event) => {
-            onInput(event.target.value);
+            onValueChange(event.target.value);
           }}
         />
         <button

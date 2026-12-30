@@ -27,7 +27,7 @@ const draw = async (props: Partial<PasswordInputProps> = {}): Promise<void> => {
     <PasswordInput
       label="Passphrase"
       value="hunter2"
-      onInput={vi.fn()}
+      onValueChange={vi.fn()}
       {...props}
     />,
   );

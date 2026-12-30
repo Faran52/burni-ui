@@ -1,5 +1,7 @@
 import {
+  Checkbox,
   Material,
+  type MaterialTier,
   Switch,
   type SwitchProps,
 } from '@burni-ui/react';
@@ -28,7 +30,7 @@ const draw = async (props: Partial<SwitchProps> = {}): Promise<void> => {
     <Switch
       label="Sync"
       checked
-      onChange={vi.fn()}
+      onCheckedChange={vi.fn()}
       {...props}
     />,
   );
@@ -130,7 +132,7 @@ describe('Switch', () => {
         <Switch
           label="Sync"
           checked
-          onChange={vi.fn()}
+          onCheckedChange={vi.fn()}
         />
       </Material>,
     );
@@ -138,5 +140,59 @@ describe('Switch', () => {
     const [flat] = styles(RAIL, 'box-shadow');
 
     expect(flat).not.toBe(glass);
+  });
+
+  it('has the red edge of the other controls while it is invalid, on and off, and on flat', async () => {
+    const edges = async (tier: MaterialTier, checked: boolean): Promise<readonly string[]> => {
+      await stage.draw(
+        <Material key={`${tier}-${String(checked)}`} tier={tier}>
+          <Checkbox
+            label="Agree"
+            checked={false}
+            onCheckedChange={vi.fn()}
+            invalid
+          />
+          <Switch
+            label="Sync"
+            checked={checked}
+            onCheckedChange={vi.fn()}
+            invalid
+          />
+        </Material>,
+      );
+
+      return styles(`.burni-checkbox__box, ${RAIL}`, 'box-shadow');
+    };
+
+    const glassOn = await edges('chrome', true);
+    const glassOff = await edges('chrome', false);
+    const flatOn = await edges('flat', true);
+    const flatOff = await edges('flat', false);
+
+    const pairs = [
+      glassOn,
+      glassOff,
+      flatOn,
+      flatOff,
+    ];
+
+    for (const [box, rail] of pairs) {
+      expect(rail).toContain('inset');
+      expect(rail).toBe(box);
+    }
+  });
+
+  it('draws its hint beside the name, and dims while it is disabled', async () => {
+    await draw({
+      showLabel: true,
+      hint: 'Runs at night',
+      disabled: true,
+    });
+
+    const { textContent } = one('.burni-field__hint');
+    const [opacity] = styles(TRACK, 'opacity');
+
+    expect(textContent).toBe('Runs at night');
+    expect(opacity).toBe('0.5');
   });
 });

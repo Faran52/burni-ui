@@ -298,7 +298,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
           <Slider
             label={zoomLabel}
             value={api.zoom}
-            onChange={api.setZoom}
+            onValueChange={api.setZoom}
             min={minZoom}
             max={maxZoom}
             step={SLIDER_STEP}

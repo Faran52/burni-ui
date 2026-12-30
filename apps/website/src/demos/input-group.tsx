@@ -20,7 +20,7 @@ export const Basic = () => {
         label="Subdomain"
         hideLabel
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
       />
     </InputGroup>
   );
@@ -36,7 +36,7 @@ export const WithButton = () => {
         hideLabel
         placeholder="Discount code"
         value={code}
-        onInput={setCode}
+        onValueChange={setCode}
       />
     </InputGroup>
   );
@@ -57,7 +57,7 @@ export const Sizes = () => {
           hideLabel
           size="sm"
           value={weight}
-          onInput={setWeight}
+          onValueChange={setWeight}
         />
       </InputGroup>
       <InputGroup label="Medium weight" after="kg">
@@ -65,7 +65,7 @@ export const Sizes = () => {
           label="Weight, medium"
           hideLabel
           value={weight}
-          onInput={setWeight}
+          onValueChange={setWeight}
         />
       </InputGroup>
     </Stack>

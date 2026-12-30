@@ -42,9 +42,9 @@ export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshap
   // Controlled. The component holds no state of its own.
   readonly value: number;
   // Fires through the drag.
-  readonly onChange: (value: number) => void;
+  readonly onValueChange: (value: number) => void;
   // Fires once on release, for anything expensive.
-  readonly onCommit?: ((value: number) => void)
+  readonly onValueCommit?: ((value: number) => void)
     | undefined;
   readonly label: string;
   readonly min?: number | undefined;
@@ -75,8 +75,8 @@ const INSET = 13;
 
 export const Slider: FC<SliderProps> = ({
   value,
-  onChange,
-  onCommit,
+  onValueChange,
+  onValueCommit,
   label,
   min = 0,
   max = 100,
@@ -135,12 +135,12 @@ export const Slider: FC<SliderProps> = ({
     value: [value],
     onValueChange: (details) => {
       for (const next of details.value) {
-        onChange(next);
+        onValueChange(next);
       }
     },
     onValueChangeEnd: (details) => {
       for (const next of details.value) {
-        onCommit?.(next);
+        onValueCommit?.(next);
       }
     },
   });

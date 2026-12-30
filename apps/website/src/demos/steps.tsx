@@ -49,7 +49,7 @@ export const Controlled = () => {
       steps={CHECKOUT}
       step={step}
       onStepChange={setStep}
-      prevLabel="Previous"
+      previousLabel="Previous"
       nextLabel="Continue"
     />
   );

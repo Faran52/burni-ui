@@ -36,7 +36,7 @@ const meta = {
         <Input
           label="Street"
           value="12 Canal Road"
-          onInput={fn()}
+          onValueChange={fn()}
         />
         <RadioGroup
           label="Speed"

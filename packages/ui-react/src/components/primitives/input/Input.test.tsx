@@ -14,7 +14,7 @@ describe('Input', () => {
     render(
       <Input
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Name"
         error="A name is required."
       />,
@@ -29,7 +29,7 @@ describe('Input', () => {
     render(
       <Input
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Name"
         hint="Shown in the sidebar."
         error="A name is required."
@@ -51,7 +51,7 @@ describe('Input', () => {
     render(
       <Input
         value="typed"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Name"
         onClear={onClear}
       />,
@@ -70,7 +70,7 @@ describe('Input', () => {
     render(
       <Input
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Name"
         onEnter={onEnter}
       />,
@@ -84,7 +84,7 @@ describe('Input', () => {
 
   it('hands over what was typed, and leaves Enter to the form when nobody listens for it', async () => {
     const user = userEvent.setup();
-    const onInput = vi.fn();
+    const onValueChange = vi.fn();
     const onSubmit = vi.fn((event: SubmitEvent) => {
       event.preventDefault();
     });
@@ -97,7 +97,7 @@ describe('Input', () => {
       >
         <Input
           value=""
-          onInput={onInput}
+          onValueChange={onValueChange}
           label="Name"
         />
         <button type="submit">Save</button>
@@ -106,7 +106,7 @@ describe('Input', () => {
 
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'a{Enter}');
 
-    expect(onInput).toHaveBeenCalledExactlyOnceWith('a');
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith('a');
     expect(onSubmit).toHaveBeenCalledOnce();
   });
 });

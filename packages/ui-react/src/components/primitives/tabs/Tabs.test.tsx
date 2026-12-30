@@ -41,7 +41,7 @@ describe('Tabs', () => {
       <Tabs
         items={items}
         value="all"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Scope"
       >
         {panels}
@@ -60,7 +60,7 @@ describe('Tabs', () => {
       <Tabs
         items={items}
         value="all"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Scope"
       >
         {panels}
@@ -74,13 +74,13 @@ describe('Tabs', () => {
 
   it('moves selection with an arrow, because the role promises it', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Tabs
         items={items}
         value="all"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Scope"
       >
         {panels}
@@ -90,18 +90,18 @@ describe('Tabs', () => {
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).toHaveBeenCalledWith('mine');
+    expect(onValueChange).toHaveBeenCalledWith('mine');
   });
 
   it('waits for a press when activation is manual', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Tabs
         items={items}
         value="all"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Scope"
         activationMode="manual"
       >
@@ -112,11 +112,11 @@ describe('Tabs', () => {
     await user.click(screen.getByRole('tab', { name: 'All' }));
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
 
     await user.keyboard('{Enter}');
 
-    expect(onChange).toHaveBeenCalledWith('mine');
+    expect(onValueChange).toHaveBeenCalledWith('mine');
   });
 
   it('draws its marker as ink on paper in the flat tier', () => {
@@ -124,7 +124,7 @@ describe('Tabs', () => {
       <Tabs
         items={items}
         value="all"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Scope"
       >
         {panels}
@@ -147,7 +147,7 @@ describe('Tabs', () => {
 
   it('stops at the last tab when it was told not to loop', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
     const items = [
       {
         value: 'all',
@@ -163,7 +163,7 @@ describe('Tabs', () => {
       <Tabs
         items={items}
         value="mine"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Scope"
         loopFocus={false}
       >
@@ -174,18 +174,18 @@ describe('Tabs', () => {
     await user.tab();
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('comes round to the first tab from the last, unless told not to', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Tabs
         items={items}
         value="shared"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Scope"
       >
         {panels}
@@ -195,6 +195,6 @@ describe('Tabs', () => {
     await user.tab();
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).toHaveBeenCalledWith('all');
+    expect(onValueChange).toHaveBeenCalledWith('all');
   });
 });

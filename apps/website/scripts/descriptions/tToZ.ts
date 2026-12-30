@@ -4,6 +4,7 @@ import {
   FOCUS_OUTSIDE,
   INTERACT_OUTSIDE,
   LOOP_FOCUS,
+  ON_TEXT,
   OPEN,
   OPEN_DELAY,
   PLACEHOLDER,
@@ -67,7 +68,7 @@ export const T_TO_Z: Readonly<Record<string, Descriptions>> = {
   Tabs: {
     items: 'The tabs, in order.',
     value: 'The value of the chosen tab.',
-    onChange: 'Fires when another tab is chosen, with its value.',
+    onValueChange: 'Fires when another tab is chosen, with its value.',
     label: 'Names the row of tabs for a screen reader.',
     children: 'The panels, one `TabsPanel` for each tab.',
     iconOnly: 'Draws only the icons. The labels stay for a screen reader.',
@@ -109,6 +110,7 @@ export const T_TO_Z: Readonly<Record<string, Descriptions>> = {
   },
   Textarea: {
     value: 'The text in the field.',
+    onValueChange: ON_TEXT,
     label: 'Names the field, on the page and for a screen reader.',
     placeholder: PLACEHOLDER,
     rows: 'How many lines tall it is at first.',
@@ -187,7 +189,7 @@ export const T_TO_Z: Readonly<Record<string, Descriptions>> = {
     open: 'Whether it is shown. The caller owns this.',
     onClose: 'Fires when the tour is finished, skipped or dismissed. Set `open` to `false` here.',
     onStepChange: 'Fires when another step is shown.',
-    backLabel: 'The text of the button that goes back.',
+    previousLabel: 'The text of the button that goes back.',
     nextLabel: 'The text of the button that goes on.',
     skipLabel: 'The text of the button that leaves the tour early.',
     doneLabel: 'The text of the button that goes on, at the last step.',

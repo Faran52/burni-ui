@@ -61,7 +61,7 @@ const Surface: FC = () => {
         </div>
         <Input
           value="~/Projects/ai-manager"
-          onInput={fn()}
+          onValueChange={fn()}
           label="Workspace"
           literal
         />

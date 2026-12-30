@@ -22,6 +22,7 @@ const meta = {
     value: 'cc',
     label: 'Agent',
     placeholder: 'Choose',
+    hideLabel: false,
     size: 'md',
     disabled: false,
     async: false,
@@ -32,6 +33,7 @@ const meta = {
     options: { control: 'object' },
     value: { control: 'text' },
     label: { control: 'text' },
+    hideLabel: { control: 'boolean' },
     placeholder: { control: 'text' },
     size: {
       control: 'inline-radio',
@@ -81,6 +83,10 @@ export const Empty: Story = {
 
 export const Small: Story = {
   args: { size: 'sm' },
+};
+
+export const LabelHidden: Story = {
+  args: { hideLabel: true },
 };
 
 export const LongLabel: Story = {

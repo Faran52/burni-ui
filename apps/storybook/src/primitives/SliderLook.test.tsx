@@ -50,7 +50,7 @@ const Owned: FC<OwnedProps> = ({ value: first = 40, ...props }) => {
         label="Volume"
         name="volume"
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         {...props}
       />
     </form>
@@ -142,15 +142,15 @@ describe('Slider', () => {
 
     expect(lastPost).toBe('40');
 
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
-    await draw({ onChange });
+    await draw({ onValueChange });
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight}');
     formOf().reset();
     await expect.poll(posted).toBe(shown());
 
-    expect(onChange).toHaveBeenCalledWith(41);
+    expect(onValueChange).toHaveBeenCalledWith(41);
     const lastShown = shown();
 
     expect(lastShown).toBe('40');
@@ -313,9 +313,9 @@ describe('Slider', () => {
   });
 
   it('swells and thins in the hand, follows it, and settles when it lets go', async () => {
-    const onCommit = vi.fn();
+    const onValueCommit = vi.fn();
 
-    await draw({ onCommit });
+    await draw({ onValueCommit });
 
     const { left, top } = boxOf(CONTROL);
     const solid = look(COVER, 'opacity');
@@ -350,7 +350,7 @@ describe('Slider', () => {
     pointer('pointermove', 600);
     await expect.poll(shown).toBe('100');
 
-    const early = onCommit.mock.calls.length;
+    const early = onValueCommit.mock.calls.length;
 
     pointer('pointerup', 600);
 
@@ -362,7 +362,7 @@ describe('Slider', () => {
     expect(bend).toContain('url(');
     expect(cursor).toBe('grabbing');
     expect(early).toBe(0);
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith(100);
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(100);
   });
 
   it.each([
@@ -508,7 +508,7 @@ describe('Slider', () => {
           <Slider
             label="Volume"
             value={value}
-            onChange={vi.fn()}
+            onValueChange={vi.fn()}
             thumbAlignment={thumbAlignment}
           />
         </Material>,
@@ -561,11 +561,11 @@ describe('Slider', () => {
   });
 
   it('offers no grip while read-only, and does not move', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     await draw({
       readOnly: true,
-      onChange,
+      onValueChange,
     });
 
     await userEvent.click(one(CONTROL));
@@ -575,7 +575,7 @@ describe('Slider', () => {
     const finalCursor = look(CONTROL, 'cursor');
 
     expect(finalCursor).toBe('default');
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('puts the class of its caller on the whole of it, once', async () => {

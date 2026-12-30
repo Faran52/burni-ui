@@ -47,7 +47,7 @@ export const Loading = () => {
         label="Loading"
         showLabel
         checked={loading}
-        onChange={setLoading}
+        onCheckedChange={setLoading}
       />
       <Stack direction="row" gap="md">
         {loading

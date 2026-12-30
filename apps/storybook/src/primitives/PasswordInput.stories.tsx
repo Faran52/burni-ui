@@ -23,7 +23,7 @@ const meta = {
     hideLabel: false,
     size: 'md',
     disabled: false,
-    onInput: fn(),
+    onValueChange: fn(),
     defaultVisible: false,
     ignorePasswordManagers: false,
     required: false,
@@ -76,7 +76,7 @@ const meta = {
     },
     revealLabel: { control: 'text' },
     concealLabel: { control: 'text' },
-    onInput: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
     onVisibilityChange: { table: { disable: true } },
   },
 
@@ -87,7 +87,7 @@ const meta = {
       <div className="bound">
         <PasswordInput
           {...args}
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />
@@ -144,7 +144,7 @@ export const InAForm: Story = {
         <Stack gap="sm">
           <PasswordInput
             {...args}
-            onInput={(value) => {
+            onValueChange={(value) => {
               updateArgs({ value });
             }}
           />

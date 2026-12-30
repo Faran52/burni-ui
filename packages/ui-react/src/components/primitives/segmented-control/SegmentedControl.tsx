@@ -23,7 +23,7 @@ export interface SegmentedControlProps<T extends string> extends PassthroughProp
   readonly options: readonly SegmentedOption<T>[];
   // Controlled, and always one of them. There is no unset state.
   readonly value: T;
-  readonly onChange: (value: T) => void;
+  readonly onValueChange: (value: T) => void;
   readonly label: string;
   // The travelling thumb. Without it the fill fades from one option to the next.
   readonly animated?: boolean | undefined;
@@ -37,7 +37,7 @@ export interface SegmentedControlProps<T extends string> extends PassthroughProp
 export const SegmentedControl = <T extends string>({
   options,
   value,
-  onChange,
+  onValueChange,
   label,
   animated = true,
   fill = false,
@@ -61,7 +61,7 @@ export const SegmentedControl = <T extends string>({
       // The machine speaks strings; the caller's own option keeps its type.
       for (const option of options) {
         if (option.value === details.value) {
-          onChange(option.value);
+          onValueChange(option.value);
         }
       }
     },

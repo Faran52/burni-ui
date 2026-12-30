@@ -44,7 +44,7 @@ describe('a material', () => {
   });
 
   it('gives glass its own wells back inside a flat one', async () => {
-    const onInput = vi.fn();
+    const onValueChange = vi.fn();
 
     const well = (tier: MaterialTier, className: string): ReactNode => {
       return (
@@ -52,7 +52,7 @@ describe('a material', () => {
           <div className={className}>
             <Input
               value=""
-              onInput={onInput}
+              onValueChange={onValueChange}
               label="Workspace"
             />
           </div>

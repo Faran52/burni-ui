@@ -178,12 +178,12 @@ export const WithForm = () => {
           <Input
             label="Name"
             value={name}
-            onInput={setName}
+            onValueChange={setName}
           />
           <Textarea
             label="Notes"
             value={notes}
-            onInput={setNotes}
+            onValueChange={setNotes}
           />
         </Stack>
       </Drawer>

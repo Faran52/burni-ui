@@ -19,6 +19,8 @@ import {
   type FC,
   Fragment,
   useId,
+  useLayoutEffect,
+  useRef,
 } from 'react';
 
 export interface NativeSelectProps extends PassthroughProps {
@@ -26,9 +28,13 @@ export interface NativeSelectProps extends PassthroughProps {
   readonly value: string | null;
   readonly onValueChange: (value: string) => void;
   readonly label: string;
+  readonly hideLabel?: boolean | undefined;
   // Dimmer than a value, so an empty control does not read as filled in.
   readonly placeholder?: string | undefined;
   readonly size?: 'sm' | 'md' | undefined;
+  readonly name?: string | undefined;
+  readonly form?: string | undefined;
+  readonly required?: boolean | undefined;
   readonly disabled?: boolean | undefined;
   readonly invalid?: boolean | undefined;
   readonly hint?: string | undefined;
@@ -41,8 +47,12 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   value,
   onValueChange,
   label,
+  hideLabel = false,
   placeholder = 'Choose',
   size = 'md',
+  name,
+  form,
+  required,
   disabled = false,
   invalid,
   hint,
@@ -51,6 +61,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const controlRef = useRef<HTMLSelectElement>(null);
   const described = useField({
     size,
     disabled,
@@ -58,6 +69,15 @@ export const NativeSelect: FC<NativeSelectProps> = ({
     error,
     invalid,
   });
+
+  // A form that is reset goes back to these, and React sets none of them.
+  useLayoutEffect(() => {
+    controlRef.current
+      ?.querySelectorAll('option')
+      .forEach((option) => {
+        option.defaultSelected = option.value === (value ?? '');
+      });
+  }, [options, value]);
 
   const rootProps = part(cx('burni-select', className), styles.select);
 
@@ -68,10 +88,19 @@ export const NativeSelect: FC<NativeSelectProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <label htmlFor={id} {...part('burni-select__label', reset.srOnly)}>{label}</label>
+      <label
+        htmlFor={id}
+        {...part('burni-select__label', field.label, styles.label, hideLabel && reset.srOnly)}
+      >
+        {label}
+      </label>
       <select
+        ref={controlRef}
         id={id}
         value={value ?? ''}
+        name={name}
+        form={form}
+        required={required}
         disabled={disabled}
         {...described.getDescribedProps()}
         onChange={(event) => {
@@ -128,7 +157,10 @@ export const NativeSelect: FC<NativeSelectProps> = ({
         error={error}
         style={field.notesFlush}
       />
-      <span {...part('burni-select__mark', styles.mark)} aria-hidden="true">
+      <span
+        {...part('burni-select__mark', styles.mark, !hideLabel && styles.markBelowLabel)}
+        aria-hidden="true"
+      >
         <Icon name="chevronDown" size={12} />
       </span>
     </span>

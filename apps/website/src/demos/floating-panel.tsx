@@ -74,7 +74,7 @@ export const Placed = () => {
           <Input
             label="Find in the page"
             value={find}
-            onInput={setFind}
+            onValueChange={setFind}
           />
         </Stack>
       </FloatingPanel>

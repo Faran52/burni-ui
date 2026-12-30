@@ -35,7 +35,7 @@ const meta = {
         label: 'Shared',
       },
     ],
-    onChange: fn(),
+    onValueChange: fn(),
   },
 
   argTypes: {
@@ -64,7 +64,7 @@ const meta = {
       control: 'object',
       description: 'Two to four. Past that it is a Select.',
     },
-    onChange: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
 
   render: function Render(args) {
@@ -73,7 +73,7 @@ const meta = {
     return (
       <SegmentedControl
         {...args}
-        onChange={(value) => {
+        onValueChange={(value) => {
           updateArgs({ value });
         }}
       />
@@ -94,7 +94,7 @@ export const Fill: Story = {
       <div className="bound">
         <SegmentedControl
           {...args}
-          onChange={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />

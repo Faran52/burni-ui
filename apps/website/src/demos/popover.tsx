@@ -18,7 +18,7 @@ export const Basic = () => {
         label="Failed only"
         showLabel
         checked={failed}
-        onChange={setFailed}
+        onCheckedChange={setFailed}
       />
     </Popover>
   );
@@ -37,7 +37,7 @@ export const WithForm = () => {
         <Input
           label="Name"
           value={name}
-          onInput={setName}
+          onValueChange={setName}
         />
         <Button variant="primary">Save</Button>
       </Stack>

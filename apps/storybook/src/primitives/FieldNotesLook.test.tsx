@@ -29,7 +29,7 @@ const draw = async (props: Partial<InputProps> = {}): Promise<void> => {
     <Input
       label="Name"
       value="Ada"
-      onInput={vi.fn()}
+      onValueChange={vi.fn()}
       {...props}
     />,
   );
@@ -95,7 +95,7 @@ describe('the notes of a field', () => {
         key="new"
         label="Name"
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         error="Too short"
       />,
     );
@@ -173,7 +173,7 @@ describe('the notes of a field', () => {
         <Input
           label="Name"
           value="Ada"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
           disabled
         />
       </Fieldset>,

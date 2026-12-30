@@ -31,9 +31,9 @@ export interface AngleSliderProps extends PassthroughProps {
   // Controlled, in degrees from 0 to 359. 0 is at the top, and the angle grows clockwise.
   readonly value: number;
   // Fires through the drag.
-  readonly onChange: (value: number) => void;
+  readonly onValueChange: (value: number) => void;
   // Fires once on release, for anything expensive.
-  readonly onCommit?: ((value: number) => void)
+  readonly onValueCommit?: ((value: number) => void)
     | undefined;
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
@@ -70,8 +70,8 @@ const PILL = lensPill(LENS);
 
 export const AngleSlider: FC<AngleSliderProps> = ({
   value,
-  onChange,
-  onCommit,
+  onValueChange,
+  onValueCommit,
   label,
   hideLabel = false,
   step = 1,
@@ -114,11 +114,11 @@ export const AngleSlider: FC<AngleSliderProps> = ({
       const next = onStep(details.value, step);
 
       pendingRef.current = next;
-      onChange(next);
+      onValueChange(next);
     },
     // Zag 1.49 ends a key press before the owner has rendered, with the value from before it.
     onValueChangeEnd: () => {
-      onCommit?.(pendingRef.current ?? value);
+      onValueCommit?.(pendingRef.current ?? value);
       pendingRef.current = null;
     },
   });

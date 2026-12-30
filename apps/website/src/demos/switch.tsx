@@ -10,22 +10,53 @@ export const Basic = () => {
       label="Index new sessions"
       showLabel
       checked={on}
-      onChange={setOn}
+      onCheckedChange={setOn}
     />
   );
 };
 
-// Say why it cannot be changed, in words.
-export const Disabled = () => {
+// A reason turns it off too, and says why in place of the hint.
+export const HintAndDisabled = () => {
+  const [on, setOn] = useState(false);
+
+  return (
+    <Stack gap="md">
+      <Switch
+        label="Dim the screen"
+        showLabel
+        checked={on}
+        onCheckedChange={setOn}
+        hint="After five minutes."
+      />
+      <Switch
+        label="Use mobile data"
+        showLabel
+        disabled
+        checked={on}
+        onCheckedChange={setOn}
+      />
+      <Switch
+        label="Share usage data"
+        showLabel
+        checked={on}
+        onCheckedChange={setOn}
+        reason="Your organisation manages this setting."
+      />
+    </Stack>
+  );
+};
+
+// An invalid mark on its own, for a message that is said elsewhere.
+export const Invalid = () => {
   const [on, setOn] = useState(false);
 
   return (
     <Switch
-      label="Share usage data"
+      label="Accept the new terms"
       showLabel
       checked={on}
-      onChange={setOn}
-      reason="Your organisation manages this setting."
+      onCheckedChange={setOn}
+      invalid={!on}
     />
   );
 };
@@ -42,13 +73,13 @@ export const BusyAndError = () => {
         showLabel
         busy
         checked={sync}
-        onChange={setSync}
+        onCheckedChange={setSync}
       />
       <Switch
         label="Back up nightly"
         showLabel
         checked={backup}
-        onChange={setBackup}
+        onCheckedChange={setBackup}
         error="The backup folder could not be reached."
       />
     </Stack>

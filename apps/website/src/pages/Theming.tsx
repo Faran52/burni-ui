@@ -59,7 +59,7 @@ export const Theming = () => {
         label="Accent"
         options={ACCENTS}
         value={accent}
-        onChange={setAccent}
+        onValueChange={setAccent}
       />
       <CodeBlock code={`:root {\n  --primary: ${accent};\n}`} language="css" />
       <p>

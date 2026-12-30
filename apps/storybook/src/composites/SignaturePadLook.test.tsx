@@ -35,7 +35,7 @@ const Held: FC<Partial<SignaturePadProps>> = ({ value: initial = EMPTY, ...props
       label="Signature"
       {...props}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };

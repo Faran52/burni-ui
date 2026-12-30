@@ -1,4 +1,8 @@
-import { NativeSelect, Stack } from '@burni-ui/react';
+import {
+  Button,
+  NativeSelect,
+  Stack,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const FRUIT = [
@@ -103,5 +107,50 @@ export const SmallAndDisabled = () => {
         onValueChange={setValue}
       />
     </Stack>
+  );
+};
+
+// A name posts the value, and required holds the form back until something is chosen.
+export const InAForm = () => {
+  const [value, setValue] = useState<string | null>(null);
+  const [sent, setSent] = useState('nothing yet');
+
+  return (
+    <form
+      onSubmit={(event) => {
+        event.preventDefault();
+        const posted = new FormData(event.currentTarget).get('fruit');
+        setSent(typeof posted === 'string' ? posted : 'nothing');
+      }}
+    >
+      <Stack gap="md" align="start">
+        <NativeSelect
+          label="Fruit to pack"
+          name="fruit"
+          required
+          placeholder="Choose a fruit"
+          options={FRUIT}
+          value={value}
+          onValueChange={setValue}
+          hint={`Sent: ${sent}.`}
+        />
+        <Button type="submit">Send</Button>
+      </Stack>
+    </form>
+  );
+};
+
+// Where the page around it says what it is for, the label can be for a screen reader alone.
+export const LabelHidden = () => {
+  const [value, setValue] = useState('apple');
+
+  return (
+    <NativeSelect
+      label="Fruit in the list"
+      hideLabel
+      options={FRUIT}
+      value={value}
+      onValueChange={setValue}
+    />
   );
 };

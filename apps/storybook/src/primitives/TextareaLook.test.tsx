@@ -25,7 +25,7 @@ const draw = async (props: Partial<TextareaProps> = {}): Promise<void> => {
       <Textarea
         label="Notes"
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         {...props}
       />
     </form>,

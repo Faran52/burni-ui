@@ -25,7 +25,7 @@ export const InCard = () => {
         label="Loading"
         showLabel
         checked={loading}
-        onChange={setLoading}
+        onCheckedChange={setLoading}
       />
       <Card title="Runs">{loading ? <Loader label="Loading runs" /> : 'Twelve runs, two of them at work.'}</Card>
     </Stack>

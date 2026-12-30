@@ -53,8 +53,8 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     size: 'The width of the dialog: `sm`, `md` or `lg`.',
   },
   AngleSlider: {
-    onChange: 'Fires all through a drag and on every key press, with the angle in degrees.',
-    onCommit: 'Fires once when the knob is let go, with the angle. Use it for anything expensive.',
+    onValueChange: 'Fires all through a drag and on every key press, with the angle in degrees.',
+    onValueCommit: 'Fires once when the knob is let go, with the angle. Use it for anything expensive.',
     step: 'The degrees between one stop and the next.',
     formatValue: 'Writes the angle beside the dial. Without it no figure is drawn, and a screen reader hears '
       + 'degrees.',

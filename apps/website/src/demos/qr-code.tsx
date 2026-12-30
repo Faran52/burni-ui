@@ -32,7 +32,7 @@ export const Live = () => {
       <Input
         label="Text"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
       />
       <QRCode value={value} label="The text above" />
     </Stack>

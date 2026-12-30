@@ -14,7 +14,7 @@ describe('Textarea', () => {
     render(
       <Textarea
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="System prompt"
         hideLabel
       />,
@@ -27,26 +27,26 @@ describe('Textarea', () => {
 
   it('reports what was typed rather than the event', async () => {
     const user = userEvent.setup();
-    const onInput = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Textarea
         value=""
-        onInput={onInput}
+        onValueChange={onValueChange}
         label="System prompt"
       />,
     );
 
     await user.type(screen.getByRole('textbox'), 'a');
 
-    expect(onInput).toHaveBeenCalledWith('a');
+    expect(onValueChange).toHaveBeenCalledWith('a');
   });
 
   it('is invalid and points at the error it renders', () => {
     render(
       <Textarea
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="System prompt"
         error="A prompt cannot be empty."
       />,
@@ -63,7 +63,7 @@ describe('Textarea', () => {
     render(
       <Textarea
         value="Be brief."
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="System prompt"
         name="prompt"
       />,

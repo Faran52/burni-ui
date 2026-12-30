@@ -52,7 +52,7 @@ export interface TabsProps extends PassthroughProps, Omit<MachineProps, Reshaped
   readonly items: readonly TabItem[];
   // Controlled, and always one of them.
   readonly value: string;
-  readonly onChange: (value: string) => void;
+  readonly onValueChange: (value: string) => void;
   // Names the strip, so two on one page are distinguishable.
   readonly label: string;
   // The label stays the accessible name; only its text is hidden.
@@ -74,7 +74,7 @@ export const useTabs = (): TabsApi | null => {
 export const Tabs: FC<TabsProps> = ({
   items,
   value,
-  onChange,
+  onValueChange,
   label,
   iconOnly = false,
   orientation = 'horizontal',
@@ -101,7 +101,7 @@ export const Tabs: FC<TabsProps> = ({
     // The machine owns the list's accessible name; set beside its props it is overwritten.
     translations: { listLabel: label },
     onValueChange: (details) => {
-      onChange(details.value);
+      onValueChange(details.value);
     },
   });
   const place = items

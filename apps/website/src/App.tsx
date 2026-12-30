@@ -79,7 +79,7 @@ export const App = () => {
               label="Theme"
               options={THEMES}
               value={theme}
-              onChange={setTheme}
+              onValueChange={setTheme}
             />
           </div>
         </header>

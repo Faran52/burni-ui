@@ -78,4 +78,44 @@ describe('NativeSelect', () => {
 
     expect(onValueChange).toHaveBeenCalledWith('a');
   });
+
+  it('posts its value under its name, with the form it is handed', () => {
+    render(
+      <>
+        <form id="trip" aria-label="Trip" />
+        <NativeSelect
+          options={options}
+          value="b"
+          onValueChange={vi.fn()}
+          label="Runs"
+          name="run"
+          form="trip"
+        />
+      </>,
+    );
+
+    const posted = new FormData(screen.getByRole<HTMLFormElement>('form', { name: 'Trip' }));
+
+    expect([...posted]).toEqual([['run', 'b']]);
+  });
+
+  it('holds its form back while it is required and empty', () => {
+    render(
+      <form aria-label="Trip">
+        <NativeSelect
+          options={options}
+          value={null}
+          onValueChange={vi.fn()}
+          label="Runs"
+          name="run"
+          required
+        />
+      </form>,
+    );
+
+    const form = screen.getByRole<HTMLFormElement>('form', { name: 'Trip' });
+    const complete = form.checkValidity();
+
+    expect(complete).toBe(false);
+  });
 });

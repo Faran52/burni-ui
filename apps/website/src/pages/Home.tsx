@@ -66,24 +66,24 @@ export const Home = () => {
               fill
               options={VIEWS}
               value={view}
-              onChange={setView}
+              onValueChange={setView}
             />
             <Switch
               label="Show weekends"
               showLabel
               checked={weekends}
-              onChange={setWeekends}
+              onCheckedChange={setWeekends}
             />
             <Switch
               label="Play sounds"
               showLabel
               checked={sounds}
-              onChange={setSounds}
+              onCheckedChange={setSounds}
             />
             <Slider
               label="Volume"
               value={volume}
-              onChange={setVolume}
+              onValueChange={setVolume}
             />
           </Stack>
         </Card>

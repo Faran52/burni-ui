@@ -22,7 +22,7 @@ const meta = {
     literal: false,
     disabled: false,
     clearLabel: 'Clear',
-    onInput: fn(),
+    onValueChange: fn(),
   },
 
   argTypes: {
@@ -71,7 +71,7 @@ const meta = {
     },
     onClear: { table: { disable: true } },
     onEnter: { action: 'enter' },
-    onInput: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
 
   render: function Render(args) {
@@ -81,7 +81,7 @@ const meta = {
       <div className="bound">
         <Input
           {...args}
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />
@@ -104,7 +104,7 @@ export const Sizes: Story = {
           {...args}
           size="sm"
           label="Small"
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />
@@ -112,7 +112,7 @@ export const Sizes: Story = {
           {...args}
           size="md"
           label="Medium"
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />
@@ -137,7 +137,7 @@ export const Clearable: Story = {
       <div className="bound">
         <Input
           {...args}
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
           onClear={() => {
@@ -164,7 +164,7 @@ export const MarkAndClear: Story = {
       <div className="bound">
         <Input
           {...args}
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
           onClear={() => {

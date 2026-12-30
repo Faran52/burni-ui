@@ -28,7 +28,7 @@ export const Basic = () => {
       label="Fruit"
       options={FRUIT}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -43,7 +43,7 @@ export const Fill = () => {
       fill
       options={FRUIT}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -57,7 +57,7 @@ export const Disabled = () => {
       disabled
       options={FRUIT}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -76,7 +76,7 @@ export const SwitchView = () => {
           label="Period"
           options={VIEWS}
           value={view}
-          onChange={setView}
+          onValueChange={setView}
         />
       )}
     >

@@ -10,7 +10,7 @@ export const Basic = () => {
       label="Project name"
       placeholder="My project"
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -24,13 +24,13 @@ export const HintAndError = () => {
       <Input
         label="Project name"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         hint="Shown to everyone you invite."
       />
       <Input
         label="Project name again"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         error="Give the project a name."
       />
     </Stack>
@@ -45,7 +45,7 @@ export const Disabled = () => {
     <Input
       label="Project name"
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
       disabled
     />
   );
@@ -60,13 +60,13 @@ export const Sizes = () => {
         label="Small"
         size="sm"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
       />
       <Input
         label="Medium"
         size="md"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
       />
     </Stack>
   );
@@ -87,7 +87,7 @@ export const Search = () => {
       placeholder="Search runs"
       mark="⌕"
       value={query}
-      onInput={setQuery}
+      onValueChange={setQuery}
       onClear={clear}
     />
   );
@@ -102,7 +102,7 @@ export const ReadOnly = () => {
       readOnly
       literal
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
     />
   );
 };

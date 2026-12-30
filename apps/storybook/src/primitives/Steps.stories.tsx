@@ -34,7 +34,7 @@ const meta = {
     step: 0,
     linear: false,
     orientation: 'horizontal',
-    prevLabel: 'Back',
+    previousLabel: 'Back',
     nextLabel: 'Next',
     onStepChange: fn(),
     onStepComplete: fn(),
@@ -55,7 +55,7 @@ const meta = {
       control: 'inline-radio',
       options: ['horizontal', 'vertical'],
     },
-    prevLabel: { control: 'text' },
+    previousLabel: { control: 'text' },
     nextLabel: { control: 'text' },
     isStepValid: {
       description: 'Blocks forward movement out of a step that is not finished.',

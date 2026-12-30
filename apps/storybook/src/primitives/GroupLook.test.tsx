@@ -138,7 +138,7 @@ describe('InputGroup', () => {
           label="Subdomain"
           size={size}
           value="burni"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
         />
       </InputGroup>,
     );
@@ -160,7 +160,7 @@ describe('InputGroup', () => {
         <Input
           label="Subdomain"
           value="burni"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
           hint="Shown to everyone"
           error="Taken already"
         />
@@ -193,7 +193,7 @@ describe('InputGroup', () => {
           label="Subdomain"
           hideLabel
           value="burni"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
         />
       </InputGroup>,
     );

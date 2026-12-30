@@ -46,13 +46,13 @@ const draw = async (props: Partial<FieldsetProps> = {}): Promise<void> => {
           label="Name"
           name="name"
           value="Weekly"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
         />
         <Slider
           label="Length"
           name="length"
           value={40}
-          onChange={vi.fn()}
+          onValueChange={vi.fn()}
         />
         <RadioGroup
           label="Range"
@@ -202,7 +202,7 @@ describe('Fieldset', () => {
           <Input
             label="Name"
             value="Weekly"
-            onInput={vi.fn()}
+            onValueChange={vi.fn()}
           />
         </Fieldset>
       </Fieldset>,

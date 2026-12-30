@@ -16,7 +16,7 @@ describe('Slider', () => {
     render(
       <Slider
         value={40}
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Density"
         min={0}
         max={100}
@@ -36,12 +36,12 @@ describe('Slider', () => {
 
   it('moves by a step on an arrow', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <Slider
         value={40}
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Density"
         step={5}
       />,
@@ -52,14 +52,14 @@ describe('Slider', () => {
     await user.click(densitySlider);
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).toHaveBeenCalledWith(45);
+    expect(onValueChange).toHaveBeenCalledWith(45);
   });
 
   it('prints a figure only when a caller says how to read it', () => {
     const { rerender } = render(
       <Slider
         value={62}
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Density"
       />,
     );
@@ -71,7 +71,7 @@ describe('Slider', () => {
     rerender(
       <Slider
         value={62}
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Density"
         formatValue={(v) => {
           return `${String(v)}%`;
@@ -86,13 +86,13 @@ describe('Slider', () => {
 
   it('jumps ten steps on Page Up, or by the large step it was given', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     const slider = (largeStep?: number) => {
       return (
         <Slider
           value={60}
-          onChange={onChange}
+          onValueChange={onValueChange}
           label="Density"
           step={2}
           largeStep={largeStep}
@@ -105,24 +105,24 @@ describe('Slider', () => {
     await user.tab();
     await user.keyboard('{PageUp}');
 
-    expect(onChange).toHaveBeenLastCalledWith(80);
+    expect(onValueChange).toHaveBeenLastCalledWith(80);
 
     rerender(slider(30));
     await user.keyboard('{PageUp}');
 
-    expect(onChange).toHaveBeenLastCalledWith(90);
+    expect(onValueChange).toHaveBeenLastCalledWith(90);
   });
 
   it('reports one figure per move, and commits the one it lands on', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
-    const onCommit = vi.fn();
+    const onValueChange = vi.fn();
+    const onValueCommit = vi.fn();
 
     render(
       <Slider
         value={40}
-        onChange={onChange}
-        onCommit={onCommit}
+        onValueChange={onValueChange}
+        onValueCommit={onValueCommit}
         label="Density"
       />,
     );
@@ -130,7 +130,7 @@ describe('Slider', () => {
     await user.tab();
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(41);
-    expect(onCommit).toHaveBeenCalledOnce();
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(41);
+    expect(onValueCommit).toHaveBeenCalledOnce();
   });
 });

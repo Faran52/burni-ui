@@ -231,7 +231,7 @@ export const TimeDial: FC<TimeDialProps> = ({
           return option;
         })}
       value={half === 0 ? 'am' : 'pm'}
-      onChange={() => {
+      onValueChange={() => {
         choose(otherHalf);
       }}
       label={nameOf('dayPeriod')}

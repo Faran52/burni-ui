@@ -12,7 +12,7 @@ export const Basic = () => {
     <Slider
       label="Volume"
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -28,7 +28,7 @@ export const Steps = () => {
       max={24}
       step={2}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       hint="From 12 to 24 pixels."
     />
   );
@@ -46,12 +46,12 @@ export const Format = () => {
       label="Opacity"
       formatValue={percent}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
 
-// onCommit fires once, when the thumb is let go, which is the moment to save.
+// onValueCommit fires once, when the thumb is let go, which is the moment to save.
 export const Commit = () => {
   const [value, setValue] = useState(MIDDLE);
   const [saved, setSaved] = useState(MIDDLE);
@@ -59,8 +59,8 @@ export const Commit = () => {
     <Slider
       label="Brightness"
       value={value}
-      onChange={setValue}
-      onCommit={setSaved}
+      onValueChange={setValue}
+      onValueCommit={setSaved}
       hint={`Saved at ${String(saved)}.`}
     />
   );
@@ -75,7 +75,7 @@ export const Invalid = () => {
     <Slider
       label="Alarm volume"
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       error={value > LIMIT ? 'Keep it at 80 or less.' : undefined}
     />
   );
@@ -91,7 +91,7 @@ export const Disabled = () => {
       label="Microphone"
       disabled
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };

@@ -6,6 +6,8 @@ import {
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
+import { INVALID_CONTROL } from '../constants.ts';
+
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 type Story = StoryObj<typeof meta>;
@@ -20,8 +22,9 @@ const meta = {
     label: 'Index new sessions',
     showLabel: true,
     busy: false,
+    disabled: false,
     value: 'on',
-    onChange: fn(),
+    onCheckedChange: fn(),
   },
 
   argTypes: {
@@ -35,10 +38,13 @@ const meta = {
       control: 'boolean',
       description: 'Momentary, while a write is in flight.',
     },
+    disabled: { control: 'boolean' },
     reason: {
       control: 'text',
-      description: 'Why it cannot be changed, in words. Never opacity alone.',
+      description: 'Why it cannot be changed, in words. Takes the place of the hint.',
     },
+    invalid: INVALID_CONTROL,
+    hint: { control: 'text' },
     error: { control: 'text' },
     name: {
       control: 'text',
@@ -46,7 +52,7 @@ const meta = {
     },
     value: { control: 'text' },
     form: { control: 'text' },
-    onChange: { table: { disable: true } },
+    onCheckedChange: { table: { disable: true } },
   },
 
   render: function Render(args) {
@@ -55,7 +61,7 @@ const meta = {
     return (
       <Switch
         {...args}
-        onChange={(checked) => {
+        onCheckedChange={(checked) => {
           updateArgs({ checked });
         }}
       />
@@ -75,6 +81,14 @@ export const Busy: Story = {
   args: { busy: true },
 };
 
+export const Disabled: Story = {
+  args: { disabled: true },
+};
+
+export const WithHint: Story = {
+  args: { hint: 'Runs once a night.' },
+};
+
 export const Blocked: Story = {
   args: { reason: 'The workspace is read only.' },
 };
@@ -84,6 +98,10 @@ export const Invalid: Story = {
     checked: false,
     error: 'Indexing has to be on to schedule a run.',
   },
+};
+
+export const InvalidWithoutMessage: Story = {
+  args: { invalid: true },
 };
 
 export const InAForm: Story = {
@@ -104,7 +122,7 @@ export const InAForm: Story = {
         <Stack gap="sm">
           <Switch
             {...args}
-            onChange={(checked) => {
+            onCheckedChange={(checked) => {
               updateArgs({ checked });
             }}
           />

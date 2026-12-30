@@ -14,7 +14,7 @@ describe('PasswordInput', () => {
     render(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
       />,
     );
@@ -30,7 +30,7 @@ describe('PasswordInput', () => {
     render(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
       />,
     );
@@ -53,7 +53,7 @@ describe('PasswordInput', () => {
     render(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         visible={false}
         onVisibilityChange={onVisibilityChange}
@@ -67,26 +67,26 @@ describe('PasswordInput', () => {
 
   it('reports every keystroke, since the value is the caller and not the machine', async () => {
     const user = userEvent.setup();
-    const onInput = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <PasswordInput
         value=""
-        onInput={onInput}
+        onValueChange={onValueChange}
         label="Passphrase"
       />,
     );
 
     await user.type(screen.getByLabelText('Passphrase'), 'a');
 
-    expect(onInput).toHaveBeenCalledWith('a');
+    expect(onValueChange).toHaveBeenCalledWith('a');
   });
 
   it('posts under the name it was given, on the form it was told about', () => {
     render(
       <PasswordInput
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         name="passphrase"
         form="signup"
@@ -108,7 +108,7 @@ describe('PasswordInput', () => {
     render(
       <PasswordInput
         value="abc"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         error="Twelve characters, at least."
       />,
@@ -130,7 +130,7 @@ describe('PasswordInput', () => {
     const { rerender } = render(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
       />,
     );
@@ -141,7 +141,7 @@ describe('PasswordInput', () => {
     rerender(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         readOnly
       />,
@@ -152,7 +152,7 @@ describe('PasswordInput', () => {
     rerender(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         disabled
       />,
@@ -175,7 +175,7 @@ describe('PasswordInput', () => {
     render(
       <PasswordInput
         value="hunter2"
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         placeholder="Twelve characters"
         maxLength={64}
@@ -207,7 +207,7 @@ describe('PasswordInput', () => {
     const { rerender } = render(
       <PasswordInput
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
       />,
     );
@@ -218,7 +218,7 @@ describe('PasswordInput', () => {
     rerender(
       <PasswordInput
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         ignorePasswordManagers
       />,

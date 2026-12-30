@@ -58,7 +58,7 @@ const meta = {
             hideLabel
             placeholder="api.example.com"
             size={args.size}
-            onInput={(next) => {
+            onValueChange={(next) => {
               updateArgs({ value: next });
             }}
           />

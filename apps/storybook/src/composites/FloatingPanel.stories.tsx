@@ -35,7 +35,7 @@ const Filters: FC = () => {
       <Input
         label="Find in the log"
         value={query}
-        onInput={setQuery}
+        onValueChange={setQuery}
       />
       <Select
         label="Agent"

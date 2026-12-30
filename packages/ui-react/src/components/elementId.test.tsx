@@ -114,7 +114,7 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Angle"
         value={45}
-        onChange={noop}
+        onValueChange={noop}
       />
     ),
   },
@@ -376,7 +376,7 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Signature"
         value={[]}
-        onChange={noop}
+        onValueChange={noop}
       />
     ),
   },
@@ -392,7 +392,7 @@ const placed: readonly Placed[] = [
         label="Range"
         options={options}
         value="day"
-        onChange={noop}
+        onValueChange={noop}
       />
     ),
   },
@@ -415,7 +415,7 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Density"
         value={40}
-        onChange={noop}
+        onValueChange={noop}
       />
     ),
   },
@@ -430,7 +430,7 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Daily"
         checked
-        onChange={noop}
+        onCheckedChange={noop}
       />
     ),
   },
@@ -451,7 +451,7 @@ const placed: readonly Placed[] = [
         label="Range"
         items={options}
         value="day"
-        onChange={noop}
+        onValueChange={noop}
       >
         One day
       </Tabs>

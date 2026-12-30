@@ -93,7 +93,7 @@ export const WithForm = () => {
         <Input
           label="Name"
           value={name}
-          onInput={setName}
+          onValueChange={setName}
         />
       </Dialog>
     </>

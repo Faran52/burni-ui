@@ -85,7 +85,7 @@ export const Collapsed = () => {
         label="Collapsed"
         checked={collapsed}
         showLabel
-        onChange={setCollapsed}
+        onCheckedChange={setCollapsed}
       />
       <Sidebar
         label="Collapsed example"
@@ -128,7 +128,7 @@ export const WithoutIcons = () => {
         label="Collapsed"
         checked={collapsed}
         showLabel
-        onChange={setCollapsed}
+        onCheckedChange={setCollapsed}
       />
       <Sidebar
         label="Without icons"

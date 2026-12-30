@@ -62,7 +62,7 @@ const meta = {
     closeOnInteractOutside: false,
     keyboardNavigation: true,
     preventInteraction: false,
-    backLabel: 'Back',
+    previousLabel: 'Back',
     nextLabel: 'Next',
     skipLabel: 'Skip',
     doneLabel: 'Done',

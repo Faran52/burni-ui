@@ -37,7 +37,6 @@ export const COMMON: Descriptions = {
   name: POSTED_NAME,
   note: 'A line of text that follows the title and says more.',
   onClose: 'Fires when the reader asks to close it. Set `open` to `false` here.',
-  onInput: 'Fires on every change to the text, with the new text.',
   onOpenChange: 'Fires when it opens or closes, with whether it is now open.',
   open: OPEN,
   orientation: '`horizontal` lays the parts out in a row, `vertical` in a column.',

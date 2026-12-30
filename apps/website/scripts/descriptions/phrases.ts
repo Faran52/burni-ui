@@ -3,6 +3,7 @@ export type Descriptions = Readonly<Record<string, string>>;
 export const OPEN = 'Controls whether it is open. Leave it off and it opens and closes by itself.';
 export const STARTS_OPEN = 'Whether it starts open, when `open` is not set.';
 export const POSTED_NAME = 'The name its value is posted under in a form.';
+export const ON_TEXT = 'Fires on every change to the text, with the new text.';
 export const PLACEHOLDER = 'Shown dimmed while the field is empty. It does not replace the label.';
 export const FOCUS_ON_OPEN = 'Returns the element to focus on opening. `false` leaves the focus alone, `null` '
   + 'uses the default.';

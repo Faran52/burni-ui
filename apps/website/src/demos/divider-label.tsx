@@ -19,7 +19,7 @@ export const SignIn = () => {
       <Input
         label="Email"
         value={email}
-        onInput={setEmail}
+        onValueChange={setEmail}
       />
       <Button variant="primary">Send me a link</Button>
       <DividerLabel label="or" />

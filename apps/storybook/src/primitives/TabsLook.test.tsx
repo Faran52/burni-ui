@@ -49,7 +49,7 @@ const draw = async (props: Partial<TabsProps> = {}): Promise<void> => {
     <Tabs
       items={items}
       value="all"
-      onChange={vi.fn()}
+      onValueChange={vi.fn()}
       label="Scope"
       {...props}
     >
@@ -155,7 +155,7 @@ describe('Tabs', () => {
         <Tabs
           items={items}
           value="all"
-          onChange={vi.fn()}
+          onValueChange={vi.fn()}
           label="Scope"
         >
           {null}

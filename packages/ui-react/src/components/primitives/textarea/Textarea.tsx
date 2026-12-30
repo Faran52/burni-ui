@@ -14,7 +14,7 @@ import type { FC } from 'react';
 
 export interface TextareaProps extends PassthroughProps {
   readonly value: string;
-  readonly onInput: (value: string) => void;
+  readonly onValueChange: (value: string) => void;
   // Required. Rendered visibly, or as the accessible name when hidden.
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
@@ -38,7 +38,7 @@ export interface TextareaProps extends PassthroughProps {
 
 export const Textarea: FC<TextareaProps> = ({
   value,
-  onInput,
+  onValueChange,
   label,
   hideLabel = false,
   placeholder,
@@ -87,7 +87,7 @@ export const Textarea: FC<TextareaProps> = ({
           maxLength={maxLength}
           disabled={disabled}
           onChange={(event) => {
-            onInput(event.target.value);
+            onValueChange(event.target.value);
           }}
           {...part(
             'burni-textarea__control',

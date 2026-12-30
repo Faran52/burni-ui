@@ -22,7 +22,7 @@ const Owner: FC = () => {
   return (
     <Switch
       checked={checked}
-      onChange={setChecked}
+      onCheckedChange={setChecked}
       label="Index"
       showLabel
     />
@@ -114,7 +114,7 @@ const draw = async ({
       <Material tier={tier} dir={rtl ? 'rtl' : 'ltr'}>
         <Switch
           checked={on}
-          onChange={change}
+          onCheckedChange={change}
           label="Index"
           showLabel
         />

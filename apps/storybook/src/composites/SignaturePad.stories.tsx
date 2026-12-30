@@ -21,7 +21,7 @@ const HeldSignature: FC<SignaturePadProps> = (props) => {
     <SignaturePad
       {...props}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -35,7 +35,7 @@ const meta = {
     label: 'Signature',
     hideLabel: false,
     value: [],
-    onChange: fn(),
+    onValueChange: fn(),
     readOnly: false,
     disabled: false,
   },
@@ -64,7 +64,7 @@ const meta = {
       control: 'text',
       description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
     },
-    onChange: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
 
   render: (args) => {

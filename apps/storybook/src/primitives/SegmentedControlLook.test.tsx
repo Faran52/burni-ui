@@ -45,7 +45,7 @@ const control = (props: Partial<SegmentedControlProps<Letter>> = {}) => {
       label="Letters"
       options={OPTIONS}
       value="a"
-      onChange={vi.fn()}
+      onValueChange={vi.fn()}
       {...props}
     />
   );

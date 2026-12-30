@@ -9,7 +9,7 @@ export const Basic = () => {
     <PasswordInput
       label="Password"
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -23,13 +23,13 @@ export const HintAndError = () => {
       <PasswordInput
         label="Password"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         hint="At least 12 characters."
       />
       <PasswordInput
         label="Password again"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         error="Use at least 12 characters."
       />
     </Stack>
@@ -44,7 +44,7 @@ export const Disabled = () => {
     <PasswordInput
       label="Password"
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
       disabled
     />
   );
@@ -60,13 +60,13 @@ export const NewPassword = () => {
         label="New password"
         autoComplete="new-password"
         value={first}
-        onInput={setFirst}
+        onValueChange={setFirst}
       />
       <PasswordInput
         label="The same again"
         autoComplete="new-password"
         value={second}
-        onInput={setSecond}
+        onValueChange={setSecond}
         error={second === '' || second === first ? undefined : 'The two do not match.'}
       />
     </Stack>

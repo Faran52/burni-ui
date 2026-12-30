@@ -439,7 +439,7 @@ describe('Tour', () => {
     rerender(
       <Owner
         steps={renamed}
-        backLabel="Before"
+        previousLabel="Before"
         doneLabel="Finish"
       />,
     );

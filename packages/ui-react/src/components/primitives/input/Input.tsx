@@ -21,7 +21,7 @@ export type InputSize = 'sm' | 'md';
 export interface InputProps extends PassthroughProps {
   // Controlled. The component holds no state of its own.
   readonly value: string;
-  readonly onInput: (value: string) => void;
+  readonly onValueChange: (value: string) => void;
   // Required. Rendered visibly, or as the accessible name when hidden.
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
@@ -52,7 +52,7 @@ export interface InputProps extends PassthroughProps {
 
 export const Input: FC<InputProps> = ({
   value,
-  onInput,
+  onValueChange,
   label,
   hideLabel = false,
   placeholder,
@@ -112,7 +112,7 @@ export const Input: FC<InputProps> = ({
           disabled={disabled}
           data-literal={dataAttr(literal)}
           onChange={(event) => {
-            onInput(event.target.value);
+            onValueChange(event.target.value);
           }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && onEnter !== undefined) {

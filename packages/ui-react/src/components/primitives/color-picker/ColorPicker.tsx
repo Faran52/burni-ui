@@ -303,7 +303,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
               label={textLabel}
               disabled={locked}
               readOnly={readOnly}
-              onCommit={commitText}
+              onValueCommit={commitText}
             />
             {swatches.length > 0 && (
               <div {...swatchesProps} aria-label={swatchesLabel}>

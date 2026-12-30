@@ -14,7 +14,7 @@ export const Basic = () => {
     <SignaturePad
       label="Signature"
       value={strokes}
-      onChange={setStrokes}
+      onValueChange={setStrokes}
       hint="Sign with a finger, a pen or the pointer."
     />
   );
@@ -28,7 +28,7 @@ export const Invalid = () => {
     <SignaturePad
       label="Signature"
       value={strokes}
-      onChange={setStrokes}
+      onValueChange={setStrokes}
       error={strokes.length === 0 ? 'Sign to go on.' : undefined}
     />
   );
@@ -43,7 +43,7 @@ export const ReadOnly = () => {
       label="Signed by the tenant"
       readOnly
       value={strokes}
-      onChange={setStrokes}
+      onValueChange={setStrokes}
     />
   );
 };
@@ -57,7 +57,7 @@ export const Disabled = () => {
       label="Signature"
       disabled
       value={strokes}
-      onChange={setStrokes}
+      onValueChange={setStrokes}
     />
   );
 };

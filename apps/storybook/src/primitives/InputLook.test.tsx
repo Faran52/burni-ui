@@ -31,7 +31,7 @@ const draw = async (props: Partial<InputProps> = {}): Promise<void> => {
     <Input
       label="Name"
       value="Ada"
-      onInput={vi.fn()}
+      onValueChange={vi.fn()}
       {...props}
     />,
   );
@@ -108,7 +108,7 @@ describe('Input', () => {
         <Input
           label="Name"
           value="Ada"
-          onInput={vi.fn()}
+          onValueChange={vi.fn()}
           placeholder="Your name"
           name="who"
           form="elsewhere"

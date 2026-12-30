@@ -140,3 +140,18 @@ export const Disabled = () => {
     />
   );
 };
+
+// Where the page around it says what it is for, the label can be for a screen reader alone.
+export const LabelHidden = () => {
+  const [region, setRegion] = useState<string | null>('lon');
+
+  return (
+    <Select
+      label="Region of the server"
+      hideLabel
+      options={REGIONS}
+      value={region}
+      onValueChange={setRegion}
+    />
+  );
+};

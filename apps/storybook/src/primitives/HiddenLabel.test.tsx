@@ -41,7 +41,7 @@ it('keeps each hidden label for a reader and takes it off the page', async () =>
       />
       <PasswordInput
         value=""
-        onInput={vi.fn()}
+        onValueChange={vi.fn()}
         label="Passphrase"
         hideLabel
       />

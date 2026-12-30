@@ -32,7 +32,7 @@ export interface SwitchProps extends PassthroughProps {
   // Controlled. The component holds no state of its own.
   readonly checked: boolean;
   // Takes effect immediately. A switch that needs confirming is the wrong control.
-  readonly onChange: (checked: boolean) => void;
+  readonly onCheckedChange: (checked: boolean) => void;
   readonly label: string;
   // Submitted with the form, as a checkbox is.
   readonly name?: string | undefined;
@@ -40,8 +40,11 @@ export interface SwitchProps extends PassthroughProps {
   readonly form?: string | undefined;
   // Momentary, while a write is in flight.
   readonly busy?: boolean | undefined;
-  // Why it cannot be changed, in words. Never opacity alone.
+  readonly disabled?: boolean | undefined;
+  // Why it cannot be changed, in words, in place of the hint. Holds the switch by itself.
   readonly reason?: string | undefined;
+  readonly invalid?: boolean | undefined;
+  readonly hint?: string | undefined;
   readonly error?: string | undefined;
   readonly showLabel?: boolean | undefined;
   readonly className?: string | undefined;
@@ -55,13 +58,16 @@ const PILL = lensPill(LENS);
 
 export const Switch: FC<SwitchProps> = ({
   checked,
-  onChange,
+  onCheckedChange,
   label,
   name,
   value = 'on',
   form,
   busy = false,
+  disabled = false,
   reason,
+  invalid,
+  hint,
   error,
   showLabel = false,
   className,
@@ -73,25 +79,27 @@ export const Switch: FC<SwitchProps> = ({
   const rtl = useDirection() === 'rtl';
   const flat = useMaterialTier() === 'flat';
   const previousRef = useRef(checked);
-  const disabled = busy || reason !== undefined;
+  const blocked = disabled || busy || reason !== undefined;
+  const note = reason ?? hint;
   // Carries the description id, so dropping it leaves the control pointing at nothing.
   const described = useField({
-    hint: reason,
+    hint: note,
     error,
+    invalid,
   });
 
   const service = useMachine(zagSwitch.machine, {
     id,
     ids: { root: elementId },
     checked,
-    disabled,
+    disabled: blocked,
     invalid: described.invalid,
     label,
     name,
     value,
     form,
     onCheckedChange: (details) => {
-      onChange(details.checked);
+      onCheckedChange(details.checked);
     },
   });
   const api = zagSwitch.connect(service, normalizeProps);
@@ -113,7 +121,7 @@ export const Switch: FC<SwitchProps> = ({
 
   const { held, ...handlers } = useHeldKnob({
     checked,
-    disabled,
+    disabled: blocked,
     rtl,
     onCross: api.setChecked,
   });
@@ -133,7 +141,7 @@ export const Switch: FC<SwitchProps> = ({
     lensStyles.size(LENS.width, LENS.height, PILL),
     styles.track,
     rtl && styles.trackRtl,
-    disabled && styles.trackDisabled,
+    blocked && styles.trackDisabled,
   );
   const thumbProps = machinePart(api.getThumbProps(), 'burni-switch__thumb', styles.thumb);
   const labelProps = machinePart(api.getLabelProps(), 'burni-switch__name');
@@ -160,7 +168,13 @@ export const Switch: FC<SwitchProps> = ({
       >
         <span
           data-state={state}
-          {...part('burni-switch__rail', styles.rail, lensStyles.cut, flat && styles.railFlat)}
+          {...part(
+            'burni-switch__rail',
+            styles.rail,
+            lensStyles.cut,
+            flat && styles.railFlat,
+            described.invalid && styles.railInvalid,
+          )}
         />
         <span {...thumbProps}>
           <Lens
@@ -170,7 +184,13 @@ export const Switch: FC<SwitchProps> = ({
           >
             <span
               data-state={state}
-              {...part('burni-switch__copy', styles.rail, styles.railCopy, flat && styles.railFlat)}
+              {...part(
+                'burni-switch__copy',
+                styles.rail,
+                styles.railCopy,
+                flat && styles.railFlat,
+                described.invalid && styles.railInvalid,
+              )}
             />
           </Lens>
         </span>
@@ -180,7 +200,7 @@ export const Switch: FC<SwitchProps> = ({
         <span {...labelProps}>{label}</span>
         <FieldNotes
           api={described}
-          hint={reason}
+          hint={note}
           error={error}
           inline
           style={showLabel && styles.notes}

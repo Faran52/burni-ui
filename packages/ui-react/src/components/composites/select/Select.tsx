@@ -57,6 +57,7 @@ export interface SelectProps extends PassthroughProps, Omit<MachineProps, Reshap
   readonly value: string | null;
   readonly onValueChange: (value: string | null) => void;
   readonly label: string;
+  readonly hideLabel?: boolean | undefined;
   readonly placeholder?: string | undefined;
   readonly size?: 'sm' | 'md' | undefined;
   readonly name?: string | undefined;
@@ -80,6 +81,7 @@ export const Select: FC<SelectProps> = ({
   value,
   onValueChange,
   label,
+  hideLabel = false,
   placeholder = 'Choose',
   size = 'md',
   name,
@@ -172,7 +174,13 @@ export const Select: FC<SelectProps> = ({
   const labels = [waiting, ...options];
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-select', className), styles.select);
-  const labelProps = machinePart(api.getLabelProps(), 'burni-select__label', reset.srOnly);
+  const labelProps = machinePart(
+    api.getLabelProps(),
+    'burni-select__label',
+    field.label,
+    styles.label,
+    hideLabel && reset.srOnly,
+  );
   const triggerProps = machinePart(
     api.getTriggerProps(),
     'burni-select__control',
@@ -224,7 +232,7 @@ export const Select: FC<SelectProps> = ({
       </button>
 
       <span
-        {...part('burni-select__mark', styles.mark, api.open && styles.markOpen)}
+        {...part('burni-select__mark', styles.mark, !hideLabel && styles.markBelowLabel, api.open && styles.markOpen)}
         aria-hidden="true"
       >
         <Icon name="chevronDown" size={12} />

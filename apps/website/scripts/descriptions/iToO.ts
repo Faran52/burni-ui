@@ -6,6 +6,7 @@ import {
   HIGHLIGHTED,
   LOOP_FOCUS,
   ON_HIGHLIGHT,
+  ON_TEXT,
   OPEN,
   OPEN_DELAY,
   OPTION_VALUE,
@@ -58,6 +59,7 @@ export const I_TO_O: Readonly<Record<string, Descriptions>> = {
   },
   Input: {
     value: 'The text in the field.',
+    onValueChange: ON_TEXT,
     label: 'Names the field, on the page and for a screen reader.',
     placeholder: PLACEHOLDER,
     mark: 'A small mark at the start of the field, such as a magnifying glass.',

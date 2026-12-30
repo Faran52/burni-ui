@@ -26,13 +26,13 @@ export const WithControls = () => {
           label="Email me when a run fails"
           showLabel
           checked={email}
-          onChange={setEmail}
+          onCheckedChange={setEmail}
         />
         <Switch
           label="Send a weekly report"
           showLabel
           checked={weekly}
-          onChange={setWeekly}
+          onCheckedChange={setWeekly}
         />
       </Stack>
     </Panel>

@@ -25,7 +25,7 @@ const meta = {
     size: 'md',
     resizable: true,
     disabled: false,
-    onInput: fn(),
+    onValueChange: fn(),
     required: false,
     readOnly: false,
   },
@@ -68,7 +68,7 @@ const meta = {
       control: 'text',
       description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
     },
-    onInput: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
 
   render: function Render(args) {
@@ -78,7 +78,7 @@ const meta = {
       <div className="bound">
         <Textarea
           {...args}
-          onInput={(value) => {
+          onValueChange={(value) => {
             updateArgs({ value });
           }}
         />
@@ -139,7 +139,7 @@ export const InAForm: Story = {
         <Stack gap="sm">
           <Textarea
             {...args}
-            onInput={(value) => {
+            onValueChange={(value) => {
               updateArgs({ value });
             }}
           />

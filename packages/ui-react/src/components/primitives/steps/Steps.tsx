@@ -48,7 +48,7 @@ export interface StepsProps extends PassthroughProps {
     | undefined;
   readonly onStepInvalid?: ((details: StepInvalidDetails) => void)
     | undefined;
-  readonly prevLabel?: string | undefined;
+  readonly previousLabel?: string | undefined;
   readonly nextLabel?: string | undefined;
   readonly className?: string | undefined;
 }
@@ -64,7 +64,7 @@ export const Steps: FC<StepsProps> = ({
   isStepValid,
   isStepSkippable,
   onStepInvalid,
-  prevLabel = 'Back',
+  previousLabel = 'Back',
   nextLabel = 'Next',
   className,
   id: elementId,
@@ -212,7 +212,7 @@ export const Steps: FC<StepsProps> = ({
           control={api.getPrevTriggerProps()}
           style={api.hasPrevStep ? undefined : styles.spent}
         >
-          {prevLabel}
+          {previousLabel}
         </Button>
         <Button
           variant="primary"

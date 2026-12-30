@@ -138,6 +138,7 @@ export const Pagination: FC<PaginationProps> = ({
           <div {...part('burni-pagination__size', styles.size)}>
             <Select
               label={sizeLabel}
+              hideLabel
               size="sm"
               value={String(pageSize)}
               options={pageSizeOptions

@@ -16,12 +16,12 @@ export const Basic = () => {
       <Input
         label="Street"
         value={street}
-        onInput={setStreet}
+        onValueChange={setStreet}
       />
       <Input
         label="City"
         value={city}
-        onInput={setCity}
+        onValueChange={setCity}
       />
     </Fieldset>
   );
@@ -45,7 +45,7 @@ export const Disabled = () => {
         <Input
           label="Street"
           value={street}
-          onInput={setStreet}
+          onValueChange={setStreet}
         />
       </Fieldset>
     </Stack>
@@ -61,7 +61,7 @@ export const Invalid = () => {
       <Input
         label="Street"
         value={street}
-        onInput={setStreet}
+        onValueChange={setStreet}
       />
     </Fieldset>
   );

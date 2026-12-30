@@ -54,6 +54,9 @@ export const styles = stylex.create({
       ':is([data-state="checked"])': 'inset 0 0 0 1px color-mix(in oklab, var(--primary) 70%, #fff)',
     },
   },
+  railInvalid: {
+    boxShadow: 'var(--sink-edge), inset 0 0 0 1px var(--destructive)',
+  },
   trackDisabled: {
     pointerEvents: 'none',
     opacity: 'var(--field-fade, .5)',

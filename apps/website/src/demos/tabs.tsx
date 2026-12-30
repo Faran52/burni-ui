@@ -25,7 +25,7 @@ export const Basic = () => {
       label="Project"
       items={TABS}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
     >
       <TabsPanel value="overview">What the project is.</TabsPanel>
       <TabsPanel value="runs">What it has done.</TabsPanel>
@@ -44,7 +44,7 @@ export const Vertical = () => {
       orientation="vertical"
       items={TABS}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
     >
       <TabsPanel value="overview">What the project is.</TabsPanel>
       <TabsPanel value="runs">What it has done.</TabsPanel>
@@ -80,7 +80,7 @@ export const IconsAndDisabled = () => {
       label="View"
       items={VIEWS}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
     >
       <TabsPanel value="list">Every run, one to a row.</TabsPanel>
       <TabsPanel value="board">Runs by state.</TabsPanel>
@@ -98,7 +98,7 @@ export const IconOnly = () => {
       iconOnly
       items={VIEWS}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
     >
       <TabsPanel value="list">Every run, one to a row.</TabsPanel>
       <TabsPanel value="board">Runs by state.</TabsPanel>
@@ -116,7 +116,7 @@ export const Manual = () => {
       activationMode="manual"
       items={TABS}
       value={tab}
-      onChange={setTab}
+      onValueChange={setTab}
     >
       <TabsPanel value="overview">What the project is.</TabsPanel>
       <TabsPanel value="runs">What it has done.</TabsPanel>

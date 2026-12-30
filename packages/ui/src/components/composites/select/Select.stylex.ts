@@ -158,6 +158,10 @@ export const styles = stylex.create({
     transitionDuration: 'var(--motion-dismiss)',
     transitionTimingFunction: 'var(--motion-ease)',
   },
+  markBelowLabel: {
+    gridRowStart: '2',
+    gridRowEnd: '3',
+  },
   markOpen: {
     color: 'var(--muted-foreground)',
     rotate: '180deg',
@@ -165,10 +169,7 @@ export const styles = stylex.create({
     transitionTimingFunction: 'var(--motion-pop-ease)',
   },
   label: {
-    marginInlineEnd: '8px',
-    fontSize: 'var(--text-figure)',
-    color: 'var(--muted-foreground)',
-    whiteSpace: 'nowrap',
+    marginBlockEnd: '5px',
   },
   // The glass box. The listbox inside it scrolls, so the rim stays put while the rows move.
   listbox: {

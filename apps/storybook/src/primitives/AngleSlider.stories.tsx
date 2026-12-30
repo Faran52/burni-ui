@@ -16,7 +16,7 @@ const HeldAngle: FC<AngleSliderProps> = (props) => {
     <AngleSlider
       {...props}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -31,8 +31,8 @@ const meta = {
     hideLabel: false,
     value: 135,
     step: 1,
-    onChange: fn(),
-    onCommit: fn(),
+    onValueChange: fn(),
+    onValueCommit: fn(),
     formatValue: (value) => {
       return `${String(value)}°`;
     },
@@ -65,8 +65,8 @@ const meta = {
       description: 'Wired as aria-errormessage. Passing one is what makes the field invalid.',
     },
     formatValue: { table: { disable: true } },
-    onChange: { table: { disable: true } },
-    onCommit: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
+    onValueCommit: { table: { disable: true } },
   },
 
   render: (args) => {

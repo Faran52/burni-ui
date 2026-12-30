@@ -10,7 +10,7 @@ export const Basic = () => {
       label="Notes"
       rows={3}
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -24,13 +24,13 @@ export const HintAndError = () => {
       <Textarea
         label="Notes"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         hint="Markdown works here."
       />
       <Textarea
         label="Notes again"
         value={value}
-        onInput={setValue}
+        onValueChange={setValue}
         error="Write at least one line."
       />
     </Stack>
@@ -45,7 +45,7 @@ export const Disabled = () => {
     <Textarea
       label="Notes"
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
       disabled
     />
   );
@@ -60,7 +60,7 @@ export const Limit = () => {
       rows={3}
       maxLength={LIMIT}
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
       hint={`${String(LIMIT - value.length)} characters left.`}
     />
   );
@@ -78,7 +78,7 @@ export const ReadOnly = () => {
       resizable={false}
       readOnly
       value={value}
-      onInput={setValue}
+      onValueChange={setValue}
     />
   );
 };

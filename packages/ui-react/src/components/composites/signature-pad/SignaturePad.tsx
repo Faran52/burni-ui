@@ -29,7 +29,7 @@ export interface SignaturePadProps extends PassthroughProps {
   // Controlled: the strokes, each the `d` of an SVG path on a pad of 360 by 144.
   readonly value: readonly string[];
   // Fires as each stroke ends, and with none when the pad is cleared.
-  readonly onChange: (value: readonly string[]) => void;
+  readonly onValueChange: (value: readonly string[]) => void;
   readonly label: string;
   readonly hideLabel?: boolean | undefined;
   readonly clearLabel?: string | undefined;
@@ -55,7 +55,7 @@ const PICTURE = {
 
 export const SignaturePad: FC<SignaturePadProps> = ({
   value,
-  onChange,
+  onValueChange,
   label,
   hideLabel = false,
   clearLabel = 'Clear',
@@ -93,7 +93,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({
     name,
     translations: { control: label },
     onDrawEnd: ({ paths }) => {
-      onChange(paths);
+      onValueChange(paths);
     },
   });
   const api = signaturePad.connect(service, normalizeProps);

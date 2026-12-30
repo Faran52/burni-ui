@@ -28,7 +28,7 @@ const Owner: FC<Partial<SignaturePadProps>> = ({ value: initial = EMPTY, ...prop
         name="signature"
         {...props}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
       />
     </form>
   );
@@ -85,21 +85,21 @@ describe('SignaturePad', () => {
   });
 
   it('adds each stroke to the ones before it', async () => {
-    const onChange = vi.fn<SignaturePadProps['onChange']>();
+    const onValueChange = vi.fn<SignaturePadProps['onValueChange']>();
 
     render(
       <SignaturePad
         label="Signature"
         value={SIGNED}
-        onChange={onChange}
+        onValueChange={onValueChange}
       />,
     );
 
     await draw();
 
-    const strokes = onChange.mock.lastCall?.[0];
+    const strokes = onValueChange.mock.lastCall?.[0];
 
-    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(strokes).toHaveLength(2);
     expect(strokes?.[0]).toBe(LINE);
   });
@@ -121,7 +121,7 @@ describe('SignaturePad', () => {
   });
 
   it('keeps the signature when the owner refuses to clear it', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <form aria-label="Contract">
@@ -129,7 +129,7 @@ describe('SignaturePad', () => {
           label="Signature"
           name="signature"
           value={SIGNED}
-          onChange={onChange}
+          onValueChange={onValueChange}
         />
       </form>,
     );
@@ -141,7 +141,7 @@ describe('SignaturePad', () => {
 
     const after = posted();
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith([]);
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith([]);
     expect(after).toBe(before);
     expect(after).toContain(PICTURE);
   });
@@ -188,7 +188,7 @@ describe('SignaturePad', () => {
       group: true,
     },
   ])('takes no stroke and posts nothing when disabled by $by', async ({ own, group }) => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <form aria-label="Contract">
@@ -198,7 +198,7 @@ describe('SignaturePad', () => {
             name="signature"
             disabled={own}
             value={SIGNED}
-            onChange={onChange}
+            onValueChange={onValueChange}
           />
         </Fieldset>
       </form>,
@@ -213,7 +213,7 @@ describe('SignaturePad', () => {
     const button = screen.queryByRole('button');
     const value = posted();
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(stop).toBeNull();
     expect(button).toBeNull();
     expect(value).toBeNull();

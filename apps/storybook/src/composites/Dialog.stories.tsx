@@ -29,19 +29,19 @@ const Settings: FC = () => {
       <Input
         label="History folder"
         value={folder}
-        onInput={setFolder}
+        onValueChange={setFolder}
         literal
       />
       <Switch
         label="Reduce motion"
         checked={calm}
-        onChange={setCalm}
+        onCheckedChange={setCalm}
         showLabel
       />
       <Switch
         label="Follow the system theme"
         checked={system}
-        onChange={setSystem}
+        onCheckedChange={setSystem}
         showLabel
       />
       <p>

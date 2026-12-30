@@ -35,7 +35,7 @@ const meta = {
         disabled: true,
       },
     ],
-    onChange: fn(),
+    onValueChange: fn(),
     children: [
       <TabsPanel key="turns" value="turns">1,284 turns across 12 sessions.</TabsPanel>,
       <TabsPanel key="files" value="files">42 files read, 8 written.</TabsPanel>,
@@ -71,7 +71,7 @@ const meta = {
     },
     items: { control: 'object' },
     children: { table: { disable: true } },
-    onChange: { table: { disable: true } },
+    onValueChange: { table: { disable: true } },
   },
 
   render: function Render(args) {
@@ -80,7 +80,7 @@ const meta = {
     return (
       <Tabs
         {...args}
-        onChange={(value) => {
+        onValueChange={(value) => {
           updateArgs({ value });
         }}
       />

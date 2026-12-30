@@ -24,7 +24,7 @@ const Owner: FC<OwnerProps> = ({ value: initial = 90, ...props }) => {
         name="angle"
         {...props}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
       />
     </form>
   );
@@ -67,14 +67,14 @@ describe('AngleSlider', () => {
   });
 
   it('commits the angle each key press reached', async () => {
-    const onCommit = vi.fn();
+    const onValueCommit = vi.fn();
 
-    render(<Owner step={15} onCommit={onCommit} />);
+    render(<Owner step={15} onValueCommit={onValueCommit} />);
 
     await userEvent.tab();
     await userEvent.keyboard('{ArrowRight}{End}{End}{Home}');
 
-    const commits = onCommit.mock.calls.flat();
+    const commits = onValueCommit.mock.calls.flat();
 
     expect(commits).toEqual([
       105,
@@ -85,7 +85,7 @@ describe('AngleSlider', () => {
   });
 
   it('draws and posts what the owner kept when it refuses a move', async () => {
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <form aria-label="Shadow">
@@ -93,7 +93,7 @@ describe('AngleSlider', () => {
           label="Angle"
           name="angle"
           value={45}
-          onChange={onChange}
+          onValueChange={onValueChange}
         />
       </form>,
     );
@@ -104,7 +104,7 @@ describe('AngleSlider', () => {
     const now = said('aria-valuenow');
     const value = posted();
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith(46);
+    expect(onValueChange).toHaveBeenCalledExactlyOnceWith(46);
     expect(now).toBe('45');
     expect(value).toBe('45');
   });
@@ -150,7 +150,7 @@ describe('AngleSlider', () => {
           name="angle"
           form="elsewhere"
           value={30}
-          onChange={vi.fn()}
+          onValueChange={vi.fn()}
         />
       </>,
     );
@@ -195,7 +195,7 @@ describe('AngleSlider', () => {
             name="angle"
             disabled={own}
             value={90}
-            onChange={vi.fn()}
+            onValueChange={vi.fn()}
           />
         </Fieldset>
       </form>,

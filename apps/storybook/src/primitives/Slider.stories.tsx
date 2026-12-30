@@ -21,7 +21,7 @@ const HeldSlider: FC<SliderProps> = (props) => {
     <Slider
       {...props}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -38,7 +38,7 @@ const meta = {
     max: 100,
     step: 1,
     disabled: false,
-    onChange: fn(),
+    onValueChange: fn(),
   },
 
   argTypes: {
@@ -63,8 +63,8 @@ const meta = {
       description: 'Renders the figure. Absent prints nothing.',
       table: { disable: true },
     },
-    onCommit: { action: 'commit' },
-    onChange: { table: { disable: true } },
+    onValueCommit: { action: 'commit' },
+    onValueChange: { table: { disable: true } },
   },
 
   render: (args) => {

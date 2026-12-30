@@ -20,7 +20,7 @@ describe('TabsPanel', () => {
       <Tabs
         items={items}
         value="all"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Scope"
       >
         <TabsPanel value="all">Everything</TabsPanel>

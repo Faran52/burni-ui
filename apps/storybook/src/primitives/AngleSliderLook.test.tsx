@@ -39,7 +39,7 @@ const Held: FC<Partial<AngleSliderProps>> = ({ value: initial = 0, ...props }) =
       label="Angle"
       {...props}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
     />
   );
 };
@@ -156,9 +156,9 @@ describe('AngleSlider', () => {
   });
 
   it('grows into clear glass in the hand, and settles back', async () => {
-    const onCommit = vi.fn();
+    const onValueCommit = vi.fn();
 
-    await stage.draw(<Held value={90} onCommit={onCommit} />);
+    await stage.draw(<Held value={90} onValueCommit={onValueCommit} />);
 
     const thumb = one(THUMB);
     const point = {
@@ -188,7 +188,7 @@ describe('AngleSlider', () => {
       return look(COVER, 'opacity');
     }).toBe('1');
 
-    expect(onCommit).toHaveBeenCalledExactlyOnceWith(90);
+    expect(onValueCommit).toHaveBeenCalledExactlyOnceWith(90);
   });
 
   it.each([

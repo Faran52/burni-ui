@@ -62,7 +62,7 @@ export const Form = () => {
       <Input
         label="Name"
         value={name}
-        onInput={setName}
+        onValueChange={setName}
       />
       <Stack direction="row" gap="sm">
         <Button variant="primary">Save</Button>

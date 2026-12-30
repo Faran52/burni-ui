@@ -81,7 +81,7 @@ export const UntilFixed = () => {
         label="Offline"
         showLabel
         checked={offline}
-        onChange={setOffline}
+        onCheckedChange={setOffline}
       />
       {offline && <Alert tone="error">You are offline. Changes stay on this device.</Alert>}
     </Stack>

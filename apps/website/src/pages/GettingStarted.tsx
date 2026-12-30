@@ -31,7 +31,7 @@ body {
 const FIELD = `const [email, setEmail] = useState('');
 const error = email.includes('@') ? undefined : 'Enter an email address.';
 
-<Input label="Email" value={email} onInput={setEmail} error={error} />`;
+<Input label="Email" value={email} onValueChange={setEmail} error={error} />`;
 
 export const GettingStarted = () => {
   return (

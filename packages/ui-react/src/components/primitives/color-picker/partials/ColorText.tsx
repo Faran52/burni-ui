@@ -8,7 +8,7 @@ import { type FC, useState } from 'react';
 
 export interface ColorTextProps {
   readonly value: string;
-  readonly onCommit: (text: string) => void;
+  readonly onValueCommit: (text: string) => void;
   readonly label: string;
   readonly disabled: boolean;
   readonly readOnly: boolean;
@@ -17,7 +17,7 @@ export interface ColorTextProps {
 // Zag 1.49 has a field of its own, which drops a typed alpha and keeps showing a colour the owner refused.
 export const ColorText: FC<ColorTextProps> = ({
   value,
-  onCommit,
+  onValueCommit,
   label,
   disabled,
   readOnly,
@@ -26,7 +26,7 @@ export const ColorText: FC<ColorTextProps> = ({
 
   const commit = (): void => {
     if (draft !== undefined) {
-      onCommit(draft);
+      onValueCommit(draft);
       setDraft(undefined);
     }
   };

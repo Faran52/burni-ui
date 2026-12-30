@@ -40,7 +40,7 @@ describe('with no JavaScript mounted', () => {
     const html = renderToString(
       <Switch
         checked
-        onChange={vi.fn()}
+        onCheckedChange={vi.fn()}
         label="Indexing"
         name="indexing"
       />,
@@ -78,7 +78,7 @@ describe('with no JavaScript mounted', () => {
     const html = renderToString(
       <Tabs
         value="runs"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Session"
         items={items}
       >

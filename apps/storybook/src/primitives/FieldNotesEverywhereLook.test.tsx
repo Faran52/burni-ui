@@ -52,7 +52,7 @@ const FIELDS: readonly (readonly [string, (said: Said) => ReactNode])[] = [
       <AngleSlider
         label="Turn"
         value={20}
-        onChange={noop}
+        onValueChange={noop}
         {...said}
       />
     );
@@ -167,7 +167,7 @@ const FIELDS: readonly (readonly [string, (said: Said) => ReactNode])[] = [
       <SignaturePad
         label="Sign"
         value={[]}
-        onChange={noop}
+        onValueChange={noop}
         {...said}
       />
     );
@@ -177,7 +177,7 @@ const FIELDS: readonly (readonly [string, (said: Said) => ReactNode])[] = [
       <Slider
         label="Volume"
         value={20}
-        onChange={noop}
+        onValueChange={noop}
         {...said}
       />
     );
@@ -188,7 +188,7 @@ const FIELDS: readonly (readonly [string, (said: Said) => ReactNode])[] = [
         label="Wi-Fi"
         showLabel
         checked={false}
-        onChange={noop}
+        onCheckedChange={noop}
         reason={hint}
         error={error}
       />
@@ -300,7 +300,7 @@ describe('the note under a control', () => {
           label="Wi-Fi"
           showLabel
           checked={false}
-          onChange={noop}
+          onCheckedChange={noop}
           reason={said.hint}
           error={said.error}
         />

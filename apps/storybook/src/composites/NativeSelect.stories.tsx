@@ -1,4 +1,8 @@
-import { NativeSelect } from '@burni-ui/react';
+import {
+  Button,
+  NativeSelect,
+  Stack,
+} from '@burni-ui/react';
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
@@ -18,6 +22,7 @@ const meta = {
     value: 'cx',
     label: 'Agent, natively',
     placeholder: 'Choose',
+    hideLabel: false,
     size: 'md',
     disabled: false,
     onValueChange: fn(),
@@ -27,6 +32,7 @@ const meta = {
     options: { control: 'object' },
     value: { control: 'text' },
     label: { control: 'text' },
+    hideLabel: { control: 'boolean' },
     placeholder: {
       control: 'text',
       description: 'Dimmer than a value, so an empty control does not read as filled in.',
@@ -35,6 +41,9 @@ const meta = {
       control: 'inline-radio',
       options: ['sm', 'md'],
     },
+    name: { control: 'text' },
+    form: { control: 'text' },
+    required: { control: 'boolean' },
     disabled: { control: 'boolean' },
     invalid: INVALID_CONTROL,
     hint: { control: 'text' },
@@ -73,6 +82,10 @@ export const Small: Story = {
   args: { size: 'sm' },
 };
 
+export const LabelHidden: Story = {
+  args: { hideLabel: true },
+};
+
 export const Flat: Story = {
   args: {
     options: AGENTS
@@ -100,4 +113,34 @@ export const Invalid: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+export const InAForm: Story = {
+  args: {
+    value: null,
+    name: 'agent',
+    required: true,
+  },
+  render: function Render(args) {
+    const [, updateArgs] = useArgs();
+
+    return (
+      <form
+        className="bound"
+        onSubmit={(event) => {
+          event.preventDefault();
+        }}
+      >
+        <Stack gap="sm" align="start">
+          <NativeSelect
+            {...args}
+            onValueChange={(value) => {
+              updateArgs({ value });
+            }}
+          />
+          <Button type="submit">Submit</Button>
+        </Stack>
+      </form>
+    );
+  },
 };

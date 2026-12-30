@@ -113,7 +113,7 @@ export const SideNav = ({ current, onFollow }: SideNavProps) => {
           hideLabel
           placeholder="Search"
           value={query}
-          onInput={setQuery}
+          onValueChange={setQuery}
           onClear={clear}
         />
       </div>

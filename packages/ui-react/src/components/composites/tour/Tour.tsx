@@ -62,7 +62,7 @@ export interface TourProps extends PassthroughProps, Omit<MachineProps, Reshaped
   readonly open: boolean;
   // Finished, skipped or dismissed.
   readonly onClose: () => void;
-  readonly backLabel?: string | undefined;
+  readonly previousLabel?: string | undefined;
   readonly nextLabel?: string | undefined;
   readonly skipLabel?: string | undefined;
   readonly doneLabel?: string | undefined;
@@ -90,7 +90,7 @@ export const Tour: FC<TourProps> = ({
   closeOnInteractOutside = false,
   keyboardNavigation = true,
   preventInteraction = false,
-  backLabel = 'Back',
+  previousLabel = 'Back',
   nextLabel = 'Next',
   skipLabel = 'Skip',
   doneLabel = 'Done',
@@ -269,7 +269,7 @@ export const Tour: FC<TourProps> = ({
   });
   const backProps = api.getActionTriggerProps({
     action: {
-      label: backLabel,
+      label: previousLabel,
       action: 'prev',
     },
   });
@@ -325,7 +325,7 @@ export const Tour: FC<TourProps> = ({
               </Button>
             )}
             {!api.firstStep && (
-              <Button size="sm" control={backProps}>{backLabel}</Button>
+              <Button size="sm" control={backProps}>{previousLabel}</Button>
             )}
             <Button
               size="sm"

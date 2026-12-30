@@ -17,7 +17,7 @@ export const Basic = () => {
     <AngleSlider
       label="Gradient angle"
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       formatValue={degrees}
     />
   );
@@ -32,14 +32,14 @@ export const Steps = () => {
       label="Shadow direction"
       step={STEP}
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       formatValue={degrees}
       hint="In steps of 45 degrees."
     />
   );
 };
 
-// onCommit fires once, when the thumb is let go.
+// onValueCommit fires once, when the thumb is let go.
 export const Commit = () => {
   const [value, setValue] = useState(CORNER);
   const [saved, setSaved] = useState(CORNER);
@@ -48,8 +48,8 @@ export const Commit = () => {
     <AngleSlider
       label="Rotation"
       value={value}
-      onChange={setValue}
-      onCommit={setSaved}
+      onValueChange={setValue}
+      onValueCommit={setSaved}
       formatValue={degrees}
       hint={`Saved at ${degrees(saved)}`}
     />
@@ -65,7 +65,7 @@ export const Disabled = () => {
       label="Rotation"
       disabled
       value={value}
-      onChange={setValue}
+      onValueChange={setValue}
       formatValue={degrees}
     />
   );

@@ -44,7 +44,7 @@ export const Overview = () => {
             hideLabel
             placeholder="Find a component"
             value={query}
-            onInput={setQuery}
+            onValueChange={setQuery}
             onClear={clear}
           />
           <p role="status">{count === 1 ? '1 component' : `${String(count)} components`}</p>

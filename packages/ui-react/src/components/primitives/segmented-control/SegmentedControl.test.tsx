@@ -26,7 +26,7 @@ describe('SegmentedControl', () => {
       <SegmentedControl
         options={options}
         value="chrome"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Material"
       />,
     );
@@ -38,13 +38,13 @@ describe('SegmentedControl', () => {
 
   it('moves the choice with an arrow, which is the radio group contract', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <SegmentedControl
         options={options}
         value="chrome"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Material"
       />,
     );
@@ -52,7 +52,7 @@ describe('SegmentedControl', () => {
     await user.click(screen.getByRole('radio', { name: 'Chrome' }));
     await user.keyboard('{ArrowRight}');
 
-    expect(onChange).toHaveBeenCalledWith('flat');
+    expect(onValueChange).toHaveBeenCalledWith('flat');
   });
 
   it('marks the one that is chosen', () => {
@@ -60,7 +60,7 @@ describe('SegmentedControl', () => {
       <SegmentedControl
         options={options}
         value="flat"
-        onChange={vi.fn()}
+        onValueChange={vi.fn()}
         label="Material"
       />,
     );
@@ -72,13 +72,13 @@ describe('SegmentedControl', () => {
 
   it('stays where it is while it is disabled, and takes no focus', async () => {
     const user = userEvent.setup();
-    const onChange = vi.fn();
+    const onValueChange = vi.fn();
 
     render(
       <SegmentedControl
         options={options}
         value="chrome"
-        onChange={onChange}
+        onValueChange={onValueChange}
         label="Material"
         disabled
       />,
@@ -87,7 +87,7 @@ describe('SegmentedControl', () => {
     await user.click(screen.getByText('Flat'));
     await user.tab();
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onValueChange).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(document.body);
   });
 });
