@@ -33,4 +33,17 @@ describe('useProgress', () => {
 
     expect(result.current.valueAsString).toBe(expected);
   });
+
+  it('is at nothing, and not at no number, while there is nothing to do', () => {
+    const { result } = renderHook(() => {
+      return useProgress({
+        value: 0,
+        max: 0,
+        locale: 'en-US',
+      });
+    });
+
+    expect(result.current.valueAsString).toBe('0%');
+    expect(result.current.percent).toBe(0);
+  });
 });

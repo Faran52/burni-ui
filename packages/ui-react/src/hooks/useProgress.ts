@@ -39,7 +39,8 @@ export const useProgress = ({
     ids: { root: elementId },
     value,
     min,
-    max,
+    // A share of nothing is no number, and Zag would print it as NaN%.
+    max: max === min ? min + 1 : max,
     orientation,
     formatOptions,
     locale,
