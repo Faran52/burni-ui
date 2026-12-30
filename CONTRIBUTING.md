@@ -65,7 +65,6 @@ The three packages carry one version, and `@burni-ui/react` depends on that exac
 4. Push that commit as a branch named after the version: `git push origin main:refs/heads/v<version>`.
    `release.yml` waits for the checks, publishes the packages in the order they depend on each other,
    tags the commit, writes the GitHub release from `CHANGELOG.md` and deletes the branch.
-5. `npm stage list`. If npm held the packages back, approve tokens, design and react in that order with
-   `npm stage approve <id>`.
+5. npm validates each package before it is public, which can take a few minutes after the workflow ends.
 
 If a release stops halfway, rerun the workflow: packages already on npm are skipped.

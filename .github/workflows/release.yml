@@ -107,11 +107,9 @@ jobs:
           node-version: 26.10.0
           registry-url: https://registry.npmjs.org
 
-      # pnpm tries trusted publishing first. npm offers that only for a package that exists, so the first
-      # release falls back to the token; the secret is deleted after it. Versions already on npm are skipped.
+      # No token: each package names this workflow and the `npm` environment as its trusted publisher on npmjs.com.
+      # Versions already on npm are skipped.
       - run: pnpm --filter "./packages/*" publish --no-git-checks --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Tag the released commit
         if: steps.tag.outputs.exists != 'true'
