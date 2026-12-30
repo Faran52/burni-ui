@@ -78,6 +78,16 @@ export const surface = stylex.create({
       '@media (prefers-reduced-transparency: reduce)': 'none',
       '@media (prefers-contrast: more)': 'none',
     },
+    '--foreground-2': {
+      'default': 'var(--glass-foreground-2)',
+      '@media (prefers-reduced-transparency: reduce)': 'inherit',
+      '@media (prefers-contrast: more)': 'inherit',
+    },
+    '--muted-foreground': {
+      'default': 'var(--glass-muted-foreground)',
+      '@media (prefers-reduced-transparency: reduce)': 'inherit',
+      '@media (prefers-contrast: more)': 'inherit',
+    },
     'backgroundColor': 'var(--glass-fill)',
     'boxShadow': 'var(--shadow-panel)',
     'backdropFilter': 'var(--glass-filter)',
@@ -246,6 +256,8 @@ export const surface = stylex.create({
     'backgroundColor': 'var(--popover)',
     'boxShadow': 'inset 0 0 0 1px var(--raised)',
     'backdropFilter': 'none',
+    '--foreground-2': null,
+    '--muted-foreground': null,
     '--glass-haze': 'none',
     '--glass-filter': 'none',
     '::before': {

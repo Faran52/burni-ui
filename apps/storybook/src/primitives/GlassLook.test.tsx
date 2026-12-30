@@ -194,6 +194,75 @@ describe('glass', () => {
   });
 });
 
+describe('the quieter inks', () => {
+  // As it is painted, for a mixed colour is reported in the space it was mixed in.
+  const inksOf = (element: HTMLElement): readonly string[] => {
+    const names = [
+      '--foreground',
+      '--foreground-2',
+      '--muted-foreground',
+    ];
+    const pen = document.createElement('canvas')
+      .getContext('2d');
+    const probe = document.createElement('i');
+
+    element.append(probe);
+
+    const inks = names
+      .map((name) => {
+        probe.style.color = `var(${name})`;
+
+        const { color } = getComputedStyle(probe);
+
+        if (pen !== null) {
+          pen.fillStyle = color;
+          pen.fillRect(0, 0, 1, 1);
+        }
+
+        return pen
+          ?.getImageData(0, 0, 1, 1)
+          .data.join(' ') ?? '';
+      });
+
+    probe.remove();
+
+    return inks;
+  };
+
+  const inksAt = (clear: string): readonly string[] => {
+    document.documentElement.style.setProperty('--glass-clear', clear);
+
+    const panel = one(PANEL);
+
+    return inksOf(panel);
+  };
+
+  it('start as the page has them, and near the full one as the glass clears', async () => {
+    await draw();
+    await open();
+
+    const ofPage = inksOf(document.body);
+    const tinted = inksAt('0');
+    const middle = inksAt('0.5');
+    const clear = inksAt('1');
+    const apart = new Set([...tinted, ...middle]);
+
+    expect(tinted).toEqual(ofPage);
+    expect(apart.size).toBe(5);
+    expect(new Set(clear).size).toBe(1);
+  });
+
+  it('stay as the page has them on a flat panel', async () => {
+    await draw({ tier: 'flat' });
+    await open();
+
+    const ofPage = inksOf(document.body);
+    const clear = inksAt('1');
+
+    expect(clear).toEqual(ofPage);
+  });
+});
+
 describe('a held knob', () => {
   it.each([
     {

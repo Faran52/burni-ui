@@ -39,6 +39,11 @@ export const material = {
   'glass-opacity': 'calc(90% - 40% * var(--glass-clear) - 40% * max(0, var(--glass-clear) - .5))',
   // Dims what shows through, or a white page behind a dark panel takes its text with it.
   'glass-lift': 'calc(.7 + .1 * max(0, var(--glass-clear) - .5))',
+  // The two quieter inks as glass holds them: nearer the full one the more of the page shows through.
+  'glass-foreground-2':
+    'color-mix(in oklab, var(--foreground) min(100%, 160% * var(--glass-clear)), var(--foreground-2))',
+  'glass-muted-foreground':
+    'color-mix(in oklab, var(--foreground) min(100%, 160% * var(--glass-clear)), var(--muted-foreground))',
   /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
   'card-blur': '22px',
   'card-frost': '52%',

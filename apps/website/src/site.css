@@ -84,6 +84,9 @@ h3 {
 }
 
 .settings {
+  --foreground-2: var(--glass-foreground-2);
+  --muted-foreground: var(--glass-muted-foreground);
+
   position: fixed;
   inset: auto 1.25rem 1.25rem auto;
   z-index: 6;

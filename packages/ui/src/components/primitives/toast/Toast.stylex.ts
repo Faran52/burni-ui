@@ -11,49 +11,59 @@ export const styles = stylex.create({
   },
   // `--lift` and `--offset` are Zag's, inline: which way the stack runs and how far along this one is.
   toast: {
-    translate: {
+    '--foreground-2': {
+      'default': 'var(--glass-foreground-2)',
+      '@media (prefers-reduced-transparency: reduce)': 'inherit',
+      '@media (prefers-contrast: more)': 'inherit',
+    },
+    '--muted-foreground': {
+      'default': 'var(--glass-muted-foreground)',
+      '@media (prefers-reduced-transparency: reduce)': 'inherit',
+      '@media (prefers-contrast: more)': 'inherit',
+    },
+    'translate': {
       'default': 'var(--burni-toast-pull, 0px) calc(var(--lift) * var(--offset))',
       ':not([data-mounted])': '0 calc(var(--lift) * (var(--offset) - 8px))',
     },
-    scale: {
+    'scale': {
       'default': '1',
       ':is([data-state="closed"])': '.97',
     },
-    height: 'var(--height)',
-    opacity: 'var(--opacity)',
-    willChange: 'translate, opacity, scale',
-    transitionProperty: {
+    'height': 'var(--height)',
+    'opacity': 'var(--opacity)',
+    'willChange': 'translate, opacity, scale',
+    'transitionProperty': {
       'default': 'translate, scale, opacity, height',
       '@media (prefers-reduced-motion: reduce)': 'opacity',
     },
     // Gone before the ones after it have closed the gap.
-    transitionDuration: {
+    'transitionDuration': {
       'default': 'var(--motion-rise)',
       ':is([data-state="closed"])': 'var(--motion-fast)',
       ':is([data-swiping])': '0s',
     },
-    transitionTimingFunction: 'var(--motion-toggle-ease)',
-    touchAction: 'pan-y',
-    display: 'flex',
-    gap: '9px',
-    alignItems: 'flex-start',
-    width: 'max-content',
-    maxWidth: 'min(22rem, calc(100vw - 28px))',
-    paddingTop: '10px',
-    paddingRight: '10px',
-    paddingBottom: '10px',
-    paddingLeft: '12px',
-    fontSize: 'var(--text-body)',
-    color: 'var(--foreground-2)',
-    pointerEvents: 'auto',
-    backgroundColor: {
+    'transitionTimingFunction': 'var(--motion-toggle-ease)',
+    'touchAction': 'pan-y',
+    'display': 'flex',
+    'gap': '9px',
+    'alignItems': 'flex-start',
+    'width': 'max-content',
+    'maxWidth': 'min(22rem, calc(100vw - 28px))',
+    'paddingTop': '10px',
+    'paddingRight': '10px',
+    'paddingBottom': '10px',
+    'paddingLeft': '12px',
+    'fontSize': 'var(--text-body)',
+    'color': 'var(--foreground-2)',
+    'pointerEvents': 'auto',
+    'backgroundColor': {
       'default': 'color-mix(in srgb, var(--burni-toast-tint, var(--glass)) var(--glass-opacity), transparent)',
       '@media (prefers-reduced-transparency: reduce)': 'var(--burni-toast-tint, var(--popover))',
       '@media (prefers-contrast: more)': 'var(--burni-toast-tint, var(--popover))',
     },
-    borderRadius: 'var(--radius-lg)',
-    boxShadow: 'var(--rim), var(--shadow-panel)',
-    backdropFilter: {
+    'borderRadius': 'var(--radius-lg)',
+    'boxShadow': 'var(--rim), var(--shadow-panel)',
+    'backdropFilter': {
       'default': `blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))
         var(--glass-bend, opacity(1))`,
       '@media (prefers-reduced-transparency: reduce)': 'none',
@@ -61,9 +71,11 @@ export const styles = stylex.create({
     },
   },
   toastFlat: {
-    backgroundColor: 'var(--burni-toast-tint, var(--popover))',
-    boxShadow: 'inset 0 0 0 1px var(--raised)',
-    backdropFilter: 'none',
+    '--foreground-2': null,
+    '--muted-foreground': null,
+    'backgroundColor': 'var(--burni-toast-tint, var(--popover))',
+    'boxShadow': 'inset 0 0 0 1px var(--raised)',
+    'backdropFilter': 'none',
   },
   toneSuccess: {
     '--burni-toast-tint': 'color-mix(in oklab, var(--ok) 26%, var(--card))',
