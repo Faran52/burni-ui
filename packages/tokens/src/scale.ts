@@ -29,7 +29,7 @@ export const radius = {
 
 // The material.
 export const material = {
-  'glass-blur': '40px',
+  'glass-blur': '28px',
   'glass-sat': '180%',
   'glass-opacity': '70%',
   // Dims what shows through, or a white page behind a dark panel takes its text with it.
@@ -54,7 +54,11 @@ export const elevation = {
   'shadow-pressed':
     'inset 0 1px 3px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 0 0 0 transparent, '
     + '0 1px 1px rgb(0 0 0 / .25)',
-  'shadow-panel': 'inset 0 -1px 0 rgb(0 0 0 / .16), 0 12px 40px rgb(0 0 0 / .34)',
+  // Light held inside the pane, a crisp edge, then a near shadow and a far one.
+  'shadow-panel':
+    'inset 0 1px 1px rgb(255 255 255 / .1), inset 0 0 14px rgb(255 255 255 / .05), '
+    + 'inset 0 -8px 16px -10px rgb(255 255 255 / .08), 0 0 0 .5px rgb(0 0 0 / .5), '
+    + '0 2px 6px rgb(0 0 0 / .22), 0 18px 48px rgb(0 0 0 / .38)',
   'shadow-sheet':
     'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .045), '
     + '0 10px 30px rgb(0 0 0 / .34)',
@@ -85,9 +89,10 @@ export const elevation = {
     'inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 0 rgb(0 0 0 / .05), '
     + 'inset 0 0 0 1px rgb(255 255 255 / .1), 0 2px 5px rgb(0 0 0 / .34), 0 7px 18px rgb(0 0 0 / .22)',
   'hairline': 'inset 0 0 0 1px var(--border)',
+  // Caught at the corner the light comes from, and again where it leaves.
   'rim':
-    'linear-gradient(180deg, rgb(255 255 255 / .24) 0, rgb(255 255 255 / .12) 2px, '
-    + 'rgb(255 255 255 / .05) 38%, rgb(255 255 255 / .03) 72%, rgb(255 255 255 / .13) 100%)',
+    'linear-gradient(135deg, rgb(255 255 255 / .55) 0, rgb(255 255 255 / .16) 22%, '
+    + 'rgb(255 255 255 / .05) 50%, rgb(255 255 255 / .12) 78%, rgb(255 255 255 / .38) 100%)',
 } as const;
 
 export const scale = {

@@ -61,7 +61,7 @@ export const styles = stylex.create({
   },
   toastFlat: {
     backgroundColor: 'var(--burni-toast-tint, var(--popover))',
-    boxShadow: 'inset 0 0 0 1px var(--raised), var(--shadow-panel)',
+    boxShadow: 'inset 0 0 0 1px var(--raised)',
     backdropFilter: 'none',
   },
   toneSuccess: {

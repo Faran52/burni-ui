@@ -53,7 +53,9 @@ export const light = {
   'shadow-raised': `inset 0 1px 0 rgb(255 255 255 / .8), ${EDGE},
     0 1px 1px rgb(0 0 0 / .06), 0 2px 5px rgb(0 0 0 / .06)`,
   'shadow-pressed': `inset 0 1px 2px rgb(0 0 0 / .1), ${EDGE}`,
-  'shadow-panel': '0 0 0 .5px rgb(0 0 0 / .14), 0 12px 36px rgb(0 0 0 / .16)',
+  'shadow-panel':
+    'inset 0 0 14px rgb(255 255 255 / .55), 0 0 0 .5px rgb(0 0 0 / .14), '
+    + '0 2px 6px rgb(0 0 0 / .07), 0 18px 48px rgb(0 0 0 / .16)',
   'shadow-sheet': `${EDGE}, 0 10px 28px rgb(0 0 0 / .12)`,
   'shadow-mark': `${EDGE}, 0 1px 1px rgb(0 0 0 / .1)`,
   'shadow-card': `${EDGE}, 0 1px 2px rgb(0 0 0 / .05), 0 4px 14px rgb(0 0 0 / .05)`,
@@ -61,5 +63,7 @@ export const light = {
   'shadow-card-press': `inset 0 1px 2px rgb(0 0 0 / .08), ${EDGE}`,
   'shadow-thumb': '0 0 0 .5px rgb(0 0 0 / .12), 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .14)',
   'shadow-lens': '0 0 0 .5px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .14), 0 7px 18px rgb(0 0 0 / .1)',
-  'rim': 'linear-gradient(180deg, rgb(255 255 255 / .9), rgb(255 255 255 / .35) 40%, rgb(255 255 255 / .6))',
+  'rim':
+    'linear-gradient(135deg, #fff, rgb(255 255 255 / .5) 25%, rgb(255 255 255 / .25) 50%, '
+    + 'rgb(255 255 255 / .5) 75%, #fff)',
 } as const satisfies Readonly<Record<LightToken, string>>;
