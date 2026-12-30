@@ -6,18 +6,25 @@ import {
 } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
   beforeEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import {
+  cdp,
+  page,
+  userEvent,
+} from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -27,6 +34,9 @@ const ROOT = '.burni-floating-panel';
 const HEAD = '.burni-floating-panel__head';
 const DRAG = '.burni-floating-panel__drag';
 const PLACE = '.burni-floating-panel__positioner';
+const BODY = '.burni-floating-panel__body';
+const TITLE = '.burni-floating-panel__title';
+const GRIP = '[data-axis="se"]';
 
 const SIZE = {
   width: 300,
@@ -92,6 +102,24 @@ const settle = async (): Promise<void> => {
   }).toBe(true);
 };
 
+const motion = async (value: string): Promise<void> => {
+  await cdp().send('Emulation.setEmulatedMedia', {
+    features: [{
+      name: 'prefers-reduced-motion',
+      value,
+    }],
+  });
+};
+
+// Pressed, and the new stage drawn.
+const turnTo = async (name: string, next: string): Promise<void> => {
+  const control = page.getByRole('button', { name });
+  const answer = page.getByRole('button', { name: next });
+
+  await userEvent.click(control);
+  await expect.element(answer).toBeInTheDocument();
+};
+
 const drag = async (target: Element, dx: number, dy: number): Promise<void> => {
   const rect = target.getBoundingClientRect();
   const x = rect.left + (rect.width / 2);
@@ -139,6 +167,10 @@ const drag = async (target: Element, dx: number, dy: number): Promise<void> => {
 
 beforeEach(async () => {
   await page.viewport(900, 700);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
 
 describe('a floating panel', () => {
@@ -191,7 +223,7 @@ describe('a floating panel', () => {
   it('is sized by a corner, down to its smallest size', async () => {
     await stage.draw(<Owner />);
     await settle();
-    await drag(one('[data-axis="se"]'), 50, 30);
+    await drag(one(GRIP), 50, 30);
 
     await expect.poll(box).toEqual([
       300,
@@ -200,7 +232,7 @@ describe('a floating panel', () => {
       230,
     ]);
 
-    await drag(one('[data-axis="se"]'), -300, -200);
+    await drag(one(GRIP), -300, -200);
 
     await expect.poll(box).toEqual([
       300,
@@ -236,6 +268,8 @@ describe('a floating panel', () => {
       900,
       700,
     ]);
+
+    await still(ROOT);
 
     const [corner] = styles(ROOT, 'border-top-left-radius');
 
@@ -379,5 +413,170 @@ describe('a floating panel', () => {
     expect(glass).toContain('blur');
     expect(flat).toBe('none');
     expect(count).toBe(1);
+  });
+
+  it('eases to its head as its body fades, and turns back from where it is', async () => {
+    await stage.draw(<Owner />);
+    await settle();
+
+    const held = holdHalfway();
+
+    await turnTo('Minimise', 'Restore');
+
+    const [
+      ,
+      ,
+      ,
+      height = 0,
+    ] = box();
+    const [faded] = styles(BODY, 'opacity').map(Number);
+    const isSeen = one(BODY).checkVisibility();
+
+    expect(height).toBeGreaterThan(one(HEAD).offsetHeight);
+    expect(height).toBeLessThan(200);
+    expect(faded).toBeGreaterThan(0);
+    expect(faded).toBeLessThan(1);
+    expect(isSeen).toBe(true);
+
+    const before = held.length;
+
+    await turnTo('Restore', 'Minimise');
+
+    const [travel, fade] = held
+      .slice(before)
+      .map(({ effect }) => {
+        return effect instanceof KeyframeEffect ? effect.getKeyframes()[0] : undefined;
+      });
+    const from = Number.parseFloat(String(travel?.height));
+    const off = Math.abs(from - height);
+    const shown = Number(fade?.opacity);
+
+    expect(off).toBeLessThan(1);
+    expect(shown).toBeCloseTo(faded ?? 0, 2);
+  });
+
+  it('eases to the whole screen and to its place again', async () => {
+    await stage.draw(<Owner defaultPosition={CORNER} />);
+    await settle();
+
+    const held = holdHalfway();
+
+    await turnTo('Maximise', 'Restore');
+
+    const [
+      left = 0,
+      top = 0,
+      width = 0,
+      height = 0,
+    ] = box();
+
+    expect(left).toBeGreaterThan(0);
+    expect(left).toBeLessThan(100);
+    expect(top).toBe(left);
+    expect(width).toBeGreaterThan(300);
+    expect(width).toBeLessThan(900);
+    expect(height).toBeGreaterThan(200);
+    expect(height).toBeLessThan(700);
+
+    held
+      .forEach((animation) => {
+        animation.finish();
+      });
+
+    const full = box();
+
+    expect(full).toEqual([
+      0,
+      0,
+      900,
+      700,
+    ]);
+  });
+
+  it('takes its new size at once for a reader who asked for less motion', async () => {
+    await stage.draw(<Owner />);
+    await settle();
+
+    const held = holdHalfway();
+
+    await motion('reduce');
+    await turnTo('Minimise', 'Restore');
+    await motion('');
+
+    const [root, head] = [one(ROOT).offsetHeight, one(HEAD).offsetHeight];
+
+    expect(root).toBe(head);
+    expect(held).toEqual([]);
+  });
+
+  it('follows the hand that moves and sizes it, with no easing', async () => {
+    await stage.draw(<Owner />);
+    await settle();
+
+    const eased = vi.fn();
+    const animate = vi.spyOn(Element.prototype, 'animate');
+
+    one(ROOT)
+      .addEventListener('transitionrun', ({ target }) => {
+        if (target === one(ROOT)) {
+          eased();
+        }
+      });
+
+    await drag(one(DRAG), 60, -40);
+    await drag(one(GRIP), 50, 30);
+
+    await expect.poll(box).toEqual([
+      360,
+      210,
+      350,
+      230,
+    ]);
+
+    expect(eased).not.toHaveBeenCalled();
+    expect(animate).not.toHaveBeenCalled();
+  });
+
+  it('shows an arc in the corner under the pointer', async () => {
+    await stage.draw(<Owner />);
+    await settle();
+
+    const grip = one(GRIP);
+
+    const arc = (): string => {
+      return getComputedStyle(grip, '::after').opacity;
+    };
+
+    const atRest = arc();
+
+    await userEvent.hover(grip);
+    await expect.poll(arc).toBe('1');
+
+    expect(atRest).toBe('0');
+  });
+
+  it('dims the title of a window behind another', async () => {
+    await stage.draw(
+      <>
+        <Owner title="Back" defaultPosition={CORNER} />
+        <Owner title="Front" />
+      </>,
+    );
+
+    await settle();
+
+    await expect.poll(() => {
+      const [back, front] = styles(TITLE, 'color');
+
+      return back === front;
+    }).toBe(false);
+
+    const back = page.getByRole('heading', { name: 'Back' });
+
+    await userEvent.click(back);
+
+    await expect.poll(() => {
+      return one(HEAD).dataset.behind;
+    }).toBeUndefined();
   });
 });

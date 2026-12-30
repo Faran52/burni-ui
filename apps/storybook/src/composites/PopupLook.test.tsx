@@ -16,17 +16,13 @@ import {
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   createStage,
   one,
   still,
   styles,
 } from '../utils/lookUtils.ts';
-
-interface Held {
-  readonly animation: Animation;
-  readonly from: unknown;
-}
 
 const ROWS = { length: 30 };
 
@@ -97,30 +93,6 @@ const rowCount = (): number => {
   return document.querySelectorAll('[role="option"]').length;
 };
 
-// Stopped halfway, so how fast the machine is cannot matter.
-const holdHalfway = (): readonly Held[] => {
-  const held: Held[] = [];
-
-  vi.spyOn(Element.prototype, 'animate')
-    .mockImplementation(function hold(this: Element, keyframes, options) {
-      const effect = new KeyframeEffect(this, keyframes, options);
-      const animation = new Animation(effect);
-      const [first] = effect.getKeyframes();
-
-      animation.pause();
-      animation.currentTime = Number(effect.getTiming().duration) / 2;
-
-      held.push({
-        animation,
-        from: first?.height,
-      });
-
-      return animation;
-    });
-
-  return held;
-};
-
 afterEach(() => {
   vi.restoreAllMocks();
 });
@@ -182,10 +154,14 @@ describe('the look of what opens from a control', () => {
       return held.length;
     }).toBeGreaterThan(before);
 
-    const from = held[before]?.from;
+    const [from] = held
+      .slice(before)
+      .map(({ effect }) => {
+        return effect instanceof KeyframeEffect ? effect.getKeyframes()[0]?.height : undefined;
+      });
 
     held
-      .forEach(({ animation }) => {
+      .forEach((animation) => {
         animation.finish();
       });
 

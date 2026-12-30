@@ -357,4 +357,12 @@ describe('FloatingPanel', () => {
 
     expect(flat).toContain('mine');
   });
+
+  it('carries the id its owner gives it', async () => {
+    render(<Owner id="build-log" />);
+
+    const panel = await openPanel();
+
+    expect(panel.id).toBe('build-log');
+  });
 });

@@ -2,12 +2,14 @@ import {
   cx,
   dialogStyles,
   floatingPanelStyles as styles,
+  part,
   passthrough,
   type PassthroughProps,
   reset,
   surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useStageTravel } from '@hooks/useStageTravel.ts';
 import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -104,7 +106,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   const [panel, setPanel] = useState<HTMLElement | null>(null);
 
   const [machineProps, elementProps] = floatingPanel.splitProps(rest);
-  const { finalFocusEl } = machineProps;
+  const { finalFocusEl, onStageChange } = machineProps;
   const {
     mounted,
     exiting,
@@ -130,6 +132,10 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     allowOverflow,
     gridSize,
     onOpenChange: close,
+    onStageChange: (details) => {
+      look();
+      onStageChange?.(details);
+    },
     // Only focus the panel had: the page stays usable, so it may be somewhere else by now.
     finalFocusEl: () => {
       const { activeElement, body } = document;
@@ -145,6 +151,11 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   const api = floatingPanel.connect(service, normalizeProps);
   const minimized = service.computed('isMinimized');
   const maximized = service.computed('isMaximized');
+  const {
+    bodyRef,
+    controlsRef,
+    look,
+  } = useStageTravel(service.context.get('stage'), panel);
 
   const arrive = useEffectEvent(() => {
     openerRef.current = document.querySelector<HTMLElement>(':focus');
@@ -180,11 +191,12 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     flat && surface.flat,
     exiting ? surface.slabGone : surface.slab,
     exiting && surface.leaving,
+    exiting ? dialogStyles.leaving : dialogStyles.arriving,
     styles.root,
     api.open && styles.open,
     maximized && styles.maximized,
   );
-  const headProps = machinePart(api.getHeaderProps(), 'burni-floating-panel__head', dialogStyles.head, styles.head);
+  const headProps = machinePart(api.getHeaderProps(), 'burni-floating-panel__head', styles.head);
   // A title bar keeps the arrow, as a window of the system does.
   const barProps = mergeProps(api.getDragTriggerProps(), { style: { cursor: 'default' } });
   const dragProps = machinePart(barProps, 'burni-floating-panel__drag', styles.drag);
@@ -217,25 +229,29 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
             <h2 {...titleProps}>{title}</h2>
           </div>
           <div {...actionsProps}>
-            {resizable && !maximized && (
-              <IconButton
-                label={minimized ? restoreLabel : minimizeLabel}
-                size="sm"
-                control={minimizeProps}
-                hideTooltip
-              >
-                <Icon name={minimized ? 'restore' : 'minus'} />
-              </IconButton>
-            )}
-            {resizable && !minimized && (
-              <IconButton
-                label={maximized ? restoreLabel : maximizeLabel}
-                size="sm"
-                control={maximizeProps}
-                hideTooltip
-              >
-                <Icon name={maximized ? 'restore' : 'maximize'} />
-              </IconButton>
+            {resizable && (
+              <div ref={controlsRef} {...part('burni-floating-panel__stages', styles.actions)}>
+                {!maximized && (
+                  <IconButton
+                    label={minimized ? restoreLabel : minimizeLabel}
+                    size="sm"
+                    control={minimizeProps}
+                    hideTooltip
+                  >
+                    <Icon name={minimized ? 'restore' : 'minus'} />
+                  </IconButton>
+                )}
+                {!minimized && (
+                  <IconButton
+                    label={maximized ? restoreLabel : maximizeLabel}
+                    size="sm"
+                    control={maximizeProps}
+                    hideTooltip
+                  >
+                    <Icon name={maximized ? 'restore' : 'maximize'} />
+                  </IconButton>
+                )}
+              </div>
             )}
             <IconButton
               label={closeLabel}
@@ -247,7 +263,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
             </IconButton>
           </div>
         </div>
-        <div {...bodyProps}>{children}</div>
+        <div ref={bodyRef} {...bodyProps}>{children}</div>
         {resizable && !minimized && !maximized && (
           <>
             {EDGES
@@ -266,6 +282,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
                   api.getResizeTriggerProps({ axis }),
                   'burni-floating-panel__corner',
                   styles.corner,
+                  styles[axis],
                 );
 
                 return <div key={axis} {...cornerProps} />;

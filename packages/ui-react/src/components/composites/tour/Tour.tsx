@@ -1,16 +1,17 @@
 import {
   cx,
+  dialogStyles,
   part,
   passthrough,
   type PassthroughProps,
-  popSurface,
   reset,
   surface,
   tourStyles as styles,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useStepTravel } from '@hooks/useStepTravel.ts';
 import { Button } from '@primitives/button/Button.tsx';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
+import { useDirection, useMaterialTier } from '@primitives/material/Material.tsx';
 import { portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -28,6 +29,7 @@ import {
   useState,
 } from 'react';
 
+import { TourWords } from './partials/TourWords.tsx';
 import { toMachineStep } from './utils/stepUtils.ts';
 
 import type { Props as MachineProps, StepPlacement } from '@zag-js/tour';
@@ -103,7 +105,9 @@ export const Tour: FC<TourProps> = ({
   const resumeRef = useRef<string | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
 
+  const rtl = useDirection() === 'rtl';
   const [machineProps, elementProps] = tour.splitProps(rest);
+  const { onStepChange } = machineProps;
 
   const service = useMachine(tour.machine, {
     ...omit(machineProps, ['targetTimeout']),
@@ -115,6 +119,10 @@ export const Tour: FC<TourProps> = ({
     closeOnInteractOutside,
     keyboardNavigation,
     preventInteraction,
+    onStepChange: (details) => {
+      look();
+      onStepChange?.(details);
+    },
     onStatusChange: ({ status, stepId }) => {
       // The last step reports `completed` as well, after `dismissed`.
       if (open && (status === 'dismissed' || status === 'skipped')) {
@@ -136,6 +144,16 @@ export const Tour: FC<TourProps> = ({
       return candidate.id === stepId;
     });
   const pointing = api.step?.type === 'tooltip';
+  const {
+    scrimRef,
+    lightRef,
+    look,
+  } = useStepTravel({
+    card: panel,
+    stepId,
+    pointing,
+    placed: service.context.get('floatingOffset') !== null,
+  }, spotlightRadius);
 
   // Zag 1.49 has no controlled `open`: it is started and dismissed.
   const follow = useEffectEvent(() => {
@@ -214,13 +232,15 @@ export const Tour: FC<TourProps> = ({
     backdropProps,
     'burni-tour__scrim',
     styles.scrim,
-    exiting && surface.fadeGone,
+    exiting ? surface.fadeGone : dialogStyles.dimming,
+    exiting ? dialogStyles.leaving : dialogStyles.arriving,
   );
   const spotlightProps = machinePart(
     api.getSpotlightProps(),
     'burni-tour__spotlight',
     styles.spotlight,
-    exiting && surface.fadeGone,
+    exiting ? surface.fadeGone : styles.lighting,
+    exiting ? dialogStyles.leaving : dialogStyles.arriving,
   );
   const positionerProps = machinePart(
     api.getPositionerProps(),
@@ -232,12 +252,15 @@ export const Tour: FC<TourProps> = ({
     api.getContentProps(),
     cx('burni-tour', className),
     reset.focusRing,
-    ...popSurface(flat, exiting),
+    surface.glass,
+    flat && surface.flat,
+    exiting ? surface.slabGone : surface.slab,
+    exiting && surface.leaving,
+    exiting ? dialogStyles.leaving : dialogStyles.arriving,
     styles.root,
   );
-  const titleProps = machinePart(api.getTitleProps(), 'burni-tour__title', styles.title);
-  const detailProps = machinePart(api.getDescriptionProps(), 'burni-tour__detail', styles.detail);
   const progressProps = machinePart(api.getProgressTextProps(), 'burni-tour__progress', styles.progress);
+  const fillStyle = { scale: `${String((api.stepIndex + 1) / api.totalSteps)} 1` };
   const skipProps = api.getActionTriggerProps({
     action: {
       label: skipLabel,
@@ -260,8 +283,18 @@ export const Tour: FC<TourProps> = ({
 
   return portalToBody(
     <>
-      <div {...scrimProps} hidden={false} />
-      {pointing && <div {...spotlightProps} hidden={false} />}
+      <div
+        ref={scrimRef}
+        {...scrimProps}
+        hidden={false}
+      />
+      {pointing && (
+        <div
+          ref={lightRef}
+          {...spotlightProps}
+          hidden={false}
+        />
+      )}
       <div {...positionerProps}>
         <div
           ref={setPanel}
@@ -269,8 +302,17 @@ export const Tour: FC<TourProps> = ({
           {...contentProps}
           hidden={false}
         >
-          <h2 {...titleProps}>{step.title}</h2>
-          <div {...detailProps}>{step.detail}</div>
+          <TourWords
+            step={step}
+            place={api.stepIndex}
+            titleProps={api.getTitleProps()}
+            detailProps={api.getDescriptionProps()}
+          />
+          {api.totalSteps > 1 && (
+            <div {...part('burni-tour__track', styles.track)}>
+              <div {...part('burni-tour__fill', styles.fill, rtl && styles.fillRtl)} style={fillStyle} />
+            </div>
+          )}
           <div {...part('burni-tour__foot', styles.foot)}>
             <span {...progressProps}>{progressLabel(api.stepIndex + 1, api.totalSteps)}</span>
             {!api.lastStep && (

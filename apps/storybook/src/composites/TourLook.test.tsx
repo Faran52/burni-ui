@@ -7,14 +7,20 @@ import {
 } from '@burni-ui/react';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
   beforeEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import {
+  cdp,
+  page,
+  userEvent,
+} from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   createStage,
   one,
@@ -159,6 +165,25 @@ const start = async (): Promise<void> => {
 const isIn = (x: number, y: number, selector: string): boolean => {
   return document.elementFromPoint(x, y)?.closest(selector) !== null;
 };
+
+const motion = async (value: string): Promise<void> => {
+  await cdp().send('Emulation.setEmulatedMedia', {
+    features: [{
+      name: 'prefers-reduced-motion',
+      value,
+    }],
+  });
+};
+
+const shows = async (name: string): Promise<void> => {
+  const card = page.getByRole('dialog', { name });
+
+  await expect.element(card).toBeVisible();
+};
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 beforeEach(async () => {
   await page.viewport(900, 700);
@@ -351,5 +376,82 @@ describe('a tour', () => {
     await expect.poll(() => {
       return styles(CARD, 'backdrop-filter')[0];
     }).toBe('none');
+  });
+
+  it('carries its card to the middle as the light closes, its words trading places', async () => {
+    const steps = STEPS
+      .filter(({ id }) => {
+        return id !== 'far';
+      });
+
+    await stage.draw(<Owner steps={steps} />);
+    await start();
+
+    const [first] = styles('.burni-tour__title', 'animation-name');
+    const from = one(CARD).getBoundingClientRect().top;
+
+    holdHalfway();
+    await press('Next');
+    await shows('Lost');
+
+    const { top } = one(CARD).getBoundingClientRect();
+    const [next] = styles('.burni-tour__title', 'animation-name');
+    const [hole] = styles(SCRIM, 'clip-path');
+
+    expect(top).toBeGreaterThan(from);
+    expect(top).toBeLessThan(290);
+    expect(hole).toContain('path');
+    expect(first).toBe('none');
+    expect(next).not.toBe('none');
+  });
+
+  it('changes its step at once for a reader who asked for less motion', async () => {
+    await stage.draw(<Owner />);
+    await start();
+
+    const held = holdHalfway();
+
+    await motion('reduce');
+    await press('Next');
+    await shows('Far');
+
+    const [turned] = styles('.burni-tour__title', 'animation-name');
+
+    await motion('');
+
+    expect(turned).toBe('none');
+    expect(held).toEqual([]);
+  });
+
+  it('stays on its target as the page scrolls, with no glide', async () => {
+    await stage.draw(<Owner />);
+    await start();
+
+    const glided = vi.fn();
+
+    one(SPOTLIGHT).addEventListener('transitionrun', glided);
+    scrollTo(0, 30);
+
+    const [light, target] = [box(SPOTLIGHT), around('#near')];
+
+    await lights('#near');
+
+    expect(light).toEqual(target);
+    expect(glided).not.toHaveBeenCalled();
+  });
+
+  it('fills its progress from the side the words start on', async () => {
+    await stage.draw(<Owner />);
+    await start();
+
+    const [fromLeft] = styles('.burni-tour__fill', 'transform-origin');
+
+    await stage.draw(<Material dir="rtl"><Owner key="rtl" id="walk" /></Material>);
+    await start();
+
+    const [fromRight] = styles('#walk .burni-tour__fill', 'transform-origin');
+
+    expect(fromLeft).toMatch(/^0px/);
+    expect(fromRight).not.toMatch(/^0px/);
   });
 });
