@@ -55,6 +55,7 @@ export interface EditableProps extends PassthroughProps, Omit<MachineProps, Resh
   readonly selectOnFocus?: boolean | undefined;
   // Grows the box to the text, so the preview and the input occupy the same width.
   readonly autoResize?: boolean | undefined;
+  readonly fill?: boolean | undefined;
   readonly edit?: boolean | undefined;
   readonly defaultEdit?: boolean | undefined;
   readonly onEditChange?: ((edit: boolean) => void)
@@ -86,6 +87,7 @@ export const Editable: FC<EditableProps> = ({
   submitMode = 'both',
   selectOnFocus = true,
   autoResize = true,
+  fill = false,
   onEditChange,
   readOnly = false,
   invalid,
@@ -158,6 +160,7 @@ export const Editable: FC<EditableProps> = ({
     api.getAreaProps(),
     'burni-editable__area',
     styles.area,
+    fill && styles.areaFill,
     !readOnly && styles.areaReady,
     api.editing && styles.areaEditing,
     api.editing && described.invalid && styles.areaInvalid,
@@ -167,6 +170,7 @@ export const Editable: FC<EditableProps> = ({
     'burni-editable__control',
     reset.bareInput,
     styles.box,
+    fill && styles.boxFill,
     styles.control,
   );
   const zagPreviewProps = api.getPreviewProps();
@@ -185,6 +189,7 @@ export const Editable: FC<EditableProps> = ({
     'burni-editable__preview',
     reset.focusRing,
     styles.box,
+    fill && styles.boxFill,
     styles.preview,
     readOnly && styles.previewReadOnly,
   );

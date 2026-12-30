@@ -100,6 +100,7 @@ export const D_TO_H: Readonly<Record<string, Descriptions>> = {
     submitMode: 'What saves an edit: `enter`, `blur`, `both`, or `none` for the button alone.',
     selectOnFocus: 'Selects the whole text when an edit starts.',
     autoResize: 'Lets the box grow and shrink with the text.',
+    fill: 'Takes the full width, with the save and cancel buttons at the end.',
     edit: 'Controls whether it is being edited. Leave it off and it switches by itself.',
     defaultEdit: 'Whether it starts in the edit, when `edit` is not set.',
     onEditChange: 'Fires when an edit starts or ends, with whether one is now open.',

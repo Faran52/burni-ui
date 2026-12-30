@@ -18,6 +18,9 @@ export const styles = stylex.create({
     },
     transitionTimingFunction: 'var(--motion-ease)',
   },
+  areaFill: {
+    flexGrow: 1,
+  },
   areaReady: {
     backgroundColor: {
       'default': 'transparent',
@@ -47,6 +50,9 @@ export const styles = stylex.create({
     paddingInline: '7px',
     fontSize: 'var(--text-body)',
     borderRadius: 'var(--radius-sm)',
+  },
+  boxFill: {
+    flexGrow: 1,
   },
   preview: {
     boxSizing: 'border-box',

@@ -21,6 +21,7 @@ const meta = {
     submitMode: 'both',
     selectOnFocus: true,
     autoResize: true,
+    fill: false,
     disabled: false,
     onValueChange: fn(),
     defaultEdit: false,
@@ -63,6 +64,10 @@ const meta = {
     autoResize: {
       control: 'boolean',
       description: 'Grows the box to the text, so the preview and the input share a width.',
+    },
+    fill: {
+      control: 'boolean',
+      description: 'Takes the full width, with the two buttons at the end.',
     },
     edit: {
       control: false,
@@ -121,6 +126,10 @@ export const Empty: Story = {
     value: '',
     placeholder: 'Untitled run',
   },
+};
+
+export const Fill: Story = {
+  args: { fill: true },
 };
 
 export const OnDoubleClick: Story = {

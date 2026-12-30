@@ -155,6 +155,33 @@ describe('Editable', () => {
     expect(text).toBeLessThanOrEqual(row);
   });
 
+  it.each([true, false])('takes the whole row when told to, with autoResize %s', async (autoResize) => {
+    await draw({
+      autoResize,
+      fill: true,
+    });
+
+    const { width: row } = one('.burni-editable').getBoundingClientRect();
+    const { width: actions } = one('.burni-editable__actions').getBoundingClientRect();
+    const text = boxOf(PREVIEW);
+    const [
+      ,
+      ,
+      width,
+    ] = text;
+
+    await draw({
+      autoResize,
+      fill: true,
+      defaultEdit: true,
+    });
+
+    const box = boxOf(CONTROL);
+
+    expect(width).toBeCloseTo(row - actions - 6);
+    expect(box).toEqual(text);
+  });
+
   it('lights under a pointer, unless it may only be read', async () => {
     await draw();
     await userEvent.hover(one(PREVIEW));
