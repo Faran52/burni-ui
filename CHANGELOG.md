@@ -30,6 +30,7 @@ Fixed:
 - Progress with a `max` of 0 says 0%, not NaN%.
 - Popups and dialogs opened from a flat `Material` are flat all the way through.
 - Marked lines in a `CodeBlock` can be read in the light theme, where some of their colours were too faint.
+- Comments and line numbers in code are a little darker in the light theme, for the same reason.
 - A long word in a `ScrollArea` breaks, where it made the whole area scroll sideways.
 - A shortcut in a `Menu` keeps the order of its keys in a right to left page.
 

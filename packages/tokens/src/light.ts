@@ -45,7 +45,7 @@ export const light = {
   'syntax-property': '#0b6a94',
   'syntax-entity': '#0b7265',
   'syntax-string': '#37620e',
-  'syntax-comment': '#636a73',
+  'syntax-comment': '#5b626b',
   'mark': '#ffffff',
   'sink': 'rgb(0 0 0 / .035)',
   'sink-deep': 'rgb(0 0 0 / .065)',

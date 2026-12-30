@@ -106,8 +106,8 @@ const inTheme = (theme: string): void => {
   });
 };
 
-describe.each(['light', 'dark'])('a marked line in the %s theme', (theme) => {
-  it('can be read in a CodeBlock, whatever its mark', async () => {
+describe.each(['light', 'dark'])('code in the %s theme', (theme) => {
+  it('can be read in a CodeBlock, marked or not', async () => {
     inTheme(theme);
 
     await stage.draw(
@@ -125,7 +125,7 @@ describe.each(['light', 'dark'])('a marked line in the %s theme', (theme) => {
       .map(({ dataset }) => {
         return dataset.token;
       }));
-    const tooFaint = faint('.burni-code-block__line[data-mark] *');
+    const tooFaint = faint('.burni-code-block__line *');
     const marks = styles('.burni-code-block__line', 'background-color');
 
     expect(kinds.size).toBe(7);
@@ -138,7 +138,7 @@ describe.each(['light', 'dark'])('a marked line in the %s theme', (theme) => {
 
     await stage.draw(<Diff hunks={HUNKS} />);
 
-    const tooFaint = faint('.burni-diff__line[data-mark] *');
+    const tooFaint = faint('.burni-diff__line *');
 
     expect(tooFaint).toEqual([]);
   });
