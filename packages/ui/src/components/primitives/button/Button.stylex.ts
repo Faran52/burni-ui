@@ -71,12 +71,14 @@ export const styles = stylex.create({
   },
   base: {
     position: 'relative',
+    boxSizing: 'border-box',
     display: 'inline-flex',
     gap: '6px',
     alignItems: 'center',
     justifyContent: 'center',
     font: 'inherit',
     fontWeight: 500,
+    textDecorationLine: 'none',
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
     // The two ramp stops by name, not `background`.

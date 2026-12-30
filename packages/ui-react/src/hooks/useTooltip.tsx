@@ -42,7 +42,7 @@ export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Res
 
 export interface TooltipParts {
   // Goes on Button's `control`, so the description lands on the element that takes the focus.
-  readonly control: PropTypes['button'];
+  readonly control: PropTypes['element'];
   readonly surface: ReactNode;
 }
 

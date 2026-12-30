@@ -73,6 +73,20 @@ export const Busy = () => {
   );
 };
 
+// With an address it is a link, and keeps the look of a button.
+export const AsLink = () => {
+  return (
+    <Stack
+      direction="row"
+      gap="sm"
+      wrap
+    >
+      <Button variant="primary" href="#/components/link-overlay">Read about links</Button>
+      <Button href="https://zagjs.com" target="_blank">Visit Zag</Button>
+    </Stack>
+  );
+};
+
 // Buttons that end the same task go in a group, with the primary one last.
 export const Together = () => {
   return (

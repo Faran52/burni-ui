@@ -67,3 +67,20 @@ describe('IconButton', () => {
     expect(tooltip).toBeNull();
   });
 });
+
+describe('IconButton with an address', () => {
+  it('is a link named by its label, with the same tooltip', async () => {
+    const user = userEvent.setup();
+
+    render(<IconButton label="Settings" href="/settings">S</IconButton>);
+    await user.tab();
+
+    const link = screen.getByRole('link', { name: 'Settings' });
+    const tooltip = await screen.findByRole('tooltip');
+    const address = link.getAttribute('href');
+
+    expect(address).toBe('/settings');
+    expect(document.activeElement).toBe(link);
+    expect(tooltip.textContent).toBe('Settings');
+  });
+});

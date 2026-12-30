@@ -57,6 +57,8 @@ export {
 } from './button-group/ButtonGroup.tsx';
 
 export {
+  type ButtonActionProps,
+  type ButtonLinkProps,
   type ButtonProps,
   type ButtonSize,
   type ButtonVariant,
@@ -143,6 +145,8 @@ export {
 } from './hover-card/HoverCard.tsx';
 
 export {
+  type IconButtonActionProps,
+  type IconButtonLinkProps,
   type IconButtonProps,
   IconButton,
 } from './icon-button/IconButton.tsx';

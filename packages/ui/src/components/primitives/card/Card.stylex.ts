@@ -91,11 +91,9 @@ export const styles = stylex.create({
   },
   title: {
     marginBottom: '12px',
-    fontSize: 'var(--text-figure)',
-    fontWeight: 600,
+    fontSize: 'var(--text-body)',
+    fontWeight: 500,
     color: 'var(--muted-foreground)',
-    textTransform: 'uppercase',
-    letterSpacing: '.07em',
   },
   head: {
     display: 'flex',

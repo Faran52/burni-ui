@@ -18,8 +18,8 @@ import { SidebarEntry } from './partials/SidebarEntry.tsx';
 export interface SidebarLink {
   readonly label: string;
   readonly href: string;
-  // All that is left of the link in a collapsed sidebar.
-  readonly icon: ReactNode;
+  // All that is left of the link in a collapsed sidebar, where its first letter stands in for none.
+  readonly icon?: ReactNode;
   // The page the reader is on.
   readonly current?: boolean | undefined;
 }
@@ -51,6 +51,15 @@ export const Sidebar: FC<SidebarProps> = ({
   ...rest
 }) => {
   const id = useId();
+  // Of the whole sidebar, so that every label in it starts on one line.
+  const marked = groups
+    .some(({ links }) => {
+      return links
+        .some(({ icon }) => {
+          return icon !== undefined;
+        });
+    });
+
   const rootProps = part(
     cx('burni-sidebar', className),
     styles.root,
@@ -93,7 +102,6 @@ export const Sidebar: FC<SidebarProps> = ({
                     <SectionHeader
                       id={headingId}
                       label={heading}
-                      casing="plain"
                     />
                   </div>
                 )}
@@ -105,7 +113,11 @@ export const Sidebar: FC<SidebarProps> = ({
                     .map((link) => {
                       return (
                         <li key={link.href}>
-                          <SidebarEntry link={link} collapsed={collapsed} />
+                          <SidebarEntry
+                            link={link}
+                            marked={marked}
+                            collapsed={collapsed}
+                          />
                         </li>
                       );
                     })}

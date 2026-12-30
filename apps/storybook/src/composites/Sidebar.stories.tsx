@@ -95,3 +95,53 @@ export const RightToLeft: Story = {
     );
   },
 };
+
+const MIXED = [
+  {
+    value: 'mixed',
+    links: [
+      {
+        label: 'Search',
+        href: '#search',
+        icon: <Mark name="search" />,
+      },
+      {
+        label: 'Drafts',
+        href: '#drafts',
+      },
+    ],
+  },
+];
+
+const NAMES_ONLY = [
+  {
+    value: 'names',
+    heading: 'Workspace',
+    links: [
+      {
+        label: 'Projects',
+        href: '#projects',
+        current: true,
+      },
+      {
+        label: 'Archive',
+        href: '#archive',
+      },
+    ],
+  },
+];
+
+export const SomeIcons: Story = {
+  args: { groups: MIXED },
+};
+
+export const NoIcons: Story = {
+  args: { groups: NAMES_ONLY },
+};
+
+export const NoIconsCollapsed: Story = {
+  args: {
+    groups: NAMES_ONLY,
+    collapsed: true,
+  },
+};

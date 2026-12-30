@@ -11,6 +11,7 @@ import {
 } from '@burni-ui/design';
 import { mergeProps } from '@zag-js/react';
 import {
+  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type FC,
   type ReactNode,
@@ -24,23 +25,41 @@ export type ButtonVariant = 'primary' | 'subtle' | 'ghost' | 'destructive';
 
 export type ButtonSize = 'sm' | 'md';
 
-export interface ButtonProps extends PassthroughProps {
+export interface ButtonBaseProps extends PassthroughProps {
   readonly children: ReactNode;
   readonly variant?: ButtonVariant | undefined;
   readonly size?: ButtonSize | undefined;
   // Colours a ghost without promoting it to the destructive variant, which is a filled button.
   readonly intent?: Intent | undefined;
+  readonly onClick?: (() => void)
+    | undefined;
+  readonly className?: string | undefined;
+  readonly style?: StyleProp;
+}
+
+export interface ButtonActionProps extends ButtonBaseProps {
   // Momentary and awaiting a response. An impossible action is absent, never greyed, so there is
   // no general disabled prop.
   readonly busy?: boolean | undefined;
   readonly type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
-  readonly onClick?: (() => void)
-    | undefined;
   // The one escape from the no-spreading rule: a machine's trigger props must land on the control.
   readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
-  readonly className?: string | undefined;
-  readonly style?: StyleProp;
+  readonly href?: undefined;
+  readonly target?: undefined;
+  readonly rel?: undefined;
 }
+
+export interface ButtonLinkProps extends ButtonBaseProps {
+  readonly href: string;
+  readonly target?: string | undefined;
+  readonly rel?: string | undefined;
+  // Its onClick gets the event, which is where a router takes the navigation over.
+  readonly control?: AnchorHTMLAttributes<HTMLAnchorElement> | undefined;
+  readonly busy?: undefined;
+  readonly type?: undefined;
+}
+
+export type ButtonProps = ButtonActionProps | ButtonLinkProps;
 
 const RAISED = new Set<ButtonVariant>([
   'subtle',
@@ -64,6 +83,9 @@ export const Button: FC<ButtonProps> = ({
   type = 'button',
   onClick,
   control,
+  href,
+  target,
+  rel,
   className,
   style,
   ...rest
@@ -105,17 +127,38 @@ export const Button: FC<ButtonProps> = ({
     !busy && styles.busyLeft,
   );
 
+  const shared = {
+    'data-variant': variant,
+    'data-size': size,
+    'data-intent': intent === 'default' ? undefined : intent,
+    ...mergeProps({ onClick: busy ? undefined : onClick }, control),
+    ...passthrough(rest),
+    ...rootProps,
+  };
+
+  const label = (
+    <span {...part('burni-button__label', styles.label, busy && styles.busyHidden)}>{children}</span>
+  );
+
+  if (href !== undefined) {
+    return (
+      <a
+        href={href}
+        target={target}
+        rel={rel}
+        {...shared}
+      >
+        {label}
+      </a>
+    );
+  }
+
   return (
     <button
       type={type}
-      data-variant={variant}
-      data-size={size}
-      data-intent={intent === 'default' ? undefined : intent}
       aria-disabled={ariaAttr(busy)}
       aria-busy={ariaAttr(busy)}
-      {...mergeProps({ onClick: busy ? undefined : onClick }, control)}
-      {...passthrough(rest)}
-      {...rootProps}
+      {...shared}
     >
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}
@@ -124,7 +167,7 @@ export const Button: FC<ButtonProps> = ({
           <Spinner />
         </span>
       )}
-      <span {...part('burni-button__label', styles.label, busy && styles.busyHidden)}>{children}</span>
+      {label}
     </button>
   );
 };

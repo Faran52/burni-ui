@@ -4,7 +4,7 @@ import {
 } from '@burni-ui/design';
 import { useCalendarTurn } from '@hooks/useCalendarTurn.ts';
 import { Icon } from '@internal';
-import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
+import { Button, type ButtonActionProps } from '@primitives/button/Button.tsx';
 import { omit } from 'es-toolkit';
 
 import { DayGrid } from './DayGrid.tsx';
@@ -39,13 +39,13 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
   });
   const titled = view === 'year' || api.readOnly;
 
-  const step = (control: ButtonProps['control'], name: 'chevronLeft' | 'chevronRight'): ReactNode => {
+  const step = (control: ButtonActionProps['control'], name: 'chevronLeft' | 'chevronRight'): ReactNode => {
     const spent = control?.disabled === true && !api.disabled;
     // A button disabled under the keyboard drops the focus on the page body.
     const stepStyle = [styles.step, spent && styles.stepSpent];
     const markStyle = [styles.stepMark, spent && styles.stepMarkSpent];
     const kept = { ...control };
-    const spentProps: ButtonProps['control'] = {
+    const spentProps: ButtonActionProps['control'] = {
       ...omit(kept, PRESSABLE),
       'aria-disabled': spent,
     };

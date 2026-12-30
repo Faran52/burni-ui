@@ -1,4 +1,9 @@
-import { Alert, Stack } from '@burni-ui/react';
+import {
+  Alert,
+  Button,
+  Stack,
+} from '@burni-ui/react';
+import { fn } from 'storybook/test';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -27,6 +32,9 @@ const meta = {
       description: 'Error is something that failed, warn is something to know before acting.',
     },
     children: { control: 'text' },
+    title: { control: 'text' },
+    action: { control: false },
+    onDismiss: { control: false },
     className: { table: { disable: true } },
   },
 } satisfies Meta<typeof Alert>;
@@ -63,5 +71,37 @@ export const Long: Story = {
         </Alert>
       </div>
     );
+  },
+};
+
+const NARROW = { width: 280 };
+
+export const Notice: Story = {
+  args: {
+    title: 'Your storage is almost full',
+    children: 'New sessions stop syncing when it runs out.',
+    action: <Button size="sm">Manage storage</Button>,
+    onDismiss: fn(),
+  },
+  render: (args) => {
+    return (
+      <Stack gap="sm" className="bound">
+        <Alert {...args} tone="neutral" />
+        <Alert {...args} tone="info" />
+        <Alert {...args} tone="success" />
+        <Alert {...args} tone="warn" />
+        <Alert {...args} tone="error" />
+      </Stack>
+    );
+  },
+};
+
+export const NoticeOnAPhone: Story = {
+  args: {
+    ...Notice.args,
+    tone: 'warn',
+  },
+  render: (args) => {
+    return <div style={NARROW}><Alert {...args} /></div>;
   },
 };

@@ -12,8 +12,16 @@ import type { SidebarLink } from '../Sidebar.tsx';
 
 export interface SidebarEntryProps {
   readonly link: SidebarLink;
+  readonly marked: boolean;
   readonly collapsed: boolean;
 }
+
+const initialOf = (label: string): string => {
+  return Array.from(label)
+    .slice(0, 1)
+    .join('')
+    .toLocaleUpperCase();
+};
 
 // The machine places by physical sides, and the page is on the far side of the sidebar.
 const PAGE_SIDE = {
@@ -21,7 +29,11 @@ const PAGE_SIDE = {
   rtl: 'left',
 } as const;
 
-export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
+export const SidebarEntry: FC<SidebarEntryProps> = ({
+  link,
+  marked,
+  collapsed,
+}) => {
   const {
     label,
     href,
@@ -50,6 +62,15 @@ export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
     collapsed && styles.labelFaded,
   );
 
+  const bare = icon === undefined;
+  const iconProps = part(
+    'burni-sidebar__icon',
+    styles.icon,
+    bare && styles.initial,
+    bare && !collapsed && styles.faded,
+    !marked && styles.iconOver,
+  );
+
   return (
     <>
       <a
@@ -57,7 +78,7 @@ export const SidebarEntry: FC<SidebarEntryProps> = ({ link, collapsed }) => {
         aria-current={current ? 'page' : undefined}
         {...linkProps}
       >
-        <span aria-hidden="true" {...part('burni-sidebar__icon', styles.icon)}>{icon}</span>
+        <span aria-hidden="true" {...iconProps}>{icon ?? initialOf(label)}</span>
         <span {...labelProps}>{label}</span>
       </a>
       {collapsed && surface}

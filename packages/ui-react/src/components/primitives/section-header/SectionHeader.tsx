@@ -8,7 +8,7 @@ import {
 
 import type { FC, ReactNode } from 'react';
 
-// eyebrow is what a report section wears, plain is what a sidebar column wears.
+// eyebrow draws small capitals, plain draws the words as written.
 export type SectionCasing = 'eyebrow' | 'plain';
 
 export interface SectionHeaderProps extends PassthroughProps {
@@ -25,7 +25,7 @@ export const SectionHeader: FC<SectionHeaderProps> = ({
   icon,
   count,
   action,
-  casing = 'eyebrow',
+  casing = 'plain',
   className,
   ...rest
 }) => {

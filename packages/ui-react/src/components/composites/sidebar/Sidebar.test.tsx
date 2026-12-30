@@ -115,4 +115,25 @@ describe('Sidebar', () => {
 
     expect(document.activeElement).toBe(home);
   });
+
+  it('names a link without an icon by its text alone', () => {
+    const groups = [
+      {
+        value: 'bare',
+        links: [
+          {
+            label: 'drafts',
+            href: '#drafts',
+          },
+        ],
+      },
+    ];
+
+    render(<Sidebar collapsed groups={groups} />);
+
+    const drafts = link('drafts');
+    const letter = drafts.querySelector('[aria-hidden="true"]')?.textContent;
+
+    expect(letter).toBe('D');
+  });
 });

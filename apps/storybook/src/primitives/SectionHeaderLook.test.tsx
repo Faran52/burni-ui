@@ -48,15 +48,15 @@ const letters = (selector: string): string[] => {
 };
 
 describe('SectionHeader', () => {
-  it('is small spaced capitals over a section, and plain words over a sidebar', async () => {
-    await draw();
+  it('draws its words as written, and in small spaced capitals when asked', async () => {
+    await draw({ casing: 'eyebrow' });
 
     const [capitals, spacing] = letters(ROOT);
     const [muted] = styles(ROOT, 'color');
 
     stage.host().style.fontSize = '30px';
     stage.host().style.color = 'rgb(255, 0, 0)';
-    await draw({ casing: 'plain' });
+    await draw();
 
     const plain = letters(ROOT);
     const [clear] = styles(ROOT, 'color');

@@ -29,10 +29,8 @@ export const styles = stylex.create({
   },
   language: {
     marginInlineEnd: 'auto',
-    fontSize: 'var(--text-eyebrow)',
+    fontSize: 'var(--text-figure)',
     fontWeight: 500,
-    letterSpacing: '.07em',
-    textTransform: 'uppercase',
     color: 'var(--muted-foreground)',
   },
   body: {

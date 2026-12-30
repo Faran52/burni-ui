@@ -5,12 +5,16 @@ export const Basic = () => {
   return <SectionHeader label="Recent runs" count={12} />;
 };
 
-// Plain casing, with the action at the end.
+// Small capitals, for a section of a report.
+export const Capitals = () => {
+  return <SectionHeader label="This month" casing="eyebrow" />;
+};
+
+// The action stands at the end.
 export const WithAction = () => {
   return (
     <SectionHeader
       label="Members"
-      casing="plain"
       action={<Button size="sm">Invite</Button>}
     />
   );

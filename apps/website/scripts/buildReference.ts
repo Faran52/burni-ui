@@ -109,10 +109,14 @@ const isMachine = (node: ts.Node): boolean => {
   return fileName.includes('/@zag-js/') && !fileName.includes('/@zag-js/types/');
 };
 
+// Required by one member of a union and ruled out by another, so optional to the reader.
+const loosened = new Set<ts.PropertySignature>();
+
 // A union of shapes lists every field any member has, and a field some member lacks is optional.
 const signaturesOf = (type: ts.Type, isListed = isOurs): readonly ts.PropertySignature[] => {
   const members = type.isUnion() ? type.types : [type];
   const found = new Map<string, ts.PropertySignature>();
+  const ruledOut = new Set<string>();
 
   members
     .flatMap((member) => {
@@ -121,10 +125,23 @@ const signaturesOf = (type: ts.Type, isListed = isOurs): readonly ts.PropertySig
     .forEach((property) => {
       const signature = property.declarations?.find(ts.isPropertySignature);
 
-      if (signature !== undefined && isListed(signature) && !found.has(property.name)) {
+      // `href?: undefined` rules a field out of one member, and says nothing of what it is.
+      const isRuledOut = signature?.type?.kind === ts.SyntaxKind.UndefinedKeyword;
+
+      if (isRuledOut) {
+        ruledOut.add(property.name);
+      }
+
+      if (signature !== undefined && !isRuledOut && isListed(signature) && !found.has(property.name)) {
         found.set(property.name, signature);
       }
     });
+
+  for (const [name, signature] of found) {
+    if (ruledOut.has(name)) {
+      loosened.add(signature);
+    }
+  }
 
   const all = [...found.values()];
 
@@ -182,7 +199,7 @@ const toField = (
       .replace(/^\| /, '')
       .replace(/ \| undefined$/, '')
       .replace(/^\((.*)\)$/, '$1'),
-    required: signature.questionToken === undefined,
+    required: signature.questionToken === undefined && !loosened.has(signature),
     initial: initials.get(name) ?? initial ?? null,
     about: described,
   };

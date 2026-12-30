@@ -13,7 +13,7 @@ const meta = {
 
   args: {
     label: 'Projects',
-    casing: 'eyebrow',
+    casing: 'plain',
     count: 12,
   },
 
@@ -26,7 +26,7 @@ const meta = {
     casing: {
       control: 'inline-radio',
       options: ['eyebrow', 'plain'],
-      description: 'eyebrow is a report section, plain is a sidebar column.',
+      description: 'plain draws the label as written, eyebrow in small capitals.',
     },
     icon: { table: { disable: true } },
     action: { table: { disable: true } },

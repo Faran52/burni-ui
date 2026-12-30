@@ -25,10 +25,9 @@ export const styles = stylex.create({
     paddingRight: '9px',
     paddingBottom: '5px',
     paddingLeft: '9px',
-    fontSize: 'var(--text-eyebrow)',
+    fontSize: 'var(--text-figure)',
+    fontWeight: 500,
     color: 'var(--muted-foreground)',
-    textTransform: 'uppercase',
-    letterSpacing: '.07em',
   },
   separator: {
     height: '1px',

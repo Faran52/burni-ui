@@ -30,6 +30,11 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
   },
   Alert: {
     children: 'The message.',
+    title: 'A line in bold above the message, for what happened.',
+    action: 'What the reader can do about it, such as a small `Button`. It moves under the message where there is '
+      + 'no room beside it.',
+    onDismiss: 'Shows a close button, and fires when it is pressed. Take the alert away here. The focus goes back '
+      + 'to what had it before the alert.',
     tone: 'Sets the colour and the mark. `error` is for something that failed, `warn` for something to know '
       + 'before acting.',
   },
@@ -124,7 +129,11 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     type: 'What it does in a form: `submit` sends it, `reset` clears it, and `button` does nothing by itself.',
     busy: 'Shows a spinner and ignores presses while an action runs.',
     onClick: 'Fires when the button is pressed. Not while `busy`.',
-    control: 'Attributes for the `button` element, such as those a menu or a dialog gives its trigger.',
+    href: 'Makes it a link to this address, with the look of a button. A link takes no `busy` and no `type`.',
+    target: 'Where the link opens, such as `_blank` for a new tab. Only with an `href`.',
+    rel: 'How the page it links to relates to this one, such as `noreferrer`. Only with an `href`.',
+    control: 'Attributes for the element itself, such as those a menu or a dialog gives its trigger. Its `onClick` '
+      + 'gets the event, so a router can take over a link.',
     style: 'StyleX styles added to the button.',
   },
   ButtonGroup: {

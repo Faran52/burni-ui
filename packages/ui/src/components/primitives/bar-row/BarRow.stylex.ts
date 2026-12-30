@@ -37,10 +37,8 @@ export const styles = stylex.create({
   qualifier: {
     flex: 'none',
     fontFamily: 'var(--font-sans)',
-    fontSize: 'var(--text-eyebrow)',
+    fontSize: 'var(--text-figure)',
     color: 'var(--muted-foreground)',
-    textTransform: 'uppercase',
-    letterSpacing: '.06em',
   },
   track: {
     height: '6px',

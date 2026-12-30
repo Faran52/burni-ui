@@ -1,5 +1,6 @@
 import {
   Alert,
+  Button,
   Stack,
   Switch,
 } from '@burni-ui/react';
@@ -13,6 +14,47 @@ export const Tones = () => {
       <Alert tone="success">Your changes are live.</Alert>
       <Alert tone="warn">Your trial ends on Friday.</Alert>
       <Alert tone="error">The payment did not go through.</Alert>
+    </Stack>
+  );
+};
+
+// A title says what happened, the message says more, and the action does something about it.
+export const WithAction = () => {
+  return (
+    <Alert
+      tone="warn"
+      title="Your storage is almost full"
+      action={<Button size="sm">Manage storage</Button>}
+    >
+      New files stop syncing when it runs out.
+    </Alert>
+  );
+};
+
+// With onDismiss it can be closed. The page takes it away.
+export const Dismissed = () => {
+  const [shown, setShown] = useState(true);
+
+  const dismiss = () => {
+    setShown(false);
+  };
+
+  const restore = () => {
+    setShown(true);
+  };
+
+  return (
+    <Stack gap="md" align="stretch">
+      {shown && (
+        <Alert
+          tone="info"
+          title="Version 2 is out"
+          onDismiss={dismiss}
+        >
+          Reload the page to use it.
+        </Alert>
+      )}
+      {!shown && <Button size="sm" onClick={restore}>Show it again</Button>}
     </Stack>
   );
 };

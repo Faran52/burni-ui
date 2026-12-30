@@ -7,7 +7,6 @@ import {
 import { useFigureTrade } from '@hooks/useFigureTrade.ts';
 
 import { Card } from '../card/Card.tsx';
-import { Eyebrow } from '../eyebrow/Eyebrow.tsx';
 
 import type { FC, ReactNode } from 'react';
 
@@ -32,16 +31,12 @@ export const MetricCard: FC<MetricCardProps> = ({
 
   return (
     <Card className={cx('burni-metric-card', className)} {...rest}>
-      <Eyebrow
-        size="figure"
-        className="burni-metric-card__label"
-        style={styles.label}
-      >
+      <span {...part('burni-metric-card__label', styles.label)}>
         {icon !== undefined && (
           <span aria-hidden="true" {...part('burni-metric-card__icon', styles.icon)}>{icon}</span>
         )}
         {label}
-      </Eyebrow>
+      </span>
       <p {...part('burni-metric-card__value', styles.value)}>
         {/* Keeps a minus sign before its figure in a page that runs right to left. */}
         <bdi ref={figureRef} {...part('burni-metric-card__figure', styles.figure)}>{value}</bdi>

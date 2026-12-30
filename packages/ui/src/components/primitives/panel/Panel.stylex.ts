@@ -1,7 +1,6 @@
 import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
-  // A title, not a label, so it is not uppercased.
   heading: {
     marginTop: 0,
     marginInline: 0,
@@ -16,6 +15,12 @@ export const styles = stylex.create({
   },
   title: {
     display: 'block',
+    marginTop: 0,
+    marginInline: 0,
     marginBottom: '12px',
+    fontSize: 'var(--text-body)',
+    fontWeight: 500,
+    overflowWrap: 'break-word',
+    color: 'var(--muted-foreground)',
   },
 });

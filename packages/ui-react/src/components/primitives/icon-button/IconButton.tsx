@@ -15,29 +15,47 @@ import {
 
 import type { Placement } from '@zag-js/tooltip';
 import type {
+  AnchorHTMLAttributes,
   ButtonHTMLAttributes,
   FC,
   ReactNode,
 } from 'react';
 
-export interface IconButtonProps extends PassthroughProps {
+export interface IconButtonBaseProps extends PassthroughProps {
   // The accessible name, and the tooltip, since the control has no visible text.
   readonly label: string;
   readonly children: ReactNode;
   readonly variant?: ButtonVariant | undefined;
   readonly size?: ButtonSize | undefined;
   readonly intent?: Intent | undefined;
-  // Omitted, this is an action and announces no state at all.
-  readonly pressed?: boolean | undefined;
-  readonly busy?: boolean | undefined;
   readonly onClick?: (() => void)
     | undefined;
-  readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
   // For a control whose name is already beside it, in a toolbar that labels itself.
   readonly hideTooltip?: boolean | undefined;
   readonly placement?: Placement | undefined;
   readonly className?: string | undefined;
 }
+
+export interface IconButtonActionProps extends IconButtonBaseProps {
+  // Omitted, this is an action and announces no state at all.
+  readonly pressed?: boolean | undefined;
+  readonly busy?: boolean | undefined;
+  readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
+  readonly href?: undefined;
+  readonly target?: undefined;
+  readonly rel?: undefined;
+}
+
+export interface IconButtonLinkProps extends IconButtonBaseProps {
+  readonly href: string;
+  readonly target?: string | undefined;
+  readonly rel?: string | undefined;
+  readonly control?: AnchorHTMLAttributes<HTMLAnchorElement> | undefined;
+  readonly pressed?: undefined;
+  readonly busy?: undefined;
+}
+
+export type IconButtonProps = IconButtonActionProps | IconButtonLinkProps;
 
 export const IconButton: FC<IconButtonProps> = ({
   label,
@@ -46,9 +64,7 @@ export const IconButton: FC<IconButtonProps> = ({
   size = 'md',
   intent = 'default',
   pressed,
-  busy = false,
   onClick,
-  control,
   hideTooltip = false,
   placement = 'top',
   className,
@@ -66,23 +82,38 @@ export const IconButton: FC<IconButtonProps> = ({
     pressed === true && styles.pressed,
   ];
 
+  const shared = {
+    variant,
+    size,
+    intent,
+    onClick,
+    'aria-label': label,
+    'className': cx('burni-icon-button', className),
+    style,
+  };
+
   return (
     <>
-      <Button
-        variant={variant}
-        size={size}
-        intent={intent}
-        busy={busy}
-        onClick={onClick}
-        control={mergeProps(tooltip.control, control)}
-        aria-label={label}
-        aria-pressed={pressed}
-        className={cx('burni-icon-button', className)}
-        style={style}
-        {...rest}
-      >
-        {children}
-      </Button>
+      {rest.href === undefined
+        ? (
+            <Button
+              {...shared}
+              aria-pressed={pressed}
+              {...rest}
+              control={mergeProps(tooltip.control, rest.control)}
+            >
+              {children}
+            </Button>
+          )
+        : (
+            <Button
+              {...shared}
+              {...rest}
+              control={mergeProps(tooltip.control, rest.control)}
+            >
+              {children}
+            </Button>
+          )}
       {tooltip.surface}
     </>
   );

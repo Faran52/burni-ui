@@ -3,11 +3,34 @@ import userEvent from '@testing-library/user-event';
 import {
   describe,
   expect,
+  expectTypeOf,
   it,
   vi,
 } from 'vitest';
 
-import { Button } from './Button.tsx';
+import {
+  Button,
+  type ButtonBaseProps,
+  type ButtonProps,
+} from './Button.tsx';
+
+import type { MouseEvent } from 'react';
+
+interface NoAddress extends ButtonBaseProps {
+  readonly target: string;
+}
+
+interface PlainLink extends NoAddress {
+  readonly href: string;
+}
+
+interface BusyLink extends PlainLink {
+  readonly busy: true;
+}
+
+interface SubmitLink extends PlainLink {
+  readonly type: 'submit';
+}
 
 describe('Button', () => {
   it('refuses the press it is already answering', async () => {
@@ -95,5 +118,82 @@ describe('Button', () => {
     const lastLabelElement = container.querySelector('.burni-button__label');
 
     expect(lastLabelElement).toBe(labelElement);
+  });
+});
+
+describe('Button with an address', () => {
+  it('is a link and not a button, with where and how it opens', () => {
+    render(
+      <Button
+        href="/docs"
+        target="_blank"
+        rel="noreferrer"
+      >
+        Docs
+      </Button>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Docs' });
+    const button = screen.queryByRole('button');
+    const given = [
+      'href',
+      'target',
+      'rel',
+      'type',
+      'aria-disabled',
+      'aria-busy',
+    ]
+      .map((name) => {
+        return link.getAttribute(name);
+      });
+
+    expect(button).toBeNull();
+
+    expect(given).toEqual([
+      '/docs',
+      '_blank',
+      'noreferrer',
+      null,
+      null,
+      null,
+    ]);
+  });
+
+  it('lets a router take the navigation over', async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const navigate = vi.fn();
+
+    const control = {
+      onClick: (event: MouseEvent<HTMLAnchorElement>): void => {
+        event.preventDefault();
+        navigate(event.currentTarget.pathname);
+      },
+    };
+
+    render(
+      <Button
+        href="/docs"
+        control={control}
+        onClick={onClick}
+      >
+        Docs
+      </Button>,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Docs' }));
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith('/docs');
+    expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it('cannot be busy, submit a form or be without an address', () => {
+    expectTypeOf<BusyLink>().not.toExtend<ButtonProps>();
+
+    expectTypeOf<SubmitLink>().not.toExtend<ButtonProps>();
+
+    expectTypeOf<NoAddress>().not.toExtend<ButtonProps>();
+
+    expectTypeOf<PlainLink>().toExtend<ButtonProps>();
   });
 });

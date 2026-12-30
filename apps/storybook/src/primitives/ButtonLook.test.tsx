@@ -176,3 +176,21 @@ describe('Button', () => {
     expect(entering).toEqual([1, 1]);
   });
 });
+
+it('looks and measures the same as a link', async () => {
+  await draw({ variant: 'primary' });
+
+  const { width, height } = one(BUTTON).getBoundingClientRect();
+  const look = lookOf();
+
+  await stage.draw(<Button variant="primary" href="#docs">Save</Button>);
+
+  const link = one(BUTTON).getBoundingClientRect();
+  const [line] = styles(BUTTON, 'text-decoration-line');
+  const linkLook = lookOf();
+
+  expect(one(BUTTON).tagName).toBe('A');
+  expect([link.width, link.height]).toEqual([width, height]);
+  expect(linkLook).toBe(look);
+  expect(line).toBe('none');
+});

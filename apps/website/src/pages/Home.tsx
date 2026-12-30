@@ -1,5 +1,6 @@
 import {
   Badge,
+  Button,
   Calendar,
   Card,
   CodeLine,
@@ -51,10 +52,10 @@ export const Home = () => {
         <Badge tone="info">Before first release</Badge>
         <h1>React components with the feel of a Mac</h1>
         <p className="lead">Springs, glass and full keyboard support, built on Zag and StyleX.</p>
-        <p className="hero-links">
-          <a href={linkTo('guides', 'getting-started')}>Get started</a>
-          <a href={linkTo('components')}>Browse the components</a>
-        </p>
+        <div className="hero-links">
+          <Button variant="primary" href={linkTo('guides', 'getting-started')}>Get started</Button>
+          <Button href={linkTo('components')}>Browse the components</Button>
+        </div>
       </section>
 
       <section className="stage" aria-label="A few of the components">

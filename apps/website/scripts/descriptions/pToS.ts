@@ -164,7 +164,7 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
     label: 'The heading of the section.',
     count: 'A number after the label, for how many things the section has.',
     action: 'A control at the end of the row.',
-    casing: '`eyebrow` is small and in capitals, `plain` is ordinary text.',
+    casing: '`plain` draws the label as written, `eyebrow` in small capitals.',
   },
   SegmentedControl: {
     options: 'Two to four choices. For more, use a `Select`.',
@@ -215,7 +215,8 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
   },
   SidebarLink: {
     label: 'The text of the link, and of its tooltip in a collapsed sidebar.',
-    icon: 'The mark in front of the text. A collapsed sidebar shows only this.',
+    icon: 'The mark in front of the text. A collapsed sidebar shows only this, or the first letter of the text '
+      + 'when there is none.',
   },
   SignaturePad: {
     value: 'The strokes, each as the `d` of an SVG path on a pad of 360 by 144.',

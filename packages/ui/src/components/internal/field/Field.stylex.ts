@@ -45,10 +45,9 @@ export const field = stylex.create({
     marginInlineStart: 'var(--note-lead, 0px)',
   },
   label: {
-    fontSize: 'var(--text-eyebrow)',
+    fontSize: 'var(--text-figure)',
+    fontWeight: 500,
     color: 'var(--muted-foreground)',
-    textTransform: 'uppercase',
-    letterSpacing: '.07em',
   },
   required: {
     marginInlineStart: '3px',

@@ -5,7 +5,10 @@ export const styles = stylex.create({
     display: 'flex',
     gap: '6px',
     alignItems: 'center',
+    fontSize: 'var(--text-figure)',
+    fontWeight: 500,
     overflowWrap: 'anywhere',
+    color: 'var(--muted-foreground)',
   },
   icon: {
     display: 'flex',

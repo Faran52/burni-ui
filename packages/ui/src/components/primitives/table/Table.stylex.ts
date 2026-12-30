@@ -79,8 +79,6 @@ export const styles = stylex.create({
     fontWeight: 500,
     color: 'var(--muted-foreground)',
     textAlign: 'start',
-    textTransform: 'uppercase',
-    letterSpacing: '.06em',
     whiteSpace: 'nowrap',
     boxShadow: 'inset 0 -1px 0 var(--border)',
     transition: {
@@ -112,8 +110,6 @@ export const styles = stylex.create({
     gap: '7px',
     alignItems: 'center',
     color: 'var(--muted-foreground)',
-    textTransform: 'none',
-    letterSpacing: 'normal',
   },
   sortButton: {
     display: 'inline-flex',
@@ -121,8 +117,6 @@ export const styles = stylex.create({
     alignItems: 'center',
     padding: '0',
     font: 'inherit',
-    textTransform: 'inherit',
-    letterSpacing: 'inherit',
     cursor: 'pointer',
     color: {
       'default': 'inherit',

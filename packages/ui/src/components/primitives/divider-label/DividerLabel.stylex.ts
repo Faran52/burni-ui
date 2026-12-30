@@ -18,7 +18,6 @@ export const styles = stylex.create({
     maxWidth: '70%',
     overflow: 'hidden',
     fontSize: 'var(--text-figure)',
-    letterSpacing: '.04em',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     color: 'var(--muted-foreground)',

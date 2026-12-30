@@ -10,7 +10,7 @@ export const USAGE: Readonly<Partial<Record<string, Usage>>> = {
       'One button is the main step of a view, and gets the primary variant.',
     ],
     avoid: [
-      'Use LinkOverlay or a plain link to go to another page.',
+      'Use a plain link for a word inside a sentence. A button with an address is for a step that stands alone.',
       'Use Switch when the press turns a setting on or off.',
     ],
   },

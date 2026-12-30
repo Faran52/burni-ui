@@ -3,12 +3,13 @@ import {
   panelStyles as styles,
   part,
   type PassthroughProps,
+  type StyleArg,
 } from '@burni-ui/design';
 
 import { Card } from '../card/Card.tsx';
-import { Eyebrow, type EyebrowElement } from '../eyebrow/Eyebrow.tsx';
 
 import type { FC, ReactNode } from 'react';
+import type { EyebrowElement } from '../eyebrow/Eyebrow.tsx';
 
 export type PanelTitleElement = 'h2' | EyebrowElement;
 
@@ -21,29 +22,26 @@ export interface PanelProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+const LOOK: Readonly<Record<PanelTitleElement, StyleArg>> = {
+  h2: [styles.heading, styles.h2],
+  h3: styles.heading,
+  h4: styles.title,
+  p: styles.title,
+  span: styles.title,
+  dt: styles.title,
+};
+
 export const Panel: FC<PanelProps> = ({
   children,
   title,
-  titleAs = 'h4',
+  titleAs: Title = 'h4',
   className,
   ...rest
 }) => {
   return (
     <Card className={cx('burni-panel', className)} {...rest}>
-      {title !== undefined && titleAs === 'h2' && (
-        <h2 {...part('burni-panel__title', styles.heading, styles.h2)}>{title}</h2>
-      )}
-      {title !== undefined && titleAs === 'h3' && (
-        <h3 {...part('burni-panel__title', styles.heading)}>{title}</h3>
-      )}
-      {title !== undefined && titleAs !== 'h2' && titleAs !== 'h3' && (
-        <Eyebrow
-          as={titleAs}
-          className="burni-panel__title"
-          style={styles.title}
-        >
-          {title}
-        </Eyebrow>
+      {title !== undefined && (
+        <Title {...part('burni-panel__title', LOOK[Title])}>{title}</Title>
       )}
       {children}
     </Card>

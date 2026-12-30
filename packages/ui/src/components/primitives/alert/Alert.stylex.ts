@@ -32,8 +32,42 @@ export const styles = stylex.create({
       content: '"\\200b"',
     },
   },
-  text: {
+  // The action keeps beside the message until that would leave it too narrow to read.
+  content: {
+    display: 'flex',
     flex: '1',
+    flexWrap: 'wrap',
+    columnGap: '12px',
+    rowGap: '8px',
+    alignItems: 'center',
+    minWidth: 0,
+  },
+  body: {
+    display: 'grid',
+    flexGrow: 1,
+    flexShrink: 1,
+    flexBasis: '200px',
+    gap: '1px',
+    minWidth: 0,
+  },
+  title: {
+    margin: 0,
+    fontWeight: 600,
+    color: 'var(--foreground)',
+    overflowWrap: 'anywhere',
+  },
+  action: {
+    display: 'flex',
+    flex: 'none',
+    gap: '6px',
+    maxWidth: '100%',
+  },
+  // The button reaches into the padding, so it stands as far from the top as from the side.
+  close: {
+    marginBlock: '-6px',
+    marginInlineEnd: '-9px',
+  },
+  text: {
     minWidth: 0,
     color: 'var(--foreground-2)',
     overflowWrap: 'anywhere',

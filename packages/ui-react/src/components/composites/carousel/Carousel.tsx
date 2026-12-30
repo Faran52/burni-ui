@@ -10,7 +10,7 @@ import {
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReducedMotion } from '@hooks/useReducedMotion.ts';
 import { Icon } from '@internal';
-import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
+import { Button, type ButtonActionProps } from '@primitives/button/Button.tsx';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useDirection } from '@primitives/material/Material.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -193,7 +193,7 @@ export const Carousel: FC<CarouselProps> = ({
     },
   };
 
-  const step = (control: ButtonProps['control'], back: boolean): ReactNode => {
+  const step = (control: ButtonActionProps['control'], back: boolean): ReactNode => {
     const spent = back ? !api.canScrollPrev : !api.canScrollNext;
     // A disabled button lets go of the focus it was pressed with.
     const stepControl = {

@@ -7,14 +7,24 @@ import {
   type StyleArg,
   type Tone,
 } from '@burni-ui/design';
+import { useFocusReturn } from '@hooks/useFocusReturn.ts';
 import { Icon } from '@internal';
+
+import { IconButton } from '../icon-button/IconButton.tsx';
 
 import type { FC, ReactNode } from 'react';
 
 export interface AlertProps extends PassthroughProps {
   readonly children: ReactNode;
+  readonly title?: string | undefined;
+  // Beside the message, and under it where there is no room.
+  readonly action?: ReactNode;
   // Error is something that failed, warn is something to know before acting.
   readonly tone?: Tone | undefined;
+  // Draws the close button. The caller takes the alert away.
+  readonly onDismiss?: (() => void)
+    | undefined;
+  readonly closeLabel?: string | undefined;
   readonly className?: string | undefined;
 }
 
@@ -28,24 +38,48 @@ const TONE: Readonly<Record<Tone, StyleArg>> = {
 
 export const Alert: FC<AlertProps> = ({
   children,
+  title,
+  action,
   tone = 'error',
+  onDismiss,
+  closeLabel = 'Close',
   className,
   ...rest
 }) => {
+  const focusReturn = useFocusReturn();
   const rootProps = part(cx('burni-alert', className), styles.root, TONE[tone]);
 
   return (
-    <p
+    <div
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...rootProps}
+      {...focusReturn}
     >
       {tone !== 'neutral' && (
         <span {...part('burni-alert__mark', styles.mark)}>
           <Icon name={tone} size={14} />
         </span>
       )}
-      <span {...part('burni-alert__text', styles.text)}>{children}</span>
-    </p>
+      <div {...part('burni-alert__content', styles.content)}>
+        <div {...part('burni-alert__body', styles.body)}>
+          {title !== undefined && <p {...part('burni-alert__title', styles.title)}>{title}</p>}
+          <div {...part('burni-alert__text', styles.text)}>{children}</div>
+        </div>
+        {action !== undefined && <div {...part('burni-alert__action', styles.action)}>{action}</div>}
+      </div>
+      {onDismiss !== undefined && (
+        <span {...part('burni-alert__close', styles.mark, styles.close)}>
+          <IconButton
+            label={closeLabel}
+            size="sm"
+            hideTooltip
+            onClick={onDismiss}
+          >
+            <Icon name="close" size={13} />
+          </IconButton>
+        </span>
+      )}
+    </div>
   );
 };

@@ -58,6 +58,19 @@ export const Sizes = () => {
   );
 };
 
+// With an address it is a link.
+export const AsLink = () => {
+  return (
+    <IconButton
+      label="About Button"
+      variant="subtle"
+      href="#/components/button"
+    >
+      →
+    </IconButton>
+  );
+};
+
 // Turn the tooltip off where the name is already beside the button.
 export const NameBeside = () => {
   return (

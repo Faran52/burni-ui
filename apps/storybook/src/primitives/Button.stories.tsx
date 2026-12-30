@@ -51,6 +51,9 @@ const meta = {
       ],
     },
     onClick: { action: 'click' },
+    href: { control: false },
+    target: { control: false },
+    rel: { control: false },
     control: { table: { disable: true } },
     style: { table: { disable: true } },
   },
@@ -122,6 +125,19 @@ export const Busy: Story = {
       <div className="row">
         <Button {...args} variant="primary">Saving</Button>
         <Button {...args} size="sm">Saving</Button>
+      </div>
+    );
+  },
+};
+
+export const AsLink: Story = {
+  render: () => {
+    return (
+      <div className="row">
+        <Button href="#primary" variant="primary">Primary</Button>
+        <Button href="#subtle">Subtle</Button>
+        <Button href="#ghost" variant="ghost">Ghost</Button>
+        <Button href="#small" size="sm">Small</Button>
       </div>
     );
   },

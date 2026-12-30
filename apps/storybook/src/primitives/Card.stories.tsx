@@ -23,7 +23,7 @@ const meta = {
   argTypes: {
     title: {
       control: 'text',
-      description: 'The eyebrow. Absent prints nothing.',
+      description: 'A small heading. Absent prints nothing.',
     },
     href: {
       control: 'text',

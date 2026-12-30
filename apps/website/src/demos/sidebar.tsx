@@ -96,6 +96,49 @@ export const Collapsed = () => {
   );
 };
 
+const NAMES_ONLY = [
+  {
+    value: 'names',
+    heading: 'Docs',
+    links: [
+      {
+        label: 'Accordion',
+        href: '#/components/accordion',
+      },
+      {
+        label: 'Sidebar',
+        href: '#/components/sidebar',
+        current: true,
+      },
+      {
+        label: 'Table',
+        href: '#/components/table',
+      },
+    ],
+  },
+];
+
+// Icons are optional. Collapsed, a link without one shows its first letter.
+export const WithoutIcons = () => {
+  const [collapsed, setCollapsed] = useState(false);
+
+  return (
+    <div style={STACKED}>
+      <Switch
+        label="Collapsed"
+        checked={collapsed}
+        showLabel
+        onChange={setCollapsed}
+      />
+      <Sidebar
+        label="Without icons"
+        groups={NAMES_ONLY}
+        collapsed={collapsed}
+      />
+    </div>
+  );
+};
+
 // The head and the foot stay where they are while the links between them scroll.
 export const HeadAndFoot = () => {
   return (

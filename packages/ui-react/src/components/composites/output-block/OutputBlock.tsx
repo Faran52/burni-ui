@@ -5,7 +5,6 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
-import { Eyebrow } from '@primitives/eyebrow/Eyebrow.tsx';
 
 import { CodeLine } from '../code-line/CodeLine.tsx';
 
@@ -56,11 +55,11 @@ export const OutputBlock: FC<OutputBlockProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <Eyebrow size="figure" className="burni-output-block__label">
+      <span {...part('burni-output-block__label', styles.label)}>
         {label}
         {' · '}
         {length}
-      </Eyebrow>
+      </span>
       <div {...part('burni-output-block__body', styles.body)}>
         <CodeLine text={body} maxHeight={maxHeight} />
       </div>

@@ -132,3 +132,41 @@ describe('Alert', () => {
     expect(alert.scrollWidth).toBe(alert.clientWidth);
   });
 });
+
+describe('Alert as a notice', () => {
+  const place = (selector: string): DOMRect => {
+    return one(selector).getBoundingClientRect();
+  };
+
+  it.each([
+    [600, true],
+    [260, false],
+  ])('in %ipx, stands its action beside the message: %s', async (width, beside) => {
+    const frame = { width };
+
+    await stage.draw(
+      <div style={frame}>
+        <Alert
+          title="Almost full"
+          action={<Button size="sm">Manage</Button>}
+          onDismiss={vi.fn()}
+        >
+          Syncing stops when it runs out.
+        </Alert>
+      </div>,
+    );
+
+    const alert = one('.burni-alert');
+    const { bottom, right } = place('.burni-alert__body');
+    const action = place('.burni-alert__action');
+    const close = place('.burni-alert__close button');
+    const { top: edge, right: end } = alert.getBoundingClientRect();
+
+    const uneven = Math.abs(close.top - edge - (end - close.right));
+
+    expect(action.left >= right).toBe(beside);
+    expect(action.top >= bottom).toBe(!beside);
+    expect(alert.scrollWidth).toBe(alert.clientWidth);
+    expect(uneven).toBeLessThan(2);
+  });
+});

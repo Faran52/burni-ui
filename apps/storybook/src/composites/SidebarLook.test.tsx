@@ -176,3 +176,56 @@ describe('a sidebar', () => {
     expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
   });
 });
+
+describe('a link without an icon', () => {
+  const BARE = {
+    label: 'Drafts',
+    href: '#drafts',
+  };
+
+  const MARKED = {
+    label: 'Runs',
+    href: '#runs',
+    icon: 'R',
+  };
+
+  const ALONE = {
+    value: 'bare',
+    links: [BARE],
+  };
+
+  const BESIDE = {
+    value: 'marked',
+    links: [MARKED],
+  };
+
+  const BOTH = [BESIDE, ALONE];
+  const ONLY = [ALONE];
+
+  it('starts its label on the line of its neighbours, or at the edge when none has an icon', async () => {
+    await stage.draw(<Sidebar groups={BOTH} />);
+
+    const [marked, bare] = all(LABEL)
+      .map((label) => {
+        return label.getBoundingClientRect().left;
+      });
+    const [, letter] = styles(ICON, 'opacity');
+
+    await stage.draw(<Sidebar groups={ONLY} />);
+
+    const inset = box(LABEL).left - box(LINK).left;
+
+    expect(bare).toBe(marked);
+    expect(letter).toBe('0');
+    expect(inset).toBe(12);
+  });
+
+  it('shows its first letter once collapsed', async () => {
+    await stage.draw(<Sidebar collapsed groups={ONLY} />);
+
+    const [letter] = styles(ICON, 'opacity');
+
+    expect(letter).toBe('1');
+    expect(box(ICON).right).toBeLessThan(box(ROOT).right);
+  });
+});

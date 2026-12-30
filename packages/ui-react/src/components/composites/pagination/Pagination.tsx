@@ -9,7 +9,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { useTravel } from '@hooks/useTravel.ts';
 import { useTurn } from '@hooks/useTurn.ts';
 import { Icon } from '@internal';
-import { Button, type ButtonProps } from '@primitives/button/Button.tsx';
+import { Button, type ButtonActionProps } from '@primitives/button/Button.tsx';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pagination from '@zag-js/pagination';
 import { normalizeProps } from '@zag-js/react';
@@ -98,7 +98,7 @@ export const Pagination: FC<PaginationProps> = ({
   // An empty list is still one page, though Zag counts none.
   const totalPages = Math.max(api.totalPages, 1);
 
-  const step = (control: ButtonProps['control'], back: boolean, ariaLabel: string): ReactNode => {
+  const step = (control: ButtonActionProps['control'], back: boolean, ariaLabel: string): ReactNode => {
     const spent = back ? api.page === 1 : api.page >= totalPages;
 
     const style = [styles.step, spent && styles.stepSpent];

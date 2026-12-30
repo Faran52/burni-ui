@@ -27,7 +27,11 @@ export const I_TO_O: Readonly<Record<string, Descriptions>> = {
     pressed: 'Makes it a button that stays on or off, and says which it is now. Leave it off for a plain action.',
     busy: 'Shows that an action runs, and ignores presses meanwhile.',
     onClick: 'Fires when the button is pressed.',
-    control: 'Attributes for the `button` element, such as those a menu or a dialog gives its trigger.',
+    href: 'Makes it a link to this address, with the look of a button. A link takes no `busy` and no `pressed`.',
+    target: 'Where the link opens, such as `_blank` for a new tab. Only with an `href`.',
+    rel: 'How the page it links to relates to this one, such as `noreferrer`. Only with an `href`.',
+    control: 'Attributes for the element itself, such as those a menu or a dialog gives its trigger. Its `onClick` '
+      + 'gets the event, so a router can take over a link.',
     hideTooltip: 'Draws no tooltip, for a button whose name is already beside it.',
     placement: 'The side of the button the tooltip opens on.',
   },

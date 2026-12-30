@@ -13,7 +13,7 @@ import type { FC, ReactNode } from 'react';
 
 export interface CardProps extends PassthroughProps {
   readonly children: ReactNode;
-  // The eyebrow. Absent prints nothing.
+  // A small heading. Absent prints nothing.
   readonly title?: string | undefined;
   // Trailing the title: scope reads left, actions read right.
   readonly action?: ReactNode;

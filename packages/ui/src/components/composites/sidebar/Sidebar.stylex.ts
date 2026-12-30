@@ -99,6 +99,7 @@ export const styles = stylex.create({
     listStyleType: 'none',
   },
   link: {
+    position: 'relative',
     display: 'flex',
     gap: '10px',
     alignItems: 'center',
@@ -136,6 +137,20 @@ export const styles = stylex.create({
     placeItems: 'center',
     width: '16px',
     height: '16px',
+  },
+  // Stands in for an icon once the label has gone.
+  initial: {
+    fontWeight: 600,
+    userSelect: 'none',
+    transition: {
+      default: 'opacity var(--motion-toggle) var(--motion-toggle-ease)',
+      [REDUCED]: 'none',
+    },
+  },
+  // Out of the row, so a sidebar with no icon at all has its labels at the edge.
+  iconOver: {
+    position: 'absolute',
+    insetInlineStart: '12px',
   },
   label: {
     flexGrow: 1,
