@@ -64,4 +64,33 @@ describe('HoverCard', () => {
     expect(card.scrollWidth).toBe(card.clientWidth);
     expect(card.offsetWidth).toBeLessThanOrEqual(320);
   });
+
+  it('opens from plain text by keyboard, and rings it', async () => {
+    await stage.draw(
+      <HoverCard
+        openDelay={0}
+        closeDelay={0}
+        trigger={<strong>Ada</strong>}
+      >
+        First programmer
+      </HoverCard>,
+    );
+
+    const trigger = one('.burni-hover-card__trigger');
+
+    expect(getComputedStyle(trigger).outlineStyle).toBe('none');
+
+    await expect.poll(() => {
+      return trigger.tabIndex;
+    }).toBe(0);
+
+    await userEvent.tab();
+
+    await expect.poll(() => {
+      return one(CARD).checkVisibility();
+    }).toBe(true);
+
+    expect(document.activeElement).toBe(trigger);
+    expect(getComputedStyle(trigger).outlineStyle).toBe('solid');
+  });
 });

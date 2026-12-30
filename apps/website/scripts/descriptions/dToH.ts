@@ -183,7 +183,7 @@ export const D_TO_H: Readonly<Record<string, Descriptions>> = {
   },
   HoverCard: {
     children: 'What the card shows.',
-    trigger: 'What the card hangs on. Use something that takes the focus, or only a pointer can open the card.',
+    trigger: 'What the card hangs on. If nothing in it takes the focus, the card adds a tab stop around it.',
     open: OPEN,
     defaultOpen: STARTS_OPEN,
     disabled: 'Stops the card from opening.',

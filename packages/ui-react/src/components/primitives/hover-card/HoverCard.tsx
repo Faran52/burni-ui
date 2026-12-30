@@ -4,10 +4,12 @@ import {
   hoverCardStyles as styles,
   passthrough,
   type PassthroughProps,
+  reset,
 } from '@burni-ui/design';
 import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReposition } from '@hooks/useReposition.ts';
+import { useTabStop } from '@hooks/useTabStop.ts';
 import { PopupArrow } from '@internal';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -18,6 +20,7 @@ import {
   type FC,
   type ReactNode,
   useId,
+  useRef,
 } from 'react';
 
 import { useMaterialTier } from '../material/Material.tsx';
@@ -34,7 +37,7 @@ type Reshaped
 
 export interface HoverCardProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly children: ReactNode;
-  // What the card hangs on. Pass something focusable, or the card is pointer-only.
+  // What the card hangs on. It becomes a tab stop itself when nothing in it is one.
   readonly trigger: ReactNode;
   readonly placement?: Placement | undefined;
   readonly onOpenChange?: ((open: boolean) => void)
@@ -57,6 +60,8 @@ export const HoverCard: FC<HoverCardProps> = ({
 }) => {
   const id = useId();
   const flat = useMaterialTier() === 'flat';
+  const triggerRef = useRef<HTMLSpanElement>(null);
+  const tabStop = useTabStop(triggerRef);
   const [machineProps, elementProps] = hoverCard.splitProps(rest);
 
   const service = useMachine(hoverCard.machine, {
@@ -87,7 +92,7 @@ export const HoverCard: FC<HoverCardProps> = ({
   } = usePresence(api.open);
   const bend = useBend(setNode);
 
-  const triggerProps = machinePart(api.getTriggerProps(), 'burni-hover-card__trigger', styles.trigger);
+  const triggerProps = machinePart(api.getTriggerProps(), 'burni-hover-card__trigger', reset.focusRing, styles.trigger);
   const contentProps = machinePart(
     api.getContentProps(),
     cx('burni-hover-card', className),
@@ -100,6 +105,8 @@ export const HoverCard: FC<HoverCardProps> = ({
       <span
         {...passthrough(elementProps)}
         {...triggerProps}
+        ref={triggerRef}
+        tabIndex={disabled ? undefined : tabStop}
       >
         {trigger}
       </span>

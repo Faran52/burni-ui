@@ -117,4 +117,71 @@ describe('HoverCard', () => {
       expect(card.hidden).toBe(true);
     });
   });
+
+  it('takes the focus itself when nothing in the trigger can', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <HoverCard
+        trigger={<strong>Session 4128</strong>}
+        openDelay={0}
+        closeDelay={0}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    const card = screen.getByText('Indexed an hour ago');
+
+    await user.tab();
+
+    await waitFor(() => {
+      expect(card.hidden).toBe(false);
+    });
+
+    await user.tab();
+
+    await waitFor(() => {
+      expect(card.hidden).toBe(true);
+    });
+  });
+
+  it('adds no second stop around a trigger that has its own, and follows it when it changes', async () => {
+    const user = userEvent.setup();
+
+    const hung = (busy: boolean) => {
+      return (
+        <HoverCard trigger={<button type="button" disabled={busy}>Session 4128</button>}>
+          Indexed an hour ago
+        </HoverCard>
+      );
+    };
+
+    const { rerender } = render(hung(false));
+    const button = screen.getByRole('button', { name: 'Session 4128' });
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(button);
+
+    rerender(hung(true));
+
+    await waitFor(() => {
+      expect(button.parentElement?.tabIndex).toBe(0);
+    });
+  });
+
+  it('is no stop while it is disabled, since it has nothing to show', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <HoverCard trigger={<strong>Session 4128</strong>} disabled>
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(document.body);
+  });
 });

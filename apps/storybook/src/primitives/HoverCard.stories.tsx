@@ -37,7 +37,7 @@ const meta = {
 
   argTypes: {
     trigger: {
-      description: 'What the card hangs on. Pass something focusable, or it is pointer-only.',
+      description: 'What the card hangs on. It takes a tab stop of its own when nothing in it is one.',
       table: { disable: true },
     },
     children: { table: { disable: true } },
@@ -125,6 +125,10 @@ export const OnAnAvatar: Story = {
       </Stack>
     ),
   },
+};
+
+export const OnPlainText: Story = {
+  args: { trigger: <strong>Session 4128</strong> },
 };
 
 export const Disabled: Story = {

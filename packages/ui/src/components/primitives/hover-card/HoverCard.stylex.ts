@@ -4,6 +4,7 @@ export const styles = stylex.create({
   // A box, not `display: contents`: the popper measures this element, and a box-less one is zeros.
   trigger: {
     display: 'inline-flex',
+    borderRadius: 'var(--radius-sm)',
   },
   card: {
     display: {
