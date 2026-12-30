@@ -2,7 +2,7 @@ import {
   type Column,
   Material,
   ScrollArea,
-  type ScrollAreaProps,
+  type ScrollAreaNamedProps,
   Table,
 } from '@burni-ui/react';
 import {
@@ -71,10 +71,14 @@ const setMotion = async (value: 'reduce' | ''): Promise<void> => {
   await cdp().send('Emulation.setEmulatedMedia', { features });
 };
 
-const draw = async (props: Partial<ScrollAreaProps> = {}, dir: 'ltr' | 'rtl' = 'ltr'): Promise<void> => {
+const draw = async (props: Partial<ScrollAreaNamedProps> = {}, dir: 'ltr' | 'rtl' = 'ltr'): Promise<void> => {
   await stage.draw(
     <Material dir={dir}>
-      <ScrollArea maxHeight="100px" {...props}>
+      <ScrollArea
+        label="Log"
+        maxHeight="100px"
+        {...props}
+      >
         <div style={BIG}>Log</div>
       </ScrollArea>
     </Material>,
@@ -102,7 +106,7 @@ afterEach(async () => {
 describe('a scroll area', () => {
   it('leaves the words of a table whole', async () => {
     await stage.draw(
-      <ScrollArea>
+      <ScrollArea label="Log">
         <Table
           columns={COLUMNS}
           rows={ROWS}
@@ -120,11 +124,11 @@ describe('a scroll area', () => {
   it('breaks a long word to its width, and still scrolls to what is kept on one line', async () => {
     const word = 'node_modules/'.repeat(40);
 
-    await stage.draw(<ScrollArea>{word}</ScrollArea>);
+    await stage.draw(<ScrollArea label="Log">{word}</ScrollArea>);
 
     const { scrollWidth: broken, clientWidth: room } = one(VIEW);
 
-    await stage.draw(<ScrollArea><pre>{word}</pre></ScrollArea>);
+    await stage.draw(<ScrollArea label="Log"><pre>{word}</pre></ScrollArea>);
 
     const { scrollWidth: kept } = one(VIEW);
 
@@ -137,7 +141,7 @@ describe('a scroll area', () => {
 
     await stage.draw(
       <div style={holder}>
-        <ScrollArea><div style={TALL}>Log</div></ScrollArea>
+        <ScrollArea label="Log"><div style={TALL}>Log</div></ScrollArea>
       </div>,
     );
 
@@ -148,7 +152,7 @@ describe('a scroll area', () => {
   });
 
   it('draws bars only for a side that overflows, and shows them under the pointer', async () => {
-    await stage.draw(<ScrollArea><div>Log</div></ScrollArea>);
+    await stage.draw(<ScrollArea label="Log"><div>Log</div></ScrollArea>);
 
     await expect.poll(() => {
       return styles(BAR, 'display');
@@ -328,7 +332,7 @@ describe('a scroll area', () => {
       return drawn(16, 16);
     }).toBe('true true');
 
-    await stage.draw(<ScrollArea key="short">Log</ScrollArea>);
+    await stage.draw(<ScrollArea label="Log" key="short">Log</ScrollArea>);
 
     const short = edges();
 

@@ -22,24 +22,37 @@ import {
 
 import { useDirection } from '../material/Material.tsx';
 
-export interface ScrollAreaProps extends PassthroughProps {
+export interface ScrollAreaBaseProps extends PassthroughProps {
   readonly children: ReactNode;
   // Where it starts scrolling rather than growing. Without one it fills whatever holds it.
   readonly maxHeight?: string | undefined;
-  // A listbox's or menu's own element, so it is the viewport and keeps its machine's scrolling.
-  readonly viewportProps?: PropTypes['element'] | undefined;
   readonly viewportRef?: Ref<HTMLDivElement> | undefined;
   readonly className?: string | undefined;
 }
 
+export interface ScrollAreaNamedProps extends ScrollAreaBaseProps {
+  // Required, since the area takes the focus to be scrolled by keys. For a screen reader alone.
+  readonly label: string;
+  readonly viewportProps?: undefined;
+}
+
+export interface ScrollAreaViewportProps extends ScrollAreaBaseProps {
+  // A listbox's or menu's own element, named by its machine, so it is the viewport and scrolls as it says.
+  readonly viewportProps: PropTypes['element'];
+  readonly label?: undefined;
+}
+
+export type ScrollAreaProps = ScrollAreaNamedProps | ScrollAreaViewportProps;
+
 export const ScrollArea: FC<ScrollAreaProps> = ({
   children,
+  label,
   maxHeight = '100%',
   viewportProps,
   viewportRef,
   className,
   id: elementId,
-  'aria-label': elementLabel,
+  'aria-label': elementLabel = label,
   'aria-labelledby': elementLabelledby,
   ...rest
 }) => {

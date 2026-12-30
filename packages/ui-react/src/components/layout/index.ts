@@ -42,7 +42,9 @@ export {
 } from './panel/Panel.tsx';
 
 export {
+  type ScrollAreaNamedProps,
   type ScrollAreaProps,
+  type ScrollAreaViewportProps,
   ScrollArea,
 } from './scroll-area/ScrollArea.tsx';
 

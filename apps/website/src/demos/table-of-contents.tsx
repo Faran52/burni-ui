@@ -54,7 +54,11 @@ export const Basic = () => {
           return boxRef.current;
         }}
       />
-      <ScrollArea maxHeight="14rem" viewportRef={boxRef}>
+      <ScrollArea
+        label="Article"
+        maxHeight="14rem"
+        viewportRef={boxRef}
+      >
         {TEA
           .map((item) => {
             return (

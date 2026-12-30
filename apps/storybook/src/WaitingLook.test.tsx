@@ -128,7 +128,13 @@ afterEach(async () => {
 
 describe('ProgressCircular', () => {
   it('is as large as it is told, and no wider', async () => {
-    await stage.draw(<ProgressCircular value={25} size={72} />);
+    await stage.draw(
+      <ProgressCircular
+        label="Upload"
+        value={25}
+        size={72}
+      />,
+    );
 
     const { width, height } = box(RING);
 
@@ -136,7 +142,13 @@ describe('ProgressCircular', () => {
   });
 
   it('prints its figure in the middle', async () => {
-    await stage.draw(<ProgressCircular value={25} showValue />);
+    await stage.draw(
+      <ProgressCircular
+        label="Upload"
+        value={25}
+        showValue
+      />,
+    );
 
     const ring = box('.burni-progress-circular__circle');
     const figure = box('.burni-progress-circular__value');
@@ -150,6 +162,7 @@ describe('ProgressCircular', () => {
   it('draws the share between its two ends, below zero too', async () => {
     await stage.draw(
       <ProgressCircular
+        label="Upload"
         value={0}
         min={-10}
         max={10}
@@ -158,7 +171,7 @@ describe('ProgressCircular', () => {
 
     const half = styles(ARC, 'opacity');
 
-    await stage.draw(<ProgressCircular value={0} />);
+    await stage.draw(<ProgressCircular label="Upload" value={0} />);
 
     const none = styles(ARC, 'opacity');
 
@@ -167,11 +180,11 @@ describe('ProgressCircular', () => {
   });
 
   it('turns colour once it is done, and not before', async () => {
-    await stage.draw(<ProgressCircular value={99} />);
+    await stage.draw(<ProgressCircular label="Upload" value={99} />);
 
     const [going] = styles(ARC, 'stroke');
 
-    await stage.draw(<ProgressCircular value={100} />);
+    await stage.draw(<ProgressCircular label="Upload" value={100} />);
 
     const [done] = styles(ARC, 'stroke');
 
@@ -181,11 +194,11 @@ describe('ProgressCircular', () => {
   it('turns while it cannot say how far it is, but not for reduced motion', async () => {
     const circle = '.burni-progress-circular__circle';
 
-    await stage.draw(<ProgressCircular value={25} />);
+    await stage.draw(<ProgressCircular label="Upload" value={25} />);
 
     const [still] = styles(circle, 'animation-name');
 
-    await stage.draw(<ProgressCircular value={null} />);
+    await stage.draw(<ProgressCircular label="Upload" value={null} />);
 
     const [turning] = styles(circle, 'animation-name');
 

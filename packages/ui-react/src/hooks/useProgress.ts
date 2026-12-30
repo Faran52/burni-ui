@@ -11,8 +11,8 @@ export interface ProgressOptions extends PassthroughProps {
   readonly value: number | null;
   readonly min?: number | undefined;
   readonly max?: number | undefined;
-  // Names the readout. Hidden, it stays the accessible name.
-  readonly label?: string | undefined;
+  // Required. Hidden, it stays the accessible name.
+  readonly label: string;
   readonly hideLabel?: boolean | undefined;
   readonly showValue?: boolean | undefined;
   readonly orientation?: 'horizontal' | 'vertical' | undefined;
@@ -32,7 +32,7 @@ export const useProgress = ({
   locale,
   translations,
   id: elementId,
-}: ProgressOptions): progress.Api<PropTypes> => {
+}: Omit<ProgressOptions, 'label'>): progress.Api<PropTypes> => {
   const id = useId();
   const service = useMachine(progress.machine, {
     id,

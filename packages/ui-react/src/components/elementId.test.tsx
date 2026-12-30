@@ -331,11 +331,23 @@ const placed: readonly Placed[] = [
   },
   {
     part: 'burni-progress-circular',
-    element: <ProgressCircular id="mine" value={40} />,
+    element: (
+      <ProgressCircular
+        label="Upload"
+        id="mine"
+        value={40}
+      />
+    ),
   },
   {
     part: 'burni-progress',
-    element: <ProgressLinear id="mine" value={40} />,
+    element: (
+      <ProgressLinear
+        label="Upload"
+        id="mine"
+        value={40}
+      />
+    ),
   },
   {
     part: 'burni-color-picker__trigger',
@@ -382,7 +394,7 @@ const placed: readonly Placed[] = [
   },
   {
     part: 'burni-scroll-area',
-    element: <ScrollArea id="mine">Long</ScrollArea>,
+    element: <ScrollArea label="Log" id="mine">Long</ScrollArea>,
   },
   {
     part: 'burni-segmented',

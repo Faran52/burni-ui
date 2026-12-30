@@ -79,15 +79,4 @@ describe('ProgressLinear', () => {
 
     expect(valueText).not.toBeNull();
   });
-
-  it('points at no label when it was given none, and still prints its figure', () => {
-    render(<ProgressLinear value={25} showValue />);
-
-    const bar = screen.getByRole('progressbar');
-    const figure = screen.getByText('25%');
-    const isLabelled = bar.hasAttribute('aria-labelledby');
-
-    expect(isLabelled).toBe(false);
-    expect(figure).not.toBeNull();
-  });
 });

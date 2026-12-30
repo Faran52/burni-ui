@@ -158,6 +158,7 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
   },
   ScrollArea: {
     children: 'What scrolls.',
+    label: 'Names the area for a screen reader. Required unless `viewportProps` is set.',
     maxHeight: 'The height past which it scrolls. Without it the area fills what holds it.',
     viewportRef: 'Gives the element that scrolls, to read or set how far it is.',
     viewportProps: 'Attributes for the element that scrolls, for a list or a menu that has to be that element.',

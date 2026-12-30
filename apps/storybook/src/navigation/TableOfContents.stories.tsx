@@ -102,7 +102,11 @@ const InBox: FC<TableOfContentsProps> = (props) => {
           return boxRef.current;
         }}
       />
-      <ScrollArea maxHeight="360px" viewportRef={boxRef}>
+      <ScrollArea
+        label="Article"
+        maxHeight="360px"
+        viewportRef={boxRef}
+      >
         {article}
       </ScrollArea>
     </div>

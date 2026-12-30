@@ -60,7 +60,7 @@ export const Basic = () => {
 // It sticks to the bottom of what scrolls, and keeps its own place, so it never covers the end of the page.
 export const OverContent = () => {
   return (
-    <ScrollArea maxHeight="14rem">
+    <ScrollArea label="Page" maxHeight="14rem">
       <Stack gap="md">
         {RUNS
           .map((run) => {

@@ -34,11 +34,16 @@ const meta = {
   tags: ['autodocs'],
 
   args: {
+    label: 'Run log',
     maxHeight: '9rem',
     children: log,
   },
 
   argTypes: {
+    label: {
+      control: 'text',
+      description: 'Required. For a screen reader alone, since the area takes the focus.',
+    },
     maxHeight: {
       control: 'text',
       description: 'Where it starts scrolling rather than growing.',

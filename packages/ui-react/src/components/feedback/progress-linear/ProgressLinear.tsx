@@ -63,30 +63,26 @@ export const ProgressLinear: FC<ProgressLinearProps> = (props) => {
       {...passthrough(rest)}
       {...rootProps}
     >
-      {(label !== undefined || showValue) && (
-        <div {...headProps}>
-          {label !== undefined && (
-            <span
-              {...machinePart(
-                labelProps,
-                'burni-progress__label',
-                styles.label,
-                hideLabel && reset.srOnly,
-              )}
-            >
-              {label}
-            </span>
+      <div {...headProps}>
+        <span
+          {...machinePart(
+            labelProps,
+            'burni-progress__label',
+            styles.label,
+            hideLabel && reset.srOnly,
           )}
-          {showValue && (
-            <span {...valueTextProps}>
-              {api.valueAsString}
-            </span>
-          )}
-        </div>
-      )}
+        >
+          {label}
+        </span>
+        {showValue && (
+          <span {...valueTextProps}>
+            {api.valueAsString}
+          </span>
+        )}
+      </div>
       <div
         {...trackProps}
-        aria-labelledby={label === undefined ? undefined : labelProps.id}
+        aria-labelledby={labelProps.id}
       >
         <div
           {...rangeProps}

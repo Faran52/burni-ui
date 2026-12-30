@@ -10,7 +10,6 @@ import {
 } from 'vitest';
 
 import {
-  all,
   createStage,
   one,
   styles,
@@ -65,7 +64,7 @@ describe('ProgressLinear', () => {
   it('fills from the foot when it stands', async () => {
     await draw({
       orientation: 'vertical',
-      label: undefined,
+      hideLabel: true,
     });
 
     await settle();
@@ -106,7 +105,7 @@ describe('ProgressLinear', () => {
     await draw({
       value: null,
       orientation: 'vertical',
-      label: undefined,
+      hideLabel: true,
     });
 
     const [down] = styles(RANGE, 'animation-name');
@@ -159,22 +158,9 @@ describe('ProgressLinear', () => {
     const { offsetWidth: hidden } = one('.burni-progress__label');
     const top = one(TRACK).getBoundingClientRect().top - one('.burni-progress').getBoundingClientRect().top;
 
-    await draw({ label: undefined });
-
-    const heads = all('.burni-progress__head');
-
-    await draw({
-      label: undefined,
-      showValue: true,
-    });
-
-    const labels = all('.burni-progress__label');
-
     expect(row).toBe('flex');
     expect(drawn).toBeGreaterThan(1);
     expect(hidden).toBe(1);
     expect(top).toBe(0);
-    expect(heads).toHaveLength(0);
-    expect(labels).toHaveLength(0);
   });
 });

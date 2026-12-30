@@ -56,14 +56,12 @@ export const ProgressCircular: FC<ProgressCircularProps> = (props) => {
       {...passthrough(rest)}
       {...rootProps}
     >
-      {label !== undefined && (
-        <span {...machinePart(labelProps, 'burni-progress-circular__label', reset.srOnly)}>
-          {label}
-        </span>
-      )}
+      <span {...machinePart(labelProps, 'burni-progress-circular__label', reset.srOnly)}>
+        {label}
+      </span>
       <svg
         {...circleProps}
-        aria-labelledby={label === undefined ? undefined : labelProps.id}
+        aria-labelledby={labelProps.id}
       >
         <circle
           {...circleTrackProps}

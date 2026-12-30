@@ -100,7 +100,11 @@ const Boxed: FC<BoxedProps> = ({ named }) => {
   return (
     <>
       <TableOfContents items={ITEMS} scrollEl={named ? scrollEl : undefined} />
-      <ScrollArea maxHeight="300px" viewportRef={boxRef}>
+      <ScrollArea
+        label="Article"
+        maxHeight="300px"
+        viewportRef={boxRef}
+      >
         {sections}
         <div style={TAIL} />
       </ScrollArea>
