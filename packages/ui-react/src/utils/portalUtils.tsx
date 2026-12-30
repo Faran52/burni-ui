@@ -1,3 +1,4 @@
+import { useMounted } from '@hooks/useMounted.ts';
 import {
   createContext,
   type FC,
@@ -15,12 +16,19 @@ export const LayerContext = createContext<HTMLElement | null | undefined>(undefi
 
 const LayerPortal: FC<LayerPortalProps> = ({ children }) => {
   const layer = use(LayerContext);
+  const mounted = useMounted();
 
-  if (typeof document === 'undefined' || layer === null) {
+  if (!mounted || layer === null) {
     return null;
   }
 
   return createPortal(children, layer ?? document.body);
+};
+
+const BodyPortal: FC<LayerPortalProps> = ({ children }) => {
+  const mounted = useMounted();
+
+  return mounted ? createPortal(children, document.body) : null;
 };
 
 export const portal = (children: ReactNode): ReactNode => {
@@ -28,9 +36,5 @@ export const portal = (children: ReactNode): ReactNode => {
 };
 
 export const portalToBody = (children: ReactNode): ReactNode => {
-  if (typeof document === 'undefined') {
-    return null;
-  }
-
-  return createPortal(children, document.body);
+  return <BodyPortal>{children}</BodyPortal>;
 };
