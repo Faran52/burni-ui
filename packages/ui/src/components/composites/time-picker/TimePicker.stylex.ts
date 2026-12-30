@@ -45,7 +45,7 @@ export const styles = stylex.create({
     },
   },
   timeEmpty: {
-    opacity: 0.45,
+    opacity: 0.6,
   },
   figure: {
     order: {
