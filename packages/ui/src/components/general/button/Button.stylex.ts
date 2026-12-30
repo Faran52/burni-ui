@@ -5,6 +5,9 @@ import * as stylex from '@stylexjs/stylex';
 // in the same module, which is what `@stylexjs/valid-styles` checks.
 export const joinedMarker = stylex.defineMarker();
 
+const SPOT = 'circle 4rem at var(--burni-x, 50%) var(--burni-y, 50%)';
+const GLOW = `radial-gradient(${SPOT}, ${ramp['--burni-glow']}, transparent)`;
+
 export const styles = stylex.create({
   /**
    * A run of buttons reads as one control, so only the two ends of the run keep a corner. The
@@ -82,7 +85,7 @@ export const styles = stylex.create({
     whiteSpace: 'nowrap',
     borderRadius: 'var(--radius-md)',
     // The two ramp stops by name, not `background`.
-    transitionProperty: '--burni-lit, --burni-shade, background-color, box-shadow, color, opacity, scale',
+    transitionProperty: '--burni-lit, --burni-shade, --burni-glow, background-color, box-shadow, color, opacity, scale',
     // Down at once under the hand, and back on the clock of the wash.
     transitionDuration: {
       'default': 'var(--motion-hover)',
@@ -158,7 +161,7 @@ export const styles = stylex.create({
   // One gradient shape, three ramps. The stops move on hover rather than the whole declaration,
   // which is what keeps each variant to two readable lines.
   raised: {
-    backgroundImage: `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
+    backgroundImage: `${GLOW}, linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
     // Both stops are mixed toward transparent by the variants, so the page reads through the
     // ramp rather than behind it, and the bevel survives because the two stops thin together.
     backdropFilter: {
@@ -173,6 +176,13 @@ export const styles = stylex.create({
   },
   subtle: {
     'color': 'var(--foreground)',
+    '--burni-glow': {
+      'default': 'transparent',
+      ':hover': {
+        'default': 'rgb(255 255 255 / .18)',
+        '@media (prefers-reduced-motion: reduce)': 'transparent',
+      },
+    },
     '--burni-lit': {
       'default': 'color-mix(in oklab, var(--accent) var(--button-frost), transparent)',
       ':hover':
@@ -188,6 +198,13 @@ export const styles = stylex.create({
   // Never lighter than the accent itself, which white text only just clears.
   primary: {
     'color': 'var(--primary-foreground)',
+    '--burni-glow': {
+      'default': 'transparent',
+      ':hover': {
+        'default': 'var(--primary)',
+        '@media (prefers-reduced-motion: reduce)': 'transparent',
+      },
+    },
     '--burni-lit': {
       'default': 'var(--primary)',
       ':hover': 'color-mix(in oklab, var(--primary) 94%, #000)',
@@ -201,6 +218,13 @@ export const styles = stylex.create({
   },
   destructive: {
     'color': '#fff',
+    '--burni-glow': {
+      'default': 'transparent',
+      ':hover': {
+        'default': 'var(--destructive)',
+        '@media (prefers-reduced-motion: reduce)': 'transparent',
+      },
+    },
     '--burni-lit': {
       'default': 'var(--destructive)',
       ':hover': 'color-mix(in oklab, var(--destructive) 94%, #000)',

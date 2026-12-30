@@ -14,6 +14,7 @@ import {
   type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
   type FC,
+  type PointerEvent,
   type ReactNode,
   useState,
 } from 'react';
@@ -74,6 +75,18 @@ const FLAT = {
   ghost: styles.flatGhost,
 } as const;
 
+// Written to the element, since a render on every move is a render too many.
+const followPointer = ({
+  clientX,
+  clientY,
+  currentTarget,
+}: PointerEvent<HTMLElement>): void => {
+  const { left, top } = currentTarget.getBoundingClientRect();
+
+  currentTarget.style.setProperty('--burni-x', `${String(clientX - left)}px`);
+  currentTarget.style.setProperty('--burni-y', `${String(clientY - top)}px`);
+};
+
 export const Button: FC<ButtonProps> = ({
   children,
   variant = 'subtle',
@@ -91,6 +104,7 @@ export const Button: FC<ButtonProps> = ({
   ...rest
 }) => {
   const flat = useMaterialTier() === 'flat';
+  const lit = RAISED.has(variant) && !flat;
   const [spinner, setSpinner] = useState({
     busy,
     turned: false,
@@ -131,7 +145,10 @@ export const Button: FC<ButtonProps> = ({
     'data-variant': variant,
     'data-size': size,
     'data-intent': intent === 'default' ? undefined : intent,
-    ...mergeProps({ onClick: busy ? undefined : onClick }, control),
+    ...mergeProps({
+      onClick: busy ? undefined : onClick,
+      onPointerMove: lit ? followPointer : undefined,
+    }, control),
     ...passthrough(rest),
     ...rootProps,
   };

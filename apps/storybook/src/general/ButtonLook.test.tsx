@@ -4,10 +4,12 @@ import {
   Material,
 } from '@burni-ui/react';
 import {
+  afterEach,
   describe,
   expect,
   it,
 } from 'vitest';
+import { cdp, userEvent } from 'vitest/browser';
 
 import {
   createStage,
@@ -37,6 +39,31 @@ const draw = async (props: Partial<ButtonProps> = {}, tier: 'chrome' | 'flat' = 
   );
 };
 
+const setMotion = async (value: 'reduce' | ''): Promise<void> => {
+  const features = [
+    {
+      name: 'prefers-reduced-motion',
+      value,
+    },
+  ];
+
+  await cdp().send('Emulation.setEmulatedMedia', { features });
+};
+
+const hoverAt = async (x: number, y: number): Promise<void> => {
+  const position = {
+    x,
+    y,
+  };
+
+  await userEvent.hover(one(BUTTON), { position });
+  await still(BUTTON);
+};
+
+const glow = (): string | undefined => {
+  return styles(BUTTON, '--burni-glow')[0];
+};
+
 const lookOf = (): string => {
   const looks = [
     'background-image',
@@ -50,7 +77,60 @@ const lookOf = (): string => {
   return looks.join(' | ');
 };
 
+afterEach(async () => {
+  await setMotion('');
+});
+
 describe('Button', () => {
+  it('lights where the pointer is, and goes out when it leaves', async () => {
+    await draw({ variant: 'primary' });
+
+    const rest = glow();
+
+    await hoverAt(10, 8);
+
+    const lit = glow();
+    const [near] = styles(BUTTON, 'background-image');
+
+    await hoverAt(30, 20);
+
+    const [far] = styles(BUTTON, 'background-image');
+
+    await userEvent.unhover(one(BUTTON));
+    await still(BUTTON);
+
+    const left = glow();
+
+    expect(rest).toBe('rgba(0, 0, 0, 0)');
+    expect(lit).not.toBe(rest);
+    expect(near).toContain('at 10px 8px');
+    expect(far).toContain('at 30px 20px');
+    expect(left).toBe(rest);
+  });
+
+  it('lights no ghost and nothing flat, and stays dark for reduced motion', async () => {
+    await draw({ variant: 'ghost' });
+    await hoverAt(10, 8);
+
+    const [ghost] = styles(BUTTON, 'background-image');
+    const { cssText: untouched } = one(BUTTON).style;
+
+    await draw({ variant: 'primary' }, 'flat');
+    await hoverAt(12, 8);
+
+    const [flat] = styles(BUTTON, 'background-image');
+
+    await setMotion('reduce');
+    await draw({ variant: 'subtle' });
+    await hoverAt(14, 8);
+
+    const reduced = glow();
+
+    expect([ghost, flat]).toEqual(['none', 'none']);
+    expect(untouched).toBe('');
+    expect(reduced).toBe('rgba(0, 0, 0, 0)');
+  });
+
   it.each(TIERS)('looks different for each variant on %s', async (tier) => {
     const looks = new Set<string>();
 
