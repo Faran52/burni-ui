@@ -62,8 +62,10 @@ The three packages carry one version, and `@burni-ui/react` depends on that exac
 1. Set the version in all three `package.json` files, and write what changed in `CHANGELOG.md`.
 2. Push, and wait for every check on GitHub to pass.
 3. `pnpm build`, then `pnpm -r publish --dry-run` and read what each package would hold.
-4. Push that commit as a branch named after the version: `git push origin main:refs/heads/v0.1.0`.
+4. Push that commit as a branch named after the version: `git push origin main:refs/heads/v<version>`.
    `release.yml` waits for the checks, publishes the packages in the order they depend on each other,
    tags the commit, writes the GitHub release from `CHANGELOG.md` and deletes the branch.
+5. `npm stage list`. If npm held the packages back, approve tokens, design and react in that order with
+   `npm stage approve <id>`.
 
 If a release stops halfway, rerun the workflow: packages already on npm are skipped.

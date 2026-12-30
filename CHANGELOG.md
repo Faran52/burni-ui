@@ -3,6 +3,10 @@
 The three packages share one version. Before 1.0, a minor version can change a name or a default; each
 one is listed here.
 
+## 0.1.1
+
+- The readmes show the build, the coverage, the version on npm and the React version needed.
+
 ## 0.1.0
 
 The first release.
