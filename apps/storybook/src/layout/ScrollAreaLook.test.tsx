@@ -1,7 +1,9 @@
 import {
+  type Column,
   Material,
   ScrollArea,
   type ScrollAreaProps,
+  Table,
 } from '@burni-ui/react';
 import {
   afterEach,
@@ -39,6 +41,20 @@ const BIG = {
   width: '1200px',
   height: '400px',
 };
+
+const ROWS = ['run 1'];
+
+const keyOf = (run: string): string => {
+  return run;
+};
+
+const COLUMNS: readonly Column<string>[] = [
+  {
+    key: 'id',
+    header: 'Id',
+    render: keyOf,
+  },
+];
 
 const box = (selector: string): DOMRect => {
   return one(selector).getBoundingClientRect();
@@ -84,6 +100,38 @@ afterEach(async () => {
 });
 
 describe('a scroll area', () => {
+  it('leaves the words of a table whole', async () => {
+    await stage.draw(
+      <ScrollArea>
+        <Table
+          columns={COLUMNS}
+          rows={ROWS}
+          rowKey={keyOf}
+        />
+      </ScrollArea>,
+    );
+
+    // The rows can come a moment after the table.
+    await expect.poll(() => {
+      return styles('.burni-table td, .burni-scroll-area__content', 'overflow-wrap');
+    }).toEqual(['anywhere', 'normal']);
+  });
+
+  it('breaks a long word to its width, and still scrolls to what is kept on one line', async () => {
+    const word = 'node_modules/'.repeat(40);
+
+    await stage.draw(<ScrollArea>{word}</ScrollArea>);
+
+    const { scrollWidth: broken, clientWidth: room } = one(VIEW);
+
+    await stage.draw(<ScrollArea><pre>{word}</pre></ScrollArea>);
+
+    const { scrollWidth: kept } = one(VIEW);
+
+    expect(broken).toBe(room);
+    expect(kept).toBeGreaterThan(room);
+  });
+
   it('scrolls inside a box of a set height when it has no height of its own', async () => {
     const holder = { height: '100px' };
 

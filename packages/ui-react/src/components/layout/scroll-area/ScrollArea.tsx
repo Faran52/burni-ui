@@ -66,7 +66,11 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
     },
     viewportProps,
   );
-  const contentProps = machinePart(api.getContentProps(), 'burni-scroll-area__content');
+  const contentProps = machinePart(
+    api.getContentProps(),
+    'burni-scroll-area__content',
+    viewportProps === undefined && styles.content,
+  );
   const scrollbarProps = machinePart(
     api.getScrollbarProps(),
     'burni-scroll-area__bar',

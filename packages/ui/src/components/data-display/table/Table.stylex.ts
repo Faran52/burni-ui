@@ -50,6 +50,8 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     borderSpacing: '0',
     borderCollapse: 'separate',
+    // A scroll area breaks long words, and a column sized to that is one letter wide.
+    overflowWrap: 'normal',
   },
   // Needs the definite width from `table`: under `max-content` the browser sizes columns by content.
   fixedLayout: {

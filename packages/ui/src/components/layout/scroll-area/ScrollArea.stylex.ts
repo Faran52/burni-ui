@@ -19,6 +19,10 @@ export const styles = stylex.create({
     // Inside the edge: the root clips anything drawn outside it.
     outlineOffset: '-2px',
   },
+  // `break-word` would leave the long word in the width that the content asks for.
+  content: {
+    overflowWrap: 'anywhere',
+  },
   bound: (maxHeight: string) => ({
     maxHeight,
   }),
