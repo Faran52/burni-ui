@@ -37,7 +37,7 @@ export const GettingStarted = () => {
   return (
     <>
       <GuideHeading guide="getting-started" title="Install" />
-      <p>burni-ui needs React 19 or later. It is not on npm yet: this will work from the first release.</p>
+      <p>burni-ui needs React 19 or later.</p>
       <CodeLine text="npm install @burni-ui/react @burni-ui/design @burni-ui/tokens" />
 
       <GuideHeading guide="getting-started" title="Set up the app" />

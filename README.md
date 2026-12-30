@@ -17,8 +17,6 @@ Behaviour comes from [Zag](https://zagjs.com) and styles from [StyleX](https://s
 npm install @burni-ui/react @burni-ui/design @burni-ui/tokens
 ```
 
-The first release, 0.1.0, is not on npm yet.
-
 | Package | What it holds |
 | --- | --- |
 | `@burni-ui/react` | The components |

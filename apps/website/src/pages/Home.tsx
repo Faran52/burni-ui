@@ -85,7 +85,7 @@ export const Home = () => {
   return (
     <main className="home" id={placeOf()}>
       <section className="hero">
-        <Badge tone="info">Before first release</Badge>
+        <Badge tone="info">Now on npm</Badge>
         <h1>React components with the feel of a Mac</h1>
         <p className="lead">Springs, glass and full keyboard support, built on Zag and StyleX.</p>
         <div className="hero-links">
