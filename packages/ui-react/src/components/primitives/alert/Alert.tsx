@@ -8,11 +8,17 @@ import {
   type Tone,
 } from '@burni-ui/design';
 import { useFocusReturn } from '@hooks/useFocusReturn.ts';
+import { useFoldAway } from '@hooks/useFoldAway.ts';
 import { Icon } from '@internal';
+import { compact } from 'es-toolkit';
+import {
+  type FC,
+  type ReactNode,
+  useCallback,
+  useRef,
+} from 'react';
 
 import { IconButton } from '../icon-button/IconButton.tsx';
-
-import type { FC, ReactNode } from 'react';
 
 export interface AlertProps extends PassthroughProps {
   readonly children: ReactNode;
@@ -21,7 +27,7 @@ export interface AlertProps extends PassthroughProps {
   readonly action?: ReactNode;
   // Error is something that failed, warn is something to know before acting.
   readonly tone?: Tone | undefined;
-  // Draws the close button. The caller takes the alert away.
+  // Draws the close button. Called once the alert has folded up, for the caller to take it away.
   readonly onDismiss?: (() => void)
     | undefined;
   readonly closeLabel?: string | undefined;
@@ -46,7 +52,14 @@ export const Alert: FC<AlertProps> = ({
   className,
   ...rest
 }) => {
-  const focusReturn = useFocusReturn();
+  const foldAway = useFoldAway();
+  const rootRef = useRef<HTMLDivElement>(null);
+  const { ref: returnFocus, onFocus } = useFocusReturn();
+  const ref = useCallback((root: HTMLDivElement) => {
+    rootRef.current = root;
+
+    return returnFocus(root);
+  }, [returnFocus]);
   const rootProps = part(cx('burni-alert', className), styles.root, TONE[tone]);
 
   return (
@@ -54,7 +67,8 @@ export const Alert: FC<AlertProps> = ({
       data-tone={tone === 'neutral' ? undefined : tone}
       {...passthrough(rest)}
       {...rootProps}
-      {...focusReturn}
+      ref={ref}
+      onFocus={onFocus}
     >
       {tone !== 'neutral' && (
         <span {...part('burni-alert__mark', styles.mark)}>
@@ -74,7 +88,12 @@ export const Alert: FC<AlertProps> = ({
             label={closeLabel}
             size="sm"
             hideTooltip
-            onClick={onDismiss}
+            onClick={() => {
+              compact([rootRef.current])
+                .forEach((root) => {
+                  foldAway(root, onDismiss);
+                });
+            }}
           >
             <Icon name="close" size={13} />
           </IconButton>

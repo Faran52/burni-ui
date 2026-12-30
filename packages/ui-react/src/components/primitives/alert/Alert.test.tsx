@@ -2,6 +2,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
+  beforeEach,
   describe,
   expect,
   it,
@@ -9,6 +11,17 @@ import {
 } from 'vitest';
 
 import { Alert } from './Alert.tsx';
+
+// Folding up is looked at in a browser; here the alert goes at once.
+beforeEach(() => {
+  const list = window.matchMedia('(min-width: 0px)');
+
+  vi.spyOn(window, 'matchMedia').mockReturnValue(list);
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 const Dismissable: FC = () => {
   const [shown, setShown] = useState(true);
