@@ -21,7 +21,7 @@ export interface StatusProps extends PassthroughProps {
 
 const TONE = {
   neutral: undefined,
-  info: undefined,
+  info: styles.info,
   success: styles.success,
   warn: styles.warn,
   error: styles.error,

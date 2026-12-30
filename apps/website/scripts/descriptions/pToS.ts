@@ -268,7 +268,7 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
   },
   Status: {
     children: 'The text of the status.',
-    tone: 'The colour. Leave it off when all is well, so that colour means something is wrong.',
+    tone: 'The colour. Leave it off when there is nothing to point out.',
     icon: 'A mark in front of the text.',
   },
   Step: {

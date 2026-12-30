@@ -6,16 +6,23 @@ export const styles = stylex.create({
   root: {
     display: 'inline-flex',
     gap: '6px',
-    alignItems: 'center',
-    whiteSpace: 'nowrap',
+    alignItems: 'baseline',
     transition: {
       'default': 'color var(--motion-hover) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
+  // An empty line of its own to stand on, so it keeps to the first one however many follow.
   icon: {
-    display: 'inline-flex',
-    flexShrink: 0,
+    'display': 'inline-flex',
+    'flexShrink': 0,
+    'alignItems': 'center',
+    '::before': {
+      content: '"\\200b"',
+    },
+  },
+  info: {
+    color: 'var(--primary-text)',
   },
   success: {
     color: 'var(--ok-text)',
