@@ -16,6 +16,7 @@ import {
   userEvent,
 } from 'vitest/browser';
 
+import { slowLeaving } from '../utils/holdUtils.ts';
 import {
   createStage,
   one,
@@ -268,6 +269,7 @@ describe('where a tooltip stands', () => {
 
 describe('how a tooltip comes and goes', () => {
   it('grows in and fades out where it stood', async () => {
+    slowLeaving();
     await draw();
     await userEvent.hover(one(TRIGGER));
     await expect.poll(shown).toBe('block');

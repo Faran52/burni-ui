@@ -13,6 +13,7 @@ import {
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { finishAll, slowLeaving } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
@@ -194,6 +195,7 @@ describe.each(KINDS)('$kind', ({
   });
 
   it('turns its mark over while its list is open, and takes the list away after', async () => {
+    slowLeaving();
     await stage.draw(<Choice />);
 
     const shut = styles('.burni-listbox', 'display');
@@ -218,6 +220,8 @@ describe.each(KINDS)('$kind', ({
     const leaving = styles('.burni-listbox', 'display');
 
     expect(leaving).toEqual(['block']);
+
+    finishAll('.burni-listbox');
 
     await expect.poll(() => {
       return styles('.burni-listbox', 'display');

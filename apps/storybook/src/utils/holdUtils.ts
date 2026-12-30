@@ -1,4 +1,6 @@
-import { vi } from 'vitest';
+import { onTestFinished, vi } from 'vitest';
+
+import { all } from './lookUtils.ts';
 
 // Every script animation stopped halfway, so how fast the machine is cannot matter.
 export const holdHalfway = (): readonly Animation[] => {
@@ -17,4 +19,25 @@ export const holdHalfway = (): readonly Animation[] => {
     });
 
   return held;
+};
+
+// What leaves takes a minute over it, for a test to finish by hand.
+export const slowLeaving = (): void => {
+  const { style } = document.documentElement;
+
+  style.setProperty('--motion-dismiss', '60s');
+
+  onTestFinished(() => {
+    style.removeProperty('--motion-dismiss');
+  });
+};
+
+export const finishAll = (selector: string): void => {
+  all(selector)
+    .flatMap((element) => {
+      return element.getAnimations({ subtree: true });
+    })
+    .forEach((animation) => {
+      animation.finish();
+    });
 };
