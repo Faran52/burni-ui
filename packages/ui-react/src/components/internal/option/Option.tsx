@@ -118,7 +118,7 @@ export const Option: FC<OptionProps> = ({
           )}
         </span>
         {hint !== undefined && (
-          <span {...part('burni-option__hint', styles.hint)}>{hint}</span>
+          <span {...part('burni-option__hint', styles.hint)} dir="ltr">{hint}</span>
         )}
         {indicatorProps !== undefined && (
           <span {...machinePart(indicatorProps, 'burni-option__state', styles.state)}>

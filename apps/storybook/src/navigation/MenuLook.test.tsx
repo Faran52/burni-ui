@@ -52,6 +52,14 @@ const ITEMS: readonly MenuItem[] = [
   },
 ];
 
+const KEYED: readonly MenuItem[] = [
+  {
+    value: 'jump',
+    label: 'قفز',
+    hint: '⌘J',
+  },
+];
+
 const stage = createStage();
 
 const PANEL = '.burni-menu:not(.burni-menu__sub)';
@@ -474,6 +482,36 @@ describe('a menu', () => {
 
     expect(glass).not.toContain('none');
     expect(flat).toEqual(['none', 'none']);
+  });
+
+  it('keeps a shortcut in the order its keys are read, right to left too', async () => {
+    await stage.draw(
+      <Material dir="rtl">
+        <Menu
+          trigger="A"
+          items={KEYED}
+          onSelect={vi.fn()}
+        />
+      </Material>,
+    );
+
+    await open();
+
+    const { firstChild } = one('.burni-option__hint');
+    const places = [0, 1];
+    const [modifier, letter] = places
+      .map((at) => {
+        const range = document.createRange();
+
+        range.setStart(firstChild ?? document.body, at);
+        range.setEnd(firstChild ?? document.body, at + 1);
+
+        return range.getBoundingClientRect().left;
+      });
+    const [direction] = styles(PANEL, 'direction');
+
+    expect(direction).toBe('rtl');
+    expect(modifier).toBeLessThan(letter ?? 0);
   });
 
   it('finds a row by its first letter, stops at the last, and leaves rather than vanishing', async () => {
