@@ -21,6 +21,7 @@ const meta = {
     locale: 'en-US',
     minuteStep: 5,
     triggerLabel: 'Choose a time',
+    emptyTimeLabel: 'No time',
     onValueChange: fn(),
     required: false,
     readOnly: false,
@@ -46,6 +47,10 @@ const meta = {
       description: 'The minutes from one stop of the dial to the next. Any minute can be typed.',
     },
     triggerLabel: { control: 'text' },
+    emptyTimeLabel: {
+      control: 'text',
+      description: 'What a screen reader is told while no time is chosen.',
+    },
     name: {
       control: 'text',
       description: 'A control with no name posts nothing.',

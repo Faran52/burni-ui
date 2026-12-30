@@ -6,7 +6,7 @@ import {
 import { useArgs } from 'storybook/preview-api';
 import { fn } from 'storybook/test';
 
-import { INVALID_CONTROL } from '../constants.ts';
+import { INVALID_CONTROL, unsetOrBoolean } from '../constants.ts';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -29,8 +29,8 @@ const meta = {
     locale: 'en-US',
     timeZone: 'UTC',
     triggerLabel: 'Choose a date',
+    emptyTimeLabel: 'No time',
     time: false,
-    modal: false,
     cancelLabel: 'Cancel',
     doneLabel: 'Done',
     onValueChange: fn(),
@@ -55,13 +55,17 @@ const meta = {
     locale: { control: 'text' },
     timeZone: { control: 'text' },
     triggerLabel: { control: 'text' },
+    emptyTimeLabel: {
+      control: 'text',
+      description: 'What a screen reader is told while no time is chosen.',
+    },
     time: {
       control: false,
       description: 'Types and picks a time as well, and the value is a CalendarDateTime.',
     },
     modal: {
-      control: 'boolean',
-      description: 'Opens in the middle of the window, and holds the choice until Done.',
+      ...unsetOrBoolean('on a phone'),
+      description: 'Opens in the middle of the window, and holds the choice until Done. Unset, it does so on a phone.',
     },
     cancelLabel: { control: 'text' },
     doneLabel: { control: 'text' },
@@ -125,6 +129,19 @@ export const Time: Story = {
     time: true,
     value: MEETING,
   },
+};
+
+export const TimeEmpty: Story = {
+  args: {
+    time: true,
+    value: null,
+    defaultFocusedValue: APRIL,
+  },
+};
+
+// By the field in every window, a phone's too.
+export const ByTheField: Story = {
+  args: { modal: false },
 };
 
 export const TimeModal: Story = {

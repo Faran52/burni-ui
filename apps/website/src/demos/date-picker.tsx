@@ -13,7 +13,7 @@ const OPENS = parseDate('2026-03-04');
 const CLOSES = parseDate('2026-04-17');
 const TAKEN = ['2026-03-12', '2026-03-13'];
 
-// Type a date, or open the month and pick one.
+// Type a date, or open the month and pick one. On a phone the month opens in the middle of the window.
 export const Basic = () => {
   const [value, setValue] = useState<DateValue | null>(VISIT);
 
@@ -42,7 +42,7 @@ export const Empty = () => {
   );
 };
 
-// In the middle of the window, for a small screen or a date worth a second look. Nothing changes until Done.
+// In the middle of every window, for a date worth a second look. Nothing changes until Done.
 export const Modal = () => {
   const [value, setValue] = useState<DateValue | null>(VISIT);
 

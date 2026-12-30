@@ -121,6 +121,7 @@ export const T_TO_Z: Readonly<Record<string, Descriptions>> = {
     min: 'The earliest time allowed, as `HH:mm`.',
     max: 'The latest time allowed, as `HH:mm`.',
     minuteStep: 'The minutes between two stops of the dial. Any minute can still be typed.',
+    emptyTimeLabel: 'What a screen reader is told while no time is chosen.',
     name: POSTED_NAME,
     locale: 'The language and region, which decide the order and the names of the parts.',
   },

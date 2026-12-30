@@ -53,6 +53,13 @@ const spoken = (): (string | null)[] => {
   return words;
 };
 
+const figures = (): (string | null)[] => {
+  return screen.getAllByRole('button', { name: /^(?:Hour|Minute) /u })
+    .map((button) => {
+      return button.getAttribute('aria-label');
+    });
+};
+
 const numbers = (unit: string, extra = ''): (string | null)[] => {
   const found = document.querySelectorAll(`.burni-time-dial__plain [data-unit="${unit}"] > span${extra}`);
 
@@ -183,6 +190,49 @@ describe('TimePicker', () => {
 
     expect(before).toEqual(['']);
     expect(values).toEqual(['09:00']);
+  });
+
+  it.each([
+    {
+      given: undefined,
+      said: 'No time',
+    },
+    {
+      given: 'Keine Zeit',
+      said: 'Keine Zeit',
+    },
+  ])('says there is no time as $said until there is one, and again once it is cleared', async ({ given, said }) => {
+    render(<Owner value={null} emptyTimeLabel={given} />);
+    await open();
+
+    const empty = [...spoken(), ...figures()];
+
+    await userEvent.keyboard('{Enter}');
+
+    const chosen = [...spoken(), ...figures()];
+    const segment = screen.getByRole('spinbutton', { name: 'Hour' });
+
+    await userEvent.click(segment);
+    await userEvent.keyboard('{Backspace}');
+    await open();
+
+    const cleared = [...spoken(), ...figures()];
+
+    expect(empty).toEqual([
+      'Hour',
+      said,
+      `Hour 9, ${said}`,
+      `Minute 00, ${said}`,
+    ]);
+
+    expect(chosen).toEqual([
+      'Minute',
+      '0 minutes',
+      'Hour 9',
+      'Minute 00',
+    ]);
+
+    expect(cleared).toEqual(empty);
   });
 
   it('dims what is outside its limits, and stops the keys at them', async () => {

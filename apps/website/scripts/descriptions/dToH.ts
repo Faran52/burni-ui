@@ -24,7 +24,9 @@ export const D_TO_H: Readonly<Record<string, Descriptions>> = {
     onValueChange: 'Fires when a date is typed or picked, with the new date or `null`.',
     min: 'The first date allowed. An earlier one that is typed is kept and marked as invalid.',
     max: 'The last date allowed. A later one that is typed is kept and marked as invalid.',
-    modal: 'Opens the calendar in a dialog, where a choice counts once it is confirmed.',
+    modal: 'Opens the calendar in a dialog, where a choice counts once it is confirmed. When not set, it does so in '
+      + 'a window as narrow as a phone.',
+    emptyTimeLabel: 'What a screen reader is told while no time is chosen, for a picker with `time`.',
     cancelLabel: 'The text of the button that drops the choice in a `modal` calendar.',
     doneLabel: 'The text of the button that confirms the choice in a `modal` calendar.',
     isDateUnavailable: 'Return `true` for a day that cannot be picked. One that is typed is kept and marked as '

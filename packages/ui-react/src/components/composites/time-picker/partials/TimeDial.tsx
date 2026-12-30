@@ -49,6 +49,8 @@ export interface TimeDialProps {
   readonly limits: ClockLimits;
   readonly step?: number | undefined;
   readonly locale: string;
+  // Said in place of the time while there is none.
+  readonly emptyLabel: string;
   readonly faceRef?: Ref<HTMLDivElement>;
   readonly style?: StyleProp;
 }
@@ -80,6 +82,7 @@ export const TimeDial: FC<TimeDialProps> = ({
   limits,
   step = 5,
   locale,
+  emptyLabel,
   faceRef,
   style,
 }) => {
@@ -187,6 +190,7 @@ export const TimeDial: FC<TimeDialProps> = ({
   const half = countAt('half', at);
   const otherHalf = withCount('half', at, 1 - half);
   const empty = minutes === null;
+  const unset = empty ? `, ${emptyLabel}` : '';
 
   const faceProps = machinePart(
     api.getControlProps(),
@@ -256,7 +260,7 @@ export const TimeDial: FC<TimeDialProps> = ({
                   key={kind}
                   type="button"
                   {...figureProps}
-                  aria-label={`${nameOf(kind)} ${figures[kind]}`}
+                  aria-label={`${nameOf(kind)} ${figures[kind]}${unset}`}
                   aria-pressed={kind === unit}
                   onClick={() => {
                     setUnit(kind);
@@ -293,7 +297,7 @@ export const TimeDial: FC<TimeDialProps> = ({
           aria-valuemin={0}
           aria-valuemax={LAST[unit]}
           aria-valuenow={count}
-          aria-valuetext={spokenAt(locale, unit, at)}
+          aria-valuetext={empty ? emptyLabel : spokenAt(locale, unit, at)}
         />
       </div>
     </div>

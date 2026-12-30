@@ -17,6 +17,7 @@ export interface DayTimeProps {
   readonly min: DateValue | undefined;
   readonly max: DateValue | undefined;
   readonly locale: string;
+  readonly emptyTimeLabel: string;
 }
 
 export const DayTime: FC<DayTimeProps> = ({
@@ -27,6 +28,7 @@ export const DayTime: FC<DayTimeProps> = ({
   min,
   max,
   locale,
+  emptyTimeLabel,
 }) => {
   const on = value ?? day;
 
@@ -40,6 +42,7 @@ export const DayTime: FC<DayTimeProps> = ({
         }}
         limits={limitsOn(on, min, max)}
         locale={locale}
+        emptyLabel={emptyTimeLabel}
         style={styles.time}
       />
     </div>

@@ -62,6 +62,10 @@ const open = async (): Promise<void> => {
   await screen.findByRole('slider', { name: 'Hour' });
 };
 
+const spoken = (): string | null => {
+  return screen.getByRole('slider').getAttribute('aria-valuetext');
+};
+
 const pickDay = async (name: RegExp): Promise<void> => {
   const day = screen.getByRole('button', { name });
 
@@ -117,6 +121,46 @@ describe('DatePicker, with a time', () => {
 
     expect(dated).toEqual(['2026-03-12T09:30']);
     expect(timed).toEqual(['2026-03-12T21:45']);
+  });
+
+  it.each([undefined, true])('says there is no time until a day or a time is chosen, with modal %s', async (modal) => {
+    render(
+      <Owner
+        value={null}
+        defaultFocusedValue={MARCH}
+        modal={modal}
+        emptyTimeLabel="Not set"
+      />,
+    );
+
+    await open();
+
+    const empty = spoken();
+
+    await pickDay(TWELFTH);
+
+    const chosen = spoken();
+
+    expect(empty).toBe('Not set');
+    expect(chosen).toBe('9 AM');
+  });
+
+  it('says there is no time again once the field is cleared', async () => {
+    render(<Owner />);
+    await open();
+
+    const before = spoken();
+    const [segment] = screen.getAllByRole('spinbutton');
+
+    segment?.focus();
+    await userEvent.keyboard('{Backspace}');
+
+    await open();
+
+    const after = spoken();
+
+    expect(before).toBe('9 AM');
+    expect(after).toBe('No time');
   });
 
   it('gives a first day the morning', async () => {

@@ -37,6 +37,8 @@ export interface TimePickerProps extends Omit<DateInputProps, Reshaped> {
   readonly minuteStep?: number | undefined;
   // Names the button that opens the dial.
   readonly triggerLabel?: string | undefined;
+  // What a screen reader is told of the time while none is chosen.
+  readonly emptyTimeLabel?: string | undefined;
 }
 
 const POSITIONING = {
@@ -56,6 +58,7 @@ export const TimePicker: FC<TimePickerProps> = ({
   locale = 'en-US',
   disabled = false,
   triggerLabel = 'Choose a time',
+  emptyTimeLabel = 'No time',
   ...field
 }) => {
   const id = useId();
@@ -142,6 +145,7 @@ export const TimePicker: FC<TimePickerProps> = ({
               limits={limits}
               step={minuteStep}
               locale={locale}
+              emptyLabel={emptyTimeLabel}
             />
           </div>
         </div>,
