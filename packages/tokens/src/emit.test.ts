@@ -41,6 +41,13 @@ describe('emitCss', () => {
 
     expect(flat).toContain('--sink-edge: inset 0 0 0 1px var(--input);');
   });
+
+  it('counts padding and edge in the size of every part, on a page with no reset', () => {
+    const css = emitCss();
+
+    expect(css).toContain(':where([class*="burni-"]),');
+    expect(css).toContain('box-sizing: border-box;');
+  });
 });
 
 // Relative luminance, as WCAG 2 has it.

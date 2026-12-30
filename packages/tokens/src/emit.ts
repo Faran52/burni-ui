@@ -59,6 +59,14 @@ const FLAT = `
 [data-material="flat"] [data-material="chrome"] {${EDGES}
 }`;
 
+// Every size in the kit counts its padding and edge. At no weight of its own, so any rule of a page wins.
+const SIZING = `
+:where([class*="burni-"]),
+:where([class*="burni-"])::before,
+:where([class*="burni-"])::after {
+  box-sizing: border-box;
+}`;
+
 export const emitCss = (): string => {
   const lines = [
     HEADER,
@@ -73,6 +81,7 @@ export const emitCss = (): string => {
     '}',
     FLAT,
     LIGHT,
+    SIZING,
     '',
   ];
 
