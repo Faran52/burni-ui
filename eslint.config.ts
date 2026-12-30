@@ -233,7 +233,14 @@ const config = [
          * entirely, and almost every value in this kit contains one. `background: var(--muted)`
          * went through untouched and compiled to nothing at all.
          */
-        propLimits: SHORTHAND_LIMITS,
+        propLimits: {
+          ...SHORTHAND_LIMITS,
+          // A corner in a token's length, which the SVG attribute cannot take.
+          rx: {
+            limit: 'string',
+            reason: 'The corner of an SVG rect is a CSS length.',
+          },
+        },
       }],
       '@stylexjs/valid-shorthands': 'error',
       '@stylexjs/no-conflicting-props': 'error',

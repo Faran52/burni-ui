@@ -168,6 +168,37 @@ describe('ImageCropper', () => {
     expect(before).toBe('0');
   });
 
+  it('thins its shade while it is held, and the crop itself never eases', async () => {
+    await stage.draw(<ImageCropper label="Photo" src={PICTURE} />);
+    await expect.poll(place).toEqual(START);
+
+    const eased = new Set<string>();
+
+    one(CROP)
+      .addEventListener('transitionrun', ({ target, propertyName }) => {
+        if (target === one(CROP)) {
+          eased.add(propertyName);
+        }
+      });
+
+    const calm = look(CROP, 'box-shadow');
+
+    await grab(200, 100);
+    move(210, 95);
+    await still(CROP);
+
+    const thin = look(CROP, 'box-shadow');
+
+    await drop();
+
+    await expect.poll(() => {
+      return look(CROP, 'box-shadow');
+    }).toBe(calm);
+
+    expect(thin).not.toBe(calm);
+    expect([...eased]).toEqual(['box-shadow']);
+  });
+
   it('resizes from a corner and from an edge', async () => {
     await stage.draw(<ImageCropper label="Photo" src={PICTURE} />);
     await expect.poll(place).toEqual(START);

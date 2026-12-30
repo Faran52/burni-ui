@@ -16,6 +16,7 @@ export interface FileRowProps {
 }
 
 const CLOSE = 12;
+const KIND = 16;
 
 export const FileRow: FC<FileRowProps> = ({
   name,
@@ -26,9 +27,16 @@ export const FileRow: FC<FileRowProps> = ({
   onRemove,
 }) => {
   const control = { disabled };
+  const kind = refused ? 'error' : 'file';
+  const kindStyle = refused ? styles.iconRefused : styles.icon;
 
   return (
-    <li {...part('burni-file-upload__file', styles.row)}>
+    <li {...part('burni-file-upload__file', styles.row)} data-part="item">
+      <Icon
+        name={kind}
+        size={KIND}
+        style={kindStyle}
+      />
       <span
         title={name}
         {...part('burni-file-upload__name', styles.name, refused && styles.nameRefused)}

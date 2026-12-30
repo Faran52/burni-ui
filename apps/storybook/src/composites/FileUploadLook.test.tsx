@@ -4,9 +4,11 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 import { userEvent } from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
@@ -18,6 +20,8 @@ const stage = createStage();
 
 const GROUP = '.burni-file-upload';
 const ZONE = '.burni-file-upload__zone';
+const LINE = '.burni-file-upload__line';
+const FILE = '.burni-file-upload__file';
 const PICKER = '.burni-file-upload__zone input';
 const NAME = '.burni-file-upload__name';
 const NOTE = '.burni-file-upload__note';
@@ -42,6 +46,17 @@ const Held: FC<Partial<FileUploadProps>> = ({ value: initial = empty, ...props }
         onValueChange={setValue}
       />
     </form>
+  );
+};
+
+const hold = (files: readonly File[]) => {
+  return (
+    <FileUpload
+      label="Logs"
+      maxFiles={3}
+      value={files}
+      onValueChange={vi.fn()}
+    />
   );
 };
 
@@ -86,19 +101,102 @@ describe('FileUpload', () => {
   it('lights up under a file, and goes out when it leaves', async () => {
     await stage.draw(<Held />);
 
-    const calm = look(ZONE, 'border-top-color');
+    const calm = look(LINE, 'stroke');
 
     drag('dragover', ZONE, log);
 
     await expect.poll(() => {
-      return look(ZONE, 'border-top-color');
+      return look(LINE, 'stroke');
     }).not.toBe(calm);
 
     drag('dragleave', ZONE, log);
 
     await expect.poll(() => {
-      return look(ZONE, 'border-top-color');
+      return look(LINE, 'stroke');
     }).toBe(calm);
+  });
+
+  it('eases its line and its wash to the colour of a drop', async () => {
+    await stage.draw(<Held />);
+
+    const eased = new Set<string>();
+
+    stage
+      .host()
+      .addEventListener('transitionrun', ({ propertyName }) => {
+        eased.add(propertyName);
+      });
+
+    drag('dragover', ZONE, log);
+
+    await expect.poll(() => {
+      return eased.has('stroke') && eased.has('background-color');
+    }).toBe(true);
+  });
+
+  it('settles a file in as its box grows, and draws the first ones at rest', async () => {
+    const held = holdHalfway();
+
+    await stage.draw(hold([log]));
+
+    const first = held.length;
+    const { offsetHeight: before } = one(GROUP);
+
+    await stage.draw(hold(several));
+
+    await expect.poll(() => {
+      return one(GROUP).offsetHeight;
+    }).toBeGreaterThan(before);
+
+    const { offsetHeight: midway } = one(GROUP);
+    const [old, added] = all(FILE)
+      .map((row) => {
+        return Number(getComputedStyle(row).opacity);
+      });
+
+    held
+      .forEach((animation) => {
+        animation.finish();
+      });
+
+    const { offsetHeight: after } = one(GROUP);
+
+    expect(first).toBe(0);
+    expect(midway).toBeLessThan(after);
+    expect(old).toBe(1);
+    expect(added).toBeLessThan(1);
+  });
+
+  it('fades a file out where it stood while the next one closes the gap', async () => {
+    await stage.draw(hold(several));
+
+    const [first, second] = all(FILE);
+    const top = first?.offsetTop;
+    const start = second?.getBoundingClientRect().top ?? NaN;
+    const held = holdHalfway();
+
+    await stage.draw(hold([long]));
+
+    const ghost = one(`${FILE}[inert]`);
+    const midway = second?.getBoundingClientRect().top ?? NaN;
+    const { offsetTop: stood } = ghost;
+    const faded = Number(getComputedStyle(ghost).opacity);
+
+    held
+      .forEach((animation) => {
+        animation.finish();
+      });
+
+    await expect.poll(() => {
+      return all(FILE).length;
+    }).toBe(1);
+
+    const end = second?.getBoundingClientRect().top ?? NaN;
+
+    expect(stood).toBe(top);
+    expect(faded).toBeLessThan(1);
+    expect(midway).toBeLessThan(start);
+    expect(midway).toBeGreaterThan(end);
   });
 
   it('keeps the page when a file is dropped where it is not taken', async () => {
@@ -185,12 +283,12 @@ describe('FileUpload', () => {
   it('borders the zone when it is wrong, and puts the error under it', async () => {
     await stage.draw(<Held />);
 
-    const calm = look(ZONE, 'border-top-color');
+    const calm = look(LINE, 'stroke');
 
     await stage.draw(<Held error="Add the log" />);
 
     await expect.poll(() => {
-      return look(ZONE, 'border-top-color');
+      return look(LINE, 'stroke');
     }).not.toBe(calm);
 
     await still('.burni-field__fold');

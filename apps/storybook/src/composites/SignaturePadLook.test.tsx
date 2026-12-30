@@ -12,11 +12,15 @@ import {
   createStage,
   one,
   still,
+  styles,
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
 
 const PAD = '.burni-signature-pad';
+const GUIDE = '.burni-signature-pad__guide';
+const CLEAR = '.burni-signature-pad__clear';
+const NOTES = '.burni-field__notes';
 const INK = '.burni-signature-pad__ink path';
 const EMPTY: readonly string[] = [];
 const SIGNED = ['M20 20L200 60L200 64L20 24Z'];
@@ -78,6 +82,60 @@ describe('SignaturePad', () => {
     expect(top).toBeLessThan(6);
     // The pen trails a drag of so few moves, so the far end is only on its way.
     expect(ink.right - pad.left).toBeGreaterThan(140);
+  });
+
+  it('fades the guide as the pen lands, keeps the hint, and lets the button in after', async () => {
+    await stage.draw(<Held hint="Sign here" />);
+
+    const eased: string[] = [];
+
+    stage
+      .host()
+      .addEventListener('transitionrun', ({ target, propertyName }) => {
+        const [part] = target instanceof Element ? target.classList : [];
+
+        eased.push(`${String(part)} ${propertyName}`);
+      });
+
+    const shown = [
+      GUIDE,
+      NOTES,
+      CLEAR,
+    ];
+
+    const see = (): string[] => {
+      return shown
+        .flatMap((selector) => {
+          return styles(selector, 'opacity');
+        });
+    };
+
+    const fresh = see();
+    const { height } = stage
+      .host()
+      .getBoundingClientRect();
+
+    await draw();
+
+    await expect.poll(see).toEqual([
+      '0',
+      '1',
+      '1',
+    ]);
+
+    const { height: signed } = stage
+      .host()
+      .getBoundingClientRect();
+
+    expect(fresh).toEqual([
+      '1',
+      '1',
+      '0',
+    ]);
+
+    expect(signed).toBe(height);
+    expect(eased).toContain('burni-signature-pad__guide opacity');
+    expect(eased).toContain('burni-signature-pad__clear opacity');
   });
 
   it('is the size of the picture it posts, however wide its box', async () => {

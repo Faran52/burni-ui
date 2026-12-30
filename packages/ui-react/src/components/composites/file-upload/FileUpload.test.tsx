@@ -183,18 +183,19 @@ describe('FileUpload', () => {
 
     await userEvent.click(refusal);
 
-    const left = listed();
+    // The row that was taken out fades first.
+    await expect.poll(listed).toEqual(['build.log7 byte']);
+
     const file = screen.getByRole('button', { name: 'Remove build.log' });
 
     await userEvent.click(file);
 
-    const empty = listed();
+    await expect.poll(listed).toEqual([]);
+
     const files = posted();
     const button = screen.getByRole('button', { name: 'Choose file' });
     const focused = button === document.activeElement;
 
-    expect(left).toEqual(['build.log7 byte']);
-    expect(empty).toEqual([]);
     expect(files).toEqual([]);
     expect(focused).toBe(true);
   });

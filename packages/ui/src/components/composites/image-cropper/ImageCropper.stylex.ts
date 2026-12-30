@@ -1,8 +1,9 @@
 import * as stylex from '@stylexjs/stylex';
 
 // White on every theme: it is read against the picture, not against the page.
-const LINE = 'rgb(255 255 255 / .6)';
-const SHADE = '0 0 0 9999px rgb(0 0 0 / .5)';
+const LINE = 'rgb(255 255 255 / .5)';
+const SHADE = '0 0 0 9999px rgb(0 0 0 / .55)';
+const THIN_SHADE = '0 0 0 9999px rgb(0 0 0 / .35)';
 
 export const styles = stylex.create({
   root: {
@@ -42,6 +43,19 @@ export const styles = stylex.create({
       ':focus-visible': `inset 0 0 0 3px white, ${SHADE}`,
     },
     outlineOffset: '-2px',
+    transitionProperty: 'box-shadow',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+  },
+  // In the hand the shade thins, to show what the crop could still take in.
+  held: {
+    boxShadow: {
+      'default': `inset 0 0 0 1px white, ${THIN_SHADE}`,
+      ':focus-visible': `inset 0 0 0 3px white, ${THIN_SHADE}`,
+    },
   },
   circle: {
     borderRadius: '50%',
@@ -53,7 +67,7 @@ export const styles = stylex.create({
     opacity: 0,
     transitionProperty: 'opacity',
     transitionDuration: {
-      'default': 'var(--motion-fast)',
+      'default': 'var(--motion-hover)',
       '@media (prefers-reduced-motion: reduce)': '0s',
     },
     transitionTimingFunction: 'var(--motion-ease)',
@@ -122,5 +136,6 @@ export const styles = stylex.create({
   },
   zoom: {
     width: '100%',
+    maxWidth: '280px',
   },
 });

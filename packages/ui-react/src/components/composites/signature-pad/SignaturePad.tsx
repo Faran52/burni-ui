@@ -1,4 +1,5 @@
 import {
+  ariaAttr,
   cx,
   field,
   part,
@@ -97,6 +98,8 @@ export const SignaturePad: FC<SignaturePadProps> = ({
   });
   const api = signaturePad.connect(service, normalizeProps);
 
+  const signed = !api.empty || api.currentPath !== null;
+
   // The button goes with the last stroke, and would take the focus along.
   const clear = (): void => {
     api.clear();
@@ -125,7 +128,12 @@ export const SignaturePad: FC<SignaturePadProps> = ({
     disabled && styles.disabled,
   );
   const inkProps = machinePart(api.getSegmentProps(), 'burni-signature-pad__ink', styles.ink);
-  const guideProps = machinePart(api.getGuideProps(), 'burni-signature-pad__guide', styles.guide);
+  const guideProps = machinePart(
+    api.getGuideProps(),
+    'burni-signature-pad__guide',
+    styles.guide,
+    signed && styles.signed,
+  );
 
   return (
     <div {...rootProps}>
@@ -147,15 +155,19 @@ export const SignaturePad: FC<SignaturePadProps> = ({
             {api.currentPath !== null && <path {...api.getSegmentPathProps({ path: api.currentPath })} />}
           </svg>
         </div>
-        {!api.empty && !inert && !readOnly && (
-          <Button
-            variant="ghost"
-            size="sm"
-            style={styles.clear}
-            onClick={clear}
+        {!inert && !readOnly && (
+          <span
+            {...part('burni-signature-pad__clear', styles.clear, api.empty && styles.clearGone)}
+            aria-hidden={ariaAttr(api.empty)}
           >
-            {clearLabel}
-          </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={clear}
+            >
+              {clearLabel}
+            </Button>
+          </span>
         )}
       </div>
       <input {...api.getHiddenInputProps({ value: pictureOf(value) })} form={form} />

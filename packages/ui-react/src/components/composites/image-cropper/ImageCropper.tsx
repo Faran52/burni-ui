@@ -218,6 +218,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
     styles.root,
   );
   const heldProps = mergeProps(api.getViewportProps(), { onPointerDownCapture: holdOtherButtons });
+  const inHand = api.dragging || api.panning;
   const viewportProps = machinePart(
     heldProps,
     'burni-image-cropper__viewport',
@@ -244,6 +245,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
     reset.focusRing,
     styles.selection,
     cropShape === 'circle' && styles.circle,
+    inHand && styles.held,
   );
 
   return (
@@ -263,7 +265,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
                 'burni-image-cropper__grid',
                 styles.grid,
                 styles[axis],
-                api.dragging && styles.gridShown,
+                inHand && styles.gridShown,
               );
 
               return <div key={axis} {...gridProps} />;

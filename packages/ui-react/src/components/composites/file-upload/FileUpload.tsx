@@ -8,7 +8,9 @@ import {
   type PassthroughProps,
   reset,
 } from '@burni-ui/design';
+import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { useField } from '@hooks/useField.ts';
+import { useFlow } from '@hooks/useFlow.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes } from '@internal';
 import { Button } from '@primitives/button/Button.tsx';
@@ -105,7 +107,8 @@ export const FileUpload: FC<FileUploadProps> = ({
 }) => {
   const id = useId();
   const labelId = `${id}-label`;
-  const groupRef = useRef<HTMLDivElement>(null);
+  const groupRef = useFlow();
+  const contentRef = useEasedHeight();
   const postedRef = useRef<HTMLInputElement>(null);
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
@@ -182,7 +185,6 @@ export const FileUpload: FC<FileUploadProps> = ({
     dropProps,
     'burni-file-upload__zone',
     styles.zone,
-    described.invalid && styles.zoneInvalid,
     api.dragging && styles.zoneOver,
   );
 
@@ -199,59 +201,71 @@ export const FileUpload: FC<FileUploadProps> = ({
         aria-labelledby={labelId}
         aria-disabled={ariaAttr(inert)}
       >
-        {!readOnly && (
-          <div {...zoneProps}>
-            <span>{dropLabel}</span>
-            <Button size="sm" control={api.getTriggerProps()}>{chooseLabel}</Button>
-            <input {...api.getHiddenInputProps()} />
-          </div>
-        )}
-        {value.length > 0 && (
-          <ul {...part('burni-file-upload__files', styles.list)} aria-labelledby={labelId}>
-            {value
-              .map((file) => {
-                return (
-                  <FileRow
-                    key={fileKey(file)}
-                    name={file.name}
-                    note={api.getFileSize(file)}
-                    removeLabel={removeLabel(file)}
-                    disabled={inert}
-                    onRemove={readOnly
-                      ? undefined
-                      : () => {
-                          remove(file, 'accepted');
-                        }}
-                  />
-                );
-              })}
-          </ul>
-        )}
-        <div aria-live="polite">
-          {refused.length > 0 && (
-            <ul {...part('burni-file-upload__refused', styles.list)}>
-              {refused
-                .map(({ file, errors }) => {
-                  const reasons = refusalsOf(errors)
-                    .map(refusalLabel)
-                    .join(', ');
-
+        <div ref={contentRef}>
+          {!readOnly && (
+            <div {...zoneProps}>
+              <svg aria-hidden="true" {...part('burni-file-upload__edge', styles.edge)}>
+                <rect
+                  {...part(
+                    'burni-file-upload__line',
+                    styles.line,
+                    described.invalid && styles.lineInvalid,
+                    api.dragging && styles.lineOver,
+                  )}
+                />
+              </svg>
+              <span>{dropLabel}</span>
+              <Button size="sm" control={api.getTriggerProps()}>{chooseLabel}</Button>
+              <input {...api.getHiddenInputProps()} />
+            </div>
+          )}
+          {value.length > 0 && (
+            <ul {...part('burni-file-upload__files', styles.list)} aria-labelledby={labelId}>
+              {value
+                .map((file) => {
                   return (
                     <FileRow
                       key={fileKey(file)}
                       name={file.name}
-                      note={reasons}
-                      refused
+                      note={api.getFileSize(file)}
                       removeLabel={removeLabel(file)}
                       disabled={inert}
-                      onRemove={() => {
-                        remove(file, 'rejected');
-                      }}
+                      onRemove={readOnly
+                        ? undefined
+                        : () => {
+                            remove(file, 'accepted');
+                          }}
                     />
                   );
                 })}
             </ul>
           )}
+          <div aria-live="polite">
+            {refused.length > 0 && (
+              <ul {...part('burni-file-upload__refused', styles.list, value.length > 0 && styles.listAfter)}>
+                {refused
+                  .map(({ file, errors }) => {
+                    const reasons = refusalsOf(errors)
+                      .map(refusalLabel)
+                      .join(', ');
+
+                    return (
+                      <FileRow
+                        key={fileKey(file)}
+                        name={file.name}
+                        note={reasons}
+                        refused
+                        removeLabel={removeLabel(file)}
+                        disabled={inert}
+                        onRemove={() => {
+                          remove(file, 'rejected');
+                        }}
+                      />
+                    );
+                  })}
+              </ul>
+            )}
+          </div>
         </div>
       </div>
       <input

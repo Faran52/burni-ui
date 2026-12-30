@@ -9,6 +9,8 @@ export const styles = stylex.create({
     overflow: 'hidden',
     backgroundColor: 'white',
     borderRadius: 'var(--radius-md)',
+    // Where the quiet zone ends on a page as white as it is.
+    boxShadow: '0 0 0 1px rgb(var(--veil) / .12)',
   },
   frame: {
     display: 'block',

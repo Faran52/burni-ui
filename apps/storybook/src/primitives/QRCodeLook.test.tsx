@@ -62,4 +62,16 @@ describe('QRCode', () => {
     expect(backgroundColor).toBe('rgb(255, 255, 255)');
     expect(fill).toBe('rgb(0, 0, 0)');
   });
+
+  it('shows where its quiet zone ends on a white page', async () => {
+    document.documentElement.dataset.theme = 'light';
+
+    await stage.draw(code);
+
+    const { boxShadow } = getComputedStyle(one(ROOT));
+
+    delete document.documentElement.dataset.theme;
+
+    expect(boxShadow).toBe('rgba(0, 0, 0, 0.12) 0px 0px 0px 1px');
+  });
 });

@@ -279,6 +279,30 @@ export const iconRegistry = {
       }
     ]
   },
+  file: {
+    "viewBox": "0 0 24 24",
+    "attrs": {
+      "fill": "none",
+      "stroke": "currentColor",
+      "strokeWidth": "2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
+    },
+    "shapes": [
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M13 3v6h6"
+        }
+      }
+    ]
+  },
   info: {
     "viewBox": "0 0 24 24",
     "attrs": {

@@ -39,10 +39,29 @@ export const styles = stylex.create({
     height: '1px',
     pointerEvents: 'none',
     backgroundColor: 'var(--border)',
+    transitionProperty: 'opacity',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
   clear: {
     position: 'absolute',
     insetInlineEnd: '6px',
     bottom: '4px',
+    transitionProperty: 'opacity, visibility',
+    transitionDuration: {
+      'default': 'var(--motion-hover)',
+      '@media (prefers-reduced-motion: reduce)': '0s',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+  },
+  clearGone: {
+    visibility: 'hidden',
+    opacity: 0,
+  },
+  signed: {
+    opacity: 0,
   },
 });

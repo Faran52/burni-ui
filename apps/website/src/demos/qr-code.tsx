@@ -1,4 +1,8 @@
-import { Input, QRCode } from '@burni-ui/react';
+import {
+  Input,
+  QRCode,
+  Stack,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const LARGE = 240;
@@ -23,13 +27,13 @@ export const Live = () => {
   const [value, setValue] = useState('Hello');
 
   return (
-    <>
+    <Stack>
       <Input
         label="Text"
         value={value}
         onInput={setValue}
       />
       <QRCode value={value} label="The text above" />
-    </>
+    </Stack>
   );
 };
