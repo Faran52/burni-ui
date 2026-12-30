@@ -1,6 +1,5 @@
 import {
   Material,
-  SegmentedControl,
   SkipNav,
   ToastProvider,
 } from '@burni-ui/react';
@@ -9,18 +8,17 @@ import { ComponentPage } from './pages/ComponentPage.tsx';
 import { GuidePage } from './pages/GuidePage.tsx';
 import { Home } from './pages/Home.tsx';
 import { Overview } from './pages/Overview.tsx';
-import { GlassSettings } from './partials/GlassSettings.tsx';
+import { Settings } from './partials/Settings.tsx';
 import { SideNav } from './partials/SideNav.tsx';
 import { SiteMenu } from './partials/SiteMenu.tsx';
 import { useArrival } from './utils/arrivalUtils.ts';
-import { useGlass } from './utils/glassUtils.ts';
 import {
   linkTo,
   OVERVIEW,
   placeOf,
   useRoute,
 } from './utils/routeUtils.ts';
-import { setTheme, useTheme } from './utils/themeUtils.ts';
+import { useSetting } from './utils/settingsUtils.ts';
 
 interface OpenPageProps {
   readonly section: string;
@@ -28,17 +26,6 @@ interface OpenPageProps {
 }
 
 const REPOSITORY = 'https://github.com/Faran52/burni-ui';
-
-const THEMES = [
-  {
-    value: 'dark',
-    label: 'Dark',
-  },
-  {
-    value: 'light',
-    label: 'Light',
-  },
-] as const;
 
 const SECTIONS = ['components', 'guides'];
 
@@ -52,17 +39,16 @@ const OpenPage = ({ section, slug }: OpenPageProps) => {
 
 export const App = () => {
   const [section = '', name = ''] = useRoute();
-  const theme = useTheme();
+  const tier = useSetting('tier');
+  const refraction = useSetting('refraction');
   const slug = name === OVERVIEW ? '' : name;
   const inSection = SECTIONS.includes(section);
   const page = inSection ? placeOf(section, slug) : placeOf();
 
   useArrival(page);
 
-  const { refraction } = useGlass();
-
   return (
-    <Material refraction={refraction}>
+    <Material tier={tier} refraction={refraction}>
       <ToastProvider>
         <header className="top">
           <SkipNav targetId={page} />
@@ -78,15 +64,6 @@ export const App = () => {
             <a href={linkTo('components')} aria-current={section === 'components' ? 'true' : undefined}>Components</a>
             <a href={REPOSITORY}>GitHub</a>
           </nav>
-          <div className="theme">
-            <GlassSettings />
-            <SegmentedControl
-              label="Theme"
-              options={THEMES}
-              value={theme}
-              onValueChange={setTheme}
-            />
-          </div>
         </header>
         {inSection
           ? (
@@ -100,6 +77,7 @@ export const App = () => {
               </div>
             )
           : <Home />}
+        <Settings />
       </ToastProvider>
     </Material>
   );

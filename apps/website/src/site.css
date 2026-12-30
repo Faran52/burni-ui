@@ -83,26 +83,109 @@ h3 {
   gap: 1.25rem;
 }
 
-.glass-settings {
+.settings {
+  position: fixed;
+  inset: auto 1.25rem 1.25rem auto;
+  z-index: 6;
   display: grid;
-  gap: .75rem;
-  width: 16rem;
+  grid-template-columns: 0fr auto;
+  background: color-mix(in srgb, var(--glass) var(--glass-opacity), transparent);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-panel);
+  transition: grid-template-columns var(--motion-collapse) var(--motion-collapse-ease);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))
+    var(--glass-bend, opacity(1));
 }
 
-.glass-clear {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  gap: .75rem;
-  align-items: center;
-  font-size: .8125rem;
-  color: var(--muted-foreground);
+.settings::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: "";
+  border-radius: inherit;
+  box-shadow: var(--rim);
 }
 
-.top .theme {
+.settings[data-open="true"] {
+  grid-template-columns: 1fr auto;
+}
+
+.settings[data-tier="flat"] {
+  background: var(--card);
+  backdrop-filter: none;
+}
+
+.settings-fold {
+  min-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity var(--motion-collapse) var(--motion-ease);
+}
+
+[data-open="true"] > .settings-fold {
+  opacity: 1;
+}
+
+.settings-row {
   display: flex;
-  gap: .5rem;
+  gap: 1.25rem;
   align-items: center;
-  margin-inline-start: auto;
+  width: max-content;
+  height: 3rem;
+  padding-inline: .625rem .5rem;
+}
+
+.settings-button {
+  display: grid;
+  place-items: center;
+  align-self: end;
+  width: 3rem;
+  height: 3rem;
+  padding: 0;
+  color: var(--foreground-2);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  outline-offset: -4px;
+  transition: color var(--motion-hover) var(--motion-ease);
+}
+
+.settings-button:is(:hover, [aria-expanded="true"]) {
+  color: var(--foreground);
+}
+
+.settings-button:focus-visible {
+  outline: 2px solid var(--ring);
+}
+
+.settings-button svg {
+  transition: rotate var(--motion-collapse) var(--motion-collapse-ease);
+}
+
+.settings-button[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: auto 8rem;
+  gap: .625rem;
+  align-items: center;
+  font-size: var(--text-body);
+  color: var(--foreground-2);
+}
+
+.setting-accent .burni-slider__rail {
+  background: linear-gradient(
+    to right in oklch longer hue,
+    oklch(62% .15 0deg),
+    oklch(62% .15 359deg)
+  );
+}
+
+.setting-accent .burni-slider__fill {
+  background: none;
 }
 
 .top a,
@@ -563,6 +646,40 @@ h3 {
   }
 }
 
+@media (width < 60rem) {
+  .settings {
+    grid-template-rows: 0fr auto;
+    grid-template-columns: auto;
+    justify-items: end;
+    width: 3rem;
+    transition:
+      grid-template-rows var(--motion-collapse) var(--motion-collapse-ease),
+      width var(--motion-collapse) var(--motion-collapse-ease);
+  }
+
+  .settings[data-open="true"] {
+    grid-template-rows: 1fr auto;
+    grid-template-columns: auto;
+    width: 18rem;
+  }
+
+  .settings-fold {
+    min-height: 0;
+  }
+
+  .settings-row {
+    display: grid;
+    gap: 1rem;
+    width: 18rem;
+    height: auto;
+    padding: 1rem 1rem .25rem;
+  }
+
+  .setting {
+    grid-template-columns: 3.5rem 1fr;
+  }
+}
+
 @media (width < 48rem) {
   .top {
     gap: .5rem;
@@ -632,6 +749,11 @@ h3 {
     background: var(--chrome);
     backdrop-filter: none;
   }
+
+  .settings {
+    background: var(--card);
+    backdrop-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -643,6 +765,10 @@ h3 {
   .quiet,
   .side a,
   .neighbours a,
+  .settings,
+  .settings-fold,
+  .settings-button,
+  .settings-button svg,
   .tile {
     transition: none;
   }

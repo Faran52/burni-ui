@@ -14,7 +14,11 @@ import { App } from './App.tsx';
 import { categories } from './catalog.ts';
 import { guides } from './guides.ts';
 import { linkTo } from './utils/routeUtils.ts';
-import { setTheme } from './utils/themeUtils.ts';
+import {
+  accentOf,
+  change,
+  DEFAULTS,
+} from './utils/settingsUtils.ts';
 
 import './site.css';
 
@@ -67,7 +71,7 @@ describe('website', () => {
     root.unmount();
     host.remove();
     vi.restoreAllMocks();
-    setTheme('dark');
+    change(DEFAULTS);
   });
 
   it('opens on a home page that links to every component', async () => {
@@ -105,31 +109,56 @@ describe('website', () => {
     expect(found).toEqual([]);
   });
 
-  it('repaints the whole site in the accent that is picked, and only while the guide is open', async () => {
+  const openSettings = async (): Promise<void> => {
+    window.location.hash = linkTo();
+    root.render(<App />);
+    await settled();
+    await userEvent.click(page.getByRole('button', { name: 'Settings' }));
+  };
+
+  const rootStyle = (name: string): string => {
+    return getComputedStyle(document.documentElement).getPropertyValue(name);
+  };
+
+  const kept = (): string => {
+    return localStorage.getItem('burni-ui-settings') ?? '';
+  };
+
+  const focusSlider = (name: string): void => {
+    page.getByRole('slider', { name })
+      .element()
+      .focus();
+  };
+
+  it('repaints the whole site in the accent the guide or the settings pick', async () => {
+    const ember = rootStyle('--primary');
+
     window.location.hash = linkTo('guides', 'theming');
     root.render(<App />);
     await settled();
-
-    const { documentElement } = document;
-    const before = getComputedStyle(documentElement).getPropertyValue('--primary');
-
     await userEvent.click(page.getByText('Green', { exact: true }));
 
     await expect.poll(() => {
-      return getComputedStyle(documentElement).getPropertyValue('--primary');
-    }).toBe('#0a7d5a');
+      return rootStyle('--primary');
+    }).toBe(accentOf(160));
 
-    window.location.hash = linkTo();
+    await userEvent.click(page.getByRole('button', { name: 'Settings' }));
+    focusSlider('Accent');
+    await userEvent.keyboard('{ArrowRight}');
 
     await expect.poll(() => {
-      return getComputedStyle(documentElement).getPropertyValue('--primary');
-    }).toBe(before);
+      return rootStyle('--primary');
+    }).toBe(accentOf(161));
+
+    await userEvent.click(page.getByText('Ember', { exact: true }));
+
+    await expect.poll(() => {
+      return rootStyle('--primary');
+    }).toBe(ember);
   });
 
   it('turns light and back, and remembers it', async () => {
-    window.location.hash = linkTo();
-    root.render(<App />);
-    await settled();
+    await openSettings();
 
     const paper = () => {
       return getComputedStyle(document.body).backgroundColor;
@@ -140,42 +169,67 @@ describe('website', () => {
     await userEvent.click(page.getByText('Light', { exact: true }));
     await expect.poll(paper).not.toBe(dark);
 
-    const kept = localStorage.getItem('burni-ui-theme');
+    const light = kept();
 
-    expect(kept).toBe('light');
+    expect(light).toContain('"theme":"light"');
 
     await userEvent.click(page.getByText('Dark', { exact: true }));
     await expect.poll(paper).toBe(dark);
 
-    const back = localStorage.getItem('burni-ui-theme');
+    const back = kept();
 
-    expect(back).toBe('dark');
+    expect(back).toContain('"theme":"dark"');
   });
 
-  it('makes the glass clearer, and straightens it', async () => {
-    window.location.hash = linkTo();
-    root.render(<App />);
+  it('unfolds its settings, and folds them away with Escape or the button', async () => {
+    await openSettings();
     await settled();
-    await userEvent.click(page.getByRole('button', { name: 'Glass' }));
+
+    const button = page.getByRole('button', { name: 'Settings' });
+    const theme = page.getByRole('radiogroup', { name: 'Theme' });
+    const found = await violations();
+
+    expect(found).toEqual([]);
+
+    await expect.element(theme).toBeVisible();
+    focusSlider('Accent');
+    await userEvent.keyboard('{Escape}');
+    await expect.element(button).toHaveFocus();
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+
+    await userEvent.click(button);
+    await userEvent.click(button);
+    await expect.element(button).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('makes the glass clearer, straightens it, and turns it flat', async () => {
+    await openSettings();
 
     const panel = (): string => {
-      return document.querySelector<HTMLElement>('.burni-popover')?.style.getPropertyValue('--glass-bend') ?? '';
-    };
-
-    const clear = (): string => {
-      return document.documentElement.style.getPropertyValue('--glass-clear');
+      return document.querySelector<HTMLElement>('.settings')?.style.getPropertyValue('--glass-bend') ?? '';
     };
 
     await expect.poll(panel).toContain('url(');
-
-    page.getByRole('slider', { name: 'Clearness' })
-      .element()
-      .focus();
-
+    focusSlider('Clearness');
     await userEvent.keyboard('{End}');
-    await expect.poll(clear).toBe('1');
+
+    await expect.poll(() => {
+      return rootStyle('--glass-clear');
+    }).toBe('1');
+
     await userEvent.click(page.getByText('Refraction', { exact: true }));
     await expect.poll(panel).toBe('');
+    await userEvent.click(page.getByText('Flat', { exact: true }));
+
+    await expect.poll(() => {
+      return document.querySelector<HTMLElement>('.burni-material-root')?.dataset.material;
+    }).toBe('flat');
+
+    await settled();
+
+    const found = await violations();
+
+    expect(found).toEqual([]);
   });
 
   const open = async (...parts: readonly string[]): Promise<void> => {
@@ -189,7 +243,7 @@ describe('website', () => {
   };
 
   it.each(['dark', 'light'] as const)('lists every component and finds one by its words, %s', async (theme) => {
-    setTheme(theme);
+    change({ theme });
     await open('components');
 
     const all = document.querySelectorAll('.tile').length;
@@ -362,7 +416,7 @@ describe('website', () => {
   });
 
   it.each(['dark', 'light'] as const)('keeps its list in a drawer on a phone, %s', async (theme) => {
-    setTheme(theme);
+    change({ theme });
     await page.viewport(390, 800);
     await open('components', 'button');
 
@@ -392,7 +446,7 @@ describe('website', () => {
   });
 
   it.each(slugs)('can be read by daylight, %s', async (slug) => {
-    setTheme('light');
+    change({ theme: 'light' });
     window.location.hash = linkTo('components', slug);
     root.render(<App />);
     await settled();

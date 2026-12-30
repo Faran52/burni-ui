@@ -7,27 +7,39 @@ import {
   surfaces,
   text,
 } from '@burni-ui/tokens';
-import { useEffect, useState } from 'react';
 
 import { GuideHeading } from '../partials/GuideHeading.tsx';
 import { TokenTable } from '../partials/TokenTable.tsx';
 import { linkTo } from '../utils/routeUtils.ts';
+import {
+  accentOf,
+  change,
+  useSetting,
+} from '../utils/settingsUtils.ts';
+
+const EMBER = 'ember';
+
+const HUES: Readonly<Record<string, number>> = {
+  green: 160,
+  purple: 295,
+  blue: 255,
+};
 
 const ACCENTS = [
   {
-    value: accents.primary,
+    value: EMBER,
     label: 'Ember',
   },
   {
-    value: '#0a7d5a',
+    value: 'green',
     label: 'Green',
   },
   {
-    value: '#7a4fd6',
+    value: 'purple',
     label: 'Purple',
   },
   {
-    value: '#1a6fe0',
+    value: 'blue',
     label: 'Blue',
   },
 ];
@@ -45,27 +57,30 @@ const CLEAR = `:root {
 const STRAIGHT = '<Material refraction={false}>{children}</Material>';
 
 export const Theming = () => {
-  const [accent, setAccent] = useState<string>(accents.primary);
+  const hue = useSetting('hue');
+  const accent = hue === null ? accents.primary : accentOf(hue);
+  const named = Object.entries(HUES)
+    .find(([, at]) => {
+      return at === hue;
+    });
+  const picked = hue === null ? EMBER : named?.[0] ?? '';
 
-  useEffect(() => {
-    const { style } = document.documentElement;
-
-    style.setProperty('--primary', accent);
-
-    return () => {
-      style.removeProperty('--primary');
-    };
-  }, [accent]);
+  const pick = (name: string) => {
+    change({ hue: HUES[name] ?? null });
+  };
 
   return (
     <>
       <GuideHeading guide="theming" title="Change the accent" />
-      <p>Pick a colour: this whole site follows, because it is built with the kit.</p>
+      <p>
+        Pick a colour here, or any other under Settings in the corner. This whole site follows, because it is built
+        with the kit.
+      </p>
       <SegmentedControl
         label="Accent"
         options={ACCENTS}
-        value={accent}
-        onValueChange={setAccent}
+        value={picked}
+        onValueChange={pick}
       />
       <CodeBlock code={`:root {\n  --primary: ${accent};\n}`} language="css" />
       <p>
@@ -75,7 +90,7 @@ export const Theming = () => {
       </p>
 
       <GuideHeading guide="theming" title="Light or dark" />
-      <p>The kit is dark until the page says otherwise. The switch at the top of this page sets one attribute.</p>
+      <p>The kit is dark until the page says otherwise. Settings, in the corner of this page, sets one attribute.</p>
       <CodeBlock code={LIGHT} language="html" />
       <p>
         Every colour, line and shadow follows it, popups too. To follow the reader’s system, set the attribute
