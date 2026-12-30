@@ -11,6 +11,7 @@ import {
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+import { finishAll, slowLeaving } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
@@ -537,11 +538,18 @@ describe('a menu', () => {
 
     expect(stopped).toBe('Delete');
 
+    slowLeaving();
     await userEvent.keyboard('{Escape}');
+
+    await expect.poll(() => {
+      return one(PANEL).getAnimations().length;
+    }).toBeGreaterThan(0);
 
     const leaving = styles(PANEL, 'display');
 
     expect(leaving).toEqual(['block']);
+
+    finishAll(PANEL);
 
     await expect.poll(() => {
       return styles(PANEL, 'display');
