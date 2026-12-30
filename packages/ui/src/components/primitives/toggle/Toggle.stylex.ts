@@ -36,7 +36,7 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-md)',
     boxShadow: {
       'default': 'none',
-      ':is([data-state="on"])': 'inset 0 1px 0 rgb(255 255 255 / .14), 0 1px 2px rgb(0 0 0 / .35)',
+      ':is([data-state="on"])': 'var(--shadow-mark)',
     },
     transitionProperty: 'color, background-color, box-shadow',
     transitionDuration: {
