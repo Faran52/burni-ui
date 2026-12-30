@@ -9,6 +9,7 @@ import {
   surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useMounted } from '@hooks/useMounted.ts';
 import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -104,6 +105,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const taken = useMounted();
   const flat = useMaterialTier() === 'flat';
   const tall = variant === 'tall';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
@@ -116,7 +118,8 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     id,
     // Through the machine, so what it points at the content follows the caller's id.
     ids: elementId === undefined ? {} : { content: elementId },
-    open,
+    // A layer is drawn once the page is taken over, and the machine waits one frame for it.
+    open: taken && open,
     role,
     modal: true,
     trapFocus,

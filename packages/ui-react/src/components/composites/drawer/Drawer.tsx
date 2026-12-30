@@ -9,6 +9,7 @@ import {
   surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useMounted } from '@hooks/useMounted.ts';
 import { Icon } from '@internal';
 import { IconButton } from '@primitives/icon-button/IconButton.tsx';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
@@ -106,6 +107,7 @@ export const Drawer: FC<DrawerProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const taken = useMounted();
   const flat = useMaterialTier() === 'flat';
   const sheet = side === 'top' || side === 'bottom';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
@@ -122,7 +124,8 @@ export const Drawer: FC<DrawerProps> = ({
     ]),
     id,
     ids: elementId === undefined ? {} : { content: elementId },
-    open,
+    // A layer is drawn once the page is taken over, and the machine waits one frame for it.
+    open: taken && open,
     modal: true,
     trapFocus,
     preventScroll,

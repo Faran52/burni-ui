@@ -1,4 +1,8 @@
-import { Dialog, ToastProvider } from '@burni-ui/react';
+import {
+  Dialog,
+  Drawer,
+  ToastProvider,
+} from '@burni-ui/react';
 import { act, type ComponentType } from 'react';
 import { hydrateRoot } from 'react-dom/client';
 import { renderToString } from 'react-dom/server';
@@ -6,9 +10,12 @@ import {
   describe,
   expect,
   it,
+  onTestFinished,
   vi,
 } from 'vitest';
-import { page as screen } from 'vitest/browser';
+import { cdp, page as screen } from 'vitest/browser';
+
+import type {} from '@vitest/browser-playwright';
 
 const files = import.meta.glob<Readonly<Record<string, ComponentType>>>('./demos/*.tsx', { eager: true });
 
@@ -24,6 +31,14 @@ const demos = Object.entries(files)
         return demo;
       });
   });
+
+// One in six took the focus even when the layer came too late for the machine.
+const ROUNDS = [
+  1,
+  2,
+  3,
+  4,
+];
 
 describe('a page drawn on a server', () => {
   it.each(demos)('is taken over as it stands, $title', async ({ Demo }) => {
@@ -51,34 +66,47 @@ describe('a page drawn on a server', () => {
     expect(errors).toEqual([]);
   });
 
-  it('opens a dialog that was open on the server, and gives it the focus', async () => {
-    const host = document.createElement('div');
+  it.each([
+    ['dialog', Dialog],
+    ['drawer', Drawer],
+  ] as const)('opens a %s that was open on the server, and gives it the focus, on a slow machine', async (_, Layer) => {
+    await cdp().send('Emulation.setCPUThrottlingRate', { rate: 8 });
+
+    onTestFinished(async () => {
+      await cdp().send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    });
+
     const page = (
-      <Dialog
+      <Layer
         open
         onClose={vi.fn()}
         title="Rename"
       >
         Body
-      </Dialog>
+      </Layer>
     );
 
-    host.innerHTML = renderToString(page);
+    const sent = renderToString(page);
 
-    const sent = host.innerHTML;
+    for (const round of ROUNDS) {
+      const host = document.createElement('div');
 
-    document.body.append(host);
+      document.body.append(host);
 
-    const root = hydrateRoot(host, page);
+      const root = hydrateRoot(host, page);
 
-    await expect.poll(() => {
-      const dialog = screen.getByRole('dialog', { name: 'Rename' }).query();
+      await expect.poll(() => {
+        const layer = screen.getByRole('dialog', { name: 'Rename' }).query();
 
-      return dialog?.contains(document.activeElement);
-    }).toBe(true);
+        return layer?.contains(document.activeElement);
+      }, {
+        message: `round ${String(round)}`,
+        timeout: 5000,
+      }).toBe(true);
 
-    root.unmount();
-    host.remove();
+      root.unmount();
+      host.remove();
+    }
 
     expect(sent).toBe('');
   });
