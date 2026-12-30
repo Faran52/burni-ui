@@ -2,16 +2,30 @@ import * as stylex from '@stylexjs/stylex';
 
 export const styles = stylex.create({
   root: {
-    overflow: 'hidden',
+    position: 'relative',
   },
   head: {
     display: 'flex',
     justifyContent: 'flex-end',
     alignItems: 'center',
-    paddingBlock: '3px',
-    paddingInlineStart: '11px',
-    paddingInlineEnd: '3px',
-    boxShadow: 'inset 0 -1px 0 var(--hair)',
+    paddingBlock: '4px',
+    paddingInlineStart: '12px',
+    paddingInlineEnd: '4px',
+    boxShadow: 'inset 0 -1px 0 rgb(var(--veil) / .08)',
+  },
+  // With no language to say there is no strip, and the button lies over the end of the first line.
+  headBare: {
+    position: 'absolute',
+    top: '4px',
+    // Code runs left to right whatever the page does.
+    right: '4px',
+    zIndex: 1,
+    padding: 0,
+    boxShadow: 'none',
+  },
+  copyBare: {
+    backgroundColor: 'var(--muted)',
+    borderRadius: 'var(--radius-sm)',
   },
   language: {
     marginInlineEnd: 'auto',
@@ -23,7 +37,6 @@ export const styles = stylex.create({
   },
   body: {
     overflow: 'auto',
-    paddingBlock: '10px',
   },
   bound: (maxHeight: string) => ({ maxHeight }),
   // Gutter, sign, text. A column nobody draws into collapses to nothing.
@@ -40,7 +53,11 @@ export const styles = stylex.create({
     gridColumnEnd: '-1',
     gridColumnStart: '1',
     gridTemplateColumns: 'subgrid',
-    paddingInline: '11px',
+    paddingInline: '12px',
+  },
+  // Scrolled to its end, a long line comes clear of the button.
+  lineBare: {
+    paddingInlineEnd: '40px',
   },
   number: {
     gridColumn: '1',

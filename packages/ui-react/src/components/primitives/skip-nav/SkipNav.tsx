@@ -5,6 +5,7 @@ import {
   type PassthroughProps,
   reset,
   skipNavStyles as styles,
+  surface,
 } from '@burni-ui/design';
 
 import type { FC, ReactNode } from 'react';
@@ -23,7 +24,7 @@ export const SkipNav: FC<SkipNavProps> = ({
   className,
   ...rest
 }) => {
-  const rootProps = part(cx('burni-skip-nav', className), reset.focusRing, styles.link);
+  const rootProps = part(cx('burni-skip-nav', className), reset.focusRing, surface.glass, styles.link);
 
   return (
     <a

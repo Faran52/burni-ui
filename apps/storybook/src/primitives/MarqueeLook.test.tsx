@@ -1,4 +1,4 @@
-import { Marquee } from '@burni-ui/react';
+import { Marquee, Material } from '@burni-ui/react';
 import {
   afterEach,
   beforeEach,
@@ -18,6 +18,7 @@ import {
   one,
   styles,
 } from '../utils/lookUtils.ts';
+import { setOut } from '../utils/transitionUtils.ts';
 
 import type {} from '@vitest/browser-playwright';
 
@@ -26,6 +27,7 @@ const stage = createStage();
 const ROOT = '.burni-marquee';
 const VIEW = `${ROOT}__viewport`;
 const CONTENT = `${ROOT}__content`;
+const COAST = '--burni-marquee-coast';
 const PLAY = 'animation-play-state';
 
 const NAMES = [
@@ -256,5 +258,79 @@ describe('a marquee', () => {
     const states = styles(CONTENT, PLAY);
 
     expect(states).toEqual(['paused', 'paused']);
+  });
+
+  it.each([
+    [
+      'start',
+      'ltr',
+      '-42px',
+    ],
+    [
+      'end',
+      'ltr',
+      '42px',
+    ],
+    [
+      'start',
+      'rtl',
+      '42px',
+    ],
+    [
+      'end',
+      'rtl',
+      '-42px',
+    ],
+  ] as const)('towards the %s in %s, coasts to its stop and gathers speed again', async (side, dir, far) => {
+    await stage.draw(
+      <Material dir={dir}>
+        <Marquee
+          items={ITEMS}
+          label="News"
+          speed={200}
+          side={side}
+        />
+      </Material>,
+    );
+
+    const names = setOut(ROOT);
+
+    const coast = (): string | undefined => {
+      return styles(ROOT, COAST)[0];
+    };
+
+    const rest = coast();
+
+    await userEvent.hover(one(ROOT));
+    await expect.poll(coast).toBe(far);
+    await userEvent.unhover(document.body);
+    await expect.poll(coast).toBe('0px');
+
+    expect(rest).toBe('0px');
+    expect(names).toEqual(new Set([COAST]));
+  });
+
+  it('coasts to a stop its owner calls for', async () => {
+    const draw = async (paused: boolean): Promise<void> => {
+      await stage.draw(
+        <Marquee
+          items={ITEMS}
+          label="News"
+          paused={paused}
+        />,
+      );
+    };
+
+    await draw(false);
+
+    const names = setOut(ROOT);
+
+    await draw(true);
+
+    await expect.poll(() => {
+      return styles(ROOT, COAST)[0];
+    }).toBe('-10.5px');
+
+    expect(names).toEqual(new Set([COAST]));
   });
 });

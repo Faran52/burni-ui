@@ -1,9 +1,14 @@
-import { CodeBlock } from '@burni-ui/react';
+import {
+  CodeBlock,
+  CodeLine,
+  OutputBlock,
+} from '@burni-ui/react';
 import {
   describe,
   expect,
   it,
 } from 'vitest';
+import { userEvent } from 'vitest/browser';
 
 import {
   all,
@@ -11,10 +16,14 @@ import {
   one,
   styles,
 } from '../utils/lookUtils.ts';
+import { setOut } from '../utils/transitionUtils.ts';
 
 const stage = createStage();
 
 const CODE = 'one\ntwo\nthree\nfour';
+const BLOCK = <CodeBlock code={CODE} />;
+const CODE_LINE = <CodeLine text="pnpm build" />;
+const OUTPUT = <OutputBlock label="Output" text="Done" />;
 const LINE = '.burni-code-block__line';
 const SIGN = '.burni-code-block__diff-sign';
 const SECOND = [2] as const;
@@ -205,5 +214,70 @@ describe('CodeBlock', () => {
     const before = button.getAttribute('aria-label') ?? button.textContent;
 
     expect(before).toContain('Copier');
+  });
+
+  it('draws a strip for a language, and lays its button over the code without one', async () => {
+    await stage.draw(<CodeBlock code={CODE} language="ts" />);
+
+    const { top: under } = one(LINE).getBoundingClientRect();
+    const { bottom } = one('.burni-code-block__head').getBoundingClientRect();
+
+    await stage.draw(<CodeBlock code={CODE} />);
+
+    const [place] = styles('.burni-code-block__head', 'position');
+    const { top: line } = one(LINE).getBoundingClientRect();
+    const { top: well } = one('.burni-code-block').getBoundingClientRect();
+
+    expect(under - bottom).toBeCloseTo(9, 0);
+    expect(place).toBe('absolute');
+    expect(line - well).toBeCloseTo(9, 0);
+  });
+
+  it.each([
+    ['code-block', BLOCK],
+    ['code-line', CODE_LINE],
+    ['output-block', OUTPUT],
+  ])('keeps the copy button of a %s quiet until the well is hovered or focused', async (name, node) => {
+    const copy = name === 'code-block' ? '.burni-code-block__copy' : '.burni-code-line__copy';
+
+    const seen = (): string | undefined => {
+      return styles(copy, 'opacity')[0];
+    };
+
+    await stage.draw(node);
+
+    const rest = seen();
+    const names = setOut(copy);
+
+    await userEvent.hover(one(copy).parentElement ?? document.body);
+    await expect.poll(seen).toBe('1');
+    await userEvent.unhover(document.body);
+    await expect.poll(seen).toBe('0');
+    await userEvent.tab();
+    await expect.poll(seen).toBe('1');
+
+    expect(rest).toBe('0');
+    expect(names).toEqual(new Set(['opacity']));
+  });
+
+  it('insets its first line as a line of code and output do', async () => {
+    await stage.draw(
+      <>
+        <CodeBlock code="pnpm build" />
+        <CodeLine text="pnpm build" />
+        <OutputBlock label="Output" text="pnpm build" />
+      </>,
+    );
+
+    const heights = all('.burni-code-block, .burni-code-line')
+      .map((well) => {
+        return Math.round(well.getBoundingClientRect().height);
+      });
+    const paddings = new Set(styles('.burni-code-block__line, .burni-code-line__text', 'padding-left'));
+
+    const distinct = new Set(heights);
+
+    expect(distinct.size).toBe(1);
+    expect(paddings).toEqual(new Set(['12px']));
   });
 });

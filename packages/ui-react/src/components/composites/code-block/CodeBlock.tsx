@@ -3,6 +3,7 @@ import {
   codeBlockStyles as styles,
   type CodeLineMark,
   codeLines,
+  codeWellMarker as wellMarker,
   cx,
   part,
   passthrough,
@@ -71,7 +72,8 @@ export const CodeBlock: FC<CodeBlockProps> = ({
   ]);
   const signs = (addedLines?.length ?? 0) + (removedLines?.length ?? 0) > 0;
 
-  const rootProps = part(cx('burni-code-block', className), codeStyles.well, styles.root);
+  const bare = language === undefined;
+  const rootProps = part(cx('burni-code-block', className), wellMarker, codeStyles.well, styles.root);
 
   return (
     <div
@@ -79,15 +81,17 @@ export const CodeBlock: FC<CodeBlockProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      <div {...part('burni-code-block__head', styles.head)}>
-        {language !== undefined && (
+      <div {...part('burni-code-block__head', styles.head, bare && styles.headBare)}>
+        {!bare && (
           <span {...part('burni-code-block__language', styles.language)}>{language}</span>
         )}
-        <Clipboard
-          value={code}
-          copyLabel={copyLabel}
-          copiedLabel={copiedLabel}
-        />
+        <div {...part('burni-code-block__copy', codeStyles.copy, bare && styles.copyBare)}>
+          <Clipboard
+            value={code}
+            copyLabel={copyLabel}
+            copiedLabel={copiedLabel}
+          />
+        </div>
       </div>
       <pre
         ref={bodyRef}
@@ -108,7 +112,12 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                 <span
                   key={`line:${String(index)}`}
                   data-mark={line.mark}
-                  {...part('burni-code-block__line', styles.line, line.mark !== undefined && styles[line.mark])}
+                  {...part(
+                    'burni-code-block__line',
+                    styles.line,
+                    bare && styles.lineBare,
+                    line.mark !== undefined && styles[line.mark],
+                  )}
                 >
                   {lineNumbers && (
                     <span aria-hidden="true" {...part('burni-code-block__number', styles.number)}>

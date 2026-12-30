@@ -17,6 +17,8 @@ import {
   useId,
 } from 'react';
 
+import { useDirection } from '../material/Material.tsx';
+
 import type { Props as MachineProps } from '@zag-js/marquee';
 
 export interface MarqueeItem {
@@ -32,6 +34,9 @@ export interface MarqueeProps extends PassthroughProps, Pick<MachineProps, 'spee
   readonly side?: 'start' | 'end' | undefined;
   readonly className?: string | undefined;
 }
+
+// Half of `--motion-rise`: braking evenly, the row covers half of what it would have at full speed.
+const COAST_SECONDS = 0.21;
 
 // Chromium leaves a link that is only partly in view where it is.
 const showWhole = ({ target }: FocusEvent): void => {
@@ -66,10 +71,15 @@ export const Marquee: FC<MarqueeProps> = ({
   });
   const api = marquee.connect(service, normalizeProps);
 
+  const forward = (side === 'start') === (useDirection() === 'ltr') ? -1 : 1;
+  const coast = `${String(forward * speed * COAST_SECONDS)}px`;
+
   const rootProps = machinePart(
     api.getRootProps(),
     cx('burni-marquee', className),
     marker,
+    styles.root,
+    styles.coast(api.paused ? coast : '0px', coast),
   );
   const viewportProps = machinePart(api.getViewportProps(), 'burni-marquee__viewport', styles.viewport);
   const itemProps = machinePart(api.getItemProps(), 'burni-marquee__item', styles.item);

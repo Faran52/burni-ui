@@ -9,6 +9,15 @@ import {
 } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 
+import {
+  one,
+  still,
+  styles,
+} from '../utils/lookUtils.ts';
+import { setOut } from '../utils/transitionUtils.ts';
+
+const GRIP = '.burni-panes__grip';
+
 const PANES = [
   {
     id: 'list',
@@ -192,4 +201,47 @@ it('takes what is in a folded pane out of the tab order, and puts it back', asyn
   await userEvent.keyboard('{Enter}');
 
   await expect.element(inside).toBeInTheDocument();
+});
+
+it('thickens its hairline softly under the pointer, and takes the accent for the keyboard', async () => {
+  root.render(<PaneDivider panes={PANES} label="Resize the list" />);
+
+  const divider = page.getByRole('separator');
+
+  await expect.element(divider).toBeInTheDocument();
+  await userEvent.unhover(document.body);
+  await still(GRIP);
+
+  const names = setOut(GRIP);
+
+  const line = (): string => {
+    const { width } = one(GRIP).getBoundingClientRect();
+
+    return `${width.toFixed(0)} ${styles(GRIP, 'background-color').join('')}`;
+  };
+
+  const rest = line();
+
+  await userEvent.hover(one('.burni-panes__handle'));
+  await still(GRIP);
+
+  const under = line();
+
+  await userEvent.unhover(document.body);
+  await userEvent.tab();
+  await still(GRIP);
+
+  const held = line();
+
+  expect(rest).toMatch(/^1 /u);
+  expect(under).toMatch(/^3 /u);
+  expect(held).toMatch(/^3 /u);
+
+  expect(new Set([
+    rest,
+    under,
+    held,
+  ]).size).toBe(3);
+
+  expect(names).toEqual(new Set(['background-color', 'scale']));
 });

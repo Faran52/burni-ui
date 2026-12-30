@@ -20,6 +20,8 @@ import {
   useId,
 } from 'react';
 
+import { useDirection } from '../material/Material.tsx';
+
 export interface ScrollAreaProps extends PassthroughProps {
   readonly children: ReactNode;
   // Where it starts scrolling rather than growing. Without one it fills whatever holds it.
@@ -42,6 +44,7 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const rtl = useDirection() === 'rtl';
   const service = useMachine(scrollArea.machine, {
     id,
     ids: {
@@ -89,6 +92,9 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
     // Another machine's element owns its own focus, and its highlighted row is the mark.
     viewportProps === undefined && reset.focusRing,
     styles.viewport,
+    // A popup's list brings its own.
+    viewportProps === undefined && styles.edges,
+    viewportProps === undefined && rtl && styles.edgesRtl,
     styles.bound(maxHeight),
   );
 

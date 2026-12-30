@@ -3,65 +3,43 @@ import * as stylex from '@stylexjs/stylex';
 // `:focus` rather than `:focus-visible`, because a link nobody can see is a link nobody can click.
 export const styles = stylex.create({
   link: {
-    position: {
-      'default': 'absolute',
-      ':focus': 'fixed',
-    },
-    insetInlineStart: {
-      'default': null,
-      ':focus': '12px',
-    },
-    top: {
-      'default': null,
-      ':focus': '12px',
-    },
+    position: 'fixed',
+    insetInlineStart: '12px',
+    top: '12px',
     zIndex: 100,
     boxSizing: 'border-box',
-    width: {
-      'default': '1px',
-      ':focus': 'auto',
-    },
     maxWidth: 'calc(100vw - 24px)',
-    height: {
-      'default': '1px',
-      ':focus': 'auto',
-    },
-    paddingBlock: {
-      'default': 0,
-      ':focus': '8px',
-    },
-    paddingInline: {
-      'default': 0,
-      ':focus': '12px',
-    },
-    margin: {
-      'default': '-1px',
-      ':focus': 0,
-    },
-    overflow: {
-      'default': 'hidden',
-      ':focus': 'visible',
-    },
+    paddingBlock: '8px',
+    paddingInline: '14px',
     fontSize: 'var(--text-ui)',
+    fontWeight: 500,
     color: 'var(--foreground)',
     textDecorationLine: 'none',
-    whiteSpace: {
-      'default': 'nowrap',
-      ':focus': 'normal',
-    },
-    backgroundColor: {
-      'default': 'transparent',
-      ':focus': 'var(--popover)',
-    },
     borderRadius: 'var(--radius-md)',
-    boxShadow: {
-      'default': null,
-      ':focus': 'var(--shadow-panel)',
-    },
     outlineOffset: '2px',
-    clipPath: {
-      'default': 'inset(50%)',
-      ':focus': 'none',
+    // Whole while it moves: glass that fades has nothing behind it to blur.
+    opacity: {
+      'default': 0,
+      ':focus': 1,
+    },
+    pointerEvents: {
+      'default': 'none',
+      ':focus': 'auto',
+    },
+    transitionDelay: {
+      'default': '0s, var(--motion-toggle)',
+      ':focus': '0s',
+    },
+    transitionDuration: 'var(--motion-toggle), 0s',
+    transitionProperty: {
+      'default': 'translate, opacity',
+      '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+    transitionTimingFunction: 'var(--motion-ease)',
+    // Its own height and the gap above it, so it comes from past the top of the window.
+    translate: {
+      'default': '0 calc(-100% - 16px)',
+      ':focus': '0 0',
     },
   },
 });

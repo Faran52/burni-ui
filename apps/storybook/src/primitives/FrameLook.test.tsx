@@ -22,8 +22,10 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
+import { setOut } from '../utils/transitionUtils.ts';
 
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -189,6 +191,26 @@ describe('EmptyState', () => {
     expect(words.size).toBe(1);
   });
 
+  it('puts its title over its hint, close to it and in a stronger ink', async () => {
+    await stage.draw(
+      <EmptyState
+        title="Empty"
+        hint="Nothing yet"
+        icon="x"
+      />,
+    );
+
+    const mark = one('.burni-empty-state__mark').getBoundingClientRect();
+    const title = one('.burni-empty-state__title').getBoundingClientRect();
+    const hint = one('.burni-empty-state__hint').getBoundingClientRect();
+    const [strong] = styles('.burni-empty-state__title', 'color');
+    const [quiet] = styles('.burni-empty-state__hint', 'color');
+
+    expect(hint.top - title.bottom).toBe(4);
+    expect(title.top - mark.bottom).toBe(16);
+    expect(strong).not.toBe(quiet);
+  });
+
   it('is glass, and opaque on a flat surface', async () => {
     await stage.draw(<EmptyState title="Empty" icon="x" />);
 
@@ -315,17 +337,19 @@ describe('LinkOverlay', () => {
 });
 
 describe('SkipNav', () => {
-  it('is out of sight until it has focus, then whole on a phone', async () => {
+  it('slides in on glass from past the top of the window, then is whole on a phone', async () => {
     const { innerWidth, innerHeight } = window;
 
     await page.viewport(320, 600);
 
     await stage.draw(<SkipNav targetId="main">Skip the navigation and go straight to what this page holds</SkipNav>);
 
-    const { offsetWidth } = one('.burni-skip-nav');
-    const [clip] = styles('.burni-skip-nav', 'clip-path');
+    const { bottom: away } = box('.burni-skip-nav');
+    const [hidden] = styles('.burni-skip-nav', 'opacity');
+    const names = setOut('.burni-skip-nav');
 
     await userEvent.tab();
+    await still('.burni-skip-nav');
 
     const {
       left,
@@ -333,17 +357,20 @@ describe('SkipNav', () => {
       top,
     } = box('.burni-skip-nav');
     const { scrollWidth, clientWidth } = one('.burni-skip-nav');
-    const [shown] = styles('.burni-skip-nav', 'clip-path');
+    const [shown] = styles('.burni-skip-nav', 'opacity');
+    const [glass] = styles('.burni-skip-nav', 'backdrop-filter');
     const [ring] = styles('.burni-skip-nav', 'outline-style');
 
     await page.viewport(innerWidth, innerHeight);
 
-    expect(offsetWidth).toBe(1);
-    expect(clip).toBe('inset(50%)');
+    expect(away).toBeLessThan(0);
+    expect(hidden).toBe('0');
+    expect(names).toContain('translate');
+    expect(glass).toContain('blur');
     expect([left, top]).toEqual([12, 12]);
     expect(right).toBeLessThanOrEqual(308);
     expect(scrollWidth).toBe(clientWidth);
-    expect(shown).toBe('none');
+    expect(shown).toBe('1');
     expect(ring).toBe('solid');
   });
 });

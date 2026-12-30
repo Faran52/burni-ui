@@ -1,8 +1,13 @@
-import { Alert, Badge } from '@burni-ui/react';
+import {
+  Alert,
+  Badge,
+  Button,
+} from '@burni-ui/react';
 import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import {
@@ -72,6 +77,51 @@ describe('Alert', () => {
 
     expect(sentence.textContent).toBe('Pay Anna before Friday');
     expect(stressed.left - before.right).toBeLessThan(1);
+  });
+
+  it.each([
+    ['one line', 'Saved'],
+    ['several lines', 'Saved '.repeat(100)],
+    ['a line a button stands in', <Button key="undo">Undo</Button>],
+  ])('stands its mark in the middle of the first of %s', async (_, words) => {
+    await stage.draw(<Alert>{words}</Alert>);
+
+    const text = document.createRange();
+
+    text.selectNodeContents(one('.burni-alert__text'));
+
+    const [line] = text.getClientRects();
+    const mark = one('.burni-alert__mark svg').getBoundingClientRect();
+    const lineMiddle = (line?.top ?? 0) + (line?.height ?? 0) / 2;
+    const offset = Math.abs(mark.top + mark.height / 2 - lineMiddle);
+
+    expect(offset).toBeLessThan(2);
+  });
+
+  it('keeps its words in the ink of the page, whatever its tone', async () => {
+    const drawn = TONES
+      .map((tone) => {
+        return <Alert key={tone} tone={tone}>Saved</Alert>;
+      });
+
+    await stage.draw(drawn);
+
+    const inks = new Set(styles('.burni-alert__text', 'color'));
+
+    expect(inks.size).toBe(1);
+  });
+
+  it('eases from one tone to another', async () => {
+    await stage.draw(<Alert tone="warn">Saving</Alert>);
+
+    const eased = vi.fn();
+
+    one('.burni-alert').addEventListener('transitionrun', eased);
+    await stage.draw(<Alert tone="success">Saved</Alert>);
+
+    await expect.poll(() => {
+      return eased.mock.calls.length;
+    }).toBeGreaterThan(0);
   });
 
   it('breaks a word too long for it', async () => {

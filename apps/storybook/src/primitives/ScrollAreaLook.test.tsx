@@ -22,6 +22,7 @@ import {
   still,
   styles,
 } from '../utils/lookUtils.ts';
+import { setOut } from '../utils/transitionUtils.ts';
 
 import type {} from '@vitest/browser-playwright';
 
@@ -149,7 +150,7 @@ describe('a scroll area', () => {
     const down = box(`${BAR}${DOWN}`);
     const area = box(ROOT);
 
-    expect(way === 1 ? start.left - track.left : track.right - start.right).toBeCloseTo(2, 0);
+    expect(way === 1 ? start.left - track.left : track.right - start.right).toBeCloseTo(3, 0);
     expect(way === 1 ? down.right : down.left).toBe(way === 1 ? area.right : area.left);
   });
 
@@ -193,7 +194,7 @@ describe('a scroll area', () => {
 
     const still = styles(`${BAR}, ${ROOT}__thumb`, 'transition-property');
 
-    expect(moving).toEqual(['opacity', 'opacity']);
+    expect(moving).toEqual(['opacity, padding', 'opacity, padding']);
 
     expect(still).toEqual([
       'none',
@@ -201,5 +202,83 @@ describe('a scroll area', () => {
       'none',
       'none',
     ]);
+  });
+
+  it('widens a thumb inwards for a pointer on its bar, without moving the content', async () => {
+    await draw();
+
+    const names = setOut(`${BAR}${DOWN}`);
+    const thumb = `${ROOT}__thumb${DOWN}`;
+    const { width: slim, right } = box(thumb);
+    const { clientWidth } = one(VIEW);
+
+    await userEvent.hover(one(`${BAR}${DOWN}`));
+
+    await expect.poll(() => {
+      return box(thumb).width;
+    }).toBe(8);
+
+    const { clientWidth: after } = one(VIEW);
+    const { right: edge } = box(thumb);
+
+    expect(slim).toBe(5);
+    expect(edge).toBe(right);
+    expect(after).toBe(clientWidth);
+    expect(names).toContain('padding-left');
+  });
+
+  it('waits before it takes its bars away, and not before it brings them', async () => {
+    await draw();
+
+    const [away] = styles(BAR, 'transition-delay');
+
+    await userEvent.hover(one(VIEW));
+
+    await expect.poll(() => {
+      return styles(BAR, 'transition-delay')[0];
+    }).toBe('0s');
+
+    expect(away).toBe('0.42s, 0s');
+  });
+
+  it.each([
+    ['ltr', 'to right'],
+    ['rtl', 'to left'],
+  ] as const)('fades an edge only where there is more past it, %s', async (dir, way) => {
+    await draw({}, dir);
+
+    const view = one(VIEW);
+    const end = view.scrollWidth;
+
+    const edges = (): string => {
+      return styles(VIEW, 'mask-image').join('');
+    };
+
+    const drawn = (left: number, top: number): string => {
+      const across = `linear-gradient(${way}, rgba(0, 0, 0, 0), rgb(0, 0, 0) ${String(left)}px`;
+      const down = `linear-gradient(rgba(0, 0, 0, 0), rgb(0, 0, 0) ${String(top)}px`;
+
+      const mask = edges();
+      const sideways = mask.includes(across);
+      const upright = mask.includes(down);
+
+      return `${String(sideways)} ${String(upright)}`;
+    };
+
+    await expect.poll(() => {
+      return drawn(0, 0);
+    }).toBe('true true');
+
+    view.scrollTo(dir === 'ltr' ? end : -end, view.scrollHeight);
+
+    await expect.poll(() => {
+      return drawn(16, 16);
+    }).toBe('true true');
+
+    await stage.draw(<ScrollArea key="short">Log</ScrollArea>);
+
+    const short = edges();
+
+    expect(short).toBe('none');
   });
 });

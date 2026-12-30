@@ -1,8 +1,16 @@
 import * as stylex from '@stylexjs/stylex';
 
+// How far the row coasts once it is told to stop.
+export const vars = stylex.defineVars({
+  '--burni-marquee-coast': stylex.types.length('0px'),
+});
+
 const scroll = stylex.keyframes({
+  from: {
+    translate: `${vars['--burni-marquee-coast']} 0`,
+  },
   to: {
-    translate: 'var(--marquee-translate) 0',
+    translate: `calc(var(--marquee-translate) + ${vars['--burni-marquee-coast']}) 0`,
   },
 });
 
@@ -12,6 +20,23 @@ export const marker = stylex.defineMarker();
 const STILL = '@media (prefers-reduced-motion: reduce)';
 
 export const styles = stylex.create({
+  // The stop is a pause plus a coast that starts at the row's own speed; let go, the coast runs back
+  // under the moving row, which so gathers speed from nothing.
+  root: {
+    transitionDuration: 'var(--motion-rise)',
+    transitionProperty: {
+      default: '--burni-marquee-coast',
+      [STILL]: 'none',
+    },
+    // Even braking: its slope falls in a straight line from twice the average to nothing.
+    transitionTimingFunction: 'cubic-bezier(.3333, .6667, .6667, 1)',
+  },
+  coast: (rest: string, stopped: string) => ({
+    [vars['--burni-marquee-coast']]: {
+      'default': rest,
+      ':is(:hover, :focus-within)': stopped,
+    },
+  }),
   viewport: {
     overflow: 'hidden',
     scrollPaddingInline: '32px',

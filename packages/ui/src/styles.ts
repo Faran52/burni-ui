@@ -98,6 +98,7 @@ export {
 export {
   code,
   syntax,
+  wellMarker as codeWellMarker,
 } from './components/internal/code/Code.stylex.ts';
 
 export {
@@ -270,6 +271,7 @@ export {
 export {
   marker as marqueeMarker,
   styles as marqueeStyles,
+  vars as marqueeVars,
 } from './components/primitives/marquee/Marquee.stylex.ts';
 
 export {

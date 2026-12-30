@@ -2,6 +2,7 @@ import {
   code as codeStyles,
   codeLines,
   codeLineStyles as styles,
+  codeWellMarker as wellMarker,
   cx,
   part,
   passthrough,
@@ -46,7 +47,7 @@ export const CodeLine: FC<CodeLineProps> = ({
     return codeLines(text, language);
   }, [language, text]);
 
-  const rootProps = part(cx('burni-code-line', className), codeStyles.well, styles.root);
+  const rootProps = part(cx('burni-code-line', className), wellMarker, codeStyles.well, styles.root);
 
   return (
     <div
@@ -76,11 +77,13 @@ export const CodeLine: FC<CodeLineProps> = ({
             );
           })}
       </pre>
-      <Clipboard
-        value={text}
-        copyLabel={copyLabel}
-        copiedLabel={copiedLabel}
-      />
+      <div {...part('burni-code-line__copy', codeStyles.copy, styles.copy)}>
+        <Clipboard
+          value={text}
+          copyLabel={copyLabel}
+          copiedLabel={copiedLabel}
+        />
+      </div>
     </div>
   );
 };

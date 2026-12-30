@@ -22,23 +22,61 @@ export const styles = stylex.create({
   bound: (maxHeight: string) => ({
     maxHeight,
   }),
+  // The content runs out under an edge only as far as there is more of it past that edge.
+  edges: {
+    maskImage: {
+      'default': 'none',
+      ':is([data-overflow-x], [data-overflow-y])': `linear-gradient(to bottom,
+        transparent, #000 min(16px, var(--scroll-area-overflow-y-start, 0px)),
+        #000 calc(100% - min(16px, var(--scroll-area-overflow-y-end, 0px))), transparent),
+        linear-gradient(to right,
+        transparent, #000 min(16px, var(--scroll-area-overflow-x-start, 0px)),
+        #000 calc(100% - min(16px, var(--scroll-area-overflow-x-end, 0px))), transparent)`,
+      // A mask would wear the ring away with the rows.
+      ':focus-visible': 'none',
+    },
+    maskComposite: 'intersect',
+  },
+  edgesRtl: {
+    maskImage: {
+      'default': 'none',
+      ':is([data-overflow-x], [data-overflow-y])': `linear-gradient(to bottom,
+        transparent, #000 min(16px, var(--scroll-area-overflow-y-start, 0px)),
+        #000 calc(100% - min(16px, var(--scroll-area-overflow-y-end, 0px))), transparent),
+        linear-gradient(to left,
+        transparent, #000 min(16px, var(--scroll-area-overflow-x-start, 0px)),
+        #000 calc(100% - min(16px, var(--scroll-area-overflow-x-end, 0px))), transparent)`,
+      ':focus-visible': 'none',
+    },
+  },
   bar: {
-    padding: '2px',
+    padding: '3px',
     opacity: {
       default: 0,
       [SHOWN]: 1,
     },
-    transition: {
-      'default': 'opacity var(--motion-hover) var(--motion-ease)',
+    transitionDelay: {
+      default: 'var(--motion-rise), 0s',
+      [SHOWN]: '0s',
+    },
+    transitionDuration: 'var(--motion-hover), var(--motion-fast)',
+    transitionProperty: {
+      'default': 'opacity, padding',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
+    transitionTimingFunction: 'var(--motion-ease)',
   },
+  // The thumb widens away from the edge it lies along.
   barVertical: {
     display: {
       'default': 'none',
       ':is([data-overflow-y])': 'flex',
     },
-    width: '10px',
+    width: '14px',
+    paddingInlineStart: {
+      'default': '6px',
+      ':is(:hover, [data-dragging])': '3px',
+    },
   },
   barHorizontal: {
     display: {
@@ -47,13 +85,18 @@ export const styles = stylex.create({
     },
     // The thumb grows across its bar and keeps the machine's length along it.
     flexDirection: 'column',
-    height: '10px',
+    height: '14px',
+    paddingTop: {
+      'default': '6px',
+      ':is(:hover, [data-dragging])': '3px',
+    },
   },
   thumb: {
     flex: '1',
     backgroundColor: {
-      'default': 'var(--raised)',
-      ':is([data-dragging])': 'var(--muted-foreground)',
+      'default': 'rgb(var(--veil) / .34)',
+      ':is(:hover:not([data-dragging]))': 'rgb(var(--veil) / .46)',
+      ':is([data-dragging])': 'rgb(var(--veil) / .56)',
     },
     borderRadius: '999px',
     transition: {

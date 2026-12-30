@@ -14,9 +14,11 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 import { cdp } from 'vitest/browser';
 
+import { holdHalfway } from '../utils/holdUtils.ts';
 import {
   all,
   createStage,
@@ -103,7 +105,24 @@ const readsRightwards = (selector: string): boolean => {
   return leftOf(last, (last.textContent ?? '').length - 1) > leftOf(first, 0);
 };
 
+const sweeps = (): CSSAnimation[] => {
+  return all('.burni-skeleton')
+    .flatMap((element) => {
+      return element.getAnimations({ subtree: true });
+    })
+    .filter((animation) => {
+      return animation instanceof CSSAnimation;
+    });
+};
+
+const cycleOf = (selector: string): number => {
+  const [duration = ''] = styles(selector, 'animation-duration');
+
+  return Number.parseFloat(duration);
+};
+
 afterEach(async () => {
+  vi.restoreAllMocks();
   await setMotion('');
 });
 
@@ -244,17 +263,37 @@ describe('Skeleton', () => {
     expect(heights).toEqual([16, 16]);
   });
 
-  it('breathes, but not for reduced motion', async () => {
+  it('sweeps, but is a plain bar for reduced motion', async () => {
     await stage.draw(<Skeleton />);
 
-    const [breathing] = styles('.burni-skeleton', 'animation-name');
+    const { length: sweeping } = sweeps();
 
     await setMotion('reduce');
 
-    const [reduced] = styles('.burni-skeleton', 'animation-name');
+    const { length: reduced } = sweeps();
+    const { translate } = getComputedStyle(one('.burni-skeleton'), '::after');
 
-    expect(breathing).not.toBe('none');
-    expect(reduced).toBe('none');
+    expect(sweeping).toBe(1);
+    expect(reduced).toBe(0);
+    expect(translate).toBe('-100%');
+  });
+
+  it('sweeps on one clock with a bar drawn later', async () => {
+    await stage.draw(<div><Skeleton key="first" /></div>);
+
+    await stage.draw(
+      <div>
+        <Skeleton key="first" />
+        <Skeleton key="second" />
+      </div>,
+    );
+
+    await expect.poll(() => {
+      return sweeps()
+        .map(({ startTime }) => {
+          return startTime;
+        });
+    }).toEqual([0, 0]);
   });
 });
 
@@ -395,6 +434,33 @@ describe('Loader', () => {
     expect(mark).not.toBe(around);
     expect(breathing).not.toBe('none');
     expect(reduced).toBe('none');
+  });
+});
+
+describe('a Loader at work', () => {
+  it('breathes once for every two turns of its ring', async () => {
+    await stage.draw(<Loader label="Reading" icon={<i>x</i>} />);
+
+    const breath = cycleOf('.burni-loader__glyph');
+    const turn = cycleOf('.burni-loader .burni-spinner__ring');
+
+    expect(breath).toBe(turn * 2);
+  });
+
+  it('fades the next stage in, and not the first', async () => {
+    const held = holdHalfway();
+
+    await stage.draw(<Loader label="Reading" />);
+
+    const atFirst = held.length;
+
+    await stage.draw(<Loader label="Writing" />);
+
+    const [between] = styles('.burni-loader__stage', 'opacity');
+    const share = Number(between);
+
+    expect(atFirst).toBe(0);
+    expect(share).toBeLessThan(1);
   });
 });
 
