@@ -87,9 +87,6 @@ export const styles = stylex.create({
     borderRadius: '999px',
     outlineOffset: '2px',
   },
-  thumbFlat: {
-    '--burni-lens-cover': 'var(--foreground)',
-  },
   thumbReadOnly: {
     '--burni-lens-cover': 'var(--muted-foreground)',
   },

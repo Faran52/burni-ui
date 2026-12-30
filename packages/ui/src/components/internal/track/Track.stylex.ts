@@ -78,7 +78,7 @@ export const track = stylex.create({
   // Only when no marker is travelling. With one, the fill is the marker, and drawing it twice
   // leaves the old cell lit until the travel lands.
   itemStill: {
-    backgroundColor: 'var(--accent)',
+    backgroundColor: 'var(--mark)',
     boxShadow: SELECTED,
   },
   itemStillFlat: {
@@ -92,7 +92,7 @@ export const track = stylex.create({
     'insetBlock': '2px',
     'zIndex': 0,
     'width': 'var(--width)',
-    'backgroundColor': 'var(--accent)',
+    'backgroundColor': 'var(--mark)',
     'borderRadius': 'var(--radius-sm)',
     'boxShadow': SELECTED,
   },

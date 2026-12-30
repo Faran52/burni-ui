@@ -12,6 +12,8 @@ export const surfaces = {
   muted: '#282c31',
   accent: '#2f3338',
   raised: '#484c51',
+  // The chosen one of a track, which stands proud of it.
+  mark: '#2f3338',
   recess: '#0d1116',
 } as const;
 

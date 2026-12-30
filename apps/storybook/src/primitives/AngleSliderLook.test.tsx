@@ -253,7 +253,7 @@ describe('AngleSlider', () => {
     expect(said).toBe('0');
   });
 
-  it('is solid on the flat tier', async () => {
+  it('has no lit edge on the flat tier, and the same white knob', async () => {
     await stage.draw(<Held />);
 
     const chrome = look(COVER, 'background-color');
@@ -266,7 +266,8 @@ describe('AngleSlider', () => {
 
     expect(lit).toBe('absolute');
     expect(plain).toBeUndefined();
-    expect(flat).not.toBe(chrome);
+    expect(chrome).toBe('rgb(255, 255, 255)');
+    expect(flat).toBe(chrome);
   });
 
   // The ring is cut and copied by a sum of our own, and Zag turns the knob by another.

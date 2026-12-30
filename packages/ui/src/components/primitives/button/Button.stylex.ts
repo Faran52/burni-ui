@@ -185,31 +185,31 @@ export const styles = stylex.create({
       ':active': 'color-mix(in oklab, color-mix(in oklab, var(--muted) 96%, #000) var(--button-frost), transparent)',
     },
   },
-  // Cut with a fixed charcoal: a theme's own greys turn pale by day and wash the fill out.
+  // Never lighter than the accent itself, which white text only just clears.
   primary: {
     'color': 'var(--primary-foreground)',
     '--burni-lit': {
-      'default': 'color-mix(in oklab, var(--primary) 78%, #2f3338)',
-      ':hover': 'color-mix(in oklab, var(--primary) 88%, #2f3338)',
-      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--primary) 78%, #2f3338) 86%, #000)',
+      'default': 'var(--primary)',
+      ':hover': 'color-mix(in oklab, var(--primary) 94%, #000)',
+      ':active': 'color-mix(in oklab, var(--primary) 86%, #000)',
     },
     '--burni-shade': {
-      'default': 'color-mix(in oklab, var(--primary) 72%, #0d1116)',
-      ':hover': 'color-mix(in oklab, var(--primary) 80%, #0d1116)',
-      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--primary) 72%, #0d1116) 86%, #000)',
+      'default': 'color-mix(in oklab, var(--primary) 88%, #000)',
+      ':hover': 'color-mix(in oklab, var(--primary) 82%, #000)',
+      ':active': 'color-mix(in oklab, var(--primary) 78%, #000)',
     },
   },
   destructive: {
     'color': '#fff',
     '--burni-lit': {
-      'default': 'color-mix(in oklab, var(--destructive) 74%, #2f3338)',
-      ':hover': 'color-mix(in oklab, var(--destructive) 84%, #2f3338)',
-      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--destructive) 74%, #2f3338) 86%, #000)',
+      'default': 'var(--destructive)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 94%, #000)',
+      ':active': 'color-mix(in oklab, var(--destructive) 86%, #000)',
     },
     '--burni-shade': {
-      'default': 'color-mix(in oklab, var(--destructive) 68%, #0d1116)',
-      ':hover': 'color-mix(in oklab, var(--destructive) 76%, #0d1116)',
-      ':active': 'color-mix(in oklab, color-mix(in oklab, var(--destructive) 68%, #0d1116) 86%, #000)',
+      'default': 'color-mix(in oklab, var(--destructive) 88%, #000)',
+      ':hover': 'color-mix(in oklab, var(--destructive) 82%, #000)',
+      ':active': 'color-mix(in oklab, var(--destructive) 78%, #000)',
     },
   },
   ghost: {

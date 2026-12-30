@@ -30,8 +30,10 @@ export const radius = {
 // The material.
 export const material = {
   'glass-blur': '40px',
-  'glass-sat': '200%',
-  'glass-opacity': '54%',
+  'glass-sat': '180%',
+  'glass-opacity': '70%',
+  // Dims what shows through, or a white page behind a dark panel takes its text with it.
+  'glass-lift': '.6',
   /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
   'card-blur': '22px',
   'card-frost': '52%',

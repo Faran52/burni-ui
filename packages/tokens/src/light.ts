@@ -8,7 +8,10 @@ type LightToken = Exclude<ColourToken, 'primary'
   | 'ok'
   | 'destructive'
   | 'syntax-sign'>
-  | Extract<ScaleToken, `shadow-${string}` | 'scrim' | 'rim'>;
+  | Extract<ScaleToken, `shadow-${string}`
+  | 'scrim'
+  | 'rim'
+  | 'glass-lift'>;
 
 const EDGE = 'inset 0 0 0 1px rgb(0 0 0 / .08)';
 
@@ -40,10 +43,12 @@ export const light = {
   'syntax-entity': '#0b7265',
   'syntax-string': '#37620e',
   'syntax-comment': '#636a73',
+  'mark': '#ffffff',
   'sink': 'rgb(0 0 0 / .035)',
   'sink-deep': 'rgb(0 0 0 / .065)',
   'veil': '0 0 0',
   'lift': '#000',
+  'glass-lift': '1.2',
   'scrim': 'rgb(0 0 0 / .16)',
   'shadow-raised': `inset 0 1px 0 rgb(255 255 255 / .8), ${EDGE},
     0 1px 1px rgb(0 0 0 / .06), 0 2px 5px rgb(0 0 0 / .06)`,

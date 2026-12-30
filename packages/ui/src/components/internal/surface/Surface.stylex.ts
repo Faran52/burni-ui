@@ -66,7 +66,7 @@ export const surface = stylex.create({
       '@media (prefers-contrast: more)': 'var(--popover)',
     },
     '--glass-filter': {
-      'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift, 1.04))',
+      'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))',
       '@media (prefers-reduced-transparency: reduce)': 'none',
       '@media (prefers-contrast: more)': 'none',
     },

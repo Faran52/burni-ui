@@ -463,7 +463,7 @@ describe('Slider', () => {
     expect(fill.right - left).toBeCloseTo(end, 0);
   });
 
-  it('has light on its edge on chrome, and is plain ink on flat', async () => {
+  it('has light on its edge on chrome only, and is white on both tiers', async () => {
     const knobs: (readonly [number, string | undefined])[] = [];
 
     for (const tier of TIERS) {
@@ -479,7 +479,8 @@ describe('Slider', () => {
 
     expect(chrome?.[0]).toBe(1);
     expect(flat?.[0]).toBe(0);
-    expect(flat?.[1]).not.toBe(chrome?.[1]);
+    expect(chrome?.[1]).toBe('rgb(255, 255, 255)');
+    expect(flat?.[1]).toBe(chrome?.[1]);
   });
 
   // The rail is cut and the copy laid by a sum of our own; Zag places the knob by another.

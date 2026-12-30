@@ -26,7 +26,7 @@ const EDGES = `
      light all round, faint enough not to read as a border. */
   --sink-edge:
     inset 0 1px 2px rgb(0 0 0 / .22),
-    inset 0 0 0 1px rgb(255 255 255 / .06);`;
+    inset 0 0 0 1px rgb(255 255 255 / .1);`;
 
 const LIGHT_EDGES = `
   --sink-edge:

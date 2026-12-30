@@ -187,7 +187,6 @@ export const Slider: FC<SliderProps> = ({
     'burni-slider__thumb',
     reset.focusRing,
     styles.thumb,
-    flat && styles.thumbFlat,
   );
   const inputProps = api.getHiddenInputProps({ index: 0 });
   const valueTextProps = machinePart(api.getValueTextProps(), 'burni-slider__value', styles.value);

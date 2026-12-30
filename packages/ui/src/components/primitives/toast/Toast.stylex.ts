@@ -46,10 +46,18 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     color: 'var(--foreground-2)',
     pointerEvents: 'auto',
-    backgroundColor: 'color-mix(in oklab, var(--burni-toast-tint, var(--card)) 62%, transparent)',
+    backgroundColor: {
+      'default': 'color-mix(in oklab, var(--burni-toast-tint, var(--popover)) var(--glass-opacity), transparent)',
+      '@media (prefers-reduced-transparency: reduce)': 'var(--burni-toast-tint, var(--popover))',
+      '@media (prefers-contrast: more)': 'var(--burni-toast-tint, var(--popover))',
+    },
     borderRadius: 'var(--radius-lg)',
     boxShadow: 'var(--shadow-sheet)',
-    backdropFilter: 'blur(22px) saturate(190%)',
+    backdropFilter: {
+      'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))',
+      '@media (prefers-reduced-transparency: reduce)': 'none',
+      '@media (prefers-contrast: more)': 'none',
+    },
   },
   toastFlat: {
     backgroundColor: 'var(--burni-toast-tint, var(--popover))',

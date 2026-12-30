@@ -70,11 +70,11 @@ export const styles = stylex.create({
     'backgroundColor': 'var(--sink)',
     '--burni-lit': {
       'default': 'transparent',
-      ':is([data-state="checked"])': 'color-mix(in oklab, var(--primary) 78%, #2f3338)',
+      ':is([data-state="checked"])': 'var(--primary)',
     },
     '--burni-shade': {
       'default': 'transparent',
-      ':is([data-state="checked"])': 'color-mix(in oklab, var(--primary) 72%, #0d1116)',
+      ':is([data-state="checked"])': 'color-mix(in oklab, var(--primary) 88%, #000)',
     },
     'backgroundImage': `linear-gradient(${ramp['--burni-lit']}, ${ramp['--burni-shade']})`,
     'borderRadius': '999px',

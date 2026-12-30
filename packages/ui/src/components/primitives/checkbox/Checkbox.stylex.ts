@@ -94,8 +94,8 @@ export const styles = stylex.create({
   },
   // Only the stops move. The gradient itself is on the box and is transparent until this runs.
   boxActive: {
-    '--burni-lit': 'color-mix(in oklab, var(--primary) 78%, #2f3338)',
-    '--burni-shade': 'color-mix(in oklab, var(--primary) 72%, #0d1116)',
+    '--burni-lit': 'var(--primary)',
+    '--burni-shade': 'color-mix(in oklab, var(--primary) 88%, #000)',
     'boxShadow': 'var(--shadow-mark)',
     'filter': 'var(--burni-checkbox-press, none)',
   },

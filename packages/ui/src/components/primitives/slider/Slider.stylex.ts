@@ -70,9 +70,6 @@ export const styles = stylex.create({
     borderRadius: '999px',
     outlineOffset: '2px',
   },
-  thumbFlat: {
-    '--burni-lens-cover': 'var(--foreground)',
-  },
   along: (share: number) => ({
     [vars['--burni-slider-along']]: share,
   }),

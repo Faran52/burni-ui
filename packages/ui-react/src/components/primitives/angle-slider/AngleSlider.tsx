@@ -164,7 +164,6 @@ export const AngleSlider: FC<AngleSliderProps> = ({
     'burni-angle-slider__thumb',
     reset.focusRing,
     styles.thumb,
-    flat && styles.thumbFlat,
     readOnly && styles.thumbReadOnly,
   );
   const valueTextProps = machinePart(api.getValueTextProps(), 'burni-angle-slider__value', styles.value);
