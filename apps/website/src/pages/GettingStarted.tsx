@@ -68,8 +68,18 @@ export const GettingStarted = () => {
       <p>
         Every field takes a label, a hint and an error. Passing an error is what makes the field invalid, and a
         screen reader hears it.
+        {' '}
+        <a href={linkTo('guides', 'forms')}>Forms</a>
+        {' '}
+        has the rest.
       </p>
       <CodeBlock code={FIELD} language="tsx" />
+
+      <GuideHeading guide="getting-started" title="Server rendering" />
+      <p>
+        Every component renders on the server and is taken over as it stands. The package is marked as client code,
+        so with server components, as in the Next.js App Router, import it from any file.
+      </p>
 
       <GuideHeading guide="getting-started" title="Next" />
       <p>

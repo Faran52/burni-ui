@@ -54,3 +54,12 @@ The browser tests need `pnpm exec playwright install chromium` once. They fail o
 and coverage has to stay at 100%. Every push runs all of it on GitHub, split over several machines.
 
 A test counts only once you have seen it fail: break the code it covers and watch it go red.
+
+## Release
+
+The three packages carry one version, and `@burni-ui/react` depends on that exact version of the others.
+
+1. Set the version in all three `package.json` files, and write what changed in `CHANGELOG.md`.
+2. Push, and wait for every check on GitHub to pass.
+3. `pnpm build`, then `pnpm -r publish --dry-run` and read what each package would hold.
+4. `pnpm -r publish`. It publishes them in the order they depend on each other.

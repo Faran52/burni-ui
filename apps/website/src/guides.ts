@@ -1,3 +1,5 @@
+import { Accessibility } from './pages/Accessibility.tsx';
+import { Forms } from './pages/Forms.tsx';
 import { GettingStarted } from './pages/GettingStarted.tsx';
 import { Theming } from './pages/Theming.tsx';
 
@@ -22,6 +24,7 @@ export const guides: readonly Guide[] = [
       'Set up the app',
       'Style the page',
       'Use a field',
+      'Server rendering',
       'Next',
     ],
     page: GettingStarted,
@@ -40,5 +43,32 @@ export const guides: readonly Guide[] = [
       'What not to touch',
     ],
     page: Theming,
+  },
+  {
+    slug: 'forms',
+    title: 'Forms',
+    summary: 'Labels, hints and errors, what a field contains, and how a form is sent.',
+    sections: [
+      'Labels and errors',
+      'Hold the value',
+      'Send a form',
+      'Bring your own control',
+      'Group fields',
+    ],
+    page: Forms,
+  },
+  {
+    slug: 'accessibility',
+    title: 'Accessibility',
+    summary: 'What the kit takes care of, what is left to you, and which browsers it is tested in.',
+    sections: [
+      'What the kit does',
+      'What is left to you',
+      'System settings',
+      'Text on glass',
+      'Right to left',
+      'Browsers',
+    ],
+    page: Accessibility,
   },
 ];

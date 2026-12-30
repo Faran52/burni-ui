@@ -1,15 +1,29 @@
 # burni-ui
 
-A design system for React with the feel of macOS: springs, glass and full keyboard support.
+React components with the feel of macOS: springs, glass and full keyboard support.
 Behaviour comes from [Zag](https://zagjs.com) and styles from [StyleX](https://stylexjs.com).
 
-It is not on npm yet. The first release waits for the remaining components and a light mode.
+**[Documentation and live examples](https://faran52.github.io/burni-ui/)**
+
+- **89 components**, from a button to a date picker, a table and a tour.
+- **Glass or flat.** Glass that bends what is behind it, as clear as you set it, or plain surfaces.
+- **Dark and light**, repainted by one accent colour.
+- **For every reader.** Works from the keyboard, checked for accessibility, still for reduced motion.
+- **Typed throughout**, with no build step for your app to add.
+
+## Install
+
+```sh
+npm install @burni-ui/react @burni-ui/design @burni-ui/tokens
+```
+
+The first release, 0.1.0, is not on npm yet.
 
 | Package | What it holds |
 | --- | --- |
-| `@burni-ui/tokens` | Colours, type, radii and springs, as typed values and CSS custom properties |
-| `@burni-ui/design` | Compiled styles, icons, motion and types, with no framework |
 | `@burni-ui/react` | The components |
+| `@burni-ui/design` | Compiled styles, icons, motion and types, with no framework |
+| `@burni-ui/tokens` | Colours, type, corners, glass and springs, as typed values and CSS custom properties |
 
 ## Use
 
@@ -46,12 +60,15 @@ out there from others, and popups are drawn at the end of the body, so a change 
 }
 ```
 
+The kit is dark until `<html data-theme="light">` says otherwise. `--glass-clear` sets how much the
+glass lets through, from 0, tinted, to 1, clear. The
+[theming guide](https://faran52.github.io/burni-ui/#/guides/theming) lists every property.
+
 Properties that start with `--burni-` belong to a component and can change in any release.
 
-## Documentation
+## Run the documentation
 
-`apps/website` is the documentation: a page for each component, with live examples, their code and
-the full API. The API tables come from the components' own types and comments, and the code under an
+`apps/website` has a page for each component, with live examples, their code and the full API. The API tables come from the components' own types and comments, and the code under an
 example is cut from the file that runs, so neither can fall behind.
 
 ```sh
@@ -67,6 +84,8 @@ and a line in `src/catalog.ts`. The comment above an export is the text above it
 ## Work on it
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the layout, the rules and the checks.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed.
 
 ## Licence
 

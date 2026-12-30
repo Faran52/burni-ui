@@ -3,8 +3,7 @@
 A design system in three packages: `@burni-ui/tokens` (values and CSS custom properties),
 `@burni-ui/design` (framework-free: compiled StyleX styles, icons, motion, types) and
 `@burni-ui/react` (markup and Zag machines over it). `apps/storybook` is the specimen.
-The plan is `~/Desktop/linteljs-ui-plan.md`; the queue is the Notion page "LintelJS UI",
-one sub-page per category (ids in the `ship-item` skill).
+Open work is tracked in the ledger, not on Notion: `led -p ljd`.
 
 ## Commands
 

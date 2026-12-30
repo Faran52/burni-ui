@@ -118,7 +118,10 @@ export const Theming = () => {
       <CodeBlock code={STRAIGHT} language="tsx" />
 
       <GuideHeading guide="theming" title="Comfort settings" />
-      <p>The kit follows the reader’s system settings for reduced motion and for more contrast. You set nothing.</p>
+      <p>
+        The kit follows the reader’s system settings for reduced motion, reduced transparency and more contrast. You
+        set nothing.
+      </p>
 
       <GuideHeading guide="theming" title="Colours" />
       <p>Each name is a role, not a shade. --faint and --dim are for marks and disabled text, not for reading.</p>
