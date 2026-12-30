@@ -1,5 +1,9 @@
 import { Alert, Stack } from '@burni-ui/react';
-import { type FC, useState } from 'react';
+import {
+  type CSSProperties,
+  type FC,
+  useState,
+} from 'react';
 import {
   describe,
   expect,
@@ -24,6 +28,10 @@ const CLOSE = '.burni-alert__close button';
 const NEXT = '#next';
 const HALF = 0.5;
 const FLUSH = { margin: 0 };
+const COLUMN: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+};
 const ALMOST = 0.999;
 
 const stage = createStage();
@@ -117,6 +125,19 @@ describe('an alert that is dismissed', () => {
     const { marginBlockEnd } = getComputedStyle(one(ALERT));
 
     animation.finish();
+
+    expect(marginBlockEnd).toBe('0px');
+  });
+
+  it('pulls nothing up in a column with no gap', async () => {
+    await stage.draw(<div style={COLUMN}><Alert onDismiss={vi.fn()}>Disk full.</Alert></div>);
+    one(CLOSE).click();
+
+    const animation = folding();
+
+    seek(animation, HALF);
+
+    const { marginBlockEnd } = getComputedStyle(one(ALERT));
 
     expect(marginBlockEnd).toBe('0px');
   });

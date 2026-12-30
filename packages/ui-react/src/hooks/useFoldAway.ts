@@ -1,6 +1,6 @@
 import { prefersReducedMotion } from '@burni-ui/design';
 import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
-import { compact } from 'es-toolkit';
+import { compact, sum } from 'es-toolkit';
 import {
   useCallback,
   useLayoutEffect,
@@ -23,14 +23,14 @@ const next = (round: number): number => {
 
 // What a column leaves between its items, which would otherwise close in one jump at the end.
 const gapAround = (element: HTMLElement): number => {
-  const [gap = 0] = compact([element.parentElement])
+  const gaps = compact([element.parentElement])
     .map((parent) => {
       const { flexDirection, rowGap } = getComputedStyle(parent);
 
       return flexDirection === 'column' ? Number.parseFloat(rowGap) || 0 : 0;
     });
 
-  return gap;
+  return sum(gaps);
 };
 
 const fold = (element: HTMLElement): Animation => {
