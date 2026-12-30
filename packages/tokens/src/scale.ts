@@ -31,12 +31,14 @@ export const radius = {
 export const material = {
   // From 0, tinted, to 1, clear. Set on the root it carries every pane of glass with it.
   'glass-clear': '.5',
-  'glass': 'rgb(58 60 64)',
-  'glass-blur': 'calc(30px - 12px * var(--glass-clear) - 32px * max(0, var(--glass-clear) - .5))',
-  'glass-sat': 'calc(170% - 160% * max(0, var(--glass-clear) - .5))',
+  'glass':
+    'rgb(calc(59 + 80 * max(0, var(--glass-clear) - .5)) calc(60 + 80 * max(0, var(--glass-clear) - .5)) '
+    + 'calc(62 + 80 * max(0, var(--glass-clear) - .5)))',
+  'glass-blur': 'calc(36px - 12px * var(--glass-clear) - 44px * max(0, var(--glass-clear) - .5))',
+  'glass-sat': 'calc(230% - 240% * max(0, var(--glass-clear) - .5))',
   'glass-opacity': 'calc(90% - 40% * var(--glass-clear) - 40% * max(0, var(--glass-clear) - .5))',
   // Dims what shows through, or a white page behind a dark panel takes its text with it.
-  'glass-lift': '.7',
+  'glass-lift': 'calc(.7 + .1 * max(0, var(--glass-clear) - .5))',
   /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
   'card-blur': '22px',
   'card-frost': '52%',
@@ -89,8 +91,10 @@ export const elevation = {
   'hairline': 'inset 0 0 0 1px var(--border)',
   // Light along the top of a pane, less of it along the bottom, and a breath held inside.
   'rim':
-    'inset 0 .5px 0 rgb(255 255 255 / .3), inset 0 1px 1.5px rgb(255 255 255 / .3), '
-    + 'inset 0 -.75px .5px rgb(255 255 255 / .22), inset 0 0 5px rgb(255 255 255 / .07)',
+    'inset 0 .5px 0 rgb(255 255 255 / calc(.34 + 1.1 * max(0, var(--glass-clear) - .5))), '
+    + 'inset 0 1px 1.5px rgb(255 255 255 / calc(.3 + .5 * max(0, var(--glass-clear) - .5))), '
+    + 'inset 0 -.75px .5px rgb(255 255 255 / calc(.24 + .7 * max(0, var(--glass-clear) - .5))), '
+    + 'inset 0 0 5px rgb(255 255 255 / calc(.07 + .3 * max(0, var(--glass-clear) - .5)))',
   'rim-lens':
     'linear-gradient(90deg, rgb(0 0 0 / .7), rgb(0 0 0 / .6) 28%, rgb(0 0 0 / .6) 72%, rgb(0 0 0 / .7))',
 } as const;

@@ -185,8 +185,8 @@ describe('glass', () => {
     }
 
     expect(blurs).toStrictEqual([
+      'blur(36px)',
       'blur(30px)',
-      'blur(24px)',
       'blur(2px)',
     ]);
 
