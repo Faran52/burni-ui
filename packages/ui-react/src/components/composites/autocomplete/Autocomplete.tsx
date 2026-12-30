@@ -307,6 +307,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
           <input
             type="hidden"
             name={name}
+            form={machineProps.form}
             disabled={disabled}
             value={value}
           />

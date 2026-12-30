@@ -60,9 +60,9 @@ export interface TableProps<Row> extends PassthroughProps {
   readonly columns: readonly Column<Row>[];
   // Already ordered and already paged. The table renders what it is handed.
   readonly rows: readonly Row[];
-  // Total rows when the caller holds one page. What it has not been handed draws as a placeholder.
   // Windows the rows instead of drawing them all. Needs a maxHeight, because that is the scroller.
   readonly async?: boolean | undefined;
+  // Total rows when the caller holds one page. What it has not been handed draws as a placeholder.
   readonly count?: number | undefined;
   // Append paging, where nobody knows the total: the loader takes the row after the last one held
   // and the page replaces it. Reaching it is reported by `onRangeChange` like any other row.

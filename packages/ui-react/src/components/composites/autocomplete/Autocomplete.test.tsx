@@ -157,6 +157,26 @@ describe('Autocomplete', () => {
     expect(submittedAgent).toEqual(['cc']);
   });
 
+  it('posts to a form it stands outside of', () => {
+    const { container } = render(
+      <>
+        <form id="search" />
+        <Autocomplete
+          options={options}
+          value="cc"
+          onValueChange={vi.fn()}
+          label="Find"
+          name="agent"
+          form="search"
+        />
+      </>,
+    );
+
+    const submittedAgent = new FormData(container.querySelector('form') ?? undefined).getAll('agent');
+
+    expect(submittedAgent).toEqual(['cc']);
+  });
+
   it('reports null when the form it sits in resets', async () => {
     const onValueChange = vi.fn();
 
