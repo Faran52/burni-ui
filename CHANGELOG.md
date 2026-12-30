@@ -3,6 +3,32 @@
 The three packages share one version. Before 1.0, a minor version can change a name or a default; each
 one is listed here.
 
+## 0.2.0
+
+To change when you update:
+
+- `ProgressLinear`, `ProgressCircular` and `ScrollArea` need a `label`. On `ScrollArea` it is for a screen
+  reader alone and takes the place of `aria-label`. On `ProgressLinear`, `hideLabel` keeps it off the page.
+
+New:
+
+- `Input` has `trailing`, for a unit, a shortcut or a button at the end of the field.
+- `Editable` has `fill`, to take the full width.
+- `AlertDialog` has `dismissable`. Set it to `false` for a question that has to be answered.
+- `Alert` has `live`, to be read out by a screen reader as it appears.
+- `CodeLine` has `copyText`, and `OutputBlock` has `copyLabel` and `copiedLabel`.
+- A raised `Button` lights up where the pointer is. It stays as it was for reduced motion.
+
+Fixed:
+
+- A `HoverCard` on plain text opens from the keyboard.
+- `OutputBlock` copies its whole text, also past the 20,000 characters it shows.
+- `Status` wraps where there is no room, and its `info` tone has a colour of its own.
+- Progress with a `max` of 0 says 0%, not NaN%.
+- Popups and dialogs opened from a flat `Material` are flat all the way through.
+- A long word in a `ScrollArea` breaks, where it made the whole area scroll sideways.
+- A shortcut in a `Menu` keeps the order of its keys in a right to left page.
+
 ## 0.1.1
 
 - The readmes show the build, the coverage, the version on npm and the React version needed.
