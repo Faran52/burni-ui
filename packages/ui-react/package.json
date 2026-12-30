@@ -1,7 +1,23 @@
 {
   "name": "@burni-ui/react",
-  "version": "0.0.0",
-  "description": "The React binding for burni-ui: markup and Zag machines over @burni-ui/design.",
+  "version": "0.1.0",
+  "description": "React components with the feel of macOS: springs, glass and full keyboard support, built on Zag and StyleX.",
+  "keywords": [
+    "react",
+    "components",
+    "design-system",
+    "macos",
+    "accessible",
+    "zag-js",
+    "stylex"
+  ],
+  "homepage": "https://faran52.github.io/burni-ui/",
+  "bugs": "https://github.com/Faran52/burni-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Faran52/burni-ui.git",
+    "directory": "packages/ui-react"
+  },
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
@@ -17,6 +33,9 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsdown",

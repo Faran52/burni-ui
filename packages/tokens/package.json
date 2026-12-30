@@ -1,10 +1,25 @@
 {
   "name": "@burni-ui/tokens",
-  "version": "0.0.0",
-  "description": "The scales behind @burni-ui/design: colour roles, type, radius and the motion vocabulary, as CSS custom properties and as typed data.",
+  "version": "0.1.0",
+  "description": "The values behind burni-ui: colours, type, corners, glass and motion, as CSS custom properties and as typed data.",
+  "keywords": [
+    "design-tokens",
+    "css-variables",
+    "theme"
+  ],
+  "homepage": "https://faran52.github.io/burni-ui/",
+  "bugs": "https://github.com/Faran52/burni-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Faran52/burni-ui.git",
+    "directory": "packages/tokens"
+  },
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
   "files": [
     "dist"
   ],
@@ -15,6 +30,9 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "tsdown && node scripts/emitCss.ts",

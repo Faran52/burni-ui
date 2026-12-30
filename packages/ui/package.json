@@ -1,7 +1,20 @@
 {
   "name": "@burni-ui/design",
-  "version": "0.0.0",
-  "description": "The framework-free half of the burni-ui system: compiled styles, tokens, DOM helpers and shared types. Bring your own framework binding.",
+  "version": "0.1.0",
+  "description": "The half of burni-ui that needs no framework: compiled styles, icons, motion and types.",
+  "keywords": [
+    "design-system",
+    "stylex",
+    "css",
+    "icons"
+  ],
+  "homepage": "https://faran52.github.io/burni-ui/",
+  "bugs": "https://github.com/Faran52/burni-ui/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Faran52/burni-ui.git",
+    "directory": "packages/ui"
+  },
   "license": "MIT",
   "author": "Faran Ali",
   "type": "module",
@@ -19,6 +32,9 @@
     },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "pnpm run icons && tsdown",

@@ -11,6 +11,8 @@ export default defineConfig({
   format: ['esm'],
   dts: true,
   clean: true,
+  // Every entry holds hooks, so a server component has to import it as client code.
+  banner: { js: "'use client';" },
   fixedExtension: false,
   deps: { neverBundle: ['react', 'react-dom'] },
   alias: {
