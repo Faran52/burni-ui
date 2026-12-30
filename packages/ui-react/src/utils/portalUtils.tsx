@@ -1,3 +1,5 @@
+import { materialStyles, part } from '@burni-ui/design';
+import { useMaterialTier } from '@components/layout/material/Material.tsx';
 import { useMounted } from '@hooks/useMounted.ts';
 import {
   createContext,
@@ -14,6 +16,13 @@ interface LayerPortalProps {
 // The enclosing Dialog's content, `null` until it mounts: a modal leaves everything outside it inert.
 export const LayerContext = createContext<HTMLElement | null | undefined>(undefined);
 
+// The tokens of a tier reach a popup only through an ancestor, and it left its own behind.
+const TierRoot: FC<LayerPortalProps> = ({ children }) => {
+  const tier = useMaterialTier();
+
+  return <div data-material={tier} {...part('burni-layer', materialStyles.root)}>{children}</div>;
+};
+
 const LayerPortal: FC<LayerPortalProps> = ({ children }) => {
   const layer = use(LayerContext);
   const mounted = useMounted();
@@ -22,13 +31,13 @@ const LayerPortal: FC<LayerPortalProps> = ({ children }) => {
     return null;
   }
 
-  return createPortal(children, layer ?? document.body);
+  return createPortal(<TierRoot>{children}</TierRoot>, layer ?? document.body);
 };
 
 const BodyPortal: FC<LayerPortalProps> = ({ children }) => {
   const mounted = useMounted();
 
-  return mounted ? createPortal(children, document.body) : null;
+  return mounted ? createPortal(<TierRoot>{children}</TierRoot>, document.body) : null;
 };
 
 export const portal = (children: ReactNode): ReactNode => {

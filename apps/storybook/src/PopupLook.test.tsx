@@ -1,8 +1,11 @@
 import {
   Autocomplete,
+  Dialog,
+  Input,
   Listbox,
   Material,
   Menu,
+  Popover,
   Select,
   type SelectOption,
 } from '@burni-ui/react';
@@ -18,6 +21,7 @@ import { userEvent } from 'vitest/browser';
 
 import { holdHalfway } from './utils/holdUtils.ts';
 import {
+  all,
   createStage,
   one,
   still,
@@ -205,6 +209,40 @@ describe('the look of what opens from a control', () => {
 
     expect(before).toBe('none');
     expect(after).toBe('solid');
+  });
+
+  it.each(['flat', 'chrome'] as const)('takes the edge of its wells from the %s it was opened from', async (tier) => {
+    const field = (
+      <Input
+        label="Name"
+        value=""
+        onValueChange={vi.fn()}
+      />
+    );
+
+    await stage.draw(
+      <Material tier={tier}>
+        {field}
+        <Popover title="Rename" trigger="Rename">{field}</Popover>
+        <Dialog
+          open
+          title="Rename"
+          onClose={vi.fn()}
+        >
+          {field}
+        </Dialog>
+      </Material>,
+    );
+
+    await expect.poll(() => {
+      return all('.burni-field__shell');
+    }).toHaveLength(3);
+
+    const edges = styles('.burni-field__shell', '--sink-edge');
+    const distinct = new Set(edges);
+
+    expect(distinct.size).toBe(1);
+    expect(edges[0]?.includes('1px 2px')).toBe(tier === 'chrome');
   });
 
   it.each(DIRECTIONS)('grows a menu from the corner by its trigger in %s', async (dir) => {
