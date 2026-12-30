@@ -333,21 +333,20 @@ describe('a floating panel', () => {
 
     await expect.element(option).toBeVisible();
 
-    const {
-      left,
-      top,
-      width,
-      height,
-    } = option
-      .element()
-      .getBoundingClientRect();
-    const front = document.elementFromPoint(left + (width / 2), top + (height / 2));
+    const isOver = (): boolean => {
+      const element = option.element();
+      const {
+        left,
+        top,
+        width,
+        height,
+      } = element.getBoundingClientRect();
+      const front = document.elementFromPoint(left + (width / 2), top + (height / 2));
 
-    const isOver = option
-      .element()
-      .contains(front);
+      return element.contains(front);
+    };
 
-    expect(isOver).toBe(true);
+    await expect.poll(isOver).toBe(true);
   });
 
   it('is ringed for the keyboard and not for the pointer', async () => {
