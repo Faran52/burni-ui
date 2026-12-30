@@ -1,6 +1,7 @@
 import {
   type PointerEvent,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from 'react';
@@ -59,13 +60,18 @@ export const useGlide = ({
     });
   };
 
+  const onDrag = useEffectEvent((x: number) => {
+    follow(x, true);
+  });
+
+  // Kept for the whole drag: a listener taken off and put back while a move is handled misses it.
   useEffect(() => {
     if (!dragging) {
       return;
     }
 
     const onMove = ({ clientX }: globalThis.PointerEvent): void => {
-      follow(clientX, true);
+      onDrag(clientX);
     };
 
     document.addEventListener('pointermove', onMove);
@@ -73,7 +79,7 @@ export const useGlide = ({
     return () => {
       document.removeEventListener('pointermove', onMove);
     };
-  });
+  }, [dragging]);
 
   const glide: Glide = {
     along: dragging ? hand.along : along,

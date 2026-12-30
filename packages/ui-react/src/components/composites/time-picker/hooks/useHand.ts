@@ -2,6 +2,7 @@ import { type Sweep, useSweep } from '@primitives/angle-slider/hooks/useSweep.ts
 import {
   type PointerEvent,
   useEffect,
+  useEffectEvent,
   useRef,
 } from 'react';
 
@@ -60,13 +61,16 @@ export const useHand = ({
     });
   };
 
+  const onDrag = useEffectEvent(point);
+
+  // Kept for the whole drag: a listener taken off and put back while a move is handled misses it.
   useEffect(() => {
     if (!dragging) {
       return;
     }
 
     const onMove = ({ clientX, clientY }: globalThis.PointerEvent): void => {
-      point(clientX, clientY);
+      onDrag(clientX, clientY);
     };
 
     document.addEventListener('pointermove', onMove);
@@ -74,7 +78,7 @@ export const useHand = ({
     return () => {
       document.removeEventListener('pointermove', onMove);
     };
-  });
+  }, [dragging]);
 
   const hand: Sweep = {
     ...sweep,

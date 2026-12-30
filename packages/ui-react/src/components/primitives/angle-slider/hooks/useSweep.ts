@@ -1,6 +1,7 @@
 import {
   type PointerEvent,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
 } from 'react';
@@ -71,14 +72,19 @@ export const useSweep = ({
     });
   };
 
+  const onDrag = useEffectEvent((x: number, y: number) => {
+    follow(x, y);
+    setMoved(true);
+  });
+
+  // Kept for the whole drag: a listener taken off and put back while a move is handled misses it.
   useEffect(() => {
     if (!dragging) {
       return;
     }
 
     const onMove = ({ clientX, clientY }: globalThis.PointerEvent): void => {
-      follow(clientX, clientY);
-      setMoved(true);
+      onDrag(clientX, clientY);
     };
 
     document.addEventListener('pointermove', onMove);
@@ -86,7 +92,7 @@ export const useSweep = ({
     return () => {
       document.removeEventListener('pointermove', onMove);
     };
-  });
+  }, [dragging]);
 
   const sweep: Sweep = {
     turn: dragging ? turn : settled,

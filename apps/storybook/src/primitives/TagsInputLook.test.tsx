@@ -376,6 +376,8 @@ describe('TagsInput', () => {
   });
 
   it('edits a tag in the size it is read in, with no ring of its own', async () => {
+    // Inside the window, or the first press scrolls the tag from under the second.
+    stage.host().style.width = '300px';
     await draw();
     await userEvent.dblClick(one(TEXT));
 

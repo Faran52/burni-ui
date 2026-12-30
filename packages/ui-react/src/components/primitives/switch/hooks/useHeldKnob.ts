@@ -23,6 +23,8 @@ export interface HeldKnob {
 
 // Less than this is a press with an unsteady hand.
 const SLOP = 4;
+// A click is over before this, and slides the knob without turning it to glass.
+const HOLD = 180;
 
 // Zag presses a switch and has no drag for it.
 export const useHeldKnob = ({
@@ -32,10 +34,14 @@ export const useHeldKnob = ({
   onCross,
 }: HeldKnobOptions): HeldKnob => {
   const [held, setHeld] = useState(false);
+  const pressedRef = useRef(false);
+  const holdRef = useRef(0);
   const startRef = useRef(0);
   const draggedRef = useRef(false);
 
   const letGo = (): void => {
+    window.clearTimeout(holdRef.current);
+    pressedRef.current = false;
     setHeld(false);
   };
 
@@ -56,14 +62,23 @@ export const useHeldKnob = ({
       currentTarget.setPointerCapture(pointerId);
       startRef.current = clientX;
       draggedRef.current = false;
-      setHeld(true);
+      pressedRef.current = true;
+      window.clearTimeout(holdRef.current);
+
+      holdRef.current = window.setTimeout(() => {
+        setHeld(true);
+      }, HOLD);
     },
     onPointerMove: ({ clientX, currentTarget }) => {
-      if (!held) {
+      if (!pressedRef.current) {
         return;
       }
 
       draggedRef.current ||= Math.abs(clientX - startRef.current) > SLOP;
+
+      if (draggedRef.current) {
+        setHeld(true);
+      }
 
       const { left, width } = currentTarget.getBoundingClientRect();
       const right = clientX > left + width / 2;

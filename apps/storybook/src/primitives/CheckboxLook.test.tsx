@@ -75,7 +75,7 @@ describe('Checkbox', () => {
     expect(mixed).toBe(ticked);
   });
 
-  it('trades its tick for its dash, one fading as the other opens', async () => {
+  it('trades its tick for its dash, one closing as the other opens', async () => {
     await draw({ checked: true });
     await settle();
     await draw({ checked: 'indeterminate' });
@@ -90,6 +90,56 @@ describe('Checkbox', () => {
       });
 
     expect(moving).toEqual([['opacity', 'stroke-dashoffset'], ['scale']]);
+  });
+
+  it.each([
+    {
+      from: true,
+      shape: 'path',
+      property: 'stroke-dashoffset',
+    },
+    {
+      from: 'indeterminate',
+      shape: 'rect',
+      property: 'scale',
+    },
+  ] as const)('draws its $shape back out when it is cleared, seen all the way', async ({
+    from,
+    shape,
+    property,
+  }) => {
+    await draw({ checked: from });
+    await settle();
+    await draw({ checked: false });
+
+    const leaving = one(`.burni-checkbox__mark ${shape}`)
+      .getAnimations()
+      .filter((animation) => {
+        return animation instanceof CSSTransition;
+      })
+      .map(({ effect, transitionProperty }) => {
+        const timing = effect?.getTiming();
+        const move = [
+          transitionProperty,
+          Number(timing?.duration) > 0,
+          Number(timing?.delay) > 0,
+        ];
+
+        return move;
+      });
+
+    // Moving at once, and hidden only after.
+    expect(leaving).toContainEqual([
+      property,
+      true,
+      false,
+    ]);
+
+    expect(leaving).toContainEqual([
+      'opacity',
+      false,
+      true,
+    ]);
   });
 
   it('has two sizes, its mark filling either', async () => {

@@ -1,6 +1,12 @@
-import { render, screen } from '@testing-library/react';
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
+  afterEach,
   describe,
   expect,
   it,
@@ -11,7 +17,62 @@ import { Switch } from './Switch.tsx';
 
 import type { ReactElement } from 'react';
 
+// How long a press is a click, before it is a hold.
+const HOLD = 180;
+
 describe('Switch', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('turns its knob to glass for a hold, and not for a click', () => {
+    vi.useFakeTimers();
+
+    const { container } = render(
+      <Switch
+        checked={false}
+        onCheckedChange={vi.fn()}
+        label="Index"
+      />,
+    );
+    const track = container.querySelector('.burni-switch') ?? container;
+    const cover = container.querySelector('.burni-lens__cover');
+
+    const pass = (time: number): string | undefined => {
+      act(() => {
+        vi.advanceTimersByTime(time);
+      });
+
+      return cover?.className;
+    };
+
+    const solid = pass(0);
+
+    fireEvent.pointerDown(track, { button: 0 });
+    const pressed = pass(HOLD - 1);
+
+    fireEvent.pointerUp(track);
+    const clicked = pass(HOLD);
+
+    fireEvent.pointerDown(track, { button: 0 });
+    const held = pass(HOLD);
+
+    fireEvent.pointerUp(track);
+    const letGo = pass(0);
+
+    expect([
+      pressed,
+      clicked,
+      letGo,
+    ]).toEqual([
+      solid,
+      solid,
+      solid,
+    ]);
+
+    expect(held).not.toBe(solid);
+  });
+
   it('has its name even when it draws no label, which is the default', () => {
     render(
       <Switch

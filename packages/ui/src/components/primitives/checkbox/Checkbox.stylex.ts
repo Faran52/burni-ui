@@ -129,7 +129,7 @@ export const styles = stylex.create({
     'marginBlockStart': 0,
   },
   // The tick and the dash are drawn by Icon, which renders them, so the reveal is a style handed to
-  // it rather than a rule written about its insides. It fades out, and goes back to its start unseen.
+  // it rather than a rule written about its insides. It goes as it came, drawn back out and quicker.
   markTick: {
     fill: 'none',
     stroke: 'currentColor',
@@ -142,7 +142,7 @@ export const styles = stylex.create({
     strokeDashoffset: 1,
     opacity: 0,
     transition: {
-      'default': 'opacity var(--motion-state), stroke-dashoffset 0s var(--motion-fast)',
+      'default': 'stroke-dashoffset var(--motion-fast) var(--motion-ease), opacity 0s var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
@@ -160,7 +160,7 @@ export const styles = stylex.create({
     scale: '0 1',
     opacity: 0,
     transition: {
-      'default': 'opacity var(--motion-state), scale 0s var(--motion-fast)',
+      'default': 'scale var(--motion-fast) var(--motion-ease), opacity 0s var(--motion-fast)',
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
