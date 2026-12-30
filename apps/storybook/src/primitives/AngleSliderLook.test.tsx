@@ -15,6 +15,7 @@ import { userEvent } from 'vitest/browser';
 import {
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -298,6 +299,8 @@ describe('AngleSlider', () => {
     const free = look(DIAL, 'cursor');
 
     await stage.draw(<Held readOnly />);
+
+    await still(COVER);
 
     const held = look(DIAL, 'cursor');
     const ink = look(COVER, 'background-color');
