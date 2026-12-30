@@ -13,14 +13,6 @@ const BUILDS = [
   ['react', 'packages/ui-react/src', 'packages/ui-react/dist/index.js'],
   ['design', 'packages/ui/src', 'packages/ui/dist/styles.css'],
 ] as const
-const PAGES = [
-  ['Bugs', '3e412afa-273e-8143-bf99-d09eb5f93ab6'],
-  ['Cleanup', '3e412afa-273e-81e6-8ced-ca9f05b281c9'],
-  ['Optimizations', '3e412afa-273e-814c-b4a4-fc4088975c1a'],
-  ['Features', '3e412afa-273e-8105-b565-cf7114a4c871'],
-  ['Decisions', '3e412afa-273e-81cd-8b10-f646fc190d66'],
-  ['For the full review', '3e412afa-273e-81b6-b259-e0b478f4c72b'],
-] as const
 
 const readText = async ($: Engine, path: string) => {
   try {
@@ -40,15 +32,22 @@ const findStale = async ($: Engine) => {
   return names
 }
 
-export const openItems = (page: string) =>
-  Array.from(page.matchAll(/^- \[ \] (.*)$/gm), ([, line = '']) => {
-    const flat = line.replace(/\*\*\*\*/g, '').replace(/`/g, '')
-    return (/^\*\*(.+?)\*\*/.exec(flat)?.[1] ?? flat).trim()
-  })
+const GROUPS = [
+  ['question', 'Questions'],
+  ['item', 'Items'],
+  ['polish', 'Polish'],
+  ['check', 'Checks'],
+  ['tell', 'To tell'],
+] as const
+
+export const openRows = (rows: string): QueuePage[] => {
+  const found = Array.from(rows.matchAll(/^(\S+) \[(\w+), [^\]]*\] (.*)$/gm), ([, id = '', kind = '', title = '']) => ({ kind, item: `${id}: ${title}` }))
+  return GROUPS.map(([kind, name]) => ({ name, items: found.filter(row => row.kind === kind).map(row => row.item) })).filter(page => page.items.length > 0)
+}
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
-    await $.command.register({ name: 'queue', description: 'Show the open items of the burni-ui queue on Notion' })
+    await $.command.register({ name: 'queue', description: 'Show the open rows of the burni-ui ledger' })
     const names = await findStale($)
     await update($, stale, () => names)
     return next(e)
@@ -90,13 +89,9 @@ export const register: Register = on => {
 
   on('command.run', { command: 'queue' }, async $ => {
     await $.ui.open({ id: PANE, title: 'burni-ui queue' })
-    const pages: QueuePage[] = []
-    for (const [name, id] of PAGES) {
-      const fetched = await $.tool.call({ tool: 'mcp__plugin_Notion_notion__notion-fetch', id })
-      if (fetched.deny !== undefined) return { text: `Queue: reading ${name} was refused: ${fetched.deny}` }
-      const text = typeof fetched.result === 'string' ? fetched.result : JSON.stringify(fetched.result ?? fetched.text ?? '')
-      pages.push({ name, items: openItems(text.replace(/\\n/g, '\n')) })
-    }
+    const ledger = await $.process.run(['led', '-p', 'ljd', 'export'])
+    if (ledger.exitCode !== 0) return { text: `Queue: the ledger could not be read (led exited ${ledger.exitCode}).` }
+    const pages = openRows(ledger.stdout)
     await update($, queue, () => pages)
     return { text: `Queue: ${pages.map(page => `${page.name} ${page.items.length}`).join(', ')} open.` }
   })
@@ -104,7 +99,7 @@ export const register: Register = on => {
   on('ui.render', { component: 'Pane', requestId: PANE }, async ($, e) => {
     const { Box, Text } = $.ui.resolve(e)
     const pages = await read($, queue)
-    if (pages === null) return <Text dimColor>Reading Notion...</Text>
+    if (pages === null) return <Text dimColor>Reading the ledger...</Text>
     return (
       <Box flexDirection="column">
         {pages.map(page => (

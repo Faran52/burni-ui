@@ -49,7 +49,7 @@ never by reading the source back.
 - `display: none` leaves a transition nothing to start from; hide with `visibility` where an
   element must transition in.
 - `internal/collapsible/Collapsible.stylex.ts` is the collapse's contract with Zag (transitions,
-  hold keyframes, `visibility`). Read Notion "Accepted custom pieces" and run
+  hold keyframes, `visibility`). Read "Motion and visibility" in `components.md` and run
   `apps/storybook/src/primitives/Accordion.test.tsx` before changing it.
 - SVG: a zero-length dash with `stroke-linecap: round` draws a dot. Give the gap more than the
   path (`1 2` against `pathLength="1"`).

@@ -48,10 +48,10 @@ anything the docs leave open.
 
 - Zag's lifecycle waits only on CSS `animationend`. The collapse is CSS transitions (size and fade)
   plus a same-length hold keyframe Zag waits on, and a closed panel is `visibility: hidden` at zero
-  height (Notion, "Accepted custom pieces"). A reversal keeps position continuous but restarts its
-  curve from rest: it does not carry velocity, as the plan's Continuity principle asks. A surface
+  height. A reversal keeps position continuous but restarts its
+  curve from rest: it does not carry velocity. A surface
   that must carry velocity needs a Motion spring and a kit-owned visibility hold, so raise it with
-  the user. Where the Desktop plan still calls collapse a JS spring, this rule supersedes it.
+  the user.
 - One writer per attribute: the machine owns `hidden` and `data-state`. Never override them in
   markup (`hidden={!api.open}`) or imperatively; two writers made the first close snap.
 - On an open, Zag commits the state first and `data-state` one microtask later (`setInitial` uses

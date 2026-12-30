@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { openItems } from './register'
+import { openRows } from './register'
 import { editApproval, installApproval } from './rules'
 
 const PKG = '{ "name": "a", "dependencies": { "zag": "1" }, "devDependencies": { "vitest": "3" } }'
@@ -36,14 +36,17 @@ test('asks before a package install, not a plain install', () => {
   expect(installApproval('pnpm check')).toBeNull()
 })
 
-test('reads the open to-dos of a queue page by their bold title', () => {
-  const page = '- [ ] **`pnpm check`**** is red on the Accordion test.** It ends at 8.1px.\n- [x] **Done one.** gone\n- [ ] **A menu shortcut reads backwards in RTL**: J draws first.\n- [ ] Plain item'
-  expect(openItems(page)).toEqual(['pnpm check is red on the Accordion test.', 'A menu shortcut reads backwards in RTL', 'Plain item'])
+test('groups the open ledger rows by kind and leaves the state and ruling rows out', () => {
+  const rows = 'A-1 [item, bugs, me] First one\nstate: x\nnext: y\n\nNOW-LJD [now, now, -] running\n\nQ-1 [question, design, faran] Which one?\n'
+  expect(openRows(rows)).toEqual([
+    { name: 'Questions', items: ['Q-1: Which one?'] },
+    { name: 'Items', items: ['A-1: First one'] },
+  ])
 })
 
-test('says a queue page was refused instead of counting it empty', async ($, on) => {
+test('says the ledger could not be read instead of counting it empty', async ($, on) => {
   on('ui.open', () => ({ value: { isPlaced: true } }))
-  on('tool.call', { tool: 'mcp__plugin_Notion_notion__notion-fetch' }, () => ({ deny: 'denied by auto mode' }))
+  on('process.run', () => ({ value: { exitCode: 1, stdout: '', stderr: '' } }))
   const run = await $.command.run({ command: 'queue', args: '' })
-  expect(run.text).toMatch(/reading Bugs was refused: denied by auto mode/)
+  expect(run.text).toMatch(/the ledger could not be read/)
 })

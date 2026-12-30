@@ -3,7 +3,7 @@
 A design system in three packages: `@burni-ui/tokens` (values and CSS custom properties),
 `@burni-ui/design` (framework-free: compiled StyleX styles, icons, motion, types) and
 `@burni-ui/react` (markup and Zag machines over it). `apps/storybook` is the specimen.
-Open work is tracked in the ledger, not on Notion: `led -p ljd`.
+Open work is tracked in the ledger: `led -p ljd`.
 
 ## Commands
 
@@ -35,8 +35,7 @@ Open work is tracked in the ledger, not on Notion: `led -p ljd`.
    Baseline line. A claim about a library needs a quote or a compiled artefact;
    what the docs do not list is unsupported until the compiled output shows it.
 2. **Zag and StyleX first.** If `@zag-js/<name>` exists, it owns the behaviour. Build something
-   custom only where Zag or StyleX cannot, and record it on Notion under "Accepted custom pieces"
-   with the reason.
+   custom only where Zag or StyleX cannot, and give the reason in the commit message.
 3. **No workarounds.** Fix the layer that owns the behaviour with the API that owns it. A fix that
    needs a cast into an undeclared internal is the wrong fix. If a fix needs a second fix in a
    sibling component, or the user asks whether it is a workaround, stop and re-read the owning
@@ -44,12 +43,12 @@ Open work is tracked in the ledger, not on Notion: `led -p ljd`.
 4. **Measure, do not read back.** UI and motion are verified in a real browser: see the
    `measure-motion` skill. A style change is confirmed in `dist/styles.css`.
 5. **Raise surface decisions.** Adding or removing a token, a prop or a dependency is the user's
-   call: give the facts and a recommendation, then ask. The mocks (`~/Projects/_refs/mocks`) and
-   the plan are the design authority, not ai-manager. Before proposing a dependency, check its peer
-   ranges against the repo's pins (`npm view <pkg> peerDependencies`).
+   call: give the facts and a recommendation, then ask. Before
+   proposing a dependency, check its peer ranges against the repo's pins
+   (`npm view <pkg> peerDependencies`).
 6. **Visual work is reviewed in one pass, not per item.** For anything the user judges by looking
-   (look, motion, feel), build and measure it, test and commit it, and add it to "For the full
-   review" on Notion: what changed, which stories show it, what was measured. Do not stop for a
+   (look, motion, feel), build and measure it, test and commit it, and add it to the
+   ledger as a `REVIEW` row: what changed, which stories show it, what was measured. Do not stop for a
    look per item; the user reviews every component in one go once the queue is fixed.
 7. **A check you have not seen fail is not a check.** Before trusting any new test, probe, lint
    rule, a11y run or harness, feed it a known failure and watch it go red.

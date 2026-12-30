@@ -1,6 +1,6 @@
 ---
 name: triage-storybook-bug
-description: Triages a bug the user filed against a burni-ui Storybook story, deciding whether it is a stale server, the story, a design question or a component bug. Use when the user reports something wrong in Storybook, or asks to continue with the Storybook bug list on the Notion page.
+description: Triages a bug the user filed against a burni-ui Storybook story, deciding whether it is a stale server, the story, a design question or a component bug. Use when the user reports something wrong in Storybook, or asks to continue with the Storybook bugs in the ledger.
 ---
 
 Classify before fixing. About half the reports so far were the story, not the component.
@@ -18,5 +18,5 @@ Reproduce with real input (the `computer` tool), not synthetic events: they diff
 hover and typing. Judge jank in the full UI (`/?path=/story/…`), not only the bare iframe.
 Measure motion with the `measure-motion` skill.
 
-When it is done, the item on the "Bugs" sub-page is ticked with the finding written beside it: what
-was wrong, what it actually was, the commit, and what was measured. See the `ship-item` skill.
+When it is done, close its ledger row and put the finding in the commit message: what was wrong,
+what it actually was, and what was measured. See the `ship-item` skill.
