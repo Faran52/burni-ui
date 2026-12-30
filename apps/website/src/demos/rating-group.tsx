@@ -5,6 +5,7 @@ const GOOD = 3;
 const BETTER = 3.5;
 const AVERAGE = 4.5;
 
+// Press a star, or use the arrow keys.
 export const Basic = () => {
   const [value, setValue] = useState(GOOD);
 
@@ -46,6 +47,7 @@ export const Invalid = () => {
   );
 };
 
+// Read only, it shows an average.
 export const ReadOnly = () => {
   const [value, setValue] = useState(AVERAGE);
 

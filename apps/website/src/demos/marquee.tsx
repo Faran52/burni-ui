@@ -44,6 +44,7 @@ const LINKS = [
   },
 ];
 
+// The items go round without an end.
 export const Basic = () => {
   return <Marquee items={TOPICS} label="Topics" />;
 };
@@ -59,6 +60,7 @@ export const Links = () => {
   );
 };
 
+// It can move the other way, and slower or faster.
 export const Direction = () => {
   return (
     <Marquee

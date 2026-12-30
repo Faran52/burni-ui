@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 const LARGE = 240;
 
+// The label says where the code leads.
 export const Basic = () => {
   return <QRCode value="https://burni.dev" label="Opens burni.dev" />;
 };

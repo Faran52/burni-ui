@@ -9,6 +9,7 @@ const degrees = (value: number): string => {
   return `${String(value)}°`;
 };
 
+// Drag the dial, or use the arrow keys.
 export const Basic = () => {
   const [value, setValue] = useState(CORNER);
 
@@ -22,6 +23,7 @@ export const Basic = () => {
   );
 };
 
+// A step makes the dial stop at round values.
 export const Steps = () => {
   const [value, setValue] = useState(RIGHT);
 
@@ -54,6 +56,7 @@ export const Commit = () => {
   );
 };
 
+// It keeps its value and cannot be turned.
 export const Disabled = () => {
   const [value, setValue] = useState(CORNER);
 

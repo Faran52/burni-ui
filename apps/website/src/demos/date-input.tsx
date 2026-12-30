@@ -2,12 +2,14 @@ import {
   DateInput,
   type DateValue,
   parseDate,
+  Stack,
 } from '@burni-ui/react';
 import { useState } from 'react';
 
 const VISIT = parseDate('2026-03-09');
 const OPENS = parseDate('2026-04-01');
 
+// Type each part, or step it with the arrow keys.
 export const Basic = () => {
   const [value, setValue] = useState<DateValue | null>(VISIT);
 
@@ -61,5 +63,32 @@ export const Limits = () => {
       value={value}
       onValueChange={setValue}
     />
+  );
+};
+
+// Small, read only and disabled.
+export const States = () => {
+  const [value, setValue] = useState<DateValue | null>(VISIT);
+  return (
+    <Stack gap="md" align="stretch">
+      <DateInput
+        label="Small"
+        size="sm"
+        value={value}
+        onValueChange={setValue}
+      />
+      <DateInput
+        label="Read only"
+        readOnly
+        value={value}
+        onValueChange={setValue}
+      />
+      <DateInput
+        label="Disabled"
+        disabled
+        value={value}
+        onValueChange={setValue}
+      />
+    </Stack>
   );
 };

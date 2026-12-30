@@ -3,6 +3,7 @@ import {
   type DateValue,
   parseDate,
   parseDateTime,
+  Stack,
 } from '@burni-ui/react';
 import { useState } from 'react';
 
@@ -12,6 +13,7 @@ const OPENS = parseDate('2026-03-04');
 const CLOSES = parseDate('2026-04-17');
 const TAKEN = ['2026-03-12', '2026-03-13'];
 
+// Type a date, or open the month and pick one.
 export const Basic = () => {
   const [value, setValue] = useState<DateValue | null>(VISIT);
 
@@ -85,5 +87,32 @@ export const Time = () => {
       value={value}
       onValueChange={setValue}
     />
+  );
+};
+
+// Small, read only and disabled.
+export const States = () => {
+  const [value, setValue] = useState<DateValue | null>(VISIT);
+  return (
+    <Stack gap="md" align="stretch">
+      <DatePicker
+        label="Small"
+        size="sm"
+        value={value}
+        onValueChange={setValue}
+      />
+      <DatePicker
+        label="Read only"
+        readOnly
+        value={value}
+        onValueChange={setValue}
+      />
+      <DatePicker
+        label="Disabled"
+        disabled
+        value={value}
+        onValueChange={setValue}
+      />
+    </Stack>
   );
 };

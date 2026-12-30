@@ -7,6 +7,7 @@ console.log(total);`;
 const REMOVED = [1];
 const ADDED = [2];
 
+// With a language it is coloured, and the lines can be numbered.
 export const Basic = () => {
   return (
     <CodeBlock
@@ -28,4 +29,13 @@ export const Marked = () => {
       addedLines={ADDED}
     />
   );
+};
+
+const LONG = Array.from({ length: 30 }, (_, index) => {
+  return `step ${String(index + 1)}`;
+}).join('\n');
+
+// A long one can scroll in a window of its own.
+export const Scrolling = () => {
+  return <CodeBlock code={LONG} maxHeight="10rem" />;
 };

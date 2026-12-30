@@ -1,6 +1,7 @@
-import { TimePicker } from '@burni-ui/react';
+import { Stack, TimePicker } from '@burni-ui/react';
 import { useState } from 'react';
 
+// Type a time, or open the dial and pick one.
 export const Basic = () => {
   const [value, setValue] = useState<string | null>('09:30');
 
@@ -42,5 +43,47 @@ export const Limits = () => {
       value={value}
       onValueChange={setValue}
     />
+  );
+};
+
+// An error says what to do, and marks the field invalid.
+export const HintAndError = () => {
+  const [value, setValue] = useState<string | null>(null);
+  return (
+    <TimePicker
+      label="Reminder"
+      required
+      hint="In your own time zone."
+      error={value === null ? 'Choose a time to go on.' : undefined}
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
+// Small, read only and disabled.
+export const States = () => {
+  const [value, setValue] = useState<string | null>('09:30');
+  return (
+    <Stack gap="md" align="stretch">
+      <TimePicker
+        label="Small"
+        size="sm"
+        value={value}
+        onValueChange={setValue}
+      />
+      <TimePicker
+        label="Read only"
+        readOnly
+        value={value}
+        onValueChange={setValue}
+      />
+      <TimePicker
+        label="Disabled"
+        disabled
+        value={value}
+        onValueChange={setValue}
+      />
+    </Stack>
   );
 };

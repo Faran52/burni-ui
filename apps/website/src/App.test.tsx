@@ -54,9 +54,10 @@ describe('website', () => {
   let root: Root;
   let host: HTMLElement;
 
-  beforeEach(() => {
+  beforeEach(async () => {
     document.documentElement.lang = 'en';
     document.title = 'burni-ui';
+    await page.viewport(1280, 900);
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
@@ -74,7 +75,7 @@ describe('website', () => {
     root.render(<App />);
     await settled();
 
-    const links = [...document.querySelectorAll('main a')]
+    const links = [...document.querySelectorAll('main .tile a')]
       .map((link) => {
         return link.getAttribute('href');
       });
@@ -85,10 +86,7 @@ describe('website', () => {
       });
     const found = await violations();
 
-    // The first link is the one under the headline.
-    const tiles = links.slice(1);
-
-    expect(tiles).toEqual(wanted);
+    expect(links).toEqual(wanted);
     expect(found).toEqual([]);
   });
 
@@ -152,6 +150,219 @@ describe('website', () => {
     const back = localStorage.getItem('burni-ui-theme');
 
     expect(back).toBe('dark');
+  });
+
+  const open = async (...parts: readonly string[]): Promise<void> => {
+    window.location.hash = linkTo(...parts);
+    root.render(<App />);
+    await settled();
+  };
+
+  const titleNow = (): string => {
+    return document.querySelector('main h1')?.textContent ?? '';
+  };
+
+  it.each(['dark', 'light'] as const)('lists every component and finds one by its words, %s', async (theme) => {
+    setTheme(theme);
+    await open('components');
+
+    const all = document.querySelectorAll('.tile').length;
+    const found = await violations();
+
+    expect(all).toBe(slugs.length);
+    expect(found).toEqual([]);
+
+    const field = page.getByRole('textbox', { name: 'Find a component' });
+    const status = page.getByRole('status').first();
+    const nothing = page.getByText('Nothing matches', { exact: true });
+    const clear = page.getByRole('main').getByRole('button', { name: 'Clear' });
+
+    await userEvent.fill(field, 'color picker');
+    await expect.element(status).toHaveTextContent('1 component');
+
+    await userEvent.fill(field, 'zzz');
+    await expect.element(nothing).toBeVisible();
+
+    await userEvent.click(clear);
+
+    await expect.poll(() => {
+      return document.querySelectorAll('.tile').length;
+    }).toBe(slugs.length);
+  });
+
+  it('starts a new page at its top, named, with the reader on its heading', async () => {
+    await open('components', 'button');
+    window.scrollTo(0, 600);
+
+    expect(document.activeElement).toBe(document.body);
+
+    window.location.hash = linkTo('components', 'dialog');
+    await expect.poll(titleNow).toBe('Dialog');
+
+    const heading = document.querySelector('main h1');
+
+    expect(window.scrollY).toBe(0);
+    expect(document.title).toBe('Dialog · burni-ui');
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('fades a new page in, and not the first one', async () => {
+    await open('components', 'button');
+
+    const nameOfMotion = () => {
+      return getComputedStyle(document.querySelector('main') ?? document.body).animationName;
+    };
+
+    const first = nameOfMotion();
+
+    expect(first).toBe('none');
+
+    window.location.hash = linkTo('components', 'dialog');
+    await expect.poll(nameOfMotion).toBe('arrive');
+  });
+
+  it('opens at the heading its address names', async () => {
+    await open('components', 'button', 'api');
+
+    const top = document.getElementById('/components/button/api')?.getBoundingClientRect().top ?? 0;
+
+    const title = titleNow();
+
+    expect(title).toBe('Button');
+    expect(window.scrollY).toBeGreaterThan(0);
+    expect(top).toBeGreaterThan(0);
+    expect(top).toBeLessThan(200);
+  });
+
+  it('shows the code of an example, and puts it away', async () => {
+    await open('components', 'button');
+
+    const code = () => {
+      return document.querySelectorAll('.demo pre').length;
+    };
+
+    const atFirst = code();
+
+    await userEvent.click(page.getByRole('button', { name: 'Show code' }).first());
+
+    const shown = code();
+
+    await userEvent.click(page.getByRole('button', { name: 'Hide code' }));
+
+    const after = code();
+
+    expect([
+      atFirst,
+      shown,
+      after,
+    ]).toEqual([
+      0,
+      1,
+      0,
+    ]);
+  });
+
+  it.each(slugs)('says when to use %s', async (slug) => {
+    await open('components', slug);
+
+    const headings = [...document.querySelectorAll('main h2')]
+      .map((heading) => {
+        return heading.textContent;
+      });
+
+    expect(headings).toEqual([
+      'When to use',
+      'Examples',
+      'API',
+    ]);
+  });
+
+  it('leads to the component before and the one after, and stops at the ends', async () => {
+    const neighbours = () => {
+      const links = [...document.querySelectorAll('.neighbours a')]
+        .map((link) => {
+          return link.getAttribute('href');
+        });
+
+      return links;
+    };
+
+    await open('components', 'button-group');
+    const both = neighbours();
+
+    expect(both).toEqual(['#/components/button', '#/components/icon-button']);
+
+    window.location.hash = linkTo('components', 'button');
+    await expect.poll(neighbours).toEqual(['#/components/button-group']);
+
+    window.location.hash = linkTo('components', 'tour');
+    await expect.poll(neighbours).toEqual(['#/components/tooltip']);
+  });
+
+  it.each([
+    ['components', 'No such component'],
+    ['guides', 'Guides'],
+  ])('answers a wrong address under %s with a way on', async (section, title) => {
+    await open(section, 'nothing');
+
+    const ways = document.querySelectorAll('main a').length;
+    const shown = titleNow();
+
+    expect(shown).toBe(title);
+    expect(ways).toBeGreaterThan(0);
+  });
+
+  it('keeps the open page in view in the list, and searches it', async () => {
+    await open('components', 'tour');
+
+    const row = document.querySelector('.shell-side [aria-current]');
+    const list = document.querySelector('.shell-side .side-list');
+
+    await expect.poll(() => {
+      const bottom = row?.getBoundingClientRect().bottom ?? Infinity;
+
+      return bottom <= (list?.getBoundingClientRect().bottom ?? 0);
+    }).toBe(true);
+
+    const side = page.getByRole('navigation', { name: 'Documentation' });
+    const field = side.getByRole('textbox', { name: 'Search the documentation' });
+    const clear = side.getByRole('button', { name: 'Clear' });
+    const nothing = side.getByText('Nothing matches.');
+
+    await userEvent.fill(field, 'zzz');
+    await expect.element(nothing).toBeVisible();
+    await userEvent.click(clear);
+    await expect.element(nothing).not.toBeInTheDocument();
+  });
+
+  it.each(['dark', 'light'] as const)('keeps its list in a drawer on a phone, %s', async (theme) => {
+    setTheme(theme);
+    await page.viewport(390, 800);
+    await open('components', 'button');
+
+    const menu = page.getByRole('button', { name: 'Menu' });
+    const drawer = page.getByRole('dialog');
+    const link = drawer.getByRole('link', { name: 'Toggle', exact: true });
+    const heading = page.getByRole('heading', { name: 'Toggle', level: 1 });
+    const wide = document.documentElement.scrollWidth;
+
+    expect(wide).toBe(390);
+
+    await userEvent.click(menu);
+    await expect.element(drawer).toBeVisible();
+    await settled();
+
+    const found = await violations();
+
+    expect(found).toEqual([]);
+
+    await userEvent.keyboard('{Escape}');
+    await expect.element(menu).toHaveFocus();
+
+    await userEvent.click(menu);
+    await userEvent.click(link);
+    await expect.poll(titleNow).toBe('Toggle');
+    await expect.element(heading).toHaveFocus();
   });
 
   it.each(slugs)('can be read by daylight, %s', async (slug) => {

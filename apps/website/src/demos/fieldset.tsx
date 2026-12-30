@@ -6,6 +6,7 @@ import {
 } from '@burni-ui/react';
 import { useState } from 'react';
 
+// One label and one hint for all of them.
 export const Basic = () => {
   const [street, setStreet] = useState('12 Canal Road');
   const [city, setCity] = useState('Lahore');
@@ -51,6 +52,7 @@ export const Disabled = () => {
   );
 };
 
+// One error can speak for the whole group.
 export const Invalid = () => {
   const [street, setStreet] = useState('North Pole');
 

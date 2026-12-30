@@ -3,6 +3,7 @@ import { useState } from 'react';
 
 const MEGABYTE = 1_000_000;
 
+// Drop a file in, or choose one.
 export const Basic = () => {
   const [files, setFiles] = useState<File[]>([]);
 
@@ -32,6 +33,7 @@ export const Limits = () => {
   );
 };
 
+// An error says what is missing.
 export const Invalid = () => {
   const [files, setFiles] = useState<File[]>([]);
 
@@ -46,6 +48,7 @@ export const Invalid = () => {
   );
 };
 
+// Nothing can be dropped or chosen.
 export const Disabled = () => {
   const [files, setFiles] = useState<File[]>([]);
 

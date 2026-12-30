@@ -1,4 +1,5 @@
 import { reference } from './generated/reference.ts';
+import { nameOf } from './utils/routeUtils.ts';
 
 export interface Entry {
   readonly slug: string;
@@ -7,6 +8,7 @@ export interface Entry {
 }
 
 export interface Category {
+  readonly slug: string;
   readonly title: string;
   readonly entries: readonly Entry[];
 }
@@ -133,6 +135,7 @@ const titleOf = (slug: string): string => {
 export const categories: readonly Category[] = Object.entries(CATEGORIES)
   .map(([title, entries]) => {
     const category = {
+      slug: nameOf(title),
       title,
       entries: Object.entries(entries)
         .map(([slug, summary]) => {

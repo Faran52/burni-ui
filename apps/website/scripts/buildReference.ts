@@ -60,8 +60,14 @@ const commentAbove = (node: ts.Node): string => {
       return text
         .slice(range.pos, range.end)
         .replaceAll(/^\/\/|^\/\*\*?|\*\/$/g, '')
-        .replaceAll('\n *', ' ')
-        .replaceAll(/\s+/g, ' ')
+        .split('\n')
+        .map((line) => {
+          return line
+            .trim()
+            .replace(/^\*/, '')
+            .trim();
+        })
+        .join(' ')
         .trim();
     })
     .join(' ');
@@ -94,8 +100,15 @@ const isOurs = (node: ts.Node): boolean => {
     .fileName.startsWith(SOURCE);
 };
 
+// What a machine of Zag's adds to a component, without what every one of them shares.
+const isMachine = (node: ts.Node): boolean => {
+  const { fileName } = node.getSourceFile();
+
+  return fileName.includes('/@zag-js/') && !fileName.includes('/@zag-js/types/');
+};
+
 // A union of shapes lists every field any member has, and a field some member lacks is optional.
-const signaturesOf = (type: ts.Type): readonly ts.PropertySignature[] => {
+const signaturesOf = (type: ts.Type, isListed = isOurs): readonly ts.PropertySignature[] => {
   const members = type.isUnion() ? type.types : [type];
   const found = new Map<string, ts.PropertySignature>();
 
@@ -106,7 +119,7 @@ const signaturesOf = (type: ts.Type): readonly ts.PropertySignature[] => {
     .forEach((property) => {
       const signature = property.declarations?.find(ts.isPropertySignature);
 
-      if (signature !== undefined && isOurs(signature) && !found.has(property.name)) {
+      if (signature !== undefined && isListed(signature) && !found.has(property.name)) {
         found.set(property.name, signature);
       }
     });
@@ -119,6 +132,10 @@ const signaturesOf = (type: ts.Type): readonly ts.PropertySignature[] => {
 const toField = (signature: ts.PropertySignature, initials: ReadonlyMap<string, string>): FieldEntry => {
   const name = signature.name.getText();
   const type = signature.type?.getText() ?? 'unknown';
+  const [about = '', documented] = commentAbove(signature).split('@default');
+  const initial = documented
+    ?.replace(/^Value/, '')
+    .trim();
 
   const field = {
     name,
@@ -128,8 +145,8 @@ const toField = (signature: ts.PropertySignature, initials: ReadonlyMap<string, 
       .replace(/ \| undefined$/, '')
       .replace(/^\((.*)\)$/, '$1'),
     required: signature.questionToken === undefined,
-    initial: initials.get(name) ?? null,
-    about: commentAbove(signature),
+    initial: initials.get(name) ?? initial ?? null,
+    about: about.trim(),
   };
 
   return field;
@@ -205,7 +222,15 @@ const reference = [...exported]
     }
 
     const [tier = '', slug = ''] = relative(COMPONENTS, declaration.getSourceFile().fileName).split(sep);
-    const signatures = signaturesOf(checker.getDeclaredTypeOfSymbol(props));
+    const declared = checker.getDeclaredTypeOfSymbol(props);
+    const signatures = signaturesOf(declared, (node) => {
+      return isOurs(node) || isMachine(node);
+    })
+      .filter((signature) => {
+        const key = signature.name.getText();
+
+        return key !== 'ids';
+      });
     const initials = initialsOf(symbol.declarations?.[0]);
     const component: readonly ComponentEntry[] = [{
       slug,

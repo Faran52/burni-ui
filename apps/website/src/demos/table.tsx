@@ -1,6 +1,8 @@
 import {
   type Column,
+  Loader,
   type SortState,
+  Stack,
   Status,
   Table,
 } from '@burni-ui/react';
@@ -11,6 +13,13 @@ interface Run {
   readonly name: string;
   readonly state: 'success' | 'error';
   readonly seconds: number;
+}
+
+interface Folder {
+  readonly id: string;
+  readonly name: string;
+  readonly size: string;
+  readonly inside?: readonly Folder[];
 }
 
 const RUNS: readonly Run[] = [
@@ -111,13 +120,140 @@ export const Sortable = () => {
   );
 };
 
-export const Empty = () => {
+// Say what is missing when there are no rows, and what is on its way while they load.
+export const EmptyAndLoading = () => {
+  return (
+    <Stack gap="lg" align="stretch">
+      <Table
+        columns={COLUMNS}
+        rows={[]}
+        rowKey={rowKey}
+        empty="No runs yet"
+      />
+      <Table
+        columns={COLUMNS}
+        rows={[]}
+        rowKey={rowKey}
+        loading={<Loader label="Loading runs" />}
+      />
+    </Stack>
+  );
+};
+
+const FOLDERS: readonly Folder[] = [
+  {
+    id: 'src',
+    name: 'src',
+    size: '48 KB',
+    inside: [{
+      id: 'app',
+      name: 'app.tsx',
+      size: '6 KB',
+    }, {
+      id: 'site',
+      name: 'site.css',
+      size: '4 KB',
+    }],
+  },
+  {
+    id: 'readme',
+    name: 'README.md',
+    size: '2 KB',
+  },
+];
+const FILE_COLUMNS: readonly Column<Folder>[] = [
+  {
+    key: 'name',
+    header: 'Name',
+    render: (folder) => {
+      return folder.name;
+    },
+  },
+  {
+    key: 'size',
+    header: 'Size',
+    align: 'end',
+    variant: 'figure',
+    render: (folder) => {
+      return folder.size;
+    },
+  },
+];
+
+const OPEN = new Set(['src']);
+
+// Rows can hold rows. You keep which ones are open.
+export const Tree = () => {
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(OPEN);
+
+  const change = (key: string, open: boolean) => {
+    const next = new Set(expanded);
+
+    if (open) {
+      next.add(key);
+    }
+    else {
+      next.delete(key);
+    }
+
+    setExpanded(next);
+  };
+
+  return (
+    <Table
+      columns={FILE_COLUMNS}
+      rows={FOLDERS}
+      rowKey={(folder) => {
+        return folder.id;
+      }}
+      getChildren={(folder) => {
+        return folder.inside;
+      }}
+      expanded={expanded}
+      onExpandedChange={change}
+    />
+  );
+};
+
+const MANY = Array.from({ length: 40 }, (_, index) => {
+  const run: Run = {
+    id: String(index),
+    name: `Run ${String(index + 1)}`,
+    state: 'success',
+    seconds: index + 1,
+  };
+
+  return run;
+});
+
+// With a height of its own the rows scroll and the head stays.
+export const StickyHead = () => {
   return (
     <Table
       columns={COLUMNS}
-      rows={[]}
+      rows={MANY}
       rowKey={rowKey}
-      empty="No runs yet"
+      maxHeight="16rem"
+    />
+  );
+};
+
+const PAGE_SIZE = 5;
+
+// You hand over one page of rows, and count says how many there are in all.
+export const Pages = () => {
+  const [page, setPage] = useState(1);
+  const start = (page - 1) * PAGE_SIZE;
+  return (
+    <Table
+      columns={COLUMNS}
+      rows={MANY.slice(start, start + PAGE_SIZE)}
+      rowKey={rowKey}
+      paging="pages"
+      count={MANY.length}
+      page={page}
+      pageSize={PAGE_SIZE}
+      onPageChange={setPage}
     />
   );
 };

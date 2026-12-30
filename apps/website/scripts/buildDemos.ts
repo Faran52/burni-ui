@@ -65,7 +65,9 @@ const importLine = (statement: ts.ImportDeclaration, used: ReadonlySet<string>):
       return element.getText();
     });
 
-  return kept.length === 0 ? '' : `import { ${kept.join(', ')} } from ${statement.moduleSpecifier.getText()};`;
+  const keyword = statement.importClause?.phaseModifier === ts.SyntaxKind.TypeKeyword ? 'import type' : 'import';
+
+  return kept.length === 0 ? '' : `${keyword} { ${kept.join(', ')} } from ${statement.moduleSpecifier.getText()};`;
 };
 
 const sentence = (name: string): string => {
@@ -92,6 +94,39 @@ const aboutOf = (source: ts.SourceFile, statement: ts.Statement): string => {
     .join(' ');
 };
 
+const isHelper = (statement: ts.Statement): boolean => {
+  return declaredName(statement) !== '' && !isExported(statement);
+};
+
+// The names a demo uses, and the ones its helpers use in turn.
+const namesUsed = (source: ts.SourceFile, demo: ts.Statement): ReadonlySet<string> => {
+  const used = new Set<string>();
+
+  const visit = (statement: ts.Statement): void => {
+    const fresh = [...namesIn(statement)]
+      .filter((name) => {
+        return !used.has(name);
+      });
+
+    fresh
+      .forEach((name) => {
+        used.add(name);
+      });
+
+    source.statements
+      .filter((other) => {
+        const name = declaredName(other);
+
+        return isHelper(other) && fresh.includes(name);
+      })
+      .forEach(visit);
+  };
+
+  visit(demo);
+
+  return used;
+};
+
 const readDemos = (file: string): readonly DemoEntry[] => {
   const path = resolve(DEMOS, file);
   const source = ts.createSourceFile(
@@ -106,22 +141,12 @@ const readDemos = (file: string): readonly DemoEntry[] => {
   return source.statements
     .filter(isExported)
     .map((statement) => {
-      const used = new Set(namesIn(statement));
+      const used = namesUsed(source, statement);
       const helpers = source.statements
         .filter((other) => {
-          const name = declaredName(other);
+          const helper = declaredName(other);
 
-          return !isExported(other) && used.has(name);
-        });
-
-      helpers
-        .flatMap((helper) => {
-          const names = [...namesIn(helper)];
-
-          return names;
-        })
-        .forEach((name) => {
-          used.add(name);
+          return isHelper(other) && used.has(helper);
         });
 
       const head = imports

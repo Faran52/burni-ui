@@ -23,6 +23,7 @@ const releases = [
   },
 ];
 
+// One slide at a time, with buttons to move on.
 export const Basic = () => {
   return <Carousel label="Releases" items={releases} />;
 };

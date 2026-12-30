@@ -76,6 +76,7 @@ export const OverContent = () => {
   );
 };
 
+// Flat, it is ink on paper instead of glass.
 export const Flat = () => {
   return (
     <Material tier="flat">

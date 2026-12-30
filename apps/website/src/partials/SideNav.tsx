@@ -1,92 +1,151 @@
-import { Input } from '@burni-ui/react';
-import { useState } from 'react';
+import { Input, ScrollArea } from '@burni-ui/react';
+import {
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
-import { categories } from '../catalog.ts';
 import { guides } from '../guides.ts';
 import { linkTo } from '../utils/routeUtils.ts';
+import { matches, searchCategories } from '../utils/searchUtils.ts';
 
 interface SideNavProps {
+  // The address of the page that is open.
   readonly current: string;
+  readonly onFollow?: (() => void)
+    | undefined;
 }
 
-export const SideNav = ({ current }: SideNavProps) => {
-  const [query, setQuery] = useState('');
-  const wanted = query
-    .trim()
-    .toLowerCase();
-
-  const shown = categories
-    .map((category) => {
-      const entries = category.entries
-        .filter((entry) => {
-          return `${entry.title} ${entry.summary}`
-            .toLowerCase()
-            .includes(wanted);
-        });
-      const kept = {
-        title: category.title,
-        entries,
+const START = [
+  ...guides
+    .map((guide) => {
+      const link = {
+        title: guide.title,
+        href: linkTo('guides', guide.slug),
       };
 
-      return kept;
-    })
-    .filter((category) => {
-      return category.entries.length > 0;
+      return link;
+    }),
+  {
+    title: 'All components',
+    href: linkTo('components'),
+  },
+];
+
+const MARGIN = 24;
+
+const keepInView = (view: HTMLElement): void => {
+  const row = view.querySelector('[aria-current]');
+
+  if (row === null) {
+    return;
+  }
+
+  const seen = view.getBoundingClientRect();
+  const { top, bottom } = row.getBoundingClientRect();
+
+  if (top < seen.top + MARGIN || bottom > seen.bottom - MARGIN) {
+    view.scrollTop += (top + bottom - seen.top - seen.bottom) / 2;
+  }
+};
+
+export const SideNav = ({ current, onFollow }: SideNavProps) => {
+  const [query, setQuery] = useState('');
+  const viewRef = useRef<HTMLDivElement>(null);
+  const start = START
+    .filter((link) => {
+      return matches(query, link.title);
     });
+
+  const groups = [
+    {
+      title: 'Start here',
+      links: start,
+    },
+    ...searchCategories(query)
+      .map((category) => {
+        const group = {
+          title: category.title,
+          links: category.entries
+            .map((entry) => {
+              const link = {
+                title: entry.title,
+                href: linkTo('components', entry.slug),
+              };
+
+              return link;
+            }),
+        };
+
+        return group;
+      }),
+  ]
+    .filter((group) => {
+      return group.links.length > 0;
+    });
+
+  const clear = () => {
+    setQuery('');
+  };
+
+  useEffect(() => {
+    // Told at once, and again when a drawer that was closed gives the list its height.
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry?.target instanceof HTMLElement) {
+        keepInView(entry.target);
+      }
+    });
+
+    if (viewRef.current !== null) {
+      observer.observe(viewRef.current);
+    }
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [current]);
 
   return (
     <nav className="side" aria-label="Documentation">
-      <Input
-        label="Search components"
-        hideLabel
-        placeholder="Search components"
-        value={query}
-        onInput={setQuery}
-      />
-      {wanted === '' && (
-        <section>
-          <h2>Guides</h2>
-          <ul>
-            {guides
-              .map((guide) => {
-                return (
-                  <li key={guide.slug}>
-                    <a
-                      href={linkTo('guides', guide.slug)}
-                      aria-current={guide.slug === current ? 'page' : undefined}
-                    >
-                      {guide.title}
-                    </a>
-                  </li>
-                );
-              })}
-          </ul>
-        </section>
-      )}
-      {shown.length === 0 && <p className="side-empty">Nothing matches.</p>}
-      {shown
-        .map((category) => {
-          return (
-            <section key={category.title}>
-              <h2>{category.title}</h2>
-              <ul>
-                {category.entries
-                  .map((entry) => {
-                    return (
-                      <li key={entry.slug}>
-                        <a
-                          href={linkTo('components', entry.slug)}
-                          aria-current={entry.slug === current ? 'page' : undefined}
-                        >
-                          {entry.title}
-                        </a>
-                      </li>
-                    );
-                  })}
-              </ul>
-            </section>
-          );
-        })}
+      <div className="side-search">
+        <Input
+          label="Search the documentation"
+          hideLabel
+          placeholder="Search"
+          value={query}
+          onInput={setQuery}
+          onClear={clear}
+        />
+      </div>
+      <div className="side-list">
+        <ScrollArea viewportRef={viewRef}>
+          {groups.length === 0 && <p className="side-empty">Nothing matches.</p>}
+          {groups
+            .map((group) => {
+              return (
+                <section key={group.title}>
+                  <h2>{group.title}</h2>
+                  <ul>
+                    {group.links
+                      .map((link) => {
+                        return (
+                          <li key={link.href}>
+                            <a
+                              href={link.href}
+                              aria-current={link.href === `#${current}` ? 'page' : undefined}
+                              onClick={onFollow}
+                            >
+                              {link.title}
+                            </a>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                </section>
+              );
+            })}
+        </ScrollArea>
+      </div>
     </nav>
   );
 };

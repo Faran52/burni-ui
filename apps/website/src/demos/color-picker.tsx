@@ -1,4 +1,7 @@
-import { ColorPicker } from '@burni-ui/react';
+import {
+  ColorPicker,
+  Stack,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const SWATCHES = [
@@ -16,6 +19,7 @@ const SWATCHES = [
   },
 ];
 
+// Type a code, or open the panel and pick by eye.
 export const Basic = () => {
   const [value, setValue] = useState('#0969da');
 
@@ -53,5 +57,46 @@ export const Opacity = () => {
       value={value}
       onValueChange={setValue}
     />
+  );
+};
+
+// The hint explains. An error says what to do, and marks the field invalid.
+export const HintAndError = () => {
+  const [value, setValue] = useState('#ffffff');
+  return (
+    <ColorPicker
+      label="Text colour"
+      value={value}
+      onValueChange={setValue}
+      hint="It is drawn on a white page."
+      error={value === '#ffffff' ? 'White on white cannot be read.' : undefined}
+    />
+  );
+};
+
+// Small, read only and disabled.
+export const States = () => {
+  const [value, setValue] = useState('#1a7f37');
+  return (
+    <Stack gap="md" align="stretch">
+      <ColorPicker
+        label="Small"
+        size="sm"
+        value={value}
+        onValueChange={setValue}
+      />
+      <ColorPicker
+        label="Read only"
+        readOnly
+        value={value}
+        onValueChange={setValue}
+      />
+      <ColorPicker
+        label="Disabled"
+        disabled
+        value={value}
+        onValueChange={setValue}
+      />
+    </Stack>
   );
 };

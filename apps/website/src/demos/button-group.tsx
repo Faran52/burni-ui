@@ -1,4 +1,8 @@
-import { Button, ButtonGroup } from '@burni-ui/react';
+import {
+  Button,
+  ButtonGroup,
+  IconButton,
+} from '@burni-ui/react';
 
 // The label names the group for a screen reader.
 export const Basic = () => {
@@ -21,11 +25,22 @@ export const Gap = () => {
   );
 };
 
+// In a column, for a narrow space.
 export const Vertical = () => {
   return (
     <ButtonGroup label="Order" orientation="vertical">
       <Button>Move up</Button>
       <Button>Move down</Button>
+    </ButtonGroup>
+  );
+};
+
+// Joined icon buttons make a small toolbar. Each keeps its own name.
+export const Toolbar = () => {
+  return (
+    <ButtonGroup label="Page" gap="none">
+      <IconButton label="Previous" variant="subtle">‹</IconButton>
+      <IconButton label="Next" variant="subtle">›</IconButton>
     </ButtonGroup>
   );
 };

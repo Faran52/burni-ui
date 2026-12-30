@@ -4,6 +4,7 @@ import { useState } from 'react';
 const TEA = 180_000;
 const SHORT = 5000;
 
+// The length is in milliseconds.
 export const Countdown = () => {
   return <Timer label="Tea" countdownFrom={TEA} />;
 };

@@ -1,6 +1,7 @@
 import { PasswordInput, Stack } from '@burni-ui/react';
 import { useState } from 'react';
 
+// The button at the end shows what was typed.
 export const Basic = () => {
   const [value, setValue] = useState('');
 
@@ -35,6 +36,7 @@ export const HintAndError = () => {
   );
 };
 
+// It cannot be focused or changed.
 export const Disabled = () => {
   const [value, setValue] = useState('');
 
@@ -45,5 +47,28 @@ export const Disabled = () => {
       onInput={setValue}
       disabled
     />
+  );
+};
+
+// For a sign-up, a password manager offers to make one up. The second field checks the first.
+export const NewPassword = () => {
+  const [first, setFirst] = useState('');
+  const [second, setSecond] = useState('');
+  return (
+    <Stack gap="md" align="stretch">
+      <PasswordInput
+        label="New password"
+        autoComplete="new-password"
+        value={first}
+        onInput={setFirst}
+      />
+      <PasswordInput
+        label="The same again"
+        autoComplete="new-password"
+        value={second}
+        onInput={setSecond}
+        error={second === '' || second === first ? undefined : 'The two do not match.'}
+      />
+    </Stack>
   );
 };

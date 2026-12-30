@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/tokens';
 import { useEffect, useState } from 'react';
 
+import { GuideHeading } from '../partials/GuideHeading.tsx';
 import { TokenTable } from '../partials/TokenTable.tsx';
 import { linkTo } from '../utils/routeUtils.ts';
 
@@ -52,9 +53,7 @@ export const Theming = () => {
 
   return (
     <>
-      <p className="lead">Every colour, radius and shadow is a CSS custom property. Redeclare one to change it.</p>
-
-      <h2>Change the accent</h2>
+      <GuideHeading guide="theming" title="Change the accent" />
       <p>Pick a colour: this whole site follows, because it is built with the kit.</p>
       <SegmentedControl
         label="Accent"
@@ -69,7 +68,7 @@ export const Theming = () => {
         two at a contrast of 4.5 or more, or change --primary-foreground as well.
       </p>
 
-      <h2>Light or dark</h2>
+      <GuideHeading guide="theming" title="Light or dark" />
       <p>The kit is dark until the page says otherwise. The switch at the top of this page sets one attribute.</p>
       <CodeBlock code={LIGHT} language="html" />
       <p>
@@ -77,7 +76,7 @@ export const Theming = () => {
         from the prefers-color-scheme media query.
       </p>
 
-      <h2>Glass or flat</h2>
+      <GuideHeading guide="theming" title="Glass or flat" />
       <p>
         <a href={linkTo('components', 'material')}>Material</a>
         {' '}
@@ -86,10 +85,10 @@ export const Theming = () => {
       </p>
       <CodeBlock code={FLAT} language="tsx" />
 
-      <h2>Comfort settings</h2>
+      <GuideHeading guide="theming" title="Comfort settings" />
       <p>The kit follows the reader’s system settings for reduced motion and for more contrast. You set nothing.</p>
 
-      <h2>Colours</h2>
+      <GuideHeading guide="theming" title="Colours" />
       <p>Each name is a role, not a shade. --faint and --dim are for marks and disabled text, not for reading.</p>
       <TokenTable
         title="Surfaces"
@@ -117,10 +116,10 @@ export const Theming = () => {
         swatch
       />
 
-      <h2>Shape</h2>
+      <GuideHeading guide="theming" title="Shape" />
       <TokenTable title="Radius" tokens={radius} />
 
-      <h2>What not to touch</h2>
+      <GuideHeading guide="theming" title="What not to touch" />
       <p>Properties that start with --burni- belong to one component and can change in any release.</p>
     </>
   );

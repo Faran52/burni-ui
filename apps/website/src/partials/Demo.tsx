@@ -8,25 +8,28 @@ import { type ComponentType, useState } from 'react';
 import type { Demo as DemoEntry } from '../generated/demos.ts';
 
 interface DemoProps {
+  readonly place: string;
   readonly demo: DemoEntry;
   readonly render: ComponentType;
 }
 
-export const Demo = ({ demo, render: Example }: DemoProps) => {
+export const Demo = ({
+  place,
+  demo,
+  render: Example,
+}: DemoProps) => {
   const [shown, setShown] = useState(false);
 
   const toggle = () => {
     setShown(!shown);
   };
 
+  const control = { 'aria-expanded': shown };
+
   return (
-    <section
-      className="demo"
-      id={demo.name}
-      aria-labelledby={`${demo.name}-title`}
-    >
-      <h3 id={`${demo.name}-title`}>{demo.title}</h3>
-      {demo.about !== '' && <p>{demo.about}</p>}
+    <section className="demo" aria-labelledby={place}>
+      <h3 id={place}>{demo.title}</h3>
+      <p>{demo.about}</p>
       <div className="demo-frame">
         <Material>
           <div className="demo-stage"><Example /></div>
@@ -35,6 +38,7 @@ export const Demo = ({ demo, render: Example }: DemoProps) => {
           <Button
             variant="ghost"
             size="sm"
+            control={control}
             onClick={toggle}
           >
             {shown ? 'Hide code' : 'Show code'}

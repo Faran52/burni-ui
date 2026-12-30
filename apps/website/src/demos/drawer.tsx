@@ -1,4 +1,10 @@
-import { Button, Drawer } from '@burni-ui/react';
+import {
+  Button,
+  Drawer,
+  Input,
+  Stack,
+  Textarea,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 // Escape, the close button, a press outside and a swipe of its head all close it.
@@ -107,6 +113,79 @@ export const NotDismissable = () => {
         footer={<Button onClick={hide}>Stop import</Button>}
       >
         Keep this open until it finishes.
+      </Drawer>
+    </>
+  );
+};
+
+// From the top edge, for news about the whole page.
+export const Top = () => {
+  const [open, setOpen] = useState(false);
+
+  const show = () => {
+    setOpen(true);
+  };
+
+  const hide = () => {
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Button onClick={show}>What is new</Button>
+      <Drawer
+        open={open}
+        onClose={hide}
+        side="top"
+        title="What is new"
+      >
+        Runs can be shared, and reports leave as files.
+      </Drawer>
+    </>
+  );
+};
+
+// A form that would crowd the page. The footer stays in view.
+export const WithForm = () => {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [notes, setNotes] = useState('');
+
+  const show = () => {
+    setOpen(true);
+  };
+
+  const hide = () => {
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Button onClick={show}>New project</Button>
+      <Drawer
+        open={open}
+        onClose={hide}
+        size="lg"
+        title="New project"
+        footer={(
+          <>
+            <Button variant="ghost" onClick={hide}>Cancel</Button>
+            <Button variant="primary" onClick={hide}>Create</Button>
+          </>
+        )}
+      >
+        <Stack gap="md" align="stretch">
+          <Input
+            label="Name"
+            value={name}
+            onInput={setName}
+          />
+          <Textarea
+            label="Notes"
+            value={notes}
+            onInput={setNotes}
+          />
+        </Stack>
       </Drawer>
     </>
   );

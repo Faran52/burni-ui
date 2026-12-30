@@ -10,6 +10,7 @@ const LAST = parseDate('2026-03-13');
 const OPENS = parseDate('2026-03-04');
 const CLOSES = parseDate('2026-04-17');
 
+// Pick one day. The arrow keys move through the month.
 export const Basic = () => {
   const [value, setValue] = useState<readonly DateValue[]>([FIRST]);
 
@@ -63,6 +64,19 @@ export const Locale = () => {
     <Calendar
       label="Besuch"
       locale="de-DE"
+      value={value}
+      onValueChange={setValue}
+    />
+  );
+};
+
+// The month can be read, and no day can be picked.
+export const Disabled = () => {
+  const [value, setValue] = useState<readonly DateValue[]>([FIRST]);
+  return (
+    <Calendar
+      label="Closed"
+      disabled
       value={value}
       onValueChange={setValue}
     />

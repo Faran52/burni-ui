@@ -1,6 +1,7 @@
 import { Stack, Textarea } from '@burni-ui/react';
 import { useState } from 'react';
 
+// The corner makes it taller, unless you turn that off.
 export const Basic = () => {
   const [value, setValue] = useState('');
 
@@ -36,6 +37,7 @@ export const HintAndError = () => {
   );
 };
 
+// It cannot be focused or changed.
 export const Disabled = () => {
   const [value, setValue] = useState('');
 
@@ -45,6 +47,38 @@ export const Disabled = () => {
       value={value}
       onInput={setValue}
       disabled
+    />
+  );
+};
+
+// The hint can count, so the limit is no surprise.
+export const Limit = () => {
+  const [value, setValue] = useState('');
+  return (
+    <Textarea
+      label="Bio"
+      rows={3}
+      maxLength={LIMIT}
+      value={value}
+      onInput={setValue}
+      hint={`${String(LIMIT - value.length)} characters left.`}
+    />
+  );
+};
+
+const LIMIT = 160;
+
+// Read only can still be focused and copied.
+export const ReadOnly = () => {
+  const [value, setValue] = useState('Passed on the second try, after the cache was cleared.');
+  return (
+    <Textarea
+      label="Summary"
+      rows={2}
+      resizable={false}
+      readOnly
+      value={value}
+      onInput={setValue}
     />
   );
 };

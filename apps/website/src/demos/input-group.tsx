@@ -1,6 +1,12 @@
-import { Input, InputGroup } from '@burni-ui/react';
+import {
+  Button,
+  Input,
+  InputGroup,
+  Stack,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
+// Words before and after the field say what is fixed.
 export const Basic = () => {
   const [value, setValue] = useState('burni');
 
@@ -17,5 +23,51 @@ export const Basic = () => {
         onInput={setValue}
       />
     </InputGroup>
+  );
+};
+
+// A button can end the field it acts on.
+export const WithButton = () => {
+  const [code, setCode] = useState('');
+  return (
+    <InputGroup label="Discount" after={<Button>Apply</Button>}>
+      <Input
+        label="Discount code"
+        hideLabel
+        placeholder="Discount code"
+        value={code}
+        onInput={setCode}
+      />
+    </InputGroup>
+  );
+};
+
+// Give the group the size of the field in it.
+export const Sizes = () => {
+  const [weight, setWeight] = useState('12');
+  return (
+    <Stack gap="md" align="stretch">
+      <InputGroup
+        label="Small weight"
+        size="sm"
+        after="kg"
+      >
+        <Input
+          label="Weight, small"
+          hideLabel
+          size="sm"
+          value={weight}
+          onInput={setWeight}
+        />
+      </InputGroup>
+      <InputGroup label="Medium weight" after="kg">
+        <Input
+          label="Weight, medium"
+          hideLabel
+          value={weight}
+          onInput={setWeight}
+        />
+      </InputGroup>
+    </Stack>
   );
 };

@@ -67,6 +67,7 @@ export const WithDetail = () => {
   );
 };
 
+// Small suits a toolbar or a table.
 export const Sizes = () => {
   const [region, setRegion] = useState<string | null>('lon');
 
@@ -107,6 +108,35 @@ export const HintAndError = () => {
       onValueChange={setRegion}
       hint="Where your data is kept."
       error={region === null ? 'Choose a region to go on.' : undefined}
+    />
+  );
+};
+
+// While the options are on their way, the list says so instead of looking empty.
+export const Loading = () => {
+  const [region, setRegion] = useState<string | null>(null);
+  return (
+    <Select
+      label="Region"
+      placeholder="Choose a region"
+      options={[]}
+      loading="Loading regions"
+      value={region}
+      onValueChange={setRegion}
+    />
+  );
+};
+
+// It shows its value and cannot be opened.
+export const Disabled = () => {
+  const [region, setRegion] = useState<string | null>('lon');
+  return (
+    <Select
+      label="Region"
+      options={REGIONS}
+      value={region}
+      onValueChange={setRegion}
+      disabled
     />
   );
 };

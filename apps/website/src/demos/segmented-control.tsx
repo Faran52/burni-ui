@@ -1,4 +1,7 @@
-import { SegmentedControl } from '@burni-ui/react';
+import {
+  Card,
+  SegmentedControl,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const FRUIT = [
@@ -16,6 +19,7 @@ const FRUIT = [
   },
 ];
 
+// One of them is always chosen.
 export const Basic = () => {
   const [value, setValue] = useState('apple');
 
@@ -41,5 +45,42 @@ export const Fill = () => {
       value={value}
       onChange={setValue}
     />
+  );
+};
+
+// What is chosen can still be read.
+export const Disabled = () => {
+  const [value, setValue] = useState('plum');
+  return (
+    <SegmentedControl
+      label="Fruit, disabled"
+      disabled
+      options={FRUIT}
+      value={value}
+      onChange={setValue}
+    />
+  );
+};
+
+const VIEWS = [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }];
+const TOTALS = new Map([['day', '18 runs today'], ['week', '128 runs this week']]);
+
+// It changes what is under it at once.
+export const SwitchView = () => {
+  const [view, setView] = useState('week');
+  return (
+    <Card
+      title="Runs"
+      action={(
+        <SegmentedControl
+          label="Period"
+          options={VIEWS}
+          value={view}
+          onChange={setView}
+        />
+      )}
+    >
+      {TOTALS.get(view)}
+    </Card>
   );
 };

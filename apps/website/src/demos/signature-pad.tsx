@@ -6,6 +6,7 @@ const SIGNED = [
   + 'L280 83L152 74C130 106 84 114 96 70C104 36 82 38 63 91Z',
 ];
 
+// Clear it to start over.
 export const Basic = () => {
   const [strokes, setStrokes] = useState<readonly string[]>([]);
 
@@ -19,6 +20,7 @@ export const Basic = () => {
   );
 };
 
+// An error says that it still has to be signed.
 export const Invalid = () => {
   const [strokes, setStrokes] = useState<readonly string[]>([]);
 
@@ -46,6 +48,7 @@ export const ReadOnly = () => {
   );
 };
 
+// It shows what was signed, faded.
 export const Disabled = () => {
   const [strokes, setStrokes] = useState<readonly string[]>(SIGNED);
 

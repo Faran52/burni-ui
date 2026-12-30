@@ -17,6 +17,7 @@ export const Basic = () => {
   );
 };
 
+// The label is marked, and the control is told that it is required.
 export const Required = () => {
   return (
     <Field label="Starts on" required>

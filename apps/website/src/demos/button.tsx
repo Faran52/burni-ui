@@ -1,4 +1,8 @@
-import { Button, Stack } from '@burni-ui/react';
+import {
+  Button,
+  ButtonGroup,
+  Stack,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const SAVE_MS = 1500;
@@ -66,5 +70,15 @@ export const Busy = () => {
     >
       Save
     </Button>
+  );
+};
+
+// Buttons that end the same task go in a group, with the primary one last.
+export const Together = () => {
+  return (
+    <ButtonGroup label="Finish">
+      <Button variant="ghost">Back</Button>
+      <Button variant="primary">Publish</Button>
+    </ButtonGroup>
   );
 };

@@ -21,3 +21,14 @@ export const Flat = () => {
     </Material>
   );
 };
+
+// Everything inside can read from right to left, whatever the page does.
+export const RightToLeft = () => {
+  return (
+    <Material dir="rtl">
+      <Card title="التخزين" action={<Button size="sm">ترقية</Button>}>
+        استخدمت 12 من 50 غيغابايت.
+      </Card>
+    </Material>
+  );
+};
