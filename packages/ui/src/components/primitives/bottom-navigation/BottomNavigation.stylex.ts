@@ -32,7 +32,7 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 500,
     color: {
-      'default': 'var(--muted-foreground)',
+      'default': 'var(--foreground-2)',
       ':hover': 'var(--foreground)',
       ':active': 'var(--foreground)',
     },

@@ -73,6 +73,35 @@ describe('Switch', () => {
     expect(held).not.toBe(solid);
   });
 
+  it('turns its knob to glass as soon as it is dragged, and not for an unsteady click', () => {
+    const { container } = render(
+      <Switch
+        checked={false}
+        onCheckedChange={vi.fn()}
+        label="Index"
+      />,
+    );
+    const track = container.querySelector('.burni-switch') ?? container;
+    const cover = container.querySelector('.burni-lens__cover');
+    const solid = cover?.className;
+    const press = {
+      button: 0,
+      clientX: 10,
+    };
+
+    fireEvent.pointerDown(track, press);
+    fireEvent.pointerMove(track, { clientX: 12 });
+    const unsteady = cover?.className;
+
+    fireEvent.pointerMove(track, { clientX: 20 });
+    const dragged = cover?.className;
+
+    fireEvent.pointerUp(track);
+
+    expect(unsteady).toBe(solid);
+    expect(dragged).not.toBe(solid);
+  });
+
   it('has its name even when it draws no label, which is the default', () => {
     render(
       <Switch

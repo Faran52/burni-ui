@@ -76,15 +76,17 @@ export const useHeldKnob = ({
 
       draggedRef.current ||= Math.abs(clientX - startRef.current) > SLOP;
 
-      if (draggedRef.current) {
-        setHeld(true);
+      if (!draggedRef.current) {
+        return;
       }
+
+      setHeld(true);
 
       const { left, width } = currentTarget.getBoundingClientRect();
       const right = clientX > left + width / 2;
       const next = right !== rtl;
 
-      if (draggedRef.current && next !== checked) {
+      if (next !== checked) {
         onCross(next);
       }
     },
