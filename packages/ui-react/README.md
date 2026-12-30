@@ -1,5 +1,10 @@
 # @burni-ui/react
 
+[![Build Status](https://img.shields.io/github/actions/workflow/status/Faran52/burni-ui/ci.yml?branch=main&logo=github&style=for-the-badge)](https://github.com/Faran52/burni-ui/actions/workflows/ci.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FFaran52%2Fburni-ui%2Fbadges%2Fcoverage.json&style=for-the-badge)](https://github.com/Faran52/burni-ui/actions/workflows/ci.yml?query=branch%3Amain)
+[![npm](https://img.shields.io/npm/v/@burni-ui/react.svg?style=for-the-badge)](https://www.npmjs.com/package/@burni-ui/react)
+[![React](https://img.shields.io/npm/dependency-version/@burni-ui/react/peer/react?style=for-the-badge&logo=react)](https://www.npmjs.com/package/@burni-ui/react)
+
 React components with the feel of macOS: springs, glass and full keyboard support, built on Zag and
 StyleX. The [documentation](https://faran52.github.io/burni-ui/) has live examples and the API of all 89.
 
