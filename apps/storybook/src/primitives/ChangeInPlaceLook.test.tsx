@@ -63,6 +63,19 @@ describe('a change in place', () => {
     expect(traded).toEqual([one('.burni-metric-card__figure')]);
   });
 
+  it('keeps a written mark of a status clear of its word', async () => {
+    await stage.draw(<Status icon="✓">Passed</Status>);
+
+    const word = document.createRange();
+
+    word.selectNodeContents(one('.burni-status').lastChild ?? document.body);
+
+    const { left } = word.getBoundingClientRect();
+    const { right } = one('.burni-status__icon').getBoundingClientRect();
+
+    expect(left - right).toBeCloseTo(6, 0);
+  });
+
   it('sets the title of a panel in a stronger ink than its text', async () => {
     await stage.draw(<Panel title="Activity" titleAs="h3"><Status>Quiet</Status></Panel>);
 

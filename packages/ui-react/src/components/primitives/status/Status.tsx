@@ -42,7 +42,9 @@ export const Status: FC<StatusProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      {icon}
+      {icon !== undefined && (
+        <span {...part('burni-status__icon', styles.icon)}>{icon}</span>
+      )}
       {children}
     </span>
   );

@@ -13,6 +13,10 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
+  icon: {
+    display: 'inline-flex',
+    flexShrink: 0,
+  },
   success: {
     color: 'var(--ok-text)',
   },

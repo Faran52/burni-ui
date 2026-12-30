@@ -36,6 +36,56 @@ describe('Editable', () => {
     expect(textbox).toBeNull();
   });
 
+  it.each([
+    'focus',
+    'click',
+    'dblclick',
+  ] as const)('is a text box that can be reached but not changed when read only, on %s', async (activationMode) => {
+    const user = userEvent.setup();
+
+    render(
+      <Editable
+        value="Indexing run"
+        onValueChange={vi.fn()}
+        label="Run name"
+        activationMode={activationMode}
+        readOnly
+      />,
+    );
+
+    await user.tab();
+
+    const field = screen.getByRole('textbox', { name: 'Run name' });
+    const readOnly = field.getAttribute('aria-readonly');
+
+    expect(document.activeElement).toBe(field);
+    expect(readOnly).toBe('true');
+
+    await user.dblClick(field);
+
+    const { textContent } = screen.getByRole('textbox', { name: 'Run name' });
+
+    expect(textContent).toBe('Indexing run');
+  });
+
+  it('is out of reach when it is read only and disabled', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Editable
+        value="Indexing run"
+        onValueChange={vi.fn()}
+        label="Run name"
+        readOnly
+        disabled
+      />,
+    );
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
   it('opens the input under the field name, not under the machine default', async () => {
     const user = userEvent.setup();
 

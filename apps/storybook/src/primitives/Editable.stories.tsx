@@ -141,3 +141,14 @@ export const Invalid: Story = {
 export const Disabled: Story = {
   args: { disabled: true },
 };
+
+export const ReadOnly: Story = {
+  args: { readOnly: true },
+};
+
+export const ReadOnlyOnClick: Story = {
+  args: {
+    readOnly: true,
+    activationMode: 'click',
+  },
+};

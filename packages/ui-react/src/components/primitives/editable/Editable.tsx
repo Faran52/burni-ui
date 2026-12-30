@@ -170,12 +170,18 @@ export const Editable: FC<EditableProps> = ({
     styles.control,
   );
   const zagPreviewProps = api.getPreviewProps();
-  const previewName = [api.getLabelProps().id, zagPreviewProps.id].join(' ');
+  const { id: labelId } = api.getLabelProps();
+  const previewName = [labelId, zagPreviewProps.id].join(' ');
+  // Zag 1.49 calls the preview read only without a role that can be, and takes it out of the tab order.
+  const readOnlyProps = {
+    'role': 'textbox',
+    'aria-labelledby': labelId,
+    'tabIndex': disabled ? undefined : 0,
+  };
+  // It names the button by its text alone, which is nothing at all while it is empty.
+  const namedProps = { 'aria-labelledby': zagPreviewProps.role === 'button' ? previewName : undefined };
   const previewProps = machinePart(
-    mergeProps(zagPreviewProps, {
-      // Zag 1.49 names the button by its text alone, which is nothing at all while it is empty.
-      'aria-labelledby': zagPreviewProps.role === 'button' ? previewName : undefined,
-    }),
+    mergeProps(zagPreviewProps, readOnly ? readOnlyProps : namedProps),
     'burni-editable__preview',
     reset.focusRing,
     styles.box,
