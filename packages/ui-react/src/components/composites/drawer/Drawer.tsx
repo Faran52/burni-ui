@@ -8,6 +8,7 @@ import {
   reset,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMounted } from '@hooks/useMounted.ts';
 import { Icon } from '@internal';
@@ -156,6 +157,7 @@ export const Drawer: FC<DrawerProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setLayer);
 
   useEffect(() => {
     setNode(layer);
@@ -205,7 +207,7 @@ export const Drawer: FC<DrawerProps> = ({
       <div {...backdropProps} hidden={!mounted} />
       <div {...positionerProps} hidden={!mounted}>
         <div
-          ref={setLayer}
+          ref={bend}
           {...passthrough(elementProps)}
           {...contentProps}
           hidden={!mounted}

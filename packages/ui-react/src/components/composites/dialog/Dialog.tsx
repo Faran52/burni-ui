@@ -8,6 +8,7 @@ import {
   type StyleArg,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMounted } from '@hooks/useMounted.ts';
 import { Icon } from '@internal';
@@ -143,6 +144,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setLayer);
   // The thickest glass in the kit, and a filtered ancestor it must not be trapped inside.
   const backdropProps = machinePart(
     api.getBackdropProps(),
@@ -177,7 +179,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     >
       <div {...positionerProps}>
         <div
-          ref={setLayer}
+          ref={bend}
           {...passthrough(elementProps)}
           {...contentProps}
           hidden={!mounted}

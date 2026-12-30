@@ -4,6 +4,7 @@ import {
   selectStyles as styles,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
@@ -61,6 +62,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   loading,
   children,
 }) => {
+  const bend = useBend(ref);
   const lowered = query?.toLowerCase();
   const easedRef = useEasedHeight();
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   return portal(
     <div {...api.getPositionerProps()}>
       <div
-        ref={ref}
+        ref={bend}
         {...part(
           'burni-listbox',
           ...popSurface(flat, exiting),

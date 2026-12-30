@@ -23,8 +23,8 @@ export interface ColorKnobProps {
 }
 
 const LENS = {
-  width: 32,
-  height: 26,
+  width: 27,
+  height: 22,
 };
 const PILL = lensPill(LENS);
 

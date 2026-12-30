@@ -8,6 +8,7 @@ import {
   surface,
   tourStyles as styles,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useStepTravel } from '@hooks/useStepTravel.ts';
 import { Button } from '@primitives/button/Button.tsx';
@@ -138,6 +139,7 @@ export const Tour: FC<TourProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setPanel);
   const stepId = api.step?.id;
   const step = steps
     .find((candidate) => {
@@ -297,7 +299,7 @@ export const Tour: FC<TourProps> = ({
       )}
       <div {...positionerProps}>
         <div
-          ref={setPanel}
+          ref={bend}
           {...passthrough(elementProps)}
           {...contentProps}
           hidden={false}

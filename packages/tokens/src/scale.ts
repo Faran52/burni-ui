@@ -29,11 +29,14 @@ export const radius = {
 
 // The material.
 export const material = {
-  'glass-blur': '28px',
-  'glass-sat': '180%',
-  'glass-opacity': '70%',
+  // From 0, tinted, to 1, clear. Set on the root it carries every pane of glass with it.
+  'glass-clear': '.5',
+  'glass': 'rgb(58 60 64)',
+  'glass-blur': 'calc(30px - 12px * var(--glass-clear) - 32px * max(0, var(--glass-clear) - .5))',
+  'glass-sat': 'calc(170% - 160% * max(0, var(--glass-clear) - .5))',
+  'glass-opacity': 'calc(90% - 40% * var(--glass-clear) - 40% * max(0, var(--glass-clear) - .5))',
   // Dims what shows through, or a white page behind a dark panel takes its text with it.
-  'glass-lift': '.6',
+  'glass-lift': '.7',
   /* A card is a sheet, so it takes a third of the blur and lets more of the wash through. */
   'card-blur': '22px',
   'card-frost': '52%',
@@ -54,11 +57,7 @@ export const elevation = {
   'shadow-pressed':
     'inset 0 1px 3px rgb(0 0 0 / .38), inset 0 0 0 1px rgb(255 255 255 / .05), inset 0 0 0 0 transparent, '
     + '0 1px 1px rgb(0 0 0 / .25)',
-  // Light held inside the pane, a crisp edge, then a near shadow and a far one.
-  'shadow-panel':
-    'inset 0 1px 1px rgb(255 255 255 / .1), inset 0 0 14px rgb(255 255 255 / .05), '
-    + 'inset 0 -8px 16px -10px rgb(255 255 255 / .08), 0 0 0 .5px rgb(0 0 0 / .5), '
-    + '0 2px 6px rgb(0 0 0 / .22), 0 18px 48px rgb(0 0 0 / .38)',
+  'shadow-panel': '0 0 0 .5px rgb(0 0 0 / .6), 0 2px 6px rgb(0 0 0 / .05), 0 10px 32px rgb(0 0 0 / .34)',
   'shadow-sheet':
     'inset 0 1px 0 rgb(255 255 255 / .1), inset 0 0 0 1px rgb(255 255 255 / .045), '
     + '0 10px 30px rgb(0 0 0 / .34)',
@@ -85,14 +84,15 @@ export const elevation = {
   'shadow-thumb':
     'inset 0 1px 0 rgb(255 255 255 / .4), inset 0 -1px 0 rgb(0 0 0 / .08), '
     + '0 1px 1px rgb(0 0 0 / .28), 0 2px 5px rgb(0 0 0 / .3)',
-  'shadow-lens':
-    'inset 0 1px 0 rgb(255 255 255 / .5), inset 0 -1px 0 rgb(0 0 0 / .05), '
-    + 'inset 0 0 0 1px rgb(255 255 255 / .1), 0 2px 5px rgb(0 0 0 / .34), 0 7px 18px rgb(0 0 0 / .22)',
+  /* A knob held as clear glass: nothing round it, only what falls below. */
+  'shadow-lens': '0 0 0 .5px transparent, 0 5px 7px rgb(0 0 0 / .3)',
   'hairline': 'inset 0 0 0 1px var(--border)',
-  // Caught at the corner the light comes from, and again where it leaves.
+  // Light along the top of a pane, less of it along the bottom, and a breath held inside.
   'rim':
-    'linear-gradient(135deg, rgb(255 255 255 / .55) 0, rgb(255 255 255 / .16) 22%, '
-    + 'rgb(255 255 255 / .05) 50%, rgb(255 255 255 / .12) 78%, rgb(255 255 255 / .38) 100%)',
+    'inset 0 .5px 0 rgb(255 255 255 / .3), inset 0 1px 1.5px rgb(255 255 255 / .3), '
+    + 'inset 0 -.75px .5px rgb(255 255 255 / .22), inset 0 0 5px rgb(255 255 255 / .07)',
+  'rim-lens':
+    'linear-gradient(90deg, rgb(0 0 0 / .7), rgb(0 0 0 / .6) 28%, rgb(0 0 0 / .6) 72%, rgb(0 0 0 / .7))',
 } as const;
 
 export const scale = {

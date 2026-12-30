@@ -38,6 +38,12 @@ const FLAT = `<Material tier="flat">
   <Table label="Invoices" columns={columns} rows={rows} />
 </Material>`;
 
+const CLEAR = `:root {
+  --glass-clear: .75;
+}`;
+
+const STRAIGHT = '<Material refraction={false}>{children}</Material>';
+
 export const Theming = () => {
   const [accent, setAccent] = useState<string>(accents.primary);
 
@@ -84,6 +90,17 @@ export const Theming = () => {
         itself.
       </p>
       <CodeBlock code={FLAT} language="tsx" />
+      <p>
+        --glass-clear sets how much the glass lets through, from 0, tinted, to 1, clear. It starts at 0.5, and on :root
+        it changes every panel at once. The clearer it is, the harder text on it is to read over a busy page.
+      </p>
+      <CodeBlock code={CLEAR} language="css" />
+      <p>
+        Glass also bends what is behind its edge. Turn that off with refraction. Panels bend in Chrome, Edge and other
+        Chromium browsers; in Safari and Firefox they are the same glass without the bend. The knobs of a slider and a
+        switch bend in every browser.
+      </p>
+      <CodeBlock code={STRAIGHT} language="tsx" />
 
       <GuideHeading guide="theming" title="Comfort settings" />
       <p>The kit follows the reader’s system settings for reduced motion and for more contrast. You set nothing.</p>

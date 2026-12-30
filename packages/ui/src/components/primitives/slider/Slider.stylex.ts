@@ -65,7 +65,7 @@ export const styles = stylex.create({
   // The knob's box at rest, which Zag measures and places. The lens grows out of it.
   thumb: {
     position: 'absolute',
-    width: '26px',
+    width: '20px',
     height: '16px',
     borderRadius: '999px',
     outlineOffset: '2px',
@@ -75,7 +75,7 @@ export const styles = stylex.create({
   }),
   // The names are Zag's, which places the knob and the range by them, a step at a time.
   place: {
-    '--slider-thumb-offset-0': `calc(13px + ${ALONG} * (100cqw - 26px))`,
+    '--slider-thumb-offset-0': `calc(10px + ${ALONG} * (100cqw - 20px))`,
     '--slider-range-start': '0%',
     '--slider-range-end': `calc(100% - ${ALONG} * 100%)`,
     '--burni-lens-x': 'var(--slider-thumb-offset-0)',

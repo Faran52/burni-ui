@@ -9,6 +9,7 @@ import {
   type ToastTone,
   toastTone,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
@@ -107,6 +108,7 @@ const ToastRow: FC<ToastRowProps> = ({
   const flat = useMaterialTier() === 'flat';
   const type = toastTone(api.type);
   const { swiping, ...handlers } = useSwipeAway(api.dismiss);
+  const bend = useBend();
 
   const rootProps = machinePart(
     api.getRootProps(),
@@ -136,6 +138,7 @@ const ToastRow: FC<ToastRowProps> = ({
 
   return (
     <div
+      ref={bend}
       {...rootProps}
       {...handlers}
       data-swiping={dataAttr(swiping)}

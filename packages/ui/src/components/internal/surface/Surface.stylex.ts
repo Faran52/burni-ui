@@ -61,21 +61,29 @@ export const surface = stylex.create({
     // Zag's popper copies this onto the positioner it owns, so the level is authored here.
     'zIndex': 60,
     '--glass-fill': {
-      'default': 'color-mix(in oklab, var(--popover) var(--glass-opacity), transparent)',
+      'default': 'color-mix(in srgb, var(--glass) var(--glass-opacity), transparent)',
       '@media (prefers-reduced-transparency: reduce)': 'var(--popover)',
       '@media (prefers-contrast: more)': 'var(--popover)',
     },
-    '--glass-filter': {
+    // Its own, or a pane inside another takes the bend of that one's size.
+    '--glass-bend': 'opacity(1)',
+    // Without the bend, for the arrow, which has an edge of its own.
+    '--glass-haze': {
       'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))',
+      '@media (prefers-reduced-transparency: reduce)': 'none',
+      '@media (prefers-contrast: more)': 'none',
+    },
+    '--glass-filter': {
+      'default': 'var(--glass-haze) var(--glass-bend)',
       '@media (prefers-reduced-transparency: reduce)': 'none',
       '@media (prefers-contrast: more)': 'none',
     },
     'backgroundColor': 'var(--glass-fill)',
     'boxShadow': 'var(--shadow-panel)',
     'backdropFilter': 'var(--glass-filter)',
-    // A directional catch, never a uniform ring: an even border reads as a sticker outline.
+    // Over the rows, whose own fill would otherwise cover the light on the edge.
     '::after': {
-      backgroundImage: 'var(--rim)',
+      boxShadow: 'var(--rim)',
       borderRadius: 'inherit',
       content: '""',
       display: {
@@ -83,9 +91,6 @@ export const surface = stylex.create({
         '@media (prefers-reduced-transparency: reduce)': 'none',
       },
       inset: 0,
-      mask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)',
-      maskComposite: 'exclude',
-      padding: '1px',
       pointerEvents: 'none',
       position: 'absolute',
       zIndex: 1,
@@ -195,13 +200,9 @@ export const surface = stylex.create({
       '@media (prefers-reduced-transparency: reduce)': 'transparent',
     },
     '::after': {
-      mask: `linear-gradient(#000 0 0) content-box exclude,
-        linear-gradient(var(--rim-dir), transparent 1px, #000 0) add,
+      mask: `linear-gradient(var(--rim-dir), transparent 2px, #000 0) add,
         conic-gradient(from calc(var(--rim-dir) - var(--rim-gap) - 1deg) at var(--transform-origin, center),
         #000 0, transparent 1deg calc(2 * var(--rim-gap) + 1deg), #000 calc(2 * var(--rim-gap) + 2deg))`,
-      maskComposite: null,
-      // Redrawn in the ring so the wedge cuts the bevel too; the panel's own copy is blurred under the glass.
-      boxShadow: 'var(--shadow-panel)',
     },
   },
   arrowedSmall: {
@@ -236,6 +237,7 @@ export const surface = stylex.create({
   // letting it flash off on the first frame of every close.
   leaving: {
     'backdropFilter': 'none',
+    '--glass-haze': 'none',
     '--glass-filter': 'none',
   },
   // Not a degraded glass: the ramp the kit already ships, so the fallback is a design someone
@@ -244,6 +246,7 @@ export const surface = stylex.create({
     'backgroundColor': 'var(--popover)',
     'boxShadow': 'inset 0 0 0 1px var(--raised)',
     'backdropFilter': 'none',
+    '--glass-haze': 'none',
     '--glass-filter': 'none',
     '::before': {
       display: 'none',
@@ -279,7 +282,7 @@ export const surface = stylex.create({
     borderLeftWidth: '1px',
     borderLeftStyle: 'solid',
     borderLeftColor: 'var(--arrow-rim)',
-    backdropFilter: 'var(--glass-filter, none)',
+    backdropFilter: 'var(--glass-haze, none)',
   },
   arrowTipFlat: {
     clipPath: 'polygon(0 0, 100% 0, 100% 3px, 3px 100%, 0 100%)',

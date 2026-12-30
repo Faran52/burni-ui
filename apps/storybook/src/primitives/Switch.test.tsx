@@ -189,7 +189,7 @@ it('grows into clear glass while it is held, and settles back', async () => {
 
   await expect.poll(() => {
     return opacity(host);
-  }).toBeCloseTo(0.05);
+  }).toBeCloseTo(0.12);
 
   const scene = host.querySelector('.burni-lens__scene');
   const bend = scene === null ? 'none' : getComputedStyle(scene).filter;
@@ -201,13 +201,13 @@ it('grows into clear glass while it is held, and settles back', async () => {
 
   await expect.poll(() => {
     return knob(host);
-  }).toBeCloseTo(26.25);
+  }).toBeCloseTo(25.85);
 
   await expect.poll(() => {
     return opacity(host);
   }).toBe(1);
 
-  expect(rest).toBeCloseTo(26.25);
+  expect(rest).toBeCloseTo(25.85);
   expect(bend).toContain('url(');
   expect(map).toContain('data:image/png');
 
@@ -325,7 +325,7 @@ it('is not taken by the other mouse button', async () => {
 
   const width = knob(host);
 
-  expect(width).toBeCloseTo(26.25);
+  expect(width).toBeCloseTo(25.85);
 
   clean();
 });

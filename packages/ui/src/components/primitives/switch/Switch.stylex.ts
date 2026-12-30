@@ -43,10 +43,12 @@ export const styles = stylex.create({
       '@media (prefers-reduced-motion: reduce)': 'none',
     },
   },
-  // Past both ends of the rail, or the glass bends the gap beyond it into a dark crescent.
+  // Smaller through the glass, about the middle of the knob.
   railCopy: {
-    inset: '-10px -8px auto',
+    inset: '-10px 0 auto',
     height: '20px',
+    transformOrigin: 'var(--burni-lens-x) 50%',
+    scale: '.9 .75',
   },
   railFlat: {
     boxShadow: {

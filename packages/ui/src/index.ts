@@ -86,6 +86,10 @@ export {
 } from './types/index.ts';
 
 export {
+  bendGlass,
+} from '@utils/glassUtils.ts';
+
+export {
   lensMap,
   lensPill,
   type LensSize,

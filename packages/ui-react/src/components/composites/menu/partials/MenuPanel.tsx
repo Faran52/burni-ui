@@ -7,19 +7,19 @@ import {
   popSurface,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon, Option } from '@internal';
 import { useDirection } from '@primitives/material/Material.tsx';
 import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { portal } from '@utils/portalUtils.tsx';
-import { usePresence } from '@utils/presenceUtils.ts';
+import { type Presence, usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as menu from '@zag-js/menu';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
   type FC,
   Fragment,
-  type Ref,
   useEffect,
   useId,
   useMemo,
@@ -41,8 +41,7 @@ export interface MenuBranchProps {
 }
 
 export interface MenuPanelProps {
-  // A callback ref, because presence hands the node over rather than holding a box for it.
-  readonly ref: Ref<HTMLDivElement>;
+  readonly ref: Presence['setNode'];
   readonly api: MenuApi;
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
@@ -164,6 +163,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   exiting,
   className,
 }) => {
+  const bend = useBend(ref);
   const rtl = useDirection() === 'rtl';
   const grouped = useMemo(() => {
     return groupBoundaries(items);
@@ -186,7 +186,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
 
   return (
     <div
-      ref={ref}
+      ref={bend}
       {...rootProps}
       hidden={!mounted}
     >

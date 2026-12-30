@@ -142,7 +142,7 @@ describe('ColorPicker', () => {
     const up = new PointerEvent('pointerup', point);
 
     thumb.dispatchEvent(down);
-    await expect.poll(covers).toEqual(['1', '0.05']);
+    await expect.poll(covers).toEqual(['1', '0.12']);
 
     document.dispatchEvent(up);
     await expect.poll(covers).toEqual(['1', '1']);

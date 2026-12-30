@@ -73,9 +73,9 @@ h3 {
   height: var(--top);
   padding-inline: 1.5rem;
   white-space: nowrap;
-  background: color-mix(in oklab, var(--chrome) 72%, transparent);
+  background: color-mix(in srgb, var(--chrome) max(var(--glass-opacity), 65%), transparent);
   border-bottom: 1px solid var(--hair);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat));
+  backdrop-filter: blur(max(var(--glass-blur), 16px)) saturate(var(--glass-sat)) brightness(var(--glass-lift));
 }
 
 .top nav {
@@ -83,7 +83,25 @@ h3 {
   gap: 1.25rem;
 }
 
+.glass-settings {
+  display: grid;
+  gap: .75rem;
+  width: 16rem;
+}
+
+.glass-clear {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: .75rem;
+  align-items: center;
+  font-size: .8125rem;
+  color: var(--muted-foreground);
+}
+
 .top .theme {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
   margin-inline-start: auto;
 }
 

@@ -152,6 +152,32 @@ describe('website', () => {
     expect(back).toBe('dark');
   });
 
+  it('makes the glass clearer, and straightens it', async () => {
+    window.location.hash = linkTo();
+    root.render(<App />);
+    await settled();
+    await userEvent.click(page.getByRole('button', { name: 'Glass' }));
+
+    const panel = (): string => {
+      return document.querySelector<HTMLElement>('.burni-popover')?.style.getPropertyValue('--glass-bend') ?? '';
+    };
+
+    const clear = (): string => {
+      return document.documentElement.style.getPropertyValue('--glass-clear');
+    };
+
+    await expect.poll(panel).toContain('url(');
+
+    page.getByRole('slider', { name: 'Clearness' })
+      .element()
+      .focus();
+
+    await userEvent.keyboard('{End}');
+    await expect.poll(clear).toBe('1');
+    await userEvent.click(page.getByText('Refraction', { exact: true }));
+    await expect.poll(panel).toBe('');
+  });
+
   const open = async (...parts: readonly string[]): Promise<void> => {
     window.location.hash = linkTo(...parts);
     root.render(<App />);

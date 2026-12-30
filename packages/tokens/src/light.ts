@@ -11,6 +11,9 @@ type LightToken = Exclude<ColourToken, 'primary'
   | Extract<ScaleToken, `shadow-${string}`
   | 'scrim'
   | 'rim'
+  | 'rim-lens'
+  | 'glass'
+  | 'glass-sat'
   | 'glass-lift'>;
 
 const EDGE = 'inset 0 0 0 1px rgb(0 0 0 / .08)';
@@ -48,22 +51,24 @@ export const light = {
   'sink-deep': 'rgb(0 0 0 / .065)',
   'veil': '0 0 0',
   'lift': '#000',
-  'glass-lift': '1.2',
+  'glass': 'rgb(248 248 249)',
+  'glass-sat': 'calc(200% - 160% * max(0, var(--glass-clear) - .5))',
+  'glass-lift': '1',
   'scrim': 'rgb(0 0 0 / .16)',
   'shadow-raised': `inset 0 1px 0 rgb(255 255 255 / .8), ${EDGE},
     0 1px 1px rgb(0 0 0 / .06), 0 2px 5px rgb(0 0 0 / .06)`,
   'shadow-pressed': `inset 0 1px 2px rgb(0 0 0 / .1), ${EDGE}`,
-  'shadow-panel':
-    'inset 0 0 14px rgb(255 255 255 / .55), 0 0 0 .5px rgb(0 0 0 / .14), '
-    + '0 2px 6px rgb(0 0 0 / .07), 0 18px 48px rgb(0 0 0 / .16)',
+  'shadow-panel': '0 0 0 .5px rgb(0 0 0 / .3), 0 2px 6px rgb(0 0 0 / .05), 0 10px 32px rgb(0 0 0 / .13)',
   'shadow-sheet': `${EDGE}, 0 10px 28px rgb(0 0 0 / .12)`,
   'shadow-mark': `${EDGE}, 0 1px 1px rgb(0 0 0 / .1)`,
   'shadow-card': `${EDGE}, 0 1px 2px rgb(0 0 0 / .05), 0 4px 14px rgb(0 0 0 / .05)`,
   'shadow-card-lift': `${EDGE}, 0 1px 2px rgb(0 0 0 / .07), 0 8px 22px rgb(0 0 0 / .09)`,
   'shadow-card-press': `inset 0 1px 2px rgb(0 0 0 / .08), ${EDGE}`,
   'shadow-thumb': '0 0 0 .5px rgb(0 0 0 / .12), 0 1px 1px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .14)',
-  'shadow-lens': '0 0 0 .5px rgb(0 0 0 / .1), 0 2px 5px rgb(0 0 0 / .14), 0 7px 18px rgb(0 0 0 / .1)',
+  'shadow-lens': '0 0 0 .5px transparent, 0 5px 7px rgb(0 0 0 / .12)',
   'rim':
-    'linear-gradient(135deg, #fff, rgb(255 255 255 / .5) 25%, rgb(255 255 255 / .25) 50%, '
-    + 'rgb(255 255 255 / .5) 75%, #fff)',
+    'inset 0 .5px 0 rgb(255 255 255 / .95), inset 0 1px 1.5px rgb(255 255 255 / .95), '
+    + 'inset 0 -.75px .5px rgb(255 255 255 / .8), inset 0 0 5px rgb(255 255 255 / .45)',
+  'rim-lens':
+    'linear-gradient(90deg, rgb(0 0 0 / .42), rgb(0 0 0 / .24) 28%, rgb(0 0 0 / .24) 72%, rgb(0 0 0 / .42))',
 } as const satisfies Readonly<Record<LightToken, string>>;

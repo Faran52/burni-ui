@@ -36,8 +36,8 @@ const stage = createStage();
 const CONTROL = '.burni-slider';
 const THUMB = '.burni-slider__thumb';
 const FILL = '.burni-slider__fill';
-const HELD_WIDTH = 42;
-const REST_WIDTH = 26;
+const HELD_WIDTH = 27;
+const REST_WIDTH = 20;
 const KNOB = '.burni-lens';
 const COVER = '.burni-lens__cover';
 
@@ -266,7 +266,7 @@ describe('Slider', () => {
       600,
       6,
       30,
-      26,
+      20,
       16,
     ]);
 
@@ -342,7 +342,7 @@ describe('Slider', () => {
 
     await expect.poll(() => {
       return look(COVER, 'opacity');
-    }).toBe('0.05');
+    }).toBe('0.12');
 
     const bend = look('.burni-lens__scene', 'filter');
     const cursor = look(CONTROL, 'cursor');
@@ -392,7 +392,7 @@ describe('Slider', () => {
     };
 
     const places: number[] = [];
-    // Taken 5px from its edge, so 8px short of its middle.
+    // Taken 5px from its edge, so 5px short of its middle.
     const taken = knobLeft + 5;
 
     pointer('pointerdown', taken, THUMB);
@@ -426,7 +426,7 @@ describe('Slider', () => {
 
     await expect.poll(() => {
       return boxOf(THUMB).left - left;
-    }).toBeCloseTo(287, 0);
+    }).toBeCloseTo(290, 0);
 
     const placesSeen = new Set(places);
 

@@ -1,4 +1,5 @@
 import { popSurface, timePickerStyles as styles } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { usePickerOpening } from '@hooks/usePickerOpening.ts';
 import {
@@ -101,6 +102,7 @@ export const TimePicker: FC<TimePickerProps> = ({
     exiting,
     setNode,
   } = usePresence(open);
+  const bend = useBend(setNode);
 
   const contentProps = machinePart(
     api.getContentProps(),
@@ -177,7 +179,7 @@ export const TimePicker: FC<TimePickerProps> = ({
         : portal(
             <div {...api.getPositionerProps()}>
               <div
-                ref={setNode}
+                ref={bend}
                 {...contentProps}
                 aria-label={label}
                 hidden={!mounted}

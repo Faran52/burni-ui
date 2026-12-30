@@ -66,12 +66,12 @@ export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshap
 const STEPS_PER_PAGE = 10;
 
 const LENS = {
-  width: 42,
-  height: 26,
+  width: 27,
+  height: 22,
 };
 const PILL = lensPill(LENS);
 // Half of the knob at rest.
-const INSET = 13;
+const INSET = 10;
 
 export const Slider: FC<SliderProps> = ({
   value,

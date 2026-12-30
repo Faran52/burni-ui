@@ -173,7 +173,7 @@ describe('AngleSlider', () => {
 
     await expect.poll(() => {
       return look(COVER, 'opacity');
-    }).toBe('0.05');
+    }).toBe('0.12');
 
     const bend = look('.burni-lens__scene', 'filter');
 

@@ -5,6 +5,7 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReposition } from '@hooks/useReposition.ts';
 import { PopupArrow } from '@internal';
@@ -84,6 +85,7 @@ export const HoverCard: FC<HoverCardProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setNode);
 
   const triggerProps = machinePart(api.getTriggerProps(), 'burni-hover-card__trigger', styles.trigger);
   const contentProps = machinePart(
@@ -106,7 +108,7 @@ export const HoverCard: FC<HoverCardProps> = ({
       {portal(
         <div {...api.getPositionerProps()}>
           <div
-            ref={setNode}
+            ref={bend}
             {...contentProps}
             hidden={!mounted}
           >

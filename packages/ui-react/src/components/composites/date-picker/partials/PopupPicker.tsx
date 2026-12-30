@@ -1,4 +1,5 @@
 import { datePickerStyles as styles, popSurface } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { leaveByTab } from '@utils/popupUtils.ts';
 import { portal } from '@utils/portalUtils.tsx';
@@ -44,6 +45,7 @@ export const PopupPicker: FC<PopupPickerProps> = ({
     exiting,
     setNode,
   } = popup;
+  const bend = useBend(setNode);
   const flat = useMaterialTier() === 'flat';
 
   const panelHandlers = {
@@ -71,7 +73,7 @@ export const PopupPicker: FC<PopupPickerProps> = ({
   return portal(
     <div {...api.getPositionerProps()}>
       <div
-        ref={setNode}
+        ref={bend}
         {...contentProps}
         {...panelHandlers}
         hidden={!mounted}

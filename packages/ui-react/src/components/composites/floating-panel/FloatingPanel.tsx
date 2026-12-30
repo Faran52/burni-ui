@@ -8,6 +8,7 @@ import {
   reset,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useStageTravel } from '@hooks/useStageTravel.ts';
 import { Icon } from '@internal';
@@ -112,6 +113,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     exiting,
     setNode,
   } = usePresence(open);
+  const bend = useBend(setPanel);
 
   const close = (): void => {
     if (open) {
@@ -220,7 +222,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   return portalToBody(
     <div {...positionerProps}>
       <div
-        ref={setPanel}
+        ref={bend}
         {...passthrough(elementProps)}
         {...contentProps}
       >

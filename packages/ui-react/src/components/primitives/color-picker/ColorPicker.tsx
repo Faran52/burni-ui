@@ -9,6 +9,7 @@ import {
   popSurface,
   reset,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes, Icon } from '@internal';
@@ -155,6 +156,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setNode);
 
   const commitText = (typed: string): void => {
     const next = readColor(typed, alpha);
@@ -268,7 +270,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
       {portal(
         <div {...api.getPositionerProps()}>
           <div
-            ref={setNode}
+            ref={bend}
             {...contentProps}
             {...panelHandlers}
             hidden={!mounted}

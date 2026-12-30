@@ -15,6 +15,7 @@ import { normalizeProps, type PropTypes } from '@zag-js/react';
 import * as tooltip from '@zag-js/tooltip';
 import { type ReactNode, useId } from 'react';
 
+import { useBend } from './useBend.ts';
 import { useMachine } from './useMachine.ts';
 import { useReposition } from './useReposition.ts';
 
@@ -99,6 +100,7 @@ export const useTooltip = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setNode);
 
   // A Card sets backdrop-filter, and only leaving that subtree escapes the stacking context.
   const contentProps = machinePart(
@@ -111,7 +113,7 @@ export const useTooltip = ({
   const surface = portal(
     <div {...api.getPositionerProps()}>
       <div
-        ref={setNode}
+        ref={bend}
         {...passthrough({
           ...elementProps,
           'aria-label': elementLabel,

@@ -47,14 +47,15 @@ export const styles = stylex.create({
     color: 'var(--foreground-2)',
     pointerEvents: 'auto',
     backgroundColor: {
-      'default': 'color-mix(in oklab, var(--burni-toast-tint, var(--popover)) var(--glass-opacity), transparent)',
+      'default': 'color-mix(in srgb, var(--burni-toast-tint, var(--glass)) var(--glass-opacity), transparent)',
       '@media (prefers-reduced-transparency: reduce)': 'var(--burni-toast-tint, var(--popover))',
       '@media (prefers-contrast: more)': 'var(--burni-toast-tint, var(--popover))',
     },
     borderRadius: 'var(--radius-lg)',
-    boxShadow: 'var(--shadow-sheet)',
+    boxShadow: 'var(--rim), var(--shadow-panel)',
     backdropFilter: {
-      'default': 'blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))',
+      'default': `blur(var(--glass-blur)) saturate(var(--glass-sat)) brightness(var(--glass-lift))
+        var(--glass-bend, opacity(1))`,
       '@media (prefers-reduced-transparency: reduce)': 'none',
       '@media (prefers-contrast: more)': 'none',
     },

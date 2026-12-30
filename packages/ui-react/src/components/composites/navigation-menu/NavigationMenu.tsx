@@ -7,6 +7,7 @@ import {
   popSurface,
   reset,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { Icon } from '@internal';
 import { useMaterialTier } from '@primitives';
@@ -112,6 +113,7 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setNode);
 
   // The machine forgets the panel as it closes, and it still has to be drawn while it leaves.
   const [shown, setShown] = useState(api.value);
@@ -204,7 +206,7 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
       </ul>
 
       <div
-        ref={setNode}
+        ref={bend}
         {...viewportProps}
         hidden={!mounted}
       >

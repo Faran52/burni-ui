@@ -8,6 +8,7 @@ import {
   reset,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useTravel } from '@hooks/useTravel.ts';
 
 import { useMaterialTier } from '../material/Material.tsx';
@@ -35,6 +36,7 @@ export const BottomNavigation: FC<BottomNavigationProps> = ({
   className,
   ...rest
 }) => {
+  const bend = useBend();
   const flat = useMaterialTier() === 'flat';
   const markRef = useTravel();
   const rootProps = part(
@@ -46,6 +48,7 @@ export const BottomNavigation: FC<BottomNavigationProps> = ({
 
   return (
     <nav
+      ref={bend}
       aria-label={label}
       {...passthrough(rest)}
       {...rootProps}

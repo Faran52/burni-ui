@@ -4,6 +4,7 @@ import {
   lensStyles as styles,
   part,
 } from '@burni-ui/design';
+import { useRefraction } from '@primitives/material/Material.tsx';
 import {
   type FC,
   type ReactNode,
@@ -21,8 +22,9 @@ export interface LensProps {
   readonly round?: boolean | undefined;
 }
 
-const STRENGTH = 0.92;
-const SOFTNESS = 0.35;
+// The map moves a point by half of this at most.
+const STRENGTH = 10;
+const SOFTNESS = 0.3;
 
 export const Lens: FC<LensProps> = ({
   children,
@@ -33,18 +35,19 @@ export const Lens: FC<LensProps> = ({
 }) => {
   const id = useId();
   const [map, setMap] = useState<string>();
+  const refraction = useRefraction();
   const glass = held && !flat;
 
   if (glass && map === undefined && children !== undefined) {
     setMap(lensMap(size) ?? '');
   }
 
-  const bend = map === undefined || map === '' ? 'none' : `url("#${id}")`;
+  const bend = !refraction || map === undefined || map === '' ? 'none' : `url("#${id}")`;
 
   const sceneProps = part('burni-lens__scene', styles.scene, styles.bent(bend));
 
   return (
-    <span aria-hidden="true" {...part('burni-lens', styles.lens)}>
+    <span aria-hidden="true" {...part('burni-lens', styles.lens, glass && styles.lensHeld)}>
       <svg
         width={0}
         height={0}
@@ -72,7 +75,7 @@ export const Lens: FC<LensProps> = ({
           <feDisplacementMap
             in="SourceGraphic"
             in2="map"
-            scale={size.height * STRENGTH}
+            scale={STRENGTH}
             xChannelSelector="R"
             yChannelSelector="G"
           />

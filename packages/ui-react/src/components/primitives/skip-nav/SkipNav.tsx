@@ -7,6 +7,7 @@ import {
   skipNavStyles as styles,
   surface,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 
 import type { FC, ReactNode } from 'react';
 
@@ -24,10 +25,12 @@ export const SkipNav: FC<SkipNavProps> = ({
   className,
   ...rest
 }) => {
+  const bend = useBend();
   const rootProps = part(cx('burni-skip-nav', className), reset.focusRing, surface.glass, styles.link);
 
   return (
     <a
+      ref={bend}
       href={`#${targetId}`}
       {...passthrough(rest)}
       {...rootProps}

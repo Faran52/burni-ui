@@ -9,9 +9,11 @@ import { ComponentPage } from './pages/ComponentPage.tsx';
 import { GuidePage } from './pages/GuidePage.tsx';
 import { Home } from './pages/Home.tsx';
 import { Overview } from './pages/Overview.tsx';
+import { GlassSettings } from './partials/GlassSettings.tsx';
 import { SideNav } from './partials/SideNav.tsx';
 import { SiteMenu } from './partials/SiteMenu.tsx';
 import { useArrival } from './utils/arrivalUtils.ts';
+import { useGlass } from './utils/glassUtils.ts';
 import {
   linkTo,
   OVERVIEW,
@@ -57,8 +59,10 @@ export const App = () => {
 
   useArrival(page);
 
+  const { refraction } = useGlass();
+
   return (
-    <Material>
+    <Material refraction={refraction}>
       <ToastProvider>
         <header className="top">
           <SkipNav targetId={page} />
@@ -75,6 +79,7 @@ export const App = () => {
             <a href={REPOSITORY}>GitHub</a>
           </nav>
           <div className="theme">
+            <GlassSettings />
             <SegmentedControl
               label="Theme"
               options={THEMES}

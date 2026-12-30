@@ -7,6 +7,7 @@ import {
   popoverStyles as styles,
   reset,
 } from '@burni-ui/design';
+import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReposition } from '@hooks/useReposition.ts';
 import { Icon, PopupArrow } from '@internal';
@@ -117,6 +118,7 @@ export const Popover: FC<PopoverProps> = ({
     exiting,
     setNode,
   } = usePresence(api.open);
+  const bend = useBend(setNode);
 
   const contentProps = machinePart(
     api.getContentProps(),
@@ -156,7 +158,7 @@ export const Popover: FC<PopoverProps> = ({
       {portal(
         <div {...api.getPositionerProps()}>
           <div
-            ref={setNode}
+            ref={bend}
             {...contentProps}
             hidden={!mounted}
           >
