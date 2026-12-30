@@ -47,6 +47,10 @@ const meta = {
       description: 'Momentary, while the confirm is in flight. Escape and the scrim stop working.',
     },
     busyLabel: { control: 'text' },
+    dismissable: {
+      control: 'boolean',
+      description: 'Off for a question that must be answered: Escape and the scrim stop working.',
+    },
     intent: {
       control: 'inline-radio',
       options: ['default', 'destructive'],

@@ -48,6 +48,8 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     cancelLabel: 'The text of the cancel button.',
     busy: 'Set it while the action runs: both buttons wait and the dialog cannot be dismissed.',
     busyLabel: 'Replaces the text of the confirm button while `busy`.',
+    dismissable: 'Set it to `false` for a question that must be answered: Escape and a press outside no longer '
+      + 'close it, and the buttons do.',
     children: 'Anything the description cannot say, such as a list of what will be deleted.',
     intent: '`destructive` makes the confirm button a destructive one, for an action that deletes.',
     size: 'The width of the dialog: `sm`, `md` or `lg`.',

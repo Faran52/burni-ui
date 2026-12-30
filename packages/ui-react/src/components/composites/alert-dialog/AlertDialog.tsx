@@ -18,6 +18,7 @@ export interface AlertDialogProps extends PassthroughProps {
   // Momentary, while the confirm is in flight.
   readonly busy?: boolean | undefined;
   readonly busyLabel?: string | undefined;
+  readonly dismissable?: boolean | undefined;
   readonly intent?: Intent | undefined;
   readonly size?: DialogSize | undefined;
   // Anything the description alone cannot say: a list of what is about to go.
@@ -35,6 +36,7 @@ export const AlertDialog: FC<AlertDialogProps> = ({
   cancelLabel = 'Cancel',
   busy = false,
   busyLabel,
+  dismissable = true,
   intent = 'default',
   size = 'sm',
   children,
@@ -49,7 +51,7 @@ export const AlertDialog: FC<AlertDialogProps> = ({
       title={title}
       note={description}
       size={size}
-      dismissable={!busy}
+      dismissable={dismissable && !busy}
       className={className}
       {...rest}
       footer={(

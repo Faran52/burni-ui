@@ -71,6 +71,40 @@ describe('AlertDialog', () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it('closes on Escape, unless it has to be answered', async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    const alert = (dismissable?: boolean) => {
+      return (
+        <AlertDialog
+          open
+          onClose={onClose}
+          onConfirm={vi.fn()}
+          title="Delete every session?"
+          description="This cannot be undone."
+          confirmLabel="Delete them"
+          dismissable={dismissable}
+        />
+      );
+    };
+
+    const { rerender } = render(alert(false));
+
+    await user.keyboard('{Escape}');
+
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    expect(onClose).toHaveBeenCalledOnce();
+
+    rerender(alert());
+    await user.keyboard('{Escape}');
+
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
   it('puts a class from the caller on the dialog', () => {
     render(
       <AlertDialog
