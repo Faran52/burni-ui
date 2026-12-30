@@ -42,6 +42,12 @@ const DIFF_SIGN: Readonly<Record<CodeLineMark, string>> = {
   highlighted: '',
 };
 
+const LINE_LOOK = {
+  added: codeStyles.added,
+  removed: codeStyles.removed,
+  highlighted: styles.highlighted,
+} as const;
+
 export const CodeBlock: FC<CodeBlockProps> = ({
   code,
   language,
@@ -73,7 +79,7 @@ export const CodeBlock: FC<CodeBlockProps> = ({
   const signs = (addedLines?.length ?? 0) + (removedLines?.length ?? 0) > 0;
 
   const bare = language === undefined;
-  const rootProps = part(cx('burni-code-block', className), wellMarker, codeStyles.well, styles.root);
+  const rootProps = part(cx('burni-code-block', className), wellMarker, codeStyles.well, codeStyles.mixed, styles.root);
 
   return (
     <div
@@ -116,7 +122,8 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                     'burni-code-block__line',
                     styles.line,
                     bare && styles.lineBare,
-                    line.mark !== undefined && styles[line.mark],
+                    line.mark !== undefined && codeStyles.marked,
+                    line.mark !== undefined && LINE_LOOK[line.mark],
                   )}
                 >
                   {lineNumbers && (
@@ -130,8 +137,8 @@ export const CodeBlock: FC<CodeBlockProps> = ({
                       {...part(
                         'burni-code-block__diff-sign',
                         styles.diffSign,
-                        line.mark === 'added' && styles.addedSign,
-                        line.mark === 'removed' && styles.removedSign,
+                        line.mark === 'added' && codeStyles.addedSign,
+                        line.mark === 'removed' && codeStyles.removedSign,
                       )}
                     >
                       {line.mark === undefined ? '' : DIFF_SIGN[line.mark]}

@@ -79,16 +79,4 @@ export const styles = stylex.create({
   highlighted: {
     backgroundColor: 'rgb(var(--veil) / .06)',
   },
-  added: {
-    backgroundColor: 'color-mix(in oklab, var(--ok) 14%, transparent)',
-  },
-  removed: {
-    backgroundColor: 'color-mix(in oklab, var(--destructive) 14%, transparent)',
-  },
-  addedSign: {
-    color: 'var(--ok-text)',
-  },
-  removedSign: {
-    color: 'var(--destructive-text)',
-  },
 });

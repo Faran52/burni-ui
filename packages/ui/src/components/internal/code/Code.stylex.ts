@@ -3,6 +3,9 @@ import * as stylex from '@stylexjs/stylex';
 // On the well, so its copy button comes up for a pointer or focus anywhere in it.
 export const wellMarker = stylex.defineMarker();
 
+// A colour that reads on the well is too faint on a tint, so a marked line has it stronger.
+const STRONGER = '82%, var(--lift)';
+
 export const code = stylex.create({
   // The well every other surface in the kit is lighter than, so pasted output reads as a quotation.
   well: {
@@ -10,6 +13,34 @@ export const code = stylex.create({
     borderRadius: 'var(--radius-md)',
     boxShadow: 'var(--sink-edge)',
     overflow: 'hidden',
+  },
+  // Mixed on the block and taken up by its line, since a property cannot be made from itself.
+  mixed: {
+    '--burni-code-added': `color-mix(in oklab, var(--ok-text) ${STRONGER})`,
+    '--burni-code-class': `color-mix(in oklab, var(--syntax-class) ${STRONGER})`,
+    '--burni-code-entity': `color-mix(in oklab, var(--syntax-entity) ${STRONGER})`,
+    '--burni-code-property': `color-mix(in oklab, var(--syntax-property) ${STRONGER})`,
+    '--burni-code-quiet': `color-mix(in oklab, var(--muted-foreground) ${STRONGER})`,
+    '--burni-code-removed': `color-mix(in oklab, var(--destructive-text) ${STRONGER})`,
+  },
+  marked: {
+    '--syntax-class': 'var(--burni-code-class)',
+    '--syntax-comment': 'var(--burni-code-quiet)',
+    '--syntax-entity': 'var(--burni-code-entity)',
+    '--syntax-property': 'var(--burni-code-property)',
+    '--syntax-sign': 'var(--burni-code-quiet)',
+  },
+  added: {
+    backgroundColor: 'color-mix(in oklab, var(--ok) 14%, transparent)',
+  },
+  removed: {
+    backgroundColor: 'color-mix(in oklab, var(--destructive) 14%, transparent)',
+  },
+  addedSign: {
+    color: 'var(--burni-code-added)',
+  },
+  removedSign: {
+    color: 'var(--burni-code-removed)',
   },
   text: {
     overscrollBehavior: 'contain',

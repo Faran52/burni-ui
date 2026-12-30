@@ -23,12 +23,12 @@ export const DiffFileView: FC<DiffFileViewProps> = ({ file }) => {
   const scrollTabIndex = useScrollTabIndex(bodyRef);
 
   return (
-    <div {...part('burni-diff__file', codeStyles.well)}>
+    <div {...part('burni-diff__file', codeStyles.well, codeStyles.mixed)}>
       {file.file !== undefined && (
         <div {...part('burni-diff__head', styles.head)}>
           <span {...part('burni-diff__name', styles.name)}>{file.file}</span>
-          <span {...part('burni-diff__added', styles.addedSign)}>{`+${String(file.added)}`}</span>
-          <span {...part('burni-diff__removed', styles.removedSign)}>{`−${String(file.removed)}`}</span>
+          <span {...part('burni-diff__added', styles.addedCount)}>{`+${String(file.added)}`}</span>
+          <span {...part('burni-diff__removed', styles.removedCount)}>{`−${String(file.removed)}`}</span>
         </div>
       )}
       <pre

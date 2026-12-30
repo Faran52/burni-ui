@@ -29,6 +29,7 @@ Fixed:
 - `Status` wraps where there is no room, and its `info` tone has a colour of its own.
 - Progress with a `max` of 0 says 0%, not NaN%.
 - Popups and dialogs opened from a flat `Material` are flat all the way through.
+- Marked lines in a `CodeBlock` can be read in the light theme, where some of their colours were too faint.
 - A long word in a `ScrollArea` breaks, where it made the whole area scroll sideways.
 - A shortcut in a `Menu` keeps the order of its keys in a right to left page.
 

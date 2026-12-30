@@ -1,4 +1,5 @@
 import {
+  code as codeStyles,
   type DiffRow,
   diffStyles as styles,
   part,
@@ -34,7 +35,12 @@ export const DiffLine: FC<DiffLineProps> = ({ row }) => {
   return (
     <Row
       data-mark={mark}
-      {...part('burni-diff__line', styles.row, mark !== undefined && styles.marked, mark !== undefined && styles[mark])}
+      {...part(
+        'burni-diff__line',
+        styles.row,
+        mark !== undefined && codeStyles.marked,
+        mark !== undefined && codeStyles[mark],
+      )}
     >
       <span aria-hidden="true" {...part('burni-diff__number', styles.number)}>{oldNumber}</span>
       <span aria-hidden="true" {...part('burni-diff__number', styles.number)}>{newNumber}</span>
@@ -43,8 +49,8 @@ export const DiffLine: FC<DiffLineProps> = ({ row }) => {
         {...part(
           'burni-diff__sign',
           styles.sign,
-          mark === 'added' && styles.addedSign,
-          mark === 'removed' && styles.removedSign,
+          mark === 'added' && codeStyles.addedSign,
+          mark === 'removed' && codeStyles.removedSign,
         )}
       >
         {mark === undefined ? '' : SIGNS[mark]}
