@@ -12,6 +12,14 @@ export const styles = stylex.create({
     flex: 'none',
     color: 'var(--faint)',
   },
+  trailing: {
+    display: 'flex',
+    flex: 'none',
+    gap: '4px',
+    alignItems: 'center',
+    fontSize: 'var(--text-figure)',
+    color: 'var(--muted-foreground)',
+  },
   // Its place is kept while there is nothing to clear, so the text never changes its width.
   clear: {
     'display': 'grid',

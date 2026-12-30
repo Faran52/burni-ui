@@ -69,6 +69,10 @@ const meta = {
       },
       description: 'A leading glyph, inside the ring.',
     },
+    trailing: {
+      control: 'text',
+      description: 'At the end of the field, after the clear button. A unit, a shortcut or a button.',
+    },
     onClear: { table: { disable: true } },
     onEnter: { action: 'enter' },
     onValueChange: { table: { disable: true } },
@@ -125,6 +129,14 @@ export const Literal: Story = {
   args: {
     literal: true,
     mark: <Mark name="search" />,
+  },
+};
+
+export const Trailing: Story = {
+  args: {
+    value: '30',
+    label: 'Timeout',
+    trailing: 'seconds',
   },
 };
 

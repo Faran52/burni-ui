@@ -76,6 +76,22 @@ describe('Input', () => {
     expect([unset, literal]).toEqual([undefined, '']);
   });
 
+  it('keeps what trails at the end, past the clear button, for a reader to hear', async () => {
+    await draw({
+      trailing: 'seconds',
+      onClear: vi.fn(),
+    });
+
+    const { right: clear } = one(CLEAR).getBoundingClientRect();
+    const { left, right } = one('.burni-input__trailing').getBoundingClientRect();
+    const { right: shell } = one(SHELL).getBoundingClientRect();
+    const hidden = one('.burni-input__trailing').closest('[aria-hidden]');
+
+    expect(left).toBeGreaterThanOrEqual(clear);
+    expect(right).toBeCloseTo(shell - 11);
+    expect(hidden).toBeNull();
+  });
+
   it('draws only what it was given, with its mark silent', async () => {
     await draw();
 

@@ -63,6 +63,7 @@ export const I_TO_O: Readonly<Record<string, Descriptions>> = {
     label: 'Names the field, on the page and for a screen reader.',
     placeholder: PLACEHOLDER,
     mark: 'A small mark at the start of the field, such as a magnifying glass.',
+    trailing: 'What stands at the end of the field: a unit, a shortcut, a button of its own.',
     literal: 'Sets the text as a literal, for a path, a key or an id.',
     onClear: 'Fires when the clear button is pressed. The button is drawn only when this is passed.',
     onEnter: 'Fires when Enter is pressed in the field.',

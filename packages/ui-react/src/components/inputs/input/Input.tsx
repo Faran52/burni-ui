@@ -31,6 +31,8 @@ export interface InputProps extends PassthroughProps {
   readonly literal?: boolean | undefined;
   // A leading mark, inside the ring.
   readonly mark?: ReactNode;
+  // Heard by a screen reader, unlike `mark`, and it may hold a button.
+  readonly trailing?: ReactNode;
   // Renders the clear button when present, and only then.
   readonly onClear?: (() => void)
     | undefined;
@@ -59,6 +61,7 @@ export const Input: FC<InputProps> = ({
   size = 'md',
   literal = false,
   mark,
+  trailing,
   onClear,
   onEnter,
   name,
@@ -140,6 +143,9 @@ export const Input: FC<InputProps> = ({
               />
             </span>
           </button>
+        )}
+        {trailing !== undefined && (
+          <span {...part('burni-input__trailing', styles.trailing)}>{trailing}</span>
         )}
       </div>
       <FieldNotes
