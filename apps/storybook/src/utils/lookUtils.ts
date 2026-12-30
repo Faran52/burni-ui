@@ -5,7 +5,11 @@ import {
   useLayoutEffect,
 } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach } from 'vitest';
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+} from 'vitest';
 import { userEvent } from 'vitest/browser';
 
 interface Stage {
@@ -32,6 +36,11 @@ export const nextFrame = async (): Promise<void> => {
 export const createStage = (): Stage => {
   let host: HTMLElement;
   let root: Root;
+
+  // The pointer is still where the file before this one left it.
+  beforeAll(async () => {
+    await userEvent.unhover(document.body);
+  });
 
   beforeEach(() => {
     host = document.body.appendChild(document.createElement('div'));
