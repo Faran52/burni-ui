@@ -121,7 +121,7 @@ kit, and the prop descriptions say which is which.
 ## PasswordInput
 
 **The machine does not own the value.** `getInputProps()` writes no `value` and no `onChange`, so
-`value`/`onInput` are the kit's, exactly as Input does it. The machine owns the reveal only.
+`value`/`onValueChange` are the kit's, exactly as Input does it. The machine owns the reveal only.
 
 **`form` and `maxLength` are not machine props** (they are absent from `password-input.props.mjs`),
 so they go straight onto the `<input>`, which is what Input already does for `form`.
