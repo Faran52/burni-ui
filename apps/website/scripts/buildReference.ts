@@ -25,7 +25,6 @@ interface ShapeEntry {
 
 interface ComponentEntry extends ShapeEntry {
   readonly slug: string;
-  readonly tier: string;
   readonly shapes: readonly ShapeEntry[];
 }
 
@@ -276,7 +275,7 @@ const reference = [...exported]
       return undocumented;
     }
 
-    const [tier = '', slug = ''] = relative(COMPONENTS, declaration.getSourceFile().fileName).split(sep);
+    const [, slug = ''] = relative(COMPONENTS, declaration.getSourceFile().fileName).split(sep);
     const declared = checker.getDeclaredTypeOfSymbol(props);
     const signatures = signaturesOf(declared, (node) => {
       return isOurs(node) || isMachine(node);
@@ -290,7 +289,6 @@ const reference = [...exported]
     const component: readonly ComponentEntry[] = [{
       slug,
       name,
-      tier,
       fields: signatures
         .map((signature) => {
           return toField(name, signature, initials);
@@ -345,7 +343,6 @@ export interface Shape {
 
 export interface Component extends Shape {
   readonly slug: string;
-  readonly tier: string;
   readonly shapes: readonly Shape[];
 }
 

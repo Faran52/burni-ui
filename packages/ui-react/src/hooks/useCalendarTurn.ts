@@ -1,5 +1,5 @@
 import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
-import { useDirection } from '@primitives/material/Material.tsx';
+import { useDirection } from '@components/layout/material/Material.tsx';
 import { compact } from 'es-toolkit';
 import {
   type RefObject,

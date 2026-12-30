@@ -4,9 +4,9 @@ import {
   selectStyles as styles,
   surface,
 } from '@burni-ui/design';
+import { ScrollArea } from '@components/layout/scroll-area/ScrollArea.tsx';
 import { useBend } from '@hooks/useBend.ts';
 import { useEasedHeight } from '@hooks/useEasedHeight.ts';
-import { ScrollArea } from '@primitives/scroll-area/ScrollArea.tsx';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { machinePart } from '@utils/propsUtils.ts';

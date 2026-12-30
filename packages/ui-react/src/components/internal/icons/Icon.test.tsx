@@ -1,4 +1,4 @@
-import { type Direction, Material } from '@primitives/material/Material.tsx';
+import { type Direction, Material } from '@components/layout/material/Material.tsx';
 import { render } from '@testing-library/react';
 import {
   describe,

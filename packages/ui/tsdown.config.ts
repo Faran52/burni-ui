@@ -28,7 +28,5 @@ export default defineConfig({
     '@types': './src/types/index.ts',
     '@utils': './src/utils',
     '@internal': './src/components/internal',
-    '@primitives': './src/components/primitives',
-    '@composites': './src/components/composites',
   },
 });

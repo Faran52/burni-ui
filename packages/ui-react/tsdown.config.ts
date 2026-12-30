@@ -16,11 +16,9 @@ export default defineConfig({
   fixedExtension: false,
   deps: { neverBundle: ['react', 'react-dom'] },
   alias: {
-    '@components': './src/components/index.ts',
-    '@composites': './src/components/composites',
+    '@components': './src/components',
     '@hooks': './src/hooks',
     '@internal': './src/components/internal',
-    '@primitives': './src/components/primitives',
     '@utils': './src/utils',
   },
 });

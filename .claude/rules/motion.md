@@ -2,7 +2,7 @@
 paths:
   - "packages/ui/src/utils/motionUtils.ts"
   - "packages/tokens/src/motion.ts"
-  - "packages/ui-react/src/components/primitives/table/**"
+  - "packages/ui-react/src/components/data-display/table/**"
 ---
 
 # Motion

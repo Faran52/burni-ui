@@ -5,7 +5,7 @@ import {
   part,
   type StyleProp,
 } from '@burni-ui/design';
-import { useDirection } from '@primitives/material/Material.tsx';
+import { useDirection } from '@components/layout/material/Material.tsx';
 import { createElement, type FC } from 'react';
 
 export interface IconProps {

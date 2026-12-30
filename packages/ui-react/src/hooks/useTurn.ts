@@ -1,5 +1,5 @@
 import { type StyleArg, turn } from '@burni-ui/design';
-import { useDirection } from '@primitives/material/Material.tsx';
+import { useDirection } from '@components/layout/material/Material.tsx';
 import { useState } from 'react';
 
 // How the view at this place comes in. Nothing until it has changed once: a page that opens does not move.

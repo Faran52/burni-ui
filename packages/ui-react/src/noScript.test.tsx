@@ -1,8 +1,8 @@
-import { Checkbox } from '@primitives/checkbox/Checkbox.tsx';
-import { Disclosure } from '@primitives/disclosure/Disclosure.tsx';
-import { Switch } from '@primitives/switch/Switch.tsx';
-import { TabsPanel } from '@primitives/tabs/partials/TabsPanel.tsx';
-import { Tabs } from '@primitives/tabs/Tabs.tsx';
+import { Disclosure } from '@components/data-display/disclosure/Disclosure.tsx';
+import { Checkbox } from '@components/inputs/checkbox/Checkbox.tsx';
+import { Switch } from '@components/inputs/switch/Switch.tsx';
+import { TabsPanel } from '@components/navigation/tabs/partials/TabsPanel.tsx';
+import { Tabs } from '@components/navigation/tabs/Tabs.tsx';
 import { renderToString } from 'react-dom/server';
 import {
   describe,

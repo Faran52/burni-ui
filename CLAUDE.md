@@ -19,11 +19,13 @@ Open work is tracked in the ledger: `led -p ljd`.
 
 ## Layout
 
-- `packages/ui/src/components/<tier>/<name>/<Name>.stylex.ts`: one style module per component.
+- `packages/ui/src/components/<role>/<name>/<Name>.stylex.ts`: one style module per component.
   `packages/ui/src/styles.ts` is generated from this layout by `scripts/buildStyles.ts`.
-- `packages/ui-react/src/components/{primitives,composites,internal}/<name>/`: one entry point
-  per folder, `partials/*.tsx`, `utils/<category>Utils.ts`, `constants.ts`. Components do not
-  move between `primitives` and `composites` until that split is redesigned.
+- `packages/ui-react/src/components/<role>/<name>/`: one entry point per folder, `partials/*.tsx`,
+  `utils/<category>Utils.ts`, `constants.ts`. `internal/` holds shared parts that are never exported.
+- The roles are `general`, `layout`, `navigation`, `inputs`, `data-display`, `feedback` and
+  `overlays`: what a component is for, never what it is built from. The website's catalog and
+  Storybook's titles use the same seven, so a component sits in the same place in all of them.
 - Generated files say so on line 1. Edit their source.
 
 ## How to work here

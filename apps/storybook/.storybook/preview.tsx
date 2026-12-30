@@ -106,7 +106,15 @@ const preview: Preview = {
     controls: { expanded: true },
     options: {
       storySort: {
-        order: ['Primitives', 'Composites'],
+        order: [
+          'General',
+          'Layout',
+          'Navigation',
+          'Inputs',
+          'Data display',
+          'Feedback',
+          'Overlays',
+        ],
       },
     },
   },

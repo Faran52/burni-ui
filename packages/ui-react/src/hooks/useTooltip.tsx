@@ -6,8 +6,8 @@ import {
   surface as surfaceStyles,
   tooltipStyles as styles,
 } from '@burni-ui/design';
+import { useMaterialTier } from '@components/layout/material/Material.tsx';
 import { PopupArrow } from '@internal/popup-arrow/PopupArrow.tsx';
-import { useMaterialTier } from '@primitives/material/Material.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';

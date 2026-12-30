@@ -11,11 +11,13 @@ packages/ui/           @burni-ui/design: no framework
 packages/ui-react/     @burni-ui/react
   src/components/
     internal/            shared parts, never exported
-    primitives/          one folder and one entry file for each component
-    composites/          the same, for components built from other exported ones
+    <role>/<name>/       one folder and one entry file for each component
 apps/storybook/        every state of every component, and the browser tests
 apps/website/          the documentation site
 ```
+
+The roles are `general`, `layout`, `navigation`, `inputs`, `data-display`, `feedback` and `overlays`,
+as on the website and in Storybook.
 
 A component folder holds its entry file, its unit test, `partials/` for what else it renders,
 `utils/<category>Utils.ts` for its helpers and `constants.ts`. Types live in the entry file.
@@ -25,9 +27,9 @@ Generated files say so on their first line. Edit their source.
 ## Add a component
 
 1. If Zag has a machine for it, the machine owns the behaviour. Read its docs first.
-2. Write the styles in `packages/ui/src/components/<tier>/<name>/<Name>.stylex.ts`.
+2. Write the styles in `packages/ui/src/components/<role>/<name>/<Name>.stylex.ts`.
 3. Write the markup in `packages/ui-react`, and give every element its class through `part`.
-4. Export the component and its types from the tier's `index.ts`. Every exported name is a promise.
+4. Export the component and its types from the role's `index.ts`. Every exported name is a promise.
 5. Add a unit test, a story, a browser test for how it looks, and an example on the website.
 
 ## Rules worth knowing

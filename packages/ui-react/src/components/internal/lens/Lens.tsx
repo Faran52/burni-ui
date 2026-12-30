@@ -4,7 +4,7 @@ import {
   lensStyles as styles,
   part,
 } from '@burni-ui/design';
-import { useRefraction } from '@primitives/material/Material.tsx';
+import { useRefraction } from '@components/layout/material/Material.tsx';
 import {
   type FC,
   type ReactNode,
