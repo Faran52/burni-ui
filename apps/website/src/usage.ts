@@ -112,6 +112,13 @@ export const USAGE: Readonly<Partial<Record<string, Usage>>> = {
     use: ['Pages sit inside other pages, and readers need the way back up.'],
     avoid: ['Use Steps for a task that is done in order.'],
   },
+  'context-menu': {
+    use: [
+      'A row or a card has actions of its own, and a reader expects them on a right click.',
+      'The same actions can be reached some other way too, since nothing shows that this menu is there.',
+    ],
+    avoid: ['Use Menu when the actions need a button that can be seen.'],
+  },
   'menu': {
     use: [
       'Several actions belong to one thing, and there is no room for a button each.',

@@ -15,6 +15,7 @@ import {
   Carousel,
   Checkbox,
   ColorPicker,
+  ContextMenu,
   DateInput,
   DatePicker,
   Drawer,
@@ -164,6 +165,19 @@ const placed: readonly Placed[] = [
           return <input {...control} />;
         }}
       </Field>
+    ),
+  },
+  {
+    part: 'burni-context-menu',
+    element: (
+      <ContextMenu
+        id="mine"
+        label="Range"
+        items={options}
+        onSelect={noop}
+      >
+        One day
+      </ContextMenu>
     ),
   },
   {

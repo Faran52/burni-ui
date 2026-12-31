@@ -1,10 +1,15 @@
 import {
   BUTTON_VARIANT,
   type Descriptions,
+  FOCUS_ON_OPEN,
   FOCUS_OUTSIDE,
+  HIGHLIGHTED,
   INTERACT_OUTSIDE,
+  LOOP_FOCUS,
+  ON_HIGHLIGHT,
   OPEN,
   POSTED_NAME,
+  STARTS_HIGHLIGHTED,
   STARTS_OPEN,
   UNIQUE_NAME,
 } from './phrases.ts';
@@ -251,6 +256,21 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     resizable: 'Adds a handle that resizes the column, when the table has an `onColumnResize`. The last column '
       + 'never has one.',
     frozen: 'Keeps the column in place while the others scroll sideways.',
+  },
+  ContextMenu: {
+    items: 'The rows of the menu, the same ones `Menu` takes.',
+    onSelect: 'Fires when a row is chosen, with its value.',
+    children: 'The area that opens the menu on a right click, or on a long press on a touch screen.',
+    label: 'Names the menu for a screen reader, since no button does.',
+    highlightedValue: HIGHLIGHTED,
+    defaultHighlightedValue: STARTS_HIGHLIGHTED,
+    onHighlightChange: ON_HIGHLIGHT,
+    loopFocus: LOOP_FOCUS,
+    closeOnSelect: 'Closes the menu when a row is chosen.',
+    navigate: 'Goes to the address of a row that is a link. Pass the router\'s own.',
+    typeahead: 'Moves to the row that starts with what is typed.',
+    initialFocusEl: FOCUS_ON_OPEN,
+    finalFocusEl: 'Returns the element to focus on closing. `null` uses the default.',
   },
   Crumb: {
     label: 'The text of the step.',

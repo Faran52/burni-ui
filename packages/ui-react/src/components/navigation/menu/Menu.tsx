@@ -3,28 +3,17 @@ import {
   passthrough,
   type PassthroughProps,
 } from '@burni-ui/design';
-import { useMachine } from '@hooks/useMachine.ts';
-import { portal } from '@utils/portalUtils.tsx';
-import { usePresence } from '@utils/presenceUtils.ts';
+import { type MenuOptions, useMenu } from '@hooks/useMenu.tsx';
 import * as menu from '@zag-js/menu';
-import { normalizeProps } from '@zag-js/react';
-import { omit } from 'es-toolkit';
-import {
-  type FC,
-  type ReactNode,
-  useId,
-} from 'react';
 
 import {
   Button,
   type ButtonSize,
   type ButtonVariant,
 } from '../../general/button/Button.tsx';
-import { useMaterialTier } from '../../layout/material/Material.tsx';
-
-import { MenuPanel } from './partials/MenuPanel.tsx';
 
 import type { Props as MachineProps } from '@zag-js/menu';
+import type { FC, ReactNode } from 'react';
 
 export type MenuApi = menu.Api;
 
@@ -56,23 +45,7 @@ export interface MenuItem {
   readonly items?: readonly MenuItem[] | undefined;
 }
 
-type Reshaped =
-  | 'id'
-  | 'composite'
-  | 'dir'
-  | 'ids'
-  | 'positioning'
-  | 'onSelect'
-  | 'onOpenChange'
-  | 'anchorPoint'
-  | 'aria-label'
-  | 'triggerValue'
-  | 'defaultTriggerValue'
-  | 'onTriggerValueChange';
-
-export interface MenuProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
-  readonly items: readonly MenuItem[];
-  readonly onSelect: (value: string) => void;
+export interface MenuProps extends PassthroughProps, MenuOptions {
   // Content, not the button: the machine props have to land on the control.
   readonly trigger: ReactNode;
   readonly size?: ButtonSize | undefined;
@@ -81,64 +54,38 @@ export interface MenuProps extends PassthroughProps, Omit<MachineProps, Reshaped
   readonly label?: string | undefined;
   // Logical, so it flips in Arabic.
   readonly align?: 'start' | 'end' | undefined;
-  readonly onOpenChange?: ((open: boolean) => void)
-    | undefined;
   readonly className?: string | undefined;
 }
 
 export const Menu: FC<MenuProps> = ({
   items,
   onSelect,
+  onOpenChange,
   trigger,
   size = 'md',
   variant = 'subtle',
   label,
   align = 'start',
   className,
-  onOpenChange,
-  closeOnSelect = true,
-  typeahead = true,
-  loopFocus = false,
   // The element's id, which the machine would otherwise take for its own.
   id: elementId,
   ...rest
 }) => {
-  const id = useId();
-  const flat = useMaterialTier() === 'flat';
-
   const [machineProps, elementProps] = menu.splitProps(rest);
 
-  const settings: MenuSettings = {
-    closeOnSelect,
-    typeahead,
-    loopFocus,
-    onSelect: (details) => {
-      onSelect(details.value);
-    },
-  };
-
-  const service = useMachine(menu.machine, {
-    ...omit(machineProps, ['composite']),
-    id,
+  const { api, surface } = useMenu({
+    ...machineProps,
+    items,
+    onSelect,
+    onOpenChange,
+  }, {
     ids: { trigger: elementId },
-    ...settings,
-    onOpenChange: (details) => {
-      onOpenChange?.(details.open);
-    },
     positioning: {
       placement: align === 'end' ? 'bottom-end' : 'bottom-start',
       gutter: 6,
-      strategy: 'fixed',
     },
+    className,
   });
-
-  const api = menu.connect(service, normalizeProps);
-  const {
-    mounted,
-    exiting,
-    setNode,
-  } = usePresence(api.open);
-  const positioner = api.getPositionerProps();
 
   return (
     <>
@@ -151,24 +98,7 @@ export const Menu: FC<MenuProps> = ({
       >
         {trigger}
       </Button>
-
-      {/* A Card sets backdrop-filter, and a filter creates a stacking context that no z-index and
-          no position:fixed escapes. Only leaving the subtree works. */}
-      {portal(
-        <div {...positioner}>
-          <MenuPanel
-            ref={setNode}
-            api={api}
-            service={service}
-            items={items}
-            settings={settings}
-            flat={flat}
-            mounted={mounted}
-            exiting={exiting}
-            className={className}
-          />
-        </div>,
-      )}
+      {surface}
     </>
   );
 };

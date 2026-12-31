@@ -34,6 +34,12 @@ export {
 } from './popover/Popover.tsx';
 
 export {
+  type TooltipOptions,
+  type TooltipParts,
+  useTooltip,
+} from '@hooks/useTooltip.tsx';
+
+export {
   type TooltipProps,
   Tooltip,
 } from './tooltip/Tooltip.tsx';

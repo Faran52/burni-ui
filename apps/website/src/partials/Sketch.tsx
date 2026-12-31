@@ -7,6 +7,7 @@ interface SketchProps {
 
 const KINDS = [
   'alert-dialog',
+  'context-menu',
   'dialog',
   'drawer',
   'floating-panel',

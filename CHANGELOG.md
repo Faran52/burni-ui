@@ -3,6 +3,20 @@
 The three packages share one version. Before 1.0, a minor version can change a name or a default; each
 one is listed here.
 
+## 0.3.0
+
+New:
+
+- `ContextMenu` opens at the pointer on a right click, and on a long press on a touch screen. It takes the
+  same `items` and `onSelect` as `Menu`.
+- `useTooltip` puts the kit's tooltip on any element. With `controlFor`, one tooltip serves many elements,
+  such as the days of a heatmap.
+- `Menu` shows the `hint` of a row that opens a submenu, such as what the submenu is set to.
+
+Fixed:
+
+- A menu no longer drops under a sticky header or the like when one of its submenus opens.
+
 ## 0.2.2
 
 Fixed:

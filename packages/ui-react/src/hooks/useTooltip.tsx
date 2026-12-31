@@ -32,7 +32,9 @@ type Reshaped =
   | 'aria-label';
 
 export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Reshaped> {
-  readonly content: ReactNode;
+  // A function, when one tooltip serves many elements: it is given the value of the one it shows for.
+  readonly content: ReactNode
+    | ((value: string) => ReactNode);
   readonly placement?: Placement | undefined;
   // Keeps it open while the pointer is over the content, for a tooltip holding a link.
   readonly interactive?: boolean | undefined;
@@ -42,10 +44,20 @@ export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Res
 }
 
 export interface TooltipParts {
-  // Goes on Button's `control`, so the description lands on the element that takes the focus.
+  // Spread on the element that takes the focus, or given to Button's `control`.
   readonly control: PropTypes['element'];
+  // The same for one of many elements, each known by its value.
+  readonly controlFor: (value: string) => PropTypes['element'];
   readonly surface: ReactNode;
 }
+
+const contentFor = (content: TooltipOptions['content'], value: string | null): ReactNode => {
+  if (typeof content !== 'function') {
+    return content;
+  }
+
+  return value === null ? null : content(value);
+};
 
 export const useTooltip = ({
   content,
@@ -126,13 +138,16 @@ export const useTooltip = ({
           tip={api.getArrowTipProps()}
           flat={flat}
         />
-        {content}
+        {contentFor(content, api.triggerValue)}
       </div>
     </div>,
   );
 
   const anchored = {
     control: api.getTriggerProps(),
+    controlFor: (value: string) => {
+      return api.getTriggerProps({ value });
+    },
     surface,
   };
 

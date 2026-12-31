@@ -189,6 +189,33 @@ describe('Menu', () => {
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
   });
 
+  it('shows the hint of a row that opens a submenu', async () => {
+    const user = userEvent.setup();
+    const dated = [{
+      value: 'date',
+      label: 'Date',
+      hint: 'Last 7 days',
+      items: [{
+        value: 'week',
+        label: 'Last 7 days',
+      }],
+    }];
+
+    render(
+      <Menu
+        items={dated}
+        onSelect={vi.fn()}
+        trigger="Filter"
+      />,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Filter' }));
+
+    const row = screen.getByRole('menuitem', { name: /Date/ });
+
+    expect(row.querySelector('.burni-option__hint')?.textContent).toBe('Last 7 days');
+  });
+
   describe('a row in a submenu', () => {
     const nested = [{
       value: 'more',

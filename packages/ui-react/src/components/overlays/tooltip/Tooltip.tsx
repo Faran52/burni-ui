@@ -9,6 +9,7 @@ import {
 import type { FC, ReactNode } from 'react';
 
 export interface TooltipProps extends TooltipOptions {
+  readonly content: ReactNode;
   // Content, not the button: the machine props have to land on the control.
   readonly trigger: ReactNode;
   readonly size?: ButtonSize | undefined;

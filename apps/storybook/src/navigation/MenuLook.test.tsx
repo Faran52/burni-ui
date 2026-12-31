@@ -19,6 +19,8 @@ import {
   styles,
 } from '../utils/lookUtils.ts';
 
+import type { CSSProperties } from 'react';
+
 const SUB: readonly MenuItem[] = [
   {
     value: 'json',
@@ -76,6 +78,13 @@ const open = async (): Promise<void> => {
   await expect.poll(() => {
     return one(PANEL).contains(document.activeElement);
   }).toBe(true);
+};
+
+// A sticky header or the like, which a menu has to stand over.
+const BENEATH: CSSProperties = {
+  position: 'fixed',
+  inset: '48px 0 0',
+  zIndex: 1,
 };
 
 const rowOf = (label: string): HTMLElement => {
@@ -335,6 +344,33 @@ describe('a submenu', () => {
     const parent = styles(PANEL, 'display');
 
     expect(parent).toEqual(['block']);
+  });
+
+  it('leaves its parent over the page when it opens', async () => {
+    await stage.draw(
+      <>
+        <Menu
+          trigger="Actions"
+          items={ITEMS}
+          onSelect={vi.fn()}
+        />
+        <div style={BENEATH} />
+      </>,
+    );
+
+    await open();
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowRight}');
+
+    await expect.poll(() => {
+      return styles('.burni-menu__sub', 'display');
+    }).toEqual(['block']);
+
+    const copy = rowOf('Copy');
+    const { left, top } = copy.getBoundingClientRect();
+    const topmost = document.elementFromPoint(left + 8, top + 8);
+    const uncovered = copy.contains(topmost);
+
+    expect(uncovered).toBe(true);
   });
 
   it('stays shut when its row is disabled, by pointer or by keyboard', async () => {

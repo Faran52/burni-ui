@@ -9,7 +9,7 @@ import { useBend } from '@hooks/useBend.ts';
 import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
-import { machinePart } from '@utils/propsUtils.ts';
+import { machinePart, raisedPositioner } from '@utils/propsUtils.ts';
 import { mergeProps, type PropTypes } from '@zag-js/react';
 import { invariant } from 'es-toolkit';
 import {
@@ -104,8 +104,10 @@ export const OptionPanel: FC<OptionPanelProps> = ({
   const contentMergedProps = mergeProps(api.getContentProps(), { hidden: !mounted });
   const sizerProps = part('burni-listbox__sizer', styles.sizer, styles.sizerHeight(list.window.total));
 
+  const positioner = raisedPositioner(api.getPositionerProps());
+
   return portal(
-    <div {...api.getPositionerProps()}>
+    <div {...positioner}>
       <div
         ref={bend}
         {...part(

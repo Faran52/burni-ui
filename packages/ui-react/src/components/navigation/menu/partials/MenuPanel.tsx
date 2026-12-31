@@ -12,7 +12,7 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { Icon, Option } from '@internal';
 import { portal } from '@utils/portalUtils.tsx';
 import { type Presence, usePresence } from '@utils/presenceUtils.ts';
-import { machinePart } from '@utils/propsUtils.ts';
+import { machinePart, raisedPositioner } from '@utils/propsUtils.ts';
 import * as menu from '@zag-js/menu';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
@@ -120,6 +120,8 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     ? rowProps(parent, item)
     : parent.getTriggerItemProps(api);
 
+  const positioner = raisedPositioner(api.getPositionerProps());
+
   return (
     <>
       <Option
@@ -127,6 +129,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
         detail={item.detail}
         detailLine={detailLine}
         icon={item.icon}
+        hint={item.hint}
         intent={item.intent}
         disabled={item.disabled}
         style={api.open ? styles.open : undefined}
@@ -142,7 +145,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
       />
 
       {portal(
-        <div {...api.getPositionerProps()}>
+        <div {...positioner}>
           <MenuPanel
             ref={setNode}
             api={api}

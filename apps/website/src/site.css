@@ -744,7 +744,7 @@ h3 {
 
 .sketch:is([data-kind="dialog"], [data-kind="alert-dialog"], [data-kind="floating-panel"], [data-kind="drawer"])
   .sketch-anchor,
-.sketch:is([data-kind="menu"], [data-kind="hover-card"], [data-kind="tooltip"], [data-kind="skip-nav"])
+.sketch:is([data-kind="menu"], [data-kind="context-menu"], [data-kind="hover-card"], [data-kind="tooltip"], [data-kind="skip-nav"])
   .sketch-action,
 .sketch:is([data-kind="tooltip"], [data-kind="skip-nav"], [data-kind="toast"]) .sketch-line:nth-child(n + 2),
 .sketch[data-kind="alert-dialog"] .sketch-line:nth-child(3),

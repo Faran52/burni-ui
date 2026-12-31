@@ -11,6 +11,11 @@ export {
 } from './breadcrumb/Breadcrumb.tsx';
 
 export {
+  type ContextMenuProps,
+  ContextMenu,
+} from './context-menu/ContextMenu.tsx';
+
+export {
   type MenuApi,
   type MenuItem,
   type MenuProps,

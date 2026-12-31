@@ -37,6 +37,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   'Navigation': {
     'bottom-navigation': 'The few main pages of an app, along the bottom of a phone.',
     'breadcrumb': 'Shows where a page sits, and the way back up.',
+    'context-menu': 'A list of actions behind a right click.',
     'menu': 'A list of actions behind a button.',
     'navigation-menu': 'The pages of a site, some behind panels.',
     'pagination': 'Moves through a long list a page at a time.',
