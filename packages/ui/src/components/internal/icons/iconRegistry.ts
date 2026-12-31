@@ -17,25 +17,21 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
     "shapes": [
       {
-        "tag": "rect",
+        "tag": "path",
         "attrs": {
-          "x": "3",
-          "y": "5",
-          "width": "18",
-          "height": "16",
-          "rx": "2.5"
+          "d": "M7.73 4.75H16.27C18.92 4.75 20.25 6.08 20.25 8.73V16.52C20.25 19.17 18.92 20.5 16.27 20.5H7.73C5.08 20.5 3.75 19.17 3.75 16.52V8.73C3.75 6.08 5.08 4.75 7.73 4.75Z"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M3 10h18M8 3v4M16 3v4"
+          "d": "M3.75 10.1h16.5M8 2.9v3.5M16 2.9v3.5"
         }
       }
     ]
@@ -45,13 +41,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M5 13l4 4L19 7"
+          "d": "M4.9 12.9l4.7 4.8L19.1 6.3"
         }
       }
     ]
@@ -63,7 +61,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M6 12.5l4 4 8-9",
+          "d": "M6.1 12.5l4 4L17.9 7.5",
           "pathLength": "1"
         }
       },
@@ -71,7 +69,7 @@ export const iconRegistry = {
         "tag": "rect",
         "attrs": {
           "x": "6",
-          "y": "11",
+          "y": "10.9",
           "width": "12",
           "height": "2.2",
           "rx": "1.1"
@@ -84,13 +82,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M6 9l6 6 6-6"
+          "d": "M5.6 8.9 12 15.1l6.4-6.2"
         }
       }
     ]
@@ -100,13 +100,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M15 6l-6 6 6 6"
+          "d": "M15.1 5.6 8.9 12l6.2 6.4"
         }
       }
     ]
@@ -116,13 +118,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M9 6l6 6-6 6"
+          "d": "M8.9 5.6 15.1 12l-6.2 6.4"
         }
       }
     ]
@@ -132,7 +136,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -148,7 +152,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M12 7v5l3 2"
+          "d": "M12 6.7v5.6l3.5 2.1"
         }
       }
     ]
@@ -158,14 +162,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
-      "strokeLinecap": "round"
+      "strokeWidth": "2.2",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M18 6 6 18M6 6l12 12"
+          "d": "M6 6l12 12M18 6 6 18"
         }
       }
     ]
@@ -175,25 +180,21 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
     "shapes": [
       {
-        "tag": "rect",
+        "tag": "path",
         "attrs": {
-          "x": "9",
-          "y": "9",
-          "width": "12",
-          "height": "12",
-          "rx": "2.5"
+          "d": "M11.88 8.6H17.22C19.41 8.6 20.5 9.69 20.5 11.88V17.22C20.5 19.41 19.41 20.5 17.22 20.5H11.88C9.69 20.5 8.6 19.41 8.6 17.22V11.88C8.6 9.69 9.69 8.6 11.88 8.6Z"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5"
+          "d": "M15.25 5.35A3.2 3.2 0 0 0 12.2 3.5H6.7A3.2 3.2 0 0 0 3.5 6.7v5.5a3.2 3.2 0 0 0 1.85 3.05"
         }
       }
     ]
@@ -203,8 +204,9 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
-      "strokeLinecap": "round"
+      "strokeWidth": "1.9",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
@@ -218,7 +220,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M15 9l-6 6M9 9l6 6"
+          "d": "M8.9 8.9l6.2 6.2M15.1 8.9l-6.2 6.2"
         }
       }
     ]
@@ -228,7 +230,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -236,19 +238,25 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M10.6 5.1A10.8 10.8 0 0 1 12 5c6.3 0 10 7 10 7a18.5 18.5 0 0 1-2.9 3.9M6.6 6.6A18.4 18.4 0 0 0 2 12s3.7 7 10 7a10.7 10.7 0 0 0 4.5-1"
+          "d": "M9.67 5.66C10.42 5.49 11.2 5.4 12 5.4C16 5.4 19.5 7.7 21.4 10.9A2.2 2.2 0 0 1 21.4 13.1C20.91 13.93 20.3 14.7 19.61 15.39"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M9.9 9.9a3 3 0 0 0 4.2 4.2"
+          "d": "M4.39 8.61C3.7 9.3 3.09 10.07 2.6 10.9A2.2 2.2 0 0 0 2.6 13.1C4.5 16.3 8 18.6 12 18.6C12.56 18.6 13.11 18.55 13.65 18.47"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M3 3l18 18"
+          "d": "M12.99 8.54A3.6 3.6 0 0 1 15.46 11.01M11.01 15.46A3.6 3.6 0 0 1 8.54 12.99"
+        }
+      },
+      {
+        "tag": "path",
+        "attrs": {
+          "d": "M4.2 4.2 19.8 19.8"
         }
       }
     ]
@@ -258,7 +266,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -266,7 +274,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M2 12s3.7-7 10-7 10 7 10 7-3.7 7-10 7-10-7-10-7Z"
+          "d": "M2.6 10.9C4.5 7.7 8 5.4 12 5.4C16 5.4 19.5 7.7 21.4 10.9A2.2 2.2 0 0 1 21.4 13.1C19.5 16.3 16 18.6 12 18.6C8 18.6 4.5 16.3 2.6 13.1A2.2 2.2 0 0 1 2.6 10.9Z"
         }
       },
       {
@@ -274,7 +282,7 @@ export const iconRegistry = {
         "attrs": {
           "cx": "12",
           "cy": "12",
-          "r": "3"
+          "r": "3.1"
         }
       }
     ]
@@ -284,7 +292,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -292,13 +300,13 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M13 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9Z"
+          "d": "M13.1 3H8.6A3.6 3.6 0 0 0 5 6.6v10.8A3.6 3.6 0 0 0 8.6 21h6.8a3.6 3.6 0 0 0 3.6-3.6V8.9a2.6 2.6 0 0 0-.76-1.84l-3.3-3.3A2.6 2.6 0 0 0 13.1 3Z"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M13 3v6h6"
+          "d": "M13 3.2v3.7a2.1 2.1 0 0 0 2.1 2.1h3.7"
         }
       }
     ]
@@ -308,8 +316,9 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
-      "strokeLinecap": "round"
+      "strokeWidth": "1.9",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
@@ -323,7 +332,17 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M12 11v5M12 8h.01"
+          "d": "M12 11.5v5"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "cx": "12",
+          "cy": "7.8",
+          "r": "1.15",
+          "fill": "currentColor",
+          "stroke": "none"
         }
       }
     ]
@@ -341,7 +360,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"
+          "d": "M14.3 4H20v5.7M19.7 4.3 13.9 10.1M9.7 20H4v-5.7M4.3 19.7l5.8-5.8"
         }
       }
     ]
@@ -351,14 +370,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5",
-      "strokeLinecap": "round"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M5 12h14"
+          "d": "M4.6 12h14.8"
         }
       }
     ]
@@ -366,16 +386,27 @@ export const iconRegistry = {
   pause: {
     "viewBox": "0 0 24 24",
     "attrs": {
-      "fill": "none",
-      "stroke": "currentColor",
-      "strokeWidth": "4",
-      "strokeLinecap": "round"
+      "fill": "currentColor"
     },
     "shapes": [
       {
-        "tag": "path",
+        "tag": "rect",
         "attrs": {
-          "d": "M8 6v12M16 6v12"
+          "x": "5.6",
+          "y": "4.4",
+          "width": "4.6",
+          "height": "15.2",
+          "rx": "1.5"
+        }
+      },
+      {
+        "tag": "rect",
+        "attrs": {
+          "x": "13.8",
+          "y": "4.4",
+          "width": "4.6",
+          "height": "15.2",
+          "rx": "1.5"
         }
       }
     ]
@@ -383,16 +414,13 @@ export const iconRegistry = {
   play: {
     "viewBox": "0 0 24 24",
     "attrs": {
-      "fill": "currentColor",
-      "stroke": "currentColor",
-      "strokeWidth": "1.6",
-      "strokeLinejoin": "round"
+      "fill": "currentColor"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M7.5 5v14l11.5-7z"
+          "d": "M6.4 6.05c0-1.55 1.68-2.5 3-1.7l9.75 5.95c1.27.77 1.27 2.63 0 3.4L9.4 19.65c-1.32.8-3-.15-3-1.7Z"
         }
       }
     ]
@@ -402,14 +430,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5",
-      "strokeLinecap": "round"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M12 5v14M5 12h14"
+          "d": "M12 4.6v14.8M4.6 12h14.8"
         }
       }
     ]
@@ -427,7 +456,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M20 10h-6V4M14 10l7-7M4 14h6v6M10 14l-7 7"
+          "d": "M14 4.3V10h5.7M14.3 9.7 20.1 3.9M10 19.7V14H4.3M9.7 14.3 3.9 20.1"
         }
       }
     ]
@@ -437,13 +466,15 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2.5"
+      "strokeWidth": "2.4",
+      "strokeLinecap": "round",
+      "strokeLinejoin": "round"
     },
     "shapes": [
       {
         "tag": "path",
         "attrs": {
-          "d": "M18 15l-6-6-6 6"
+          "d": "M5.6 15.1 12 8.9l6.4 6.2"
         }
       }
     ]
@@ -460,7 +491,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1-5.4-3-5.4 3 1.1-6.1-4.5-4.2 6.1-.8z"
+          "d": "M12 3.55L14.56 9.23L20.75 9.91L16.14 14.09L17.41 20.19L12 17.1L6.59 20.19L7.86 14.09L3.25 9.91L9.44 9.23Z"
         }
       }
     ]
@@ -470,7 +501,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -486,7 +517,7 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M8.5 12.5l2.5 2.5 4.5-5"
+          "d": "M8 12.4l2.8 2.9L16 9"
         }
       }
     ]
@@ -496,7 +527,7 @@ export const iconRegistry = {
     "attrs": {
       "fill": "none",
       "stroke": "currentColor",
-      "strokeWidth": "2",
+      "strokeWidth": "1.9",
       "strokeLinecap": "round",
       "strokeLinejoin": "round"
     },
@@ -504,13 +535,23 @@ export const iconRegistry = {
       {
         "tag": "path",
         "attrs": {
-          "d": "M12 9v4M12 17h.01"
+          "d": "M10.1 4.35a2.2 2.2 0 0 1 3.8 0l7.25 12.6a2.2 2.2 0 0 1-1.9 3.3H4.75a2.2 2.2 0 0 1-1.9-3.3Z"
         }
       },
       {
         "tag": "path",
         "attrs": {
-          "d": "M10.3 3.9 2.6 17a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"
+          "d": "M12 8.9v4.2"
+        }
+      },
+      {
+        "tag": "circle",
+        "attrs": {
+          "cx": "12",
+          "cy": "16.75",
+          "r": "1.15",
+          "fill": "currentColor",
+          "stroke": "none"
         }
       }
     ]
