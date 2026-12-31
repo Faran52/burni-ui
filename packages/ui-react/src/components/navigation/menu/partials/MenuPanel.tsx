@@ -30,6 +30,7 @@ import type {
   MenuApi,
   MenuItem,
   MenuService,
+  MenuSettings,
 } from '../Menu.tsx';
 
 export interface MenuBranchProps {
@@ -37,6 +38,7 @@ export interface MenuBranchProps {
   readonly parentService: MenuService;
   readonly item: MenuItem;
   readonly items: readonly MenuItem[];
+  readonly settings: MenuSettings;
   readonly flat: boolean;
   readonly detailLine: boolean;
 }
@@ -46,6 +48,7 @@ export interface MenuPanelProps {
   readonly api: MenuApi;
   readonly service: MenuService;
   readonly items: readonly MenuItem[];
+  readonly settings: MenuSettings;
   readonly flat: boolean;
   // Held in the DOM while it leaves; the fade above makes the positioner a backdrop root.
   readonly mounted: boolean;
@@ -86,12 +89,14 @@ export const MenuBranch: FC<MenuBranchProps> = ({
   parentService,
   item,
   items,
+  settings,
   flat,
   detailLine,
 }) => {
   const id = useId();
   const rtl = useDirection() === 'rtl';
   const service = useMachine(menu.machine, {
+    ...settings,
     id,
     positioning: SUBMENU_POSITIONING,
   });
@@ -143,6 +148,7 @@ export const MenuBranch: FC<MenuBranchProps> = ({
             api={api}
             service={service}
             items={items}
+            settings={settings}
             flat={flat}
             mounted={mounted}
             exiting={exiting}
@@ -159,6 +165,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
   api,
   service,
   items,
+  settings,
   flat,
   mounted,
   exiting,
@@ -245,6 +252,7 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                         parentService={service}
                         item={item}
                         items={item.items}
+                        settings={settings}
                         flat={flat}
                         detailLine={twoLine}
                       />

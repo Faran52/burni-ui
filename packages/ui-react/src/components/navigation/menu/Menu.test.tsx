@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import {
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -183,5 +187,171 @@ describe('Menu', () => {
     await user.click(rename);
 
     expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(true);
+  });
+
+  describe('a row in a submenu', () => {
+    const nested = [{
+      value: 'more',
+      label: 'More',
+      items: [
+        {
+          value: 'archive',
+          label: 'Archive',
+        },
+        {
+          value: 'pinned',
+          label: 'Pinned',
+          checked: false,
+        },
+        {
+          value: 'move',
+          label: 'Move',
+          items: [{
+            value: 'folder',
+            label: 'Folder',
+          }],
+        },
+      ],
+    }];
+
+    it('is reported when it is clicked, and closes the whole menu', async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={onSelect}
+          trigger="Actions"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(screen.getByRole('menuitem', { name: 'More' }));
+      const archiveRow = await screen.findByRole('menuitem', { name: 'Archive' });
+      await user.click(archiveRow);
+
+      expect(onSelect.mock.calls).toEqual([['archive']]);
+
+      await waitFor(() => {
+        const moreRow = screen.queryByRole('menuitem', { name: 'More' });
+        expect(moreRow).toBeNull();
+      });
+    });
+
+    it('is reported when it is chosen by keyboard', async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={onSelect}
+          trigger="Actions"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.keyboard('{ArrowDown}{ArrowRight}');
+      await screen.findByRole('menuitem', { name: 'Archive' });
+      await user.keyboard('{Enter}');
+
+      expect(onSelect.mock.calls).toEqual([['archive']]);
+    });
+
+    it('is reported from a submenu of a submenu', async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={onSelect}
+          trigger="Actions"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(screen.getByRole('menuitem', { name: 'More' }));
+      const moveRow = await screen.findByRole('menuitem', { name: 'Move' });
+      await user.click(moveRow);
+      const folderRow = await screen.findByRole('menuitem', { name: 'Folder' });
+      await user.click(folderRow);
+
+      expect(onSelect.mock.calls).toEqual([['folder']]);
+    });
+
+    it('is reported as a checkbox, and the menu stays open', async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={onSelect}
+          trigger="Actions"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(screen.getByRole('menuitem', { name: 'More' }));
+      const pinnedRow = await screen.findByRole('menuitemcheckbox', { name: 'Pinned' });
+      await user.click(pinnedRow);
+
+      expect(onSelect.mock.calls).toEqual([['pinned']]);
+      const stillOpen = screen.getByRole('menuitemcheckbox', { name: 'Pinned' });
+      expect(stillOpen).toBe(pinnedRow);
+    });
+
+    it('keeps the menu open when the menu is told to stay open', async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={onSelect}
+          trigger="Actions"
+          closeOnSelect={false}
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.click(screen.getByRole('menuitem', { name: 'More' }));
+      const archiveRow = await screen.findByRole('menuitem', { name: 'Archive' });
+      await user.click(archiveRow);
+      await user.click(screen.getByRole('menuitem', { name: 'Archive' }));
+
+      expect(onSelect.mock.calls).toEqual([['archive'], ['archive']]);
+    });
+
+    it('goes round from its first row to its last when the menu loops', async () => {
+      const user = userEvent.setup();
+
+      render(
+        <Menu
+          items={nested}
+          onSelect={vi.fn()}
+          trigger="Actions"
+          loopFocus
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+      await user.keyboard('{ArrowDown}{ArrowRight}');
+      const archiveRow = await screen.findByRole('menuitem', { name: 'Archive' });
+
+      await waitFor(() => {
+        expect(archiveRow.dataset.highlighted).toBe('');
+      });
+
+      await user.keyboard('{ArrowUp}');
+
+      const moveRow = screen.getByRole('menuitem', { name: 'Move' });
+
+      await waitFor(() => {
+        expect(moveRow.dataset.highlighted).toBe('');
+      });
+    });
   });
 });

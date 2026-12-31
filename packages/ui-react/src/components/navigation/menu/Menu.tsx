@@ -30,6 +30,14 @@ export type MenuApi = menu.Api;
 
 export type MenuService = menu.Service;
 
+// What every level of the menu shares: a submenu is a machine of its own and inherits nothing.
+export interface MenuSettings {
+  readonly closeOnSelect: boolean;
+  readonly typeahead: boolean;
+  readonly loopFocus: boolean;
+  readonly onSelect: NonNullable<MachineProps['onSelect']>;
+}
+
 export interface MenuItem {
   readonly value: string;
   readonly label: string;
@@ -100,13 +108,20 @@ export const Menu: FC<MenuProps> = ({
 
   const [machineProps, elementProps] = menu.splitProps(rest);
 
+  const settings: MenuSettings = {
+    closeOnSelect,
+    typeahead,
+    loopFocus,
+    onSelect: (details) => {
+      onSelect(details.value);
+    },
+  };
+
   const service = useMachine(menu.machine, {
     ...omit(machineProps, ['composite']),
     id,
     ids: { trigger: elementId },
-    closeOnSelect,
-    typeahead,
-    loopFocus,
+    ...settings,
     onOpenChange: (details) => {
       onOpenChange?.(details.open);
     },
@@ -114,9 +129,6 @@ export const Menu: FC<MenuProps> = ({
       placement: align === 'end' ? 'bottom-end' : 'bottom-start',
       gutter: 6,
       strategy: 'fixed',
-    },
-    onSelect: (details) => {
-      onSelect(details.value);
     },
   });
 
@@ -149,6 +161,7 @@ export const Menu: FC<MenuProps> = ({
             api={api}
             service={service}
             items={items}
+            settings={settings}
             flat={flat}
             mounted={mounted}
             exiting={exiting}
