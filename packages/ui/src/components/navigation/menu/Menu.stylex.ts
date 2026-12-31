@@ -22,7 +22,6 @@ export const styles = stylex.create({
     overscrollBehavior: 'contain',
   },
   groupLabel: {
-    display: '-webkit-box',
     overflow: 'hidden',
     paddingTop: '7px',
     paddingRight: '9px',
@@ -31,8 +30,8 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 500,
     color: 'var(--muted-foreground)',
-    WebkitBoxOrient: 'vertical',
-    WebkitLineClamp: 1,
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
   },
   separator: {
     height: '1px',

@@ -489,7 +489,7 @@ describe('a menu', () => {
     const { offsetWidth: width } = one(PANEL);
     const headings = all('.burni-menu__label')
       .map((heading) => {
-        return heading.offsetHeight;
+        return heading.scrollHeight;
       });
     const rows = ['Short', long]
       .map((label) => {
