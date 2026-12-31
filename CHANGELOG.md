@@ -11,6 +11,14 @@ New:
   same `items` and `onSelect` as `Menu`.
 - `useTooltip` puts the kit's tooltip on any element. With `controlFor`, one tooltip serves many elements,
   such as the days of a heatmap.
+- `ResizeHandle` is the handle of a `PaneDivider` on its own, for a layout the app already has. The app
+  holds the size of the pane in pixels, and the handle reports the new one from a drag or the keyboard.
+- `OutputBlock` takes `children`, ready-made content such as rendered Markdown, shown in place of the text.
+  `text` is still what is counted and copied.
+- `Disclosure` has `lazy`, which renders its content only while it is open or closing.
+- `ToastProvider` takes a `closeLabel`, which names the close button of every toast.
+- `BarRow` shows a label that is cut off whole in a tooltip, by pointer and by keyboard. Only a label that
+  is cut takes a tab stop.
 - `Menu` shows the `hint` of a row that opens a submenu, such as what the submenu is set to.
 
 Fixed:
