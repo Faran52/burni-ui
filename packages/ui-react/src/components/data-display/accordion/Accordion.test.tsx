@@ -104,7 +104,8 @@ describe('Accordion', () => {
     await user.click(screen.getByRole('button', { name: 'Scope' }));
 
     await waitFor(() => {
-      expect(panel.hidden).toBe(true);
+      const away = panel.getAttribute('aria-hidden');
+      expect(away).toBe('true');
     });
   });
 

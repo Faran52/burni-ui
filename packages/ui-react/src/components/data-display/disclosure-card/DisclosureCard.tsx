@@ -12,7 +12,7 @@ import {
   type Tone,
 } from '@burni-ui/design';
 import { Collapsible, Icon } from '@internal';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 
 import { useMaterialTier } from '../../layout/material/Material.tsx';
 
@@ -114,8 +114,9 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           horizontal && styles.triggerHorizontal,
         );
         const markProps = part('burni-dcard__mark', styles.mark, markRotation(horizontal, api.open));
+        const content = api.getContentProps();
         const contentProps = machinePart(
-          api.getContentProps(),
+          keptInLayout(content),
           'burni-dcard__panel',
           collapsibleContent.block,
           horizontal && collapsibleContent.inline,

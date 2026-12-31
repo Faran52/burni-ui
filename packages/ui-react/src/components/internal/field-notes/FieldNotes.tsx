@@ -7,7 +7,7 @@ import {
   part,
   type StyleArg,
 } from '@burni-ui/design';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 import { omit } from 'es-toolkit';
 import {
   createContext,
@@ -53,8 +53,9 @@ const Note: FC<NoteProps> = ({
   return (
     <Collapsible open={present}>
       {(api) => {
+        const content = api.getContentProps();
         const foldProps = machinePart(
-          api.getContentProps(),
+          keptInLayout(content),
           'burni-field__fold',
           collapsibleContent.block,
           field.noteFold,

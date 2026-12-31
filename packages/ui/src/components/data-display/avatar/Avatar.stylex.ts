@@ -46,7 +46,7 @@ export const styles = stylex.create({
     // Held until the picture has faded in over it.
     visibility: {
       'default': 'visible',
-      ':is([hidden])': 'hidden',
+      ':is([aria-hidden="true"])': 'hidden',
     },
     transition: {
       'default': 'visibility var(--motion-hover)',

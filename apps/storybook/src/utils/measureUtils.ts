@@ -112,7 +112,7 @@ const sample = (element: Element, start: number, axis: Axis, props: readonly str
     t: Math.round(performance.now() - start),
     size: round(element.getBoundingClientRect()[axis]),
     state: element.getAttribute('data-state'),
-    hidden: element.hasAttribute('hidden'),
+    hidden: element.matches('[hidden], [aria-hidden="true"]'),
     values: Object.fromEntries(entries),
     running: element
       .getAnimations()
@@ -239,7 +239,11 @@ export const measure = ({
 
   observer.observe(element, {
     attributes: true,
-    attributeFilter: ['hidden', 'data-state'],
+    attributeFilter: [
+      'hidden',
+      'aria-hidden',
+      'data-state',
+    ],
   });
 
   const done = (async (): Promise<MeasureReport> => {

@@ -84,11 +84,11 @@ export const styles = stylex.create({
     display: 'flex',
     visibility: {
       'default': 'visible',
-      ':is([hidden])': 'hidden',
+      ':is([aria-hidden="true"])': 'hidden',
     },
     opacity: {
       'default': 1,
-      ':is([hidden])': 0,
+      ':is([aria-hidden="true"])': 0,
     },
     padding: '4px',
     color: {

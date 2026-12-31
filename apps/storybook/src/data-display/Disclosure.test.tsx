@@ -20,7 +20,11 @@ interface Watch {
   readonly hollow: number;
 }
 
-const { Lazy, LazyOpenByDefault } = composeStories(stories);
+const {
+  Lazy,
+  LazyControlled,
+  LazyOpenByDefault,
+} = composeStories(stories);
 
 const PANEL = '.burni-disclosure__panel';
 const BODY = '.burni-disclosure__body';
@@ -106,8 +110,11 @@ const expectSmooth = ({ report, hollow }: Watch): void => {
 };
 
 describe('A lazy Disclosure', () => {
-  it('opens smoothly the first time, closes with its content still there, and opens again', async () => {
-    await Lazy.run();
+  it.each([
+    ['on its own', Lazy],
+    ['when the app holds it open', LazyControlled],
+  ])('opens smoothly the first time, closes with its content still there, and opens again, %s', async (_, story) => {
+    await story.run();
 
     const before = filled();
     const first = await watch(press);
@@ -133,6 +140,27 @@ describe('A lazy Disclosure', () => {
     expectSmooth(first);
     expectSmooth(close);
     expectSmooth(second);
+  });
+
+  it('opens smoothly on a page where Tailwind hides whatever is marked hidden', async () => {
+    const preflight = document.createElement('style');
+    preflight.textContent = '@layer base { [hidden] { display: none !important; } }';
+    document.head.append(preflight);
+
+    try {
+      await Lazy.run();
+
+      const open = await watch(press);
+      const close = await watch(press);
+
+      expect(open.report.from).toBe(0);
+      expect(close.report.to).toBe(0);
+      expectSmooth(open);
+      expectSmooth(close);
+    }
+    finally {
+      preflight.remove();
+    }
   });
 
   it('turns back from where it is while closing, with its content', async () => {

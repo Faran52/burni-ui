@@ -5,7 +5,7 @@ import {
   type PassthroughProps,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 import * as avatar from '@zag-js/avatar';
 import { normalizeProps } from '@zag-js/react';
 import {
@@ -74,7 +74,8 @@ export const Avatar: FC<AvatarProps> = ({
     styles[size],
   );
   const imageProps = machinePart(api.getImageProps(), 'burni-avatar__image', styles.image);
-  const fallbackProps = machinePart(api.getFallbackProps(), 'burni-avatar__fallback', styles.fallback);
+  const zagFallback = api.getFallbackProps();
+  const fallbackProps = machinePart(keptInLayout(zagFallback), 'burni-avatar__fallback', styles.fallback);
 
   return (
     <span

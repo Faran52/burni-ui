@@ -84,7 +84,8 @@ describe('Accordion motion', () => {
 
     expect(framesBetween).toBeGreaterThanOrEqual(5);
     expect(report.maxStep).toBeLessThan(report.from / 3);
-    expect(panel(SCOPE).hidden).toBe(true);
+    const away = panel(SCOPE).getAttribute('aria-hidden');
+    expect(away).toBe('true');
   });
 
   it('opens a closed section from nothing', async () => {

@@ -5,7 +5,7 @@ import {
   reset,
 } from '@burni-ui/design';
 import { Collapsible, Icon } from '@internal';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, type PropTypes } from '@zag-js/react';
 import { omit } from 'es-toolkit';
 
@@ -84,7 +84,9 @@ export const AccordionRow: FC<AccordionRowProps> = ({
         ids={ids}
       >
         {(panel) => {
-          const contentMergedProps = mergeProps(panel.getContentProps(), omit(region, ['hidden', 'data-state']));
+          const panelContent = panel.getContentProps();
+          const panelProps = keptInLayout(panelContent);
+          const contentMergedProps = mergeProps(panelProps, omit(region, ['hidden', 'data-state']));
 
           return (
             <div

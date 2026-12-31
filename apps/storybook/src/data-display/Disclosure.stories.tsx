@@ -1,4 +1,5 @@
 import { Disclosure, Stack } from '@burni-ui/react';
+import { useState } from 'react';
 import { useArgs } from 'storybook/preview-api';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -107,6 +108,24 @@ export const LazyOpenByDefault: Story = {
   args: {
     ...Lazy.args,
     defaultOpen: true,
+  },
+};
+
+// The way an app uses it when something else, like a selection, decides what is open.
+export const LazyControlled: Story = {
+  args: { ...Lazy.args },
+  render: function Render(args) {
+    const [open, setOpen] = useState(false);
+
+    return (
+      <div className="bound">
+        <Disclosure
+          {...args}
+          open={open}
+          onOpenChange={setOpen}
+        />
+      </div>
+    );
   },
 };
 

@@ -20,18 +20,18 @@ export const collapsibleContent = stylex.create({
     display: 'grid',
     visibility: {
       'default': null,
-      ':is([hidden])': 'hidden',
+      ':is([aria-hidden="true"])': 'hidden',
     },
     overflow: 'hidden',
     gridTemplateRows: {
       'default': '1fr',
       ':is([data-state="closed"])': '0fr',
-      ':is([hidden])': '0fr',
+      ':is([aria-hidden="true"])': '0fr',
     },
     opacity: {
       'default': 1,
       ':is([data-state="closed"])': 0,
-      ':is([hidden])': 0,
+      ':is([aria-hidden="true"])': 0,
     },
     transitionProperty: 'grid-template-rows, grid-template-columns, opacity',
     transitionDuration: {
@@ -54,7 +54,7 @@ export const collapsibleContent = stylex.create({
     gridTemplateColumns: {
       'default': '1fr',
       ':is([data-state="closed"])': '0fr',
-      ':is([hidden])': '0fr',
+      ':is([aria-hidden="true"])': '0fr',
     },
   },
   // The grid item, unpadded: a track cannot shrink below its item's padding.

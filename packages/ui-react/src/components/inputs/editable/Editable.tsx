@@ -10,7 +10,7 @@ import {
 import { useField } from '@hooks/useField.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes, Icon } from '@internal';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 import * as editable from '@zag-js/editable';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import {
@@ -194,15 +194,17 @@ export const Editable: FC<EditableProps> = ({
     readOnly && styles.previewReadOnly,
   );
   const controlProps = machinePart(api.getControlProps(), 'burni-editable__actions', styles.actions);
+  const submitTrigger = api.getSubmitTriggerProps();
   const submitTriggerProps = machinePart(
-    api.getSubmitTriggerProps(),
+    keptInLayout(submitTrigger),
     'burni-editable__submit',
     reset.bareButton,
     reset.focusRing,
     styles.action,
   );
+  const cancelTrigger = api.getCancelTriggerProps();
   const cancelTriggerProps = machinePart(
-    api.getCancelTriggerProps(),
+    keptInLayout(cancelTrigger),
     'burni-editable__cancel',
     reset.bareButton,
     reset.focusRing,

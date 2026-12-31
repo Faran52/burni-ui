@@ -22,7 +22,7 @@ describe('with no JavaScript mounted', () => {
 
     expect(html).toContain('ripgrep');
     expect(html).toContain('data-state="open"');
-    expect(html).not.toContain('hidden=""');
+    expect(html).not.toContain('aria-hidden="true" dir');
   });
 
   it('serves a closed disclosure closed', () => {
@@ -33,7 +33,7 @@ describe('with no JavaScript mounted', () => {
     );
 
     expect(html).toContain('data-state="closed"');
-    expect(html).toContain('hidden=""');
+    expect(html).toContain('aria-hidden="true"');
   });
 
   it('serves a checked switch checked, with its name', () => {

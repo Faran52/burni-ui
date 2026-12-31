@@ -9,7 +9,7 @@ import {
   reset,
 } from '@burni-ui/design';
 import { Collapsible, Icon } from '@internal';
-import { machinePart } from '@utils/propsUtils.ts';
+import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 
 import type { FC, ReactNode } from 'react';
 
@@ -68,7 +68,8 @@ export const Disclosure: FC<DisclosureProps> = ({
           api.open && styles.markOpen,
           markStatic && styles.markStaticOverride,
         );
-        const contentProps = machinePart(api.getContentProps(), 'burni-disclosure__panel', collapsibleContent.block);
+        const content = api.getContentProps();
+        const contentProps = machinePart(keptInLayout(content), 'burni-disclosure__panel', collapsibleContent.block);
 
         return (
           <div

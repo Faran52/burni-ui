@@ -1,4 +1,8 @@
-import { part, type StyleArg } from '@burni-ui/design';
+import {
+  ariaAttr,
+  part,
+  type StyleArg,
+} from '@burni-ui/design';
 import { mergeProps } from '@zag-js/react';
 
 // Taken from `mergeProps` rather than restated, so the loose shape stays Zag's declaration and
@@ -17,4 +21,15 @@ export const machinePart = (
   ...styles: readonly StyleArg[]
 ): MachineProps => {
   return mergeProps(machine, { ...part(name, ...styles) });
+};
+
+// For a part that is out of sight but keeps its layout. Tailwind's base styles force `display: none`
+// on whatever is marked `hidden`, and a panel without a box has nothing to open from.
+export const keptInLayout = ({ hidden, ...machine }: MachineProps): MachineProps => {
+  const props: MachineProps = {
+    ...machine,
+    'aria-hidden': ariaAttr(hidden === true),
+  };
+
+  return props;
 };

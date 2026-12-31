@@ -24,6 +24,9 @@ New:
 Fixed:
 
 - A menu no longer drops under a sticky header or the like when one of its submenus opens.
+- `Disclosure`, `DisclosureCard`, `Accordion` and the notes of a field open smoothly in a Tailwind app. Its
+  base styles took a closed panel out of the layout, so it opened in one jump. A closed panel now has
+  `aria-hidden` in place of `hidden`, and so do the buttons of `Editable` and the initials of `Avatar`.
 - A long label or group heading no longer stretches a menu: it stops at 20rem and the text is cut short.
 
 ## 0.2.2
