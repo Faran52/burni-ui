@@ -38,15 +38,15 @@ export interface TabItem {
   readonly disabled?: boolean | undefined;
 }
 
-type Reshaped
-  = | 'id'
-    | 'composite'
-    | 'dir'
-    | 'ids'
-    | 'defaultValue'
-    | 'onValueChange'
-    | 'translations'
-    | 'value';
+type Reshaped =
+  | 'id'
+  | 'composite'
+  | 'dir'
+  | 'ids'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'translations'
+  | 'value';
 
 export interface TabsProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly items: readonly TabItem[];

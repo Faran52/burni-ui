@@ -48,19 +48,19 @@ export interface MenuItem {
   readonly items?: readonly MenuItem[] | undefined;
 }
 
-type Reshaped
-  = | 'id'
-    | 'composite'
-    | 'dir'
-    | 'ids'
-    | 'positioning'
-    | 'onSelect'
-    | 'onOpenChange'
-    | 'anchorPoint'
-    | 'aria-label'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange';
+type Reshaped =
+  | 'id'
+  | 'composite'
+  | 'dir'
+  | 'ids'
+  | 'positioning'
+  | 'onSelect'
+  | 'onOpenChange'
+  | 'anchorPoint'
+  | 'aria-label'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange';
 
 export interface MenuProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly items: readonly MenuItem[];

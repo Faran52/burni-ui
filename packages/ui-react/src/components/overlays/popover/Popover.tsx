@@ -31,14 +31,14 @@ import { useMaterialTier } from '../../layout/material/Material.tsx';
 
 import type { Placement, Props as MachineProps } from '@zag-js/popover';
 
-type Reshaped
-  = | 'id'
-    | 'positioning'
-    | 'onOpenChange'
-    | 'translations'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange';
+type Reshaped =
+  | 'id'
+  | 'positioning'
+  | 'onOpenChange'
+  | 'translations'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange';
 
 export interface PopoverProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly children: ReactNode;

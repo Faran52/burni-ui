@@ -22,12 +22,12 @@ import type { Props as MachineProps } from '@zag-js/checkbox';
 
 export type CheckedState = checkbox.CheckedState;
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'defaultChecked'
-    | 'onCheckedChange';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'defaultChecked'
+  | 'onCheckedChange';
 
 export interface CheckboxProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly label: ReactNode;

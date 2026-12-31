@@ -56,7 +56,8 @@ const Note: FC<NoteProps> = ({
         const foldProps = machinePart(
           api.getContentProps(),
           'burni-field__fold',
-          collapsibleContent.block, field.noteFold,
+          collapsibleContent.block,
+          field.noteFold,
           !api.visible && field.noteGone,
         );
 

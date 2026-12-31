@@ -27,13 +27,13 @@ import { useMaterialTier } from '../../layout/material/Material.tsx';
 
 import type { Placement, Props as MachineProps } from '@zag-js/hover-card';
 
-type Reshaped
-  = | 'id'
-    | 'positioning'
-    | 'onOpenChange'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange';
+type Reshaped =
+  | 'id'
+  | 'positioning'
+  | 'onOpenChange'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange';
 
 export interface HoverCardProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly children: ReactNode;

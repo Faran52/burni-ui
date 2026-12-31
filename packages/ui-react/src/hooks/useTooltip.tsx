@@ -22,14 +22,14 @@ import { useReposition } from './useReposition.ts';
 import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
 
 // Reshaped, not forwarded; aria-label too, because handed it Zag drops role=tooltip and the id.
-type Reshaped
-  = | 'id'
-    | 'positioning'
-    | 'onOpenChange'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange'
-    | 'aria-label';
+type Reshaped =
+  | 'id'
+  | 'positioning'
+  | 'onOpenChange'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange'
+  | 'aria-label';
 
 export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly content: ReactNode;

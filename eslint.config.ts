@@ -29,10 +29,10 @@ const TSCONFIG = 'packages/ui-react/tsconfig.json';
  * free and stay honest.
  */
 const aliasMap = (): Readonly<Record<string, string>> => {
-  const parsed: Paths = JSON.parse(readFileSync(TSCONFIG, 'utf8')) as Paths;
+  const parsed = JSON.parse(readFileSync(TSCONFIG, 'utf8')) as Paths;
   const entries = Object.entries(parsed.compilerOptions.paths)
     .map(([key, targets]): [string, string] => {
-      const target: string = targets[0] ?? '';
+      const target = targets[0] ?? '';
 
       const entry: [string, string] = [key, `packages/ui-react/${target.replace('./', '')}`];
 

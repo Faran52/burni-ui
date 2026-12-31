@@ -7,8 +7,8 @@ import {
   GRAMMARS,
 } from './codeGrammars.ts';
 
-export type CodeTokenKind
-  = | 'keyword' | 'class' | 'property' | 'entity' | 'string' | 'sign' | 'comment' | 'plain';
+export type CodeTokenKind =
+  | 'keyword' | 'class' | 'property' | 'entity' | 'string' | 'sign' | 'comment' | 'plain';
 
 export interface CodeToken {
   readonly kind: CodeTokenKind;

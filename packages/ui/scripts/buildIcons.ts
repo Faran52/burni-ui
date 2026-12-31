@@ -22,7 +22,13 @@ interface ParsedIcon {
 
 const SVG_DIR = join(import.meta.dirname, '..', 'assets', 'svgs');
 const OUT = join(
-  import.meta.dirname, '..', 'src', 'components', 'internal', 'icons', 'iconRegistry.ts',
+  import.meta.dirname,
+  '..',
+  'src',
+  'components',
+  'internal',
+  'icons',
+  'iconRegistry.ts',
 );
 
 const CARRIED: readonly AttrName[] = [

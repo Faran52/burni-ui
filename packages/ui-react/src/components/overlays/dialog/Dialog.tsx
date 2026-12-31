@@ -36,19 +36,19 @@ export type DialogSize = 'sm' | 'md' | 'lg';
 
 export type DialogRole = 'dialog' | 'alertdialog';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'open'
-    | 'defaultOpen'
-    | 'onOpenChange'
-    | 'modal'
-    | 'closeOnEscape'
-    | 'closeOnInteractOutside'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'modal'
+  | 'closeOnEscape'
+  | 'closeOnInteractOutside'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange';
 
 export interface DialogProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Nothing inside owns it.

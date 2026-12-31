@@ -6,7 +6,6 @@ import {
 
 import {
   codeLines,
-  type CodeToken,
   type TokenLine,
 } from './codeUtils.ts';
 
@@ -20,7 +19,7 @@ const LANGUAGES = [
 
 const kinds = (line: TokenLine | undefined): string[] => {
   return (line?.tokens ?? [])
-    .filter((token: CodeToken) => {
+    .filter((token) => {
       return token.kind !== 'plain';
     })
     .map((token) => {

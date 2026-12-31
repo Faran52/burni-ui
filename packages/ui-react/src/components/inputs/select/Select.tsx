@@ -38,20 +38,20 @@ import type { Props as MachineProps } from '@zag-js/select';
 
 export type SelectOption = ListOption;
 
-type Reshaped
-  = | 'id'
-    | 'composite'
-    | 'dir'
-    | 'ids'
-    | 'collection'
-    | 'positioning'
-    | 'scrollToIndexFn'
-    | 'value'
-    | 'defaultValue'
-    | 'multiple'
-    | 'onValueChange'
-    | 'onOpenChange'
-    | 'translations';
+type Reshaped =
+  | 'id'
+  | 'composite'
+  | 'dir'
+  | 'ids'
+  | 'collection'
+  | 'positioning'
+  | 'scrollToIndexFn'
+  | 'value'
+  | 'defaultValue'
+  | 'multiple'
+  | 'onValueChange'
+  | 'onOpenChange'
+  | 'translations';
 
 export interface SelectProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly options: readonly SelectOption[];
