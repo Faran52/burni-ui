@@ -3,6 +3,13 @@
 The three packages share one version. Before 1.0, a minor version can change a name or a default; each
 one is listed here.
 
+## 0.2.2
+
+Fixed:
+
+- `Menu` calls `onSelect` for a row in a submenu. It was never called, so choosing one did nothing.
+- A submenu follows the menu's `closeOnSelect`, `typeahead` and `loopFocus`.
+
 ## 0.2.1
 
 Needs Zag 1.50, which 0.2.0 already lets in: with it, 0.2.0 has the first two faults below.

@@ -1,6 +1,6 @@
 {
   "name": "@burni-ui/react",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "React components with the feel of macOS: springs, glass and full keyboard support, built on Zag and StyleX.",
   "keywords": [
     "react",
