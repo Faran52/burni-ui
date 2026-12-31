@@ -3,6 +3,7 @@ import * as stylex from '@stylexjs/stylex';
 export const styles = stylex.create({
   root: {
     display: 'grid',
+    gridTemplateColumns: 'minmax(0, 1fr)',
   },
   trigger: {
     'display': 'flex',
@@ -30,6 +31,21 @@ export const styles = stylex.create({
       ':hover': 'var(--foreground)',
     },
     'outlineOffset': '2px',
+  },
+  triggerSm: {
+    gap: '8px',
+    justifySelf: 'start',
+    width: 'auto',
+    maxWidth: '100%',
+    paddingBlock: '4px',
+    paddingInline: '8px',
+    backgroundColor: {
+      'default': 'transparent',
+      ':hover': 'color-mix(in srgb, var(--accent) 40%, transparent)',
+    },
+  },
+  triggerSmFill: {
+    justifySelf: 'stretch',
   },
   mark: {
     display: 'grid',
@@ -74,5 +90,11 @@ export const styles = stylex.create({
     fontSize: 'var(--text-body)',
     lineHeight: 1.6,
     color: 'var(--muted-foreground)',
+  },
+  bodySm: {
+    paddingTop: '4px',
+    paddingRight: '8px',
+    paddingBottom: '8px',
+    paddingLeft: '8px',
   },
 });

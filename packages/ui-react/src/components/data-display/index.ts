@@ -45,6 +45,7 @@ export {
 
 export {
   type DisclosureProps,
+  type DisclosureSize,
   Disclosure,
 } from './disclosure/Disclosure.tsx';
 

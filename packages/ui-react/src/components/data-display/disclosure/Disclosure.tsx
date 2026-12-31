@@ -13,11 +13,15 @@ import { keptInLayout, machinePart } from '@utils/propsUtils.ts';
 
 import type { FC, ReactNode } from 'react';
 
+export type DisclosureSize = 'sm' | 'md';
+
 export interface DisclosureProps extends PassthroughProps {
   // Has to be worth reading closed, because most of them never get opened.
   readonly summary: ReactNode;
   readonly children: ReactNode;
   readonly meta?: ReactNode;
+  // `sm` is as wide as its summary, or the full width when it has a `meta` to put at the end.
+  readonly size?: DisclosureSize | undefined;
   readonly mark?: ReactNode;
   // For a mark that means two things rather than one turned: a plus against a minus.
   readonly markStatic?: boolean | undefined;
@@ -34,6 +38,7 @@ export const Disclosure: FC<DisclosureProps> = ({
   summary,
   children,
   meta,
+  size = 'md',
   mark,
   markStatic = false,
   open,
@@ -43,6 +48,8 @@ export const Disclosure: FC<DisclosureProps> = ({
   className,
   ...rest
 }) => {
+  const small = size === 'sm';
+
   return (
     <Collapsible
       open={open}
@@ -59,12 +66,14 @@ export const Disclosure: FC<DisclosureProps> = ({
           reset.bareButton,
           reset.focusRing,
           styles.trigger,
+          small && styles.triggerSm,
+          small && meta !== undefined && styles.triggerSmFill,
         );
         const indicatorProps = machinePart(
           api.getIndicatorProps(),
           'burni-disclosure__mark',
           styles.mark,
-          meta === undefined && styles.markPushed,
+          meta === undefined && !small && styles.markPushed,
           api.open && styles.markOpen,
           markStatic && styles.markStaticOverride,
         );
@@ -99,7 +108,7 @@ export const Disclosure: FC<DisclosureProps> = ({
               {...contentProps}
             >
               <div {...part('burni-disclosure__fold', collapsibleContent.item)}>
-                <div {...part('burni-disclosure__body', styles.body)}>
+                <div {...part('burni-disclosure__body', styles.body, small && styles.bodySm)}>
                   {(!lazy || api.visible) && children}
                 </div>
               </div>

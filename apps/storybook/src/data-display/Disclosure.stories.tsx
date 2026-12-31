@@ -15,6 +15,7 @@ const meta = {
     summary: 'What the indexer reads',
     children: 'Every transcript under the workspace root, plus the session index beside it.',
     meta: '4 paths',
+    size: 'md',
     markStatic: false,
     defaultOpen: false,
   },
@@ -27,6 +28,11 @@ const meta = {
     meta: {
       control: 'text',
       description: 'The one figure that decides whether to open it.',
+    },
+    size: {
+      control: 'inline-radio',
+      options: ['sm', 'md'],
+      description: 'Small is as wide as its summary, or the full width when it has a meta.',
     },
     mark: {
       control: 'text',
@@ -131,6 +137,18 @@ export const LazyControlled: Story = {
 
 export const WithoutMeta: Story = {
   args: { meta: undefined },
+};
+
+export const Small: Story = {
+  args: { size: 'sm' },
+  render: (args) => {
+    return (
+      <Stack className="bound">
+        <Disclosure {...args} meta={undefined} />
+        <Disclosure {...args} />
+      </Stack>
+    );
+  },
 };
 
 export const Stacked: Story = {

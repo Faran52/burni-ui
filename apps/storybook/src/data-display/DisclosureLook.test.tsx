@@ -1,4 +1,8 @@
-import { Disclosure, type DisclosureProps } from '@burni-ui/react';
+import {
+  Disclosure,
+  type DisclosureProps,
+  type DisclosureSize,
+} from '@burni-ui/react';
 import {
   describe,
   expect,
@@ -13,6 +17,8 @@ import {
 } from '../utils/lookUtils.ts';
 
 const stage = createStage();
+
+const SIZES: readonly DisclosureSize[] = ['sm', 'md'];
 
 const MARK = '.burni-disclosure__mark';
 
@@ -78,6 +84,51 @@ describe('Disclosure', () => {
     expect([bare, full]).toEqual([4, 4]);
     expect(none).toHaveLength(0);
     expect(right).toBeLessThan(left);
+  });
+
+  it('is a compact row as wide as its summary when small, and full width with a figure', async () => {
+    const boxes = (): readonly DOMRect[] => {
+      const trigger = one('.burni-disclosure__trigger').getBoundingClientRect();
+      const root = one('.burni-disclosure').getBoundingClientRect();
+      const pair: readonly DOMRect[] = [trigger, root];
+      return pair;
+    };
+
+    await draw();
+    const [regular] = boxes();
+
+    await draw({ size: 'sm' });
+    const [compact, room] = boxes();
+
+    await draw({
+      size: 'sm',
+      meta: '3',
+    });
+
+    const [filled] = boxes();
+
+    expect(compact?.height).toBeLessThan((regular?.height ?? 0) - 10);
+    expect(compact?.width).toBeLessThan((room?.width ?? 0) / 2);
+    expect(filled?.width).toBe(room?.width);
+  });
+
+  it.each(SIZES)('keeps a long summary inside its space at %s', async (size) => {
+    const words = 'a_very_long_summary'.repeat(60);
+    const cut = {
+      minWidth: 0,
+      overflow: 'hidden',
+    };
+    const summary = <span style={cut}>{words}</span>;
+
+    await draw({
+      size,
+      summary,
+    });
+
+    const { width } = one('.burni-disclosure__trigger').getBoundingClientRect();
+    const { width: room } = one('.burni-disclosure').getBoundingClientRect();
+
+    expect(width).toBeLessThanOrEqual(room);
   });
 
   it('draws the mark it was given in place of its own', async () => {

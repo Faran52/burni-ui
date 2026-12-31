@@ -16,6 +16,8 @@ New:
 - `OutputBlock` takes `children`, ready-made content such as rendered Markdown, shown in place of the text.
   `text` is still what is counted and copied.
 - `Disclosure` has `lazy`, which renders its content only while it is open or closing.
+- `Disclosure` has `size`. `sm` is a compact row for a dense list, as wide as its summary, or the full
+  width when it has a `meta`.
 - `ToastProvider` takes a `closeLabel`, which names the close button of every toast.
 - `BarRow` shows a label that is cut off whole in a tooltip, by pointer and by keyboard. Only a label that
   is cut takes a tab stop.
@@ -27,6 +29,7 @@ Fixed:
 - `Disclosure`, `DisclosureCard`, `Accordion` and the notes of a field open smoothly in a Tailwind app. Its
   base styles took a closed panel out of the layout, so it opened in one jump. A closed panel now has
   `aria-hidden` in place of `hidden`, and so do the buttons of `Editable` and the initials of `Avatar`.
+- A long summary of a `Disclosure` no longer widens it past the space it has.
 - A long label or group heading no longer stretches a menu: it stops at 20rem and the text is cut short.
 
 ## 0.2.2
