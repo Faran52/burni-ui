@@ -77,7 +77,15 @@ export const USAGE: Readonly<Partial<Record<string, Usage>>> = {
   },
   'pane-divider': {
     use: ['Two or more parts share a space, and readers want to decide how much each one gets.'],
-    avoid: ['Use Stack when the sizes never change.', 'Use Drawer when the second part is only needed now and then.'],
+    avoid: [
+      'Use Stack when the sizes never change.',
+      'Use Drawer when the second part is only needed now and then.',
+      'Use ResizeHandle when the app lays the panes out itself, or needs their size in pixels.',
+    ],
+  },
+  'resize-handle': {
+    use: ['One pane of a layout you already have, such as a sidebar, should take the width the reader gives it.'],
+    avoid: ['Use PaneDivider when it can hold the panes. It shares out the space between them for you.'],
   },
   'scroll-area': {
     use: ['Long content has to stay inside a box of a set height.'],

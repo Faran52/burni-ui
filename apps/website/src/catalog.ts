@@ -29,6 +29,7 @@ const CATEGORIES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
     'material': 'Chooses glass or flat for everything inside it.',
     'aspect-ratio': 'Holds a shape at any width.',
     'pane-divider': 'Splits a space into panes the reader can resize.',
+    'resize-handle': 'Resizes one pane of a layout the app already has.',
     'scroll-area': 'Scrolls long content behind quiet scrollbars.',
     'section-header': 'Names a section and holds its action.',
     'divider-label': 'A rule with words in it.',

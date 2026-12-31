@@ -155,6 +155,18 @@ export const P_TO_S: Readonly<Record<string, Descriptions>> = {
     allowHalf: 'Lets a rating stop at half a star.',
     valueLabel: 'Names one star for a screen reader, from its number.',
   },
+  ResizeHandle: {
+    label: 'Names the handle for a screen reader.',
+    size: 'The size of the pane, in pixels. Draw the pane with the same number.',
+    minSize: 'The smallest the pane can be, in pixels. Home goes to it.',
+    maxSize: 'The largest the pane can be, in pixels. End goes to it.',
+    onResize: 'Fires all through a resize, with the new size. Set `size` here.',
+    onResizeEnd: 'Fires once when the handle is let go, and after each key press that moved it. Save the size here.',
+    orientation: '`horizontal` is for panes side by side, `vertical` for panes one above the other.',
+    side: 'The side of the handle the pane is on. `start` is the left, or the right in a right-to-left page, and '
+      + 'above in a vertical layout.',
+    keyboardResizeBy: 'How far one press of an arrow key moves the handle, in pixels.',
+  },
   RowRange: {
     start: 'The index of the first row in view.',
     end: 'The index of the last row in view.',

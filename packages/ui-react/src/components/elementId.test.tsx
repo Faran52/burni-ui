@@ -37,6 +37,7 @@ import {
   ProgressLinear,
   QRCode,
   RatingGroup,
+  ResizeHandle,
   ScrollArea,
   SegmentedControl,
   Select,
@@ -316,6 +317,19 @@ const placed: readonly Placed[] = [
         id="mine"
         label="Resize"
         panes={panes}
+      />
+    ),
+  },
+  {
+    part: 'burni-resize-handle',
+    element: (
+      <ResizeHandle
+        id="mine"
+        label="Resize"
+        size={200}
+        minSize={100}
+        maxSize={300}
+        onResize={noop}
       />
     ),
   },

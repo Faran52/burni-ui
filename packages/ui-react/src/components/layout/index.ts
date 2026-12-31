@@ -42,6 +42,11 @@ export {
 } from './panel/Panel.tsx';
 
 export {
+  type ResizeHandleProps,
+  ResizeHandle,
+} from './resize-handle/ResizeHandle.tsx';
+
+export {
   type ScrollAreaNamedProps,
   type ScrollAreaProps,
   type ScrollAreaViewportProps,

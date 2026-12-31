@@ -337,6 +337,10 @@ export {
 } from './components/layout/panel/Panel.stylex.ts';
 
 export {
+  styles as resizeHandleStyles,
+} from './components/layout/resize-handle/ResizeHandle.stylex.ts';
+
+export {
   styles as scrollAreaStyles,
 } from './components/layout/scroll-area/ScrollArea.stylex.ts';
 
