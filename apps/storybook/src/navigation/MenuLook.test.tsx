@@ -487,6 +487,7 @@ describe('a menu', () => {
     await open();
 
     const { offsetWidth: width } = one(PANEL);
+    const { scrollWidth, clientWidth } = one('.burni-menu__scroller');
     const headings = all('.burni-menu__label')
       .map((heading) => {
         return heading.scrollHeight;
@@ -497,6 +498,7 @@ describe('a menu', () => {
       });
 
     expect(width).toBe(320);
+    expect(scrollWidth).toBe(clientWidth);
     expect(headings[1]).toBe(headings[0]);
     expect(rows[1]).toBe(rows[0]);
   });

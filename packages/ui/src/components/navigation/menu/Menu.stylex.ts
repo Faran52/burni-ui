@@ -22,7 +22,6 @@ export const styles = stylex.create({
     overscrollBehavior: 'contain',
   },
   groupLabel: {
-    overflow: 'hidden',
     paddingTop: '7px',
     paddingRight: '9px',
     paddingBottom: '5px',
@@ -30,8 +29,13 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 500,
     color: 'var(--muted-foreground)',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
+  },
+  // Clamped inside the padding, where a second line would show through.
+  groupText: {
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 1,
   },
   separator: {
     height: '1px',

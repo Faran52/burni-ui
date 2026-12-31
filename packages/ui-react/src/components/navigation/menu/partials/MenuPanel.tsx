@@ -227,7 +227,9 @@ export const MenuPanel: FC<MenuPanelProps> = ({
                         role="separator"
                       />
                     )}
-                    <div {...part('burni-menu__label', styles.groupLabel)}>{group}</div>
+                    <div {...part('burni-menu__label', styles.groupLabel)}>
+                      <span {...part('burni-menu__label-text', styles.groupText)}>{group}</span>
+                    </div>
                   </>
                 )}
                 {item.items === undefined
