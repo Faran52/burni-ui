@@ -9,7 +9,7 @@ Needs Zag 1.50, which 0.2.0 already lets in: with it, 0.2.0 has the first two fa
 
 Fixed:
 
-- Toasts come in on the right side of the page in a right to left layout.
+- Toasts at a start or end position come in on the correct side in a right to left layout.
 - `PaneDivider` follows the pointer in a right to left layout.
 - `PasswordInput` can be revealed when it is read-only.
 - What Zag 1.50 fixes in the parts it runs, such as `Carousel`, `ColorPicker`, `Slider` and `Tooltip`.
