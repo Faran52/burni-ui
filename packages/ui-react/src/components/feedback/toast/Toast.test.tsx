@@ -92,6 +92,34 @@ describe('Toast', () => {
     expect(onAction).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    [
+      'its own words without any',
+      undefined,
+      'Dismiss notification',
+    ],
+    [
+      'the words it is given',
+      'Meldung schließen',
+      'Meldung schließen',
+    ],
+  ])('names the close button in %s', async (_, closeLabel, name) => {
+    const user = userEvent.setup();
+
+    render(<ToastProvider closeLabel={closeLabel}><Pusher /></ToastProvider>);
+    await user.click(screen.getByRole('button', { name: 'Push' }));
+
+    const close = screen.getByRole('button', { name });
+
+    await user.click(close);
+
+    await waitFor(() => {
+      const indexedText = screen.queryByText('Indexed');
+
+      expect(indexedText).toBeNull();
+    });
+  });
+
   it('takes a toast down when its caller dismisses it', async () => {
     const user = userEvent.setup();
 

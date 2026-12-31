@@ -25,6 +25,7 @@ import { ToastIcon } from './ToastIcon.tsx';
 export interface ToastStackProps {
   readonly store: toast.Store;
   readonly position: ToastPosition;
+  readonly closeLabel: string | undefined;
 }
 
 // What the store has already filled in, which Zag's own `getToasts` types as optional.
@@ -39,6 +40,7 @@ interface ToastRowProps {
   readonly toast: HeldToast;
   readonly index: number;
   readonly parent: toast.GroupService;
+  readonly closeLabel: string | undefined;
 }
 
 // Keyed in the kit's vocabulary, so the mapping off Zag's happens once, at `tone`.
@@ -56,7 +58,11 @@ const TONE_ICON: Readonly<Record<ToastTone, StyleArg>> = {
   error: styles.iconToneError,
 };
 
-export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
+export const ToastStack: FC<ToastStackProps> = ({
+  store,
+  position,
+  closeLabel,
+}) => {
   const id = useId();
   const service = useMachine(toast.group.machine, {
     id,
@@ -85,6 +91,7 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
               toast={item}
               index={index}
               parent={service}
+              closeLabel={closeLabel}
             />
           );
         })}
@@ -96,11 +103,13 @@ const ToastRow: FC<ToastRowProps> = ({
   toast: item,
   index,
   parent,
+  closeLabel,
 }) => {
   const service = useMachine(toast.machine, {
     ...item,
     index,
     parent,
+    translations: { closeTriggerLabel: closeLabel },
   });
   const api = toast.connect(service, normalizeProps);
   const flat = useMaterialTier() === 'flat';

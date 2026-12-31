@@ -27,6 +27,7 @@ export interface ToastProviderProps {
   readonly position?: ToastPosition | undefined;
   // Past this the oldest leaves to make room, rather than the stack growing off the screen.
   readonly max?: number | undefined;
+  readonly closeLabel?: string | undefined;
 }
 
 export type {
@@ -41,6 +42,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({
   children,
   position = 'top-end',
   max = 5,
+  closeLabel,
 }) => {
   // Rebuilt when the placement changes: the store reads it once, at creation.
   const shelf = useMemo(() => {
@@ -67,6 +69,7 @@ export const ToastProvider: FC<ToastProviderProps> = ({
         key={position}
         store={shelf.store}
         position={position}
+        closeLabel={closeLabel}
       />
     </ToastContext>
   );

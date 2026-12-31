@@ -102,6 +102,10 @@ const meta = {
       control: { type: 'number' },
       description: 'Past this the oldest leaves to make room.',
     },
+    closeLabel: {
+      control: 'text',
+      description: 'Names the close button of every toast. The kit\'s own wording is English.',
+    },
     children: { table: { disable: true } },
   },
 
@@ -159,4 +163,20 @@ export const TopCentre: Story = {
 
 export const OverflowingTheStack: Story = {
   args: { max: 2 },
+};
+
+export const Translated: Story = {
+  args: { closeLabel: 'Meldung schließen' },
+  render: (args) => {
+    const requests: readonly ToastRequest[] = [{
+      text: 'Sitzung archiviert',
+      detail: '1.284 Beiträge verschoben.',
+    }];
+
+    return (
+      <ToastProvider {...args}>
+        <Pusher requests={requests} />
+      </ToastProvider>
+    );
+  },
 };
