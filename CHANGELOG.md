@@ -16,6 +16,7 @@ New:
 Fixed:
 
 - A menu no longer drops under a sticky header or the like when one of its submenus opens.
+- A long label or group heading no longer stretches a menu: it stops at 20rem and the text is cut short.
 
 ## 0.2.2
 

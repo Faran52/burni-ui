@@ -459,6 +459,48 @@ describe('a menu', () => {
     expect(end).toBe('false true');
   });
 
+  it('cuts a long label and a long heading to one line rather than stretching', async () => {
+    const long = 'A session title that goes on far past anything a menu should have to hold in one line';
+    const items: readonly MenuItem[] = [
+      {
+        value: 'short',
+        label: 'Short',
+        group: 'One',
+      },
+      {
+        value: 'long',
+        label: long,
+        group: long,
+      },
+    ];
+
+    await page.viewport(900, 700);
+
+    await stage.draw(
+      <Menu
+        trigger="A"
+        items={items}
+        onSelect={vi.fn()}
+      />,
+    );
+
+    await open();
+
+    const { offsetWidth: width } = one(PANEL);
+    const headings = all('.burni-menu__label')
+      .map((heading) => {
+        return heading.offsetHeight;
+      });
+    const rows = ['Short', long]
+      .map((label) => {
+        return rowOf(label).offsetHeight;
+      });
+
+    expect(width).toBe(320);
+    expect(headings[1]).toBe(headings[0]);
+    expect(rows[1]).toBe(rows[0]);
+  });
+
   it('passes its name, size and variant to its button, and its class to its panel', async () => {
     await stage.draw(
       <Menu

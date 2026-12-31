@@ -8,6 +8,7 @@ export const styles = stylex.create({
   // Chrome, so it takes the material. The menu inside it scrolls; the row comes from Option.
   panel: {
     minWidth: '190px',
+    maxWidth: 'min(20rem, calc(100vw - 24px))',
     overflow: 'hidden',
     borderRadius: 'var(--radius-lg)',
     display: {
@@ -21,6 +22,8 @@ export const styles = stylex.create({
     overscrollBehavior: 'contain',
   },
   groupLabel: {
+    display: '-webkit-box',
+    overflow: 'hidden',
     paddingTop: '7px',
     paddingRight: '9px',
     paddingBottom: '5px',
@@ -28,6 +31,8 @@ export const styles = stylex.create({
     fontSize: 'var(--text-figure)',
     fontWeight: 500,
     color: 'var(--muted-foreground)',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: 1,
   },
   separator: {
     height: '1px',
