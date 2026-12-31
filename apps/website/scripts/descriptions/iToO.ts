@@ -218,7 +218,9 @@ export const I_TO_O: Readonly<Record<string, Descriptions>> = {
     valueAsNumber: 'The same as a number. It is `NaN` when the field is empty.',
   },
   OutputBlock: {
-    text: 'The output to show.',
+    text: 'The output to show. It is also what is counted and copied when there are `children`.',
+    children: 'Ready-made content to show in place of the text, such as rendered Markdown. It is never cut, so '
+      + 'shorten a long one first.',
     label: 'Names the output, in the reader\'s language: "output", "stderr", "result".',
     maxHeight: 'The height past which the block scrolls, as a CSS length.',
     formatLength: 'Writes how long the output is. Pass it to replace the English wording.',

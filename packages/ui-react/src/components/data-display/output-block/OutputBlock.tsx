@@ -8,12 +8,17 @@ import {
 
 import { CodeLine } from '../code-line/CodeLine.tsx';
 
-import type { FC } from 'react';
+import { OutputContent } from './partials/OutputContent.tsx';
+
+import type { FC, ReactNode } from 'react';
 
 export interface OutputBlockProps extends PassthroughProps {
   // Already in the reader's language: "output", "stderr", "result".
   readonly label: string;
+  // What is counted and copied, and what is drawn where there are no children.
   readonly text: string;
+  // Drawn in place of the text, such as rendered Markdown. Never clipped, so a caller cuts a long one.
+  readonly children?: ReactNode;
   // The block scrolls, never the page: a payload that pushes the rest off screen is read nowhere.
   readonly maxHeight?: string | undefined;
   // The kit's own wording is English, and this is how a caller replaces it.
@@ -42,6 +47,7 @@ const countChars = (count: number): string => {
 export const OutputBlock: FC<OutputBlockProps> = ({
   label,
   text,
+  children,
   maxHeight = '20rem',
   formatLength = countChars,
   copyLabel,
@@ -65,13 +71,26 @@ export const OutputBlock: FC<OutputBlockProps> = ({
         {length}
       </span>
       <div {...part('burni-output-block__body', styles.body)}>
-        <CodeLine
-          text={body}
-          copyText={text}
-          maxHeight={maxHeight}
-          copyLabel={copyLabel}
-          copiedLabel={copiedLabel}
-        />
+        {children === undefined
+          ? (
+              <CodeLine
+                text={body}
+                copyText={text}
+                maxHeight={maxHeight}
+                copyLabel={copyLabel}
+                copiedLabel={copiedLabel}
+              />
+            )
+          : (
+              <OutputContent
+                copyText={text}
+                maxHeight={maxHeight}
+                copyLabel={copyLabel}
+                copiedLabel={copiedLabel}
+              >
+                {children}
+              </OutputContent>
+            )}
       </div>
     </div>
   );
