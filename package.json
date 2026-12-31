@@ -2,10 +2,10 @@
   "name": "burni-ui",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.5.1",
+  "packageManager": "pnpm@12.31.0",
   "engines": {
     "node": ">=26.8.2",
-    "pnpm": ">=12.4.1"
+    "pnpm": ">=12.10.0"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",
