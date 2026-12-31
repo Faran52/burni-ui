@@ -9,7 +9,7 @@ New:
 
 - `ContextMenu` opens at the pointer on a right click, and on a long press on a touch screen. It takes the
   same `items` and `onSelect` as `Menu`.
-- `useTooltip` puts the kit's tooltip on any element. With `controlFor`, one tooltip serves many elements,
+- `useTooltip` puts the tooltip on any element. With `controlFor`, one tooltip serves many elements,
   such as the days of a heatmap.
 - `ResizeHandle` is the handle of a `PaneDivider` on its own, for a layout the app already has. The app
   holds the size of the pane in pixels, and the handle reports the new one from a drag or the keyboard.
@@ -22,6 +22,10 @@ New:
 - `BarRow` shows a label that is cut off whole in a tooltip, by pointer and by keyboard. Only a label that
   is cut takes a tab stop.
 - `Menu` shows the `hint` of a row that opens a submenu, such as what the submenu is set to.
+
+Changed:
+
+- The icons inside the components are redrawn as one set, with round ends and one optical size.
 
 Fixed:
 

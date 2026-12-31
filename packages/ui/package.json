@@ -1,6 +1,6 @@
 {
   "name": "@burni-ui/design",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "The half of burni-ui that needs no framework: compiled styles, icons, motion and types.",
   "keywords": [
     "design-system",

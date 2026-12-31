@@ -1,6 +1,6 @@
 {
   "name": "@burni-ui/tokens",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "The values behind burni-ui: colours, type, corners, glass and motion, as CSS custom properties and as typed data.",
   "keywords": [
     "design-tokens",
