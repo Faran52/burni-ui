@@ -25,6 +25,8 @@ export interface DisclosureProps extends PassthroughProps {
   readonly onOpenChange?: ((open: boolean) => void)
     | undefined;
   readonly defaultOpen?: boolean | undefined;
+  // Draws the children only while open or closing, so what they hold is lost once closed.
+  readonly lazy?: boolean | undefined;
   readonly className?: string | undefined;
 }
 
@@ -37,6 +39,7 @@ export const Disclosure: FC<DisclosureProps> = ({
   open,
   onOpenChange,
   defaultOpen = false,
+  lazy = false,
   className,
   ...rest
 }) => {
@@ -96,7 +99,7 @@ export const Disclosure: FC<DisclosureProps> = ({
             >
               <div {...part('burni-disclosure__fold', collapsibleContent.item)}>
                 <div {...part('burni-disclosure__body', styles.body)}>
-                  {children}
+                  {(!lazy || api.visible) && children}
                 </div>
               </div>
             </div>

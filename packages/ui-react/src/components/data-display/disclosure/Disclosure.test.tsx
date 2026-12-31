@@ -74,6 +74,34 @@ describe('Disclosure', () => {
       .toBe('true');
   });
 
+  it('keeps closed content in the page unless it is lazy', () => {
+    const { rerender } = render(<Disclosure summary="What it reads">Body</Disclosure>);
+    const kept = screen.queryByText('Body');
+
+    rerender(<Disclosure summary="What it reads" lazy>Body</Disclosure>);
+
+    const dropped = screen.queryByText('Body');
+
+    expect(kept).not.toBeNull();
+    expect(dropped).toBeNull();
+  });
+
+  it('draws lazy content at once when it starts open', () => {
+    render(
+      <Disclosure
+        summary="Why it failed"
+        defaultOpen
+        lazy
+      >
+        Body
+      </Disclosure>,
+    );
+
+    const body = screen.queryByText('Body');
+
+    expect(body).not.toBeNull();
+  });
+
   it('hands the change to the caller that owns the state', async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

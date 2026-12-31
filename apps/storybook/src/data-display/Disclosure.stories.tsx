@@ -39,6 +39,10 @@ const meta = {
       control: 'boolean',
       description: 'Uncontrolled. Does not animate on first paint.',
     },
+    lazy: {
+      control: 'boolean',
+      description: 'Draws the content only while it is open or closing. It loses its state on closing.',
+    },
     open: {
       control: false,
       description: 'Controlled. Pass onOpenChange with it.',
@@ -83,6 +87,26 @@ export const CustomMark: Story = {
   args: {
     mark: '+',
     markStatic: true,
+  },
+};
+
+export const Lazy: Story = {
+  args: {
+    lazy: true,
+    children: (
+      <Stack gap="xs">
+        <span>Every transcript under the workspace root, plus the session index beside it.</span>
+        <span>The settings of the workspace, for the folders it leaves out.</span>
+        <span>The list of projects, for the names the transcripts are shown under.</span>
+      </Stack>
+    ),
+  },
+};
+
+export const LazyOpenByDefault: Story = {
+  args: {
+    ...Lazy.args,
+    defaultOpen: true,
   },
 };
 

@@ -72,6 +72,8 @@ export const D_TO_H: Readonly<Record<string, Descriptions>> = {
     mark: 'Replaces the chevron at the end of the line.',
     markStatic: 'Stops the mark from turning on opening, for one that changes its shape instead, like a plus '
       + 'and a minus.',
+    lazy: 'Draws the content only while it is open or closing, for content that is slow to draw. The content loses '
+      + 'its state each time it closes.',
   },
   DisclosureCard: {
     children: 'What is shown when it is open.',
