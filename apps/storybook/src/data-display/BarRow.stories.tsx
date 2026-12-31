@@ -103,6 +103,24 @@ export const WithQualifier: Story = {
   },
 };
 
+export const LongLabels: Story = {
+  args: {
+    label: 'Calls by tool',
+    rows: [
+      {
+        key: 'long',
+        label: 'mcp__claude_ai_Notion__notion-calendar-list-calendar-resources-for-a-workspace',
+        value: 212,
+      },
+      {
+        key: 'short',
+        label: 'Bash',
+        value: 148,
+      },
+    ],
+  },
+};
+
 export const Money: Story = {
   args: {
     label: 'Spend by agent',

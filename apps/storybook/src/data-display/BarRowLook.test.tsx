@@ -10,6 +10,7 @@ import {
   it,
   vi,
 } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 
 import {
   all,
@@ -22,6 +23,9 @@ import {
 
 const stage = createStage();
 
+const LABEL = '.burni-bar__label';
+const TOOLTIP = '.burni-tooltip';
+const LONG = 'mcp__calendar__list-every-calendar-of-a-workspace-with-its-owner-and-its-time-zone';
 const FILL = '.burni-bar__fill';
 const ROWS: readonly BarRowItem[] = [
   {
@@ -70,6 +74,42 @@ const shares = (): number[] => {
       const { right } = track.children[0]?.getBoundingClientRect() ?? track.getBoundingClientRect();
 
       return Math.round(((right - left) / width) * 100);
+    });
+};
+
+// The first label cut off, the second whole, at a line height that spills over by height alone.
+const drawCut = async (width = 300): Promise<void> => {
+  const [first, second] = PLAIN;
+
+  if (first === undefined || second === undefined) {
+    throw new Error('Two rows are needed.');
+  }
+
+  const rows: readonly BarRowItem[] = [{
+    ...first,
+    label: LONG,
+  }, second];
+
+  stage.host().style.width = `${String(width)}px`;
+  stage.host().style.lineHeight = '0.8';
+
+  await draw({ rows });
+};
+
+const stops = (): (string | null)[] => {
+  return all(LABEL)
+    .map((label) => {
+      return label.getAttribute('tabindex');
+    });
+};
+
+const shown = (): string[] => {
+  return all(TOOLTIP)
+    .filter((tooltip) => {
+      return tooltip.checkVisibility();
+    })
+    .map((tooltip) => {
+      return tooltip.textContent;
     });
 };
 
@@ -203,5 +243,62 @@ describe('BarRow', () => {
     expect(lefts.size).toBe(1);
     expect(flags).toEqual([undefined, '']);
     expect(qualifiers).toEqual([0, 1]);
+  });
+
+  it('shows a cut label whole to the pointer, and nothing for one that fits', async () => {
+    await drawCut();
+    await userEvent.hover(one(LABEL));
+
+    await expect.poll(shown).toEqual([LONG]);
+
+    const { scrollWidth, clientWidth } = one(TOOLTIP);
+
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
+
+    await userEvent.hover(page.getByText('write').first());
+
+    await expect.poll(shown).toEqual([]);
+
+    // Past the 400ms a tooltip waits to open.
+    await new Promise((resolve) => {
+      setTimeout(resolve, 600);
+    });
+
+    const late = shown();
+
+    expect(late).toEqual([]);
+  });
+
+  it('gives a tab stop to a cut label alone, and shows it whole on focus', async () => {
+    await drawCut();
+
+    await expect.poll(stops).toEqual(['0', null]);
+
+    await userEvent.tab();
+
+    const { activeElement } = document;
+
+    expect(activeElement).toBe(one(LABEL));
+
+    await expect.poll(shown).toEqual([LONG]);
+
+    await expect.poll(() => {
+      return styles(LABEL, 'outline-style')[0];
+    }).toBe('solid');
+
+    const described = one(LABEL).getAttribute('aria-describedby');
+
+    expect(described).toBe(one(TOOLTIP).id);
+  });
+
+  it('takes the tab stop back once there is room, and gives it again without', async () => {
+    await drawCut();
+    await expect.poll(stops).toEqual(['0', null]);
+
+    stage.host().style.width = '1400px';
+    await expect.poll(stops).toEqual([null, null]);
+
+    stage.host().style.width = '300px';
+    await expect.poll(stops).toEqual(['0', null]);
   });
 });

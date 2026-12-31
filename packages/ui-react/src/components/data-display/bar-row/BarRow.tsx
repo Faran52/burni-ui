@@ -5,12 +5,19 @@ import {
   part,
   passthrough,
   type PassthroughProps,
+  reset,
 } from '@burni-ui/design';
 import { useFigureTrade } from '@hooks/useFigureTrade.ts';
+import { useOverflow } from '@hooks/useOverflow.ts';
+import { useTooltip } from '@hooks/useTooltip.tsx';
+import { machinePart } from '@utils/propsUtils.ts';
+import {
+  type FC,
+  type ReactNode,
+  useRef,
+} from 'react';
 
 import { useDirection } from '../../layout/material/Material.tsx';
-
-import type { FC, ReactNode } from 'react';
 
 export interface BarRowItem {
   readonly key: string;
@@ -42,20 +49,38 @@ interface BarProps {
 
 const FULL = 100;
 
+// By width alone: a tight line height overflows by height with nothing cut.
+const isCut = (element: HTMLElement): boolean => {
+  return element.scrollWidth > element.clientWidth;
+};
+
 const Bar: FC<BarProps> = ({
   row,
   ratio,
   figure,
   trailing,
 }) => {
+  const labelRef = useRef<HTMLSpanElement>(null);
+  const cut = useOverflow(labelRef, isCut);
+  const tabStop = cut ? 0 : undefined;
+  const { control, surface } = useTooltip({
+    content: row.label,
+    disabled: !cut,
+  });
   const figureRef = useFigureTrade(figure);
   const side = useDirection() === 'rtl' ? 1 : -1;
   const fill = styles.extent(side * (1 - ratio) * FULL);
 
+  const labelProps = machinePart(control, 'burni-bar__label', reset.focusRing, styles.label);
+
   return (
     <li {...part('burni-bar', styles.row)}>
       <div {...part('burni-bar__label-cell', styles.labelCell)}>
-        <span {...part('burni-bar__label', styles.label)}>
+        <span
+          ref={labelRef}
+          tabIndex={tabStop}
+          {...labelProps}
+        >
           {row.label}
         </span>
         {row.qualifier !== undefined && (
@@ -75,6 +100,7 @@ const Bar: FC<BarProps> = ({
           {row.trailing}
         </span>
       )}
+      {cut && surface}
     </li>
   );
 };

@@ -113,7 +113,7 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
   BarRowItem: {
     key: 'Its own name among the rows, so a row keeps its place when the list changes.',
     value: 'How long the bar is, against `max`.',
-    label: 'Names the bar. It is set in a monospaced font.',
+    label: 'Names the bar. It is set in a monospaced font, and one that is cut off is shown whole in a tooltip.',
     qualifier: 'A small mark beside the label.',
     trailing: 'A second figure, in a column of its own.',
   },

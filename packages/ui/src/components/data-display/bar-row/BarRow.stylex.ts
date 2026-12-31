@@ -33,6 +33,7 @@ export const styles = stylex.create({
     color: 'var(--foreground)',
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
+    borderRadius: '2px',
   },
   qualifier: {
     flex: 'none',
