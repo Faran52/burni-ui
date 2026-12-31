@@ -116,7 +116,7 @@ export const RatingGroup: FC<RatingGroupProps> = ({
     styles.row,
     disabled && styles.disabled,
   );
-  // Zag 1.49 posts 0 for no rating, and hides the input from the browser, which then stops a form unsaid.
+  // Zag 1.50 posts 0 for no rating, and hides the input from the browser, which then stops a form unsaid.
   const postedProps = omit(api.getHiddenInputProps(), ['hidden', 'defaultValue']);
   const inputProps = machinePart(postedProps, 'burni-rating-group__input', reset.srOnly);
   const emptyStyle = [styles.empty, described.invalid && styles.emptyInvalid];

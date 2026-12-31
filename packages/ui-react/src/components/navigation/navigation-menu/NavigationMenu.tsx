@@ -53,13 +53,13 @@ export interface NavigationMenuGroup {
 
 export type NavigationMenuItem = NavigationMenuPage | NavigationMenuGroup;
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'orientation'
-    | 'translations'
-    | 'onValueChange';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'orientation'
+  | 'translations'
+  | 'onValueChange';
 
 export interface NavigationMenuProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly items: readonly NavigationMenuItem[];
@@ -153,7 +153,7 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
                 api.getLinkProps({
                   value,
                   current: item.current,
-                  // Zag 1.49 listens with this even when it is missing, and happy-dom throws on that.
+                  // Zag 1.50 listens with this even when it is missing, and happy-dom throws on that.
                   onSelect: noop,
                 }),
                 'burni-navigation-menu__entry',
@@ -188,7 +188,7 @@ export const NavigationMenu: FC<NavigationMenuProps> = ({
               api.value === value && styles.chevronOpen,
             );
 
-            // Zag 1.49 hides this from a reader though it takes focus, to pass it on to the panel.
+            // Zag 1.50 hides this from a reader though it takes focus, to pass it on to the panel.
             const proxyProps = omit(api.getTriggerProxyProps({ value }), ['aria-hidden']);
 
             return (

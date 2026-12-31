@@ -137,7 +137,7 @@ export const FileUpload: FC<FileUploadProps> = ({
   });
   const api = fileUpload.connect(service, normalizeProps);
 
-  // Zag 1.49 leaves a refused file in its own input, and an empty one when the picker is cancelled.
+  // Posts what the owner holds, where Zag 1.50 posts what was picked, kept by the owner or not.
   useEffect(() => {
     const transfer = new DataTransfer();
 

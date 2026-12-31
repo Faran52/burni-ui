@@ -35,26 +35,26 @@ export type DrawerSide = 'start' | 'end' | 'top' | 'bottom';
 
 export type DrawerSize = 'sm' | 'md' | 'lg';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'open'
-    | 'defaultOpen'
-    | 'onOpenChange'
-    | 'modal'
-    | 'swipeDirection'
-    | 'closeOnEscape'
-    | 'closeOnInteractOutside'
-    | 'triggerValue'
-    | 'defaultTriggerValue'
-    | 'onTriggerValueChange'
-    | 'snapPoints'
-    | 'snapPoint'
-    | 'defaultSnapPoint'
-    | 'onSnapPointChange'
-    | 'snapToSequentialPoints'
-    | 'stack';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'modal'
+  | 'swipeDirection'
+  | 'closeOnEscape'
+  | 'closeOnInteractOutside'
+  | 'triggerValue'
+  | 'defaultTriggerValue'
+  | 'onTriggerValueChange'
+  | 'snapPoints'
+  | 'snapPoint'
+  | 'defaultSnapPoint'
+  | 'onSnapPointChange'
+  | 'snapToSequentialPoints'
+  | 'stack';
 
 export interface DrawerProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Nothing inside owns it.
@@ -137,7 +137,7 @@ export const Drawer: FC<DrawerProps> = ({
     ...(initialFocusEl !== undefined && { initialFocusEl }),
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
-    // Zag 1.49 reports the close again once the exit has run, when the caller already knows.
+    // Zag 1.50 reports the close again once the exit has run, when the caller already knows.
     onOpenChange: () => {
       if (!open) {
         return;
@@ -145,7 +145,7 @@ export const Drawer: FC<DrawerProps> = ({
 
       onClose();
 
-      // Zag 1.49 leaves a swiped panel where it was let go when the caller keeps it open.
+      // Zag 1.50 leaves a swiped panel where it was let go when the caller keeps it open.
       requestAnimationFrame(() => {
         service.send({ type: 'SNAP_BACK' });
       });

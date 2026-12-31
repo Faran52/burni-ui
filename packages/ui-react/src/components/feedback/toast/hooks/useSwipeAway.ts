@@ -22,7 +22,7 @@ const pull = (toast: HTMLElement, distance: number): void => {
   toast.style.setProperty('--burni-toast-pull', `${String(distance)}px`);
 };
 
-// Zag 1.49 has no swipe for a toast.
+// Zag 1.50 has no swipe for a toast.
 export const useSwipeAway = (onAway: () => void): SwipeAway => {
   const [swiping, setSwiping] = useState(false);
   const startRef = useRef<number | null>(null);

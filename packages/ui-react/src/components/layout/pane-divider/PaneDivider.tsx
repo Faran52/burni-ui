@@ -17,7 +17,6 @@ import {
 } from 'react';
 
 import { PaneBody } from './partials/PaneBody.tsx';
-import { paneMachine } from './utils/machineUtils.ts';
 
 export interface Pane {
   readonly id: string;
@@ -74,7 +73,7 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   const id = useId();
   const horizontal = orientation === 'horizontal';
 
-  const service = useMachine(paneMachine, {
+  const service = useMachine(splitter.machine, {
     id,
     ids: { root: elementId },
     orientation,

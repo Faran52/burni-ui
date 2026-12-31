@@ -41,24 +41,24 @@ import { useMaterialTier } from '../../layout/material/Material.tsx';
 
 import type { Props as MachineProps } from '@zag-js/combobox';
 
-type Reshaped
-  = | 'id'
-    | 'composite'
-    | 'dir'
-    | 'ids'
-    | 'collection'
-    | 'positioning'
-    | 'scrollToIndexFn'
-    | 'value'
-    | 'defaultValue'
-    | 'multiple'
-    | 'onValueChange'
-    | 'inputValue'
-    | 'defaultInputValue'
-    | 'onInputValueChange'
-    | 'allowCustomValue'
-    | 'onOpenChange'
-    | 'translations';
+type Reshaped =
+  | 'id'
+  | 'composite'
+  | 'dir'
+  | 'ids'
+  | 'collection'
+  | 'positioning'
+  | 'scrollToIndexFn'
+  | 'value'
+  | 'defaultValue'
+  | 'multiple'
+  | 'onValueChange'
+  | 'inputValue'
+  | 'defaultInputValue'
+  | 'onInputValueChange'
+  | 'allowCustomValue'
+  | 'onOpenChange'
+  | 'translations';
 
 export interface AutocompleteProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   readonly options: readonly ListOption[];
@@ -243,7 +243,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     api.clearValue();
   });
 
-  // Zag 1.49's combobox has no trackFormControl, unlike select: a form reset never reaches it.
+  // Zag 1.50's combobox has no trackFormControl, unlike select: a form reset never reaches it.
   useEffect(() => {
     const form = inputRef.current?.form;
 

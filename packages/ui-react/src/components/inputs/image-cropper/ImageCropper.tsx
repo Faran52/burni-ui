@@ -29,27 +29,27 @@ import type {
   Props as MachineProps,
 } from '@zag-js/image-cropper';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'translations'
-    | 'initialCrop'
-    | 'fixedCropArea'
-    | 'zoom'
-    | 'defaultZoom'
-    | 'onZoomChange'
-    | 'rotation'
-    | 'defaultRotation'
-    | 'onRotationChange'
-    | 'flip'
-    | 'defaultFlip'
-    | 'onFlipChange'
-    | 'onCropChange'
-    | 'zoomSensitivity'
-    | 'nudgeStep'
-    | 'nudgeStepShift'
-    | 'nudgeStepCtrl';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'translations'
+  | 'initialCrop'
+  | 'fixedCropArea'
+  | 'zoom'
+  | 'defaultZoom'
+  | 'onZoomChange'
+  | 'rotation'
+  | 'defaultRotation'
+  | 'onRotationChange'
+  | 'flip'
+  | 'defaultFlip'
+  | 'onFlipChange'
+  | 'onCropChange'
+  | 'zoomSensitivity'
+  | 'nudgeStep'
+  | 'nudgeStepShift'
+  | 'nudgeStepCtrl';
 
 // In pixels of the picture itself, however large it is drawn.
 export type ImageCrop = Pick<CropData, 'x'
@@ -118,7 +118,7 @@ const sayCrop = ({
   return `${String(width)} by ${String(height)} pixels, ${String(x)} from the left, ${String(y)} from the top`;
 };
 
-// Zag 1.49 drags by any button, and the release of a right click never reaches it.
+// Zag 1.50 drags by any button, and the release of a right click never reaches it.
 const holdOtherButtons = (event: PointerEvent): void => {
   if (event.button !== 0) {
     event.stopPropagation();
@@ -206,7 +206,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
     return handle;
   });
 
-  // Zag 1.49 reads the figures out on every move, and calls the group a word no prop can translate.
+  // Zag 1.50 reads the figures out on every move, and calls the group a word no prop can translate.
   const groupProps = omit(api.getRootProps(), [
     'aria-live',
     'aria-description',
@@ -227,7 +227,7 @@ export const ImageCropper: FC<ImageCropperProps> = ({
     api.zoom > 1 && styles.pannable,
     api.panning && styles.panning,
   );
-  // A new picture starts afresh: Zag 1.49 gives it a new crop under the old zoom.
+  // A new picture starts afresh: Zag 1.50 gives it a new crop under the old zoom.
   const freshProps = mergeProps(api.getImageProps(), { onLoad: api.reset });
   const imageProps = machinePart(
     freshProps,

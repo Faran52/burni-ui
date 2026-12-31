@@ -24,19 +24,19 @@ import { useGlide } from './hooks/useGlide.ts';
 
 import type { Props as MachineProps } from '@zag-js/slider';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'value'
-    | 'defaultValue'
-    | 'onValueChange'
-    | 'onValueChangeEnd'
-    | 'orientation'
-    | 'aria-label'
-    | 'aria-labelledby'
-    | 'minStepsBetweenThumbs'
-    | 'thumbCollisionBehavior';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'onValueChangeEnd'
+  | 'orientation'
+  | 'aria-label'
+  | 'aria-labelledby'
+  | 'minStepsBetweenThumbs'
+  | 'thumbCollisionBehavior';
 
 export interface SliderProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. The component holds no state of its own.
@@ -210,7 +210,7 @@ export const Slider: FC<SliderProps> = ({
             {...described.getDescribedProps()}
             {...thumbProps}
           >
-            {/* Zag 1.49 posts the value of a disabled slider. */}
+            {/* Zag 1.50 posts the value of a disabled slider. */}
             <input {...inputProps} disabled={disabled} />
             <Lens
               size={LENS}

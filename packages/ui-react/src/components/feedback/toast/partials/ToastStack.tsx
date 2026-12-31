@@ -75,8 +75,6 @@ export const ToastStack: FC<ToastStackProps> = ({ store, position }) => {
     <div
       {...groupProps}
       data-position={position}
-      // Zag 1.49 turns start and end into a side itself, then writes insets that assume ltr here.
-      dir="ltr"
     >
       {service.context
         .get('toasts')

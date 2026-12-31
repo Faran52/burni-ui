@@ -99,7 +99,7 @@ export const ToggleGroup: FC<ToggleGroupProps> = ({
   const machineProps = api.getRootProps();
 
   const rootProps = machinePart(
-    // Zag 1.49 keeps the root a tab stop when it holds nothing to pass the focus on to.
+    // Zag 1.50 keeps the root a tab stop when it holds nothing to pass the focus on to.
     reachable ? machineProps : omit(machineProps, ['tabIndex']),
     cx('burni-toggle-group', className),
     track.root,

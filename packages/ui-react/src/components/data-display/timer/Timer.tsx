@@ -35,7 +35,7 @@ export interface TimerProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-// Zag 1.49 drops the part of a tick a pause cuts off, and completes a tick late: keep both small.
+// Zag 1.50 drops the part of a tick a pause cuts off: keep it small.
 const TICK = 100;
 
 const Clock: FC<TimerProps> = ({
@@ -114,7 +114,7 @@ const Clock: FC<TimerProps> = ({
   );
 };
 
-// Zag 1.49 starts running when its start changes, so a new countdown is a new clock.
+// Zag 1.50 starts running when its start changes, so a new countdown is a new clock.
 export const Timer: FC<TimerProps> = (props) => {
   return <Clock key={props.countdownFrom} {...props} />;
 };

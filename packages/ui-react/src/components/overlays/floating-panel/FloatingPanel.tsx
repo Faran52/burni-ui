@@ -35,18 +35,18 @@ import { useMaterialTier } from '../../layout/material/Material.tsx';
 
 import type { Props as MachineProps } from '@zag-js/floating-panel';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'open'
-    | 'defaultOpen'
-    | 'onOpenChange'
-    | 'translations'
-    | 'strategy'
-    | 'disabled'
-    | 'persistRect'
-    | 'getAnchorPosition';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'open'
+  | 'defaultOpen'
+  | 'onOpenChange'
+  | 'translations'
+  | 'strategy'
+  | 'disabled'
+  | 'persistRect'
+  | 'getAnchorPosition';
 
 export interface FloatingPanelProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Nothing inside owns it.
@@ -126,7 +126,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     ...omit(machineProps, ['finalFocusEl', 'strategy']),
     id,
     ids: elementId === undefined ? {} : { content: elementId },
-    // Closed until it is drawn, since Zag 1.49 neither centres nor focuses a panel that starts open,
+    // Closed until it is drawn, since Zag 1.50 neither centres nor focuses a panel that starts open,
     // and until it has left the screen, since closing puts it back to its first place and size.
     open: mounted && panel !== null,
     resizable,
@@ -162,7 +162,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
 
   const arrive = useEffectEvent(() => {
     openerRef.current = document.querySelector<HTMLElement>(':focus');
-    // Zag 1.49 fits a panel to the screen when the screen changes, and not when the panel opens.
+    // Zag 1.50 fits a panel to the screen when the screen changes, and not when the panel opens.
     api.setSize(api.size);
   });
 
@@ -176,7 +176,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     setNode(panel);
   }, [panel, setNode]);
 
-  // Zag 1.49 moves a panel by its arrow keys even when it is not draggable.
+  // Zag 1.50 moves a panel by its arrow keys even when it is not draggable.
   const hold = (event: KeyboardEvent): void => {
     if (!draggable && event.target === event.currentTarget && event.key.startsWith('Arrow')) {
       event.preventDefault();
@@ -216,7 +216,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     dialogStyles.bodyTall,
     styles.body,
   );
-  // One button there and back: Zag 1.49 has two and hides the pressed one, which drops the focus.
+  // One button there and back: Zag 1.50 has two and hides the pressed one, which drops the focus.
   const minimizeProps = api.getStageTriggerProps({ stage: minimized ? 'default' : 'minimized' });
   const maximizeProps = api.getStageTriggerProps({ stage: maximized ? 'default' : 'maximized' });
 

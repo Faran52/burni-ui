@@ -26,16 +26,16 @@ export interface EditablePlaceholders {
   readonly preview: string;
 }
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'defaultValue'
-    | 'onValueChange'
-    | 'onValueCommit'
-    | 'onValueRevert'
-    | 'onEditChange'
-    | 'translations';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'onValueCommit'
+  | 'onValueRevert'
+  | 'onEditChange'
+  | 'translations';
 
 export interface EditableProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. Fires through the typing, which is not the same as committing.
@@ -176,7 +176,7 @@ export const Editable: FC<EditableProps> = ({
   const zagPreviewProps = api.getPreviewProps();
   const { id: labelId } = api.getLabelProps();
   const previewName = [labelId, zagPreviewProps.id].join(' ');
-  // Zag 1.49 calls the preview read only without a role that can be, and takes it out of the tab order.
+  // Zag 1.50 calls the preview read only without a role that can be, and takes it out of the tab order.
   const readOnlyProps = {
     'role': 'textbox',
     'aria-labelledby': labelId,

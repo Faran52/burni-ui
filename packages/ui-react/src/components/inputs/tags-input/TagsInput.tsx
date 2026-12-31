@@ -22,18 +22,18 @@ import { type FC, useId } from 'react';
 
 import type { Props as MachineProps } from '@zag-js/tags-input';
 
-type Reshaped
-  = | 'id'
+type Reshaped =
+  | 'id'
     // Zag hands back a tag's DOM id here, which is nothing a caller can use.
-    | 'onHighlightChange'
-    | 'dir'
-    | 'ids'
-    | 'value'
-    | 'defaultValue'
-    | 'onValueChange'
-    | 'onInputValueChange'
-    | 'onValueInvalid'
-    | 'translations';
+  | 'onHighlightChange'
+  | 'dir'
+  | 'ids'
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'onInputValueChange'
+  | 'onValueInvalid'
+  | 'translations';
 
 export interface TagsInputProps extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // Controlled. The tags are the caller's; what is half typed is the machine's.
@@ -179,7 +179,7 @@ export const TagsInput: FC<TagsInputProps> = ({
     'role': 'group',
     'aria-labelledby': labelId,
   };
-  // Zag 1.49 gives a read-only field a tab stop, and no name to read there.
+  // Zag 1.50 gives a read-only field a tab stop, and no name to read there.
   const controlMergedProps = mergeProps(
     api.getControlProps(),
     readOnly ? readOnlyProps : {},
@@ -202,7 +202,7 @@ export const TagsInput: FC<TagsInputProps> = ({
     inputStyles.clear,
     styles.clear,
   );
-  // Zag 1.49 hides the posted input from the browser too, so an empty required one stops a form unsaid.
+  // Zag 1.50 hides the posted input from the browser too, so an empty required one stops a form unsaid.
   const postedProps = omit(api.getHiddenInputProps(), ['hidden']);
   const reachableProps = mergeProps(postedProps, {
     'aria-hidden': true,
@@ -271,7 +271,7 @@ export const TagsInput: FC<TagsInputProps> = ({
                 <span
                   key={`${tag}-${String(nth)}`}
                   {...machinePart(
-                  // Zag 1.49 says a tag is disabled with `data-disabled` only.
+                  // Zag 1.50 says a tag is disabled with `data-disabled` only.
                     itemMergedProps,
                     'burni-tags-input__tag',
                     styles.tag,

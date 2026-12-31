@@ -128,18 +128,9 @@ export const Carousel: FC<CarouselProps> = ({
     },
   });
   const { send } = service;
-  const api = carousel.connect({
-    ...service,
-    // Zag 1.49 scrolls smoothly whatever the reader asked of motion.
-    send: (event) => {
-      send({
-        ...event,
-        instant: still,
-      });
-    },
-  }, normalizeProps);
+  const api = carousel.connect(service, normalizeProps);
 
-  // Zag 1.49 takes the arrow keys of the whole window in this state, from a field in a slide too.
+  // Zag 1.50 takes the arrow keys of the whole window in this state, on top of the kit's own.
   const seizesKeys = service.state.matches('focus');
 
   useEffect(() => {
@@ -218,7 +209,7 @@ export const Carousel: FC<CarouselProps> = ({
     );
   };
 
-  // Reckoned here, since Zag 1.49 finds the slides in view only in a browser, and none added later.
+  // Reckoned here, since Zag 1.50 finds the slides in view only in a browser, and none added later.
   const first = Math.max(0, Math.min(api.page * slidesPerPage, count - slidesPerPage));
   const rootProps = machinePart(api.getRootProps(), cx('burni-carousel', className), styles.root);
   const heldViewport = mergeProps(api.getItemGroupProps(), hold, { onKeyDown: onViewportKeyDown });

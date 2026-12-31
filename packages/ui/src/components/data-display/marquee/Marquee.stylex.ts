@@ -68,7 +68,7 @@ export const styles = stylex.create({
     animationDuration: 'var(--marquee-duration)',
     animationTimingFunction: 'linear',
     animationIterationCount: 'infinite',
-    // Zag 1.49 resumes when the pointer leaves, even with focus still inside, so CSS pauses it.
+    // Zag 1.50 resumes when the pointer leaves, even with focus still inside, so CSS pauses it.
     animationPlayState: {
       default: 'running',
       [stylex.when.ancestor(':hover', marker)]: 'paused',

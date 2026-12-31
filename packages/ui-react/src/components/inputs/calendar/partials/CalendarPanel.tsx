@@ -29,7 +29,7 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
     visibleRange,
     visibleRangeText,
   } = api;
-  // Zag 1.49 writes a range calendar's one month twice, as "March 2026 - March 2026".
+  // Zag 1.50 writes a range calendar's one month twice, as "March 2026 - March 2026".
   const title = view === 'year' ? visibleRangeText.formatted : visibleRangeText.start;
   const viewProps = api.getViewTriggerProps({ view });
   const { tableRef, titleRef } = useCalendarTurn({

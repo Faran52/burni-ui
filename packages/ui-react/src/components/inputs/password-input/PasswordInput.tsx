@@ -118,15 +118,12 @@ export const PasswordInput: FC<PasswordInputProps> = ({
     field.control,
     styles.control,
   );
-  // Zag 1.49 ignores a press on a read-only field, and leaves the button looking ready for one.
-  const revealProps = mergeProps(api.getVisibilityTriggerProps(), { disabled: disabled || readOnly });
   const visibilityTriggerProps = machinePart(
-    revealProps,
+    api.getVisibilityTriggerProps(),
     'burni-password-input__reveal',
     reset.bareButton,
     reset.focusRing,
     styles.reveal,
-    readOnly && styles.revealReadOnly,
   );
 
   return (

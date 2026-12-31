@@ -72,7 +72,7 @@ const open = async (): Promise<void> => {
     return styles(PANEL, 'display');
   }).toEqual(['block']);
 
-  // Zag 1.49 moves the focus a frame after it opens, and a letter typed before that is lost.
+  // Zag 1.50 moves the focus a frame after it opens, and a letter typed before that is lost.
   await expect.poll(() => {
     return one(PANEL).contains(document.activeElement);
   }).toBe(true);

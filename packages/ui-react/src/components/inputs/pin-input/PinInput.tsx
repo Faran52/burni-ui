@@ -153,7 +153,7 @@ const Pin: FC<PinInputProps> = ({
       >
         {api.items
           .map((index) => {
-            // Zag 1.49 offers digits alone for any one-time code, letters in it or not.
+            // Zag 1.50 offers digits alone for any one-time code, letters in it or not.
             const cellProps = mergeProps(api.getInputProps({ index }), {
               inputMode: type === 'numeric' ? 'numeric' : 'text',
             });
@@ -184,7 +184,7 @@ const Pin: FC<PinInputProps> = ({
   );
 };
 
-// Zag 1.49 reads the count once, so another count is another machine.
+// Zag 1.50 reads the count once, so another count is another machine.
 export const PinInput: FC<PinInputProps> = (props) => {
   return <Pin key={props.count} {...props} />;
 };

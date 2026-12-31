@@ -92,7 +92,7 @@ export const styles = stylex.create({
   chevronOpen: {
     rotate: '180deg',
   },
-  // Zag 1.49 never measures a panel that is open from the start, so that one sizes itself.
+  // Zag 1.50 never measures a panel that is open from the start, so that one sizes itself.
   // `left` and not the logical inset: Zag's offset is physical in either reading direction.
   viewport: {
     position: 'absolute',

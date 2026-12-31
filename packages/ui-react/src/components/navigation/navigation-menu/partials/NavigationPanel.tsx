@@ -30,7 +30,7 @@ export const NavigationPanel: FC<NavigationPanelProps> = ({
   const { value, links } = group;
   const rtl = useDirection() === 'rtl';
 
-  // Zag 1.49 moves by up and down only from the item, and a panel in the viewport is outside it.
+  // Zag 1.50 moves by up and down only from the item, and a panel in the viewport is outside it.
   const itemKeys = pick(api.getItemProps({ value }), ['onKeyDown']);
   const panelProps = mergeProps(api.getContentProps({ value }), itemKeys);
   const contentProps = machinePart(
@@ -44,7 +44,7 @@ export const NavigationPanel: FC<NavigationPanelProps> = ({
   const open = api.value === value;
   const { triggerId } = api.getItemState({ value });
 
-  // Zag 1.49 hands focus back on Escape alone, and a hidden panel drops it on the page.
+  // Zag 1.50 hands focus back on Escape and a link alone, and a hidden panel drops it on the page.
   useLayoutEffect(() => {
     const node = panelRef.current;
 

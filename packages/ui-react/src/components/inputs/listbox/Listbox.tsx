@@ -157,7 +157,7 @@ export const Listbox: FC<ListboxProps> = ({
     styles.label,
     hideLabel && reset.srOnly,
   );
-  // Zag 1.49 marks only the options disabled, not the listbox.
+  // Zag 1.50 marks only the options disabled, not the listbox.
   const contentMergedProps = mergeProps(api.getContentProps(), { 'aria-disabled': ariaAttr(locked) });
   const contentPartProps = machinePart(
     contentMergedProps,

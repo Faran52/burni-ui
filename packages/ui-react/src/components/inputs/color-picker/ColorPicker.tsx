@@ -185,7 +185,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   };
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-color-picker', className), field.root, field.column);
-  // Zag 1.49 sends a press on the label to a text field in the control, and this one has a button there.
+  // Zag 1.50 sends a press on the label to a text field in the control, and this one has a button there.
   const ownLabelProps = omit(api.getLabelProps(), ['onClick']);
   const ownTriggerProps = omit(api.getTriggerProps(), ['aria-label']);
   const postedProps = omit(api.getHiddenInputProps(), ['defaultValue']);

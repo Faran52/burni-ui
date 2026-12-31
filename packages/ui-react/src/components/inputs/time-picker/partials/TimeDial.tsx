@@ -205,7 +205,7 @@ export const TimeDial: FC<TimeDialProps> = ({
     dragging && styles.held,
     following && styles.following,
   );
-  // Zag 1.49 turns the thumb, stops its keys short of a full turn, and has them know neither ring nor limits.
+  // Zag 1.50 turns the thumb, stops its keys short of a full turn, and has them know neither ring nor limits.
   const ownThumb = omit(api.getThumbProps(), [
     'style',
     'onKeyDown',

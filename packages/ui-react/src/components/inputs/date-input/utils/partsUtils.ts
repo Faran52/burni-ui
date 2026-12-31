@@ -88,7 +88,7 @@ export const readTime = (text: string): CalendarDateTime => {
   return toCalendarDateTime(TIME_DAY, time);
 };
 
-// Zag 1.49 reads a pasted date only, and empties the time beside it.
+// Zag 1.50 reads a pasted date only, and empties the time beside it.
 export const readPasted = (text: string, parts: DateParts): CalendarDateTime | undefined => {
   try {
     return parts === 'time' ? readTime(text) : parseDateTime(text);

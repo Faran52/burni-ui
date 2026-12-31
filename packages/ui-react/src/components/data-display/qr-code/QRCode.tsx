@@ -20,7 +20,7 @@ export interface QRCodeProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-// Four modules of quiet is what the standard asks for, and Zag 1.49 leaves one.
+// Four modules of quiet is what the standard asks for, and Zag 1.50 leaves one.
 const ENCODING: qrCode.Props['encoding'] = {
   ecc: 'M',
   border: 4,

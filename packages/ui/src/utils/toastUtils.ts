@@ -9,15 +9,15 @@ export type ToastTone = Extract<Tone, 'info'
   | 'warn'
   | 'error'>;
 
-export type ToastPosition
-  = | 'top-start' | 'top-center' | 'top-end'
-    | 'bottom-start' | 'bottom-center' | 'bottom-end';
+export type ToastPosition =
+  | 'top-start' | 'top-center' | 'top-end'
+  | 'bottom-start' | 'bottom-center' | 'bottom-end';
 
 // The kit says `top-center`, the machine says `top`. Named rather than widened to string, so a
 // binding hands the machine a value it already accepts.
-export type ToastPlacement
-  = | 'top-start' | 'top' | 'top-end'
-    | 'bottom-start' | 'bottom' | 'bottom-end';
+export type ToastPlacement =
+  | 'top-start' | 'top' | 'top-end'
+  | 'bottom-start' | 'bottom' | 'bottom-end';
 
 export interface ToastRequest {
   readonly text: string;
@@ -80,7 +80,7 @@ const MS_PER_SECOND = 1000;
 export const toastShelf = (position: ToastPosition): ToastShelf => {
   const store = toast.createStore({
     placement: toastPlacement(position),
-    // Zag 1.49 keeps the newest waiting once it is full, where the kit lets the oldest go.
+    // Zag 1.50 keeps the newest waiting once it is full, where the kit lets the oldest go.
     max: Number.POSITIVE_INFINITY,
     duration: DISMISS_MS,
     // Held in the DOM for exactly the leave, or the exit is cut off before it lands.
@@ -105,7 +105,7 @@ export const dismissToast = ({ store, staying }: ToastShelf, id?: string): void 
 
       staying.delete(toastId);
 
-      // Zag 1.49 never hears a dismissal that comes before the toast is drawn, and would keep it.
+      // Zag 1.50 never hears a dismissal that comes before the toast is drawn, and would keep it.
       if (drawn === false) {
         store.remove(toastId);
       }

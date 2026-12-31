@@ -21,7 +21,7 @@ export const PaneBody: FC<PaneBodyProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const scrollTabIndex = useScrollTabIndex(ref);
-  // Zag 1.49 cuts off what a pane is too short for.
+  // Zag 1.50 cuts off what a pane is too short for.
   const scrolling = mergeProps(control, { style: { overflow: 'auto' } });
 
   const paneProps = machinePart(

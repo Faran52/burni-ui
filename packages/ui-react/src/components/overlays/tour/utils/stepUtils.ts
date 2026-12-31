@@ -1,7 +1,7 @@
 import type { StepDetails } from '@zag-js/tour';
 import type { TourStep } from '../Tour.tsx';
 
-// Zag 1.49 waits for a missing target with the tour hidden and then ends it, so each step looks
+// Zag 1.50 waits for a missing target with the tour hidden and then ends it, so each step looks
 // for its own as it is shown and stands in the middle without one.
 export const toMachineStep = ({
   id,

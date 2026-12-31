@@ -121,7 +121,7 @@ export const DateField: FC<DateFieldProps> = ({
     dir,
     defaultValue: value === null ? [] : [value],
     defaultPlaceholderValue: value ?? start,
-    // Zag 1.49 counts in Gregorian years whatever calendar the locale draws.
+    // Zag 1.50 counts in Gregorian years whatever calendar the locale draws.
     locale: gregorian,
     granularity,
     ...parts === 'time' && { formatter: new DateFormatter(gregorian, TIME_ONLY) },

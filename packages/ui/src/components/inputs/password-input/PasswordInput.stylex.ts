@@ -39,9 +39,4 @@ export const styles = stylex.create({
     borderRadius: 'var(--radius-xs)',
     outlineOffset: '1px',
   },
-  revealReadOnly: {
-    color: 'var(--faint)',
-    backgroundColor: 'transparent',
-    cursor: 'default',
-  },
 });

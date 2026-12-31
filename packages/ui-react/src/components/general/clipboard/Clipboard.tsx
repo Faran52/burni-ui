@@ -68,7 +68,7 @@ export const Clipboard: FC<ClipboardProps> = ({
   });
   const api = clipboard.connect(service, normalizeProps);
   const trigger = api.getTriggerProps();
-  // Zag 1.49 goes on saying copied when the value changes under it.
+  // Zag 1.50 goes on saying copied when the value changes under it.
   const copied = api.copied && copiedValue === value;
 
   return (

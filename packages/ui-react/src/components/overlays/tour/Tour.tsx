@@ -36,16 +36,16 @@ import { toMachineStep } from './utils/stepUtils.ts';
 
 import type { Props as MachineProps, StepPlacement } from '@zag-js/tour';
 
-type Reshaped
-  = | 'id'
-    | 'dir'
-    | 'ids'
-    | 'steps'
-    | 'stepId'
-    | 'onStepsChange'
-    | 'onStatusChange'
-    | 'targetTimeout'
-    | 'translations';
+type Reshaped =
+  | 'id'
+  | 'dir'
+  | 'ids'
+  | 'steps'
+  | 'stepId'
+  | 'onStepsChange'
+  | 'onStatusChange'
+  | 'targetTimeout'
+  | 'translations';
 
 export interface TourStep {
   readonly id: string;
@@ -158,7 +158,7 @@ export const Tour: FC<TourProps> = ({
     placed: service.context.get('floatingOffset') !== null,
   }, spotlightRadius);
 
-  // Zag 1.49 has no controlled `open`: it is started and dismissed.
+  // Zag 1.50 has no controlled `open`: it is started and dismissed.
   const follow = useEffectEvent(() => {
     if (open && !api.open) {
       const machineSteps = steps.map(toMachineStep);
@@ -187,7 +187,7 @@ export const Tour: FC<TourProps> = ({
     api.setSteps(machineSteps);
   });
 
-  // Zag 1.49 gives the focus back when it closes, and not when it is taken off the page.
+  // Zag 1.50 gives the focus back when it closes, and not when it is taken off the page.
   const giveBack = useEffectEvent(() => {
     service.refs
       .get('restoreFocusEl')
@@ -217,7 +217,7 @@ export const Tour: FC<TourProps> = ({
     setNode(panel);
   }, [panel, setNode]);
 
-  // Zag 1.49 gives the focus to the first button, or leaves it on a target that had it.
+  // Zag 1.50 gives the focus to the first button, or leaves it on a target that had it.
   useLayoutEffect(() => {
     if (panel?.contains(document.activeElement) === false) {
       panel.focus({ preventScroll: true });
@@ -228,7 +228,7 @@ export const Tour: FC<TourProps> = ({
     return null;
   }
 
-  // Zag 1.49 sizes the backdrop to one screen, which ends part way down a scrolled page.
+  // Zag 1.50 sizes the backdrop to one screen, which ends part way down a scrolled page.
   const pageProps = pointing ? { style: { height: `${String(service.context.get('boundarySize').height)}px` } } : {};
   const backdropProps = mergeProps(api.getBackdropProps(), pageProps);
   const scrimProps = machinePart(

@@ -53,9 +53,9 @@ export interface AngleSliderProps extends PassthroughProps {
 
 const LAST = 359;
 
-// Zag 1.49 rounds a drag up past the last degree, and sends End there whatever the step is.
+// Zag 1.50 sends End to the last degree whatever the step is.
 const onStep = (value: number, step: number): number => {
-  return value > LAST ? 0 : Math.min(value, LAST - LAST % step);
+  return Math.min(value, LAST - LAST % step);
 };
 
 const degrees = (value: number): string => {
@@ -116,7 +116,7 @@ export const AngleSlider: FC<AngleSliderProps> = ({
       pendingRef.current = next;
       onValueChange(next);
     },
-    // Zag 1.49 ends a key press before the owner has rendered, with the value from before it.
+    // Zag 1.50 ends a key press before the owner has rendered, with the value from before it.
     onValueChangeEnd: () => {
       onValueCommit?.(pendingRef.current ?? value);
       pendingRef.current = null;

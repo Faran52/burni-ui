@@ -126,7 +126,7 @@ describe('PasswordInput', () => {
     expect(controlErrormessage).toBe(alert.id);
   });
 
-  it('holds the eye while the field may only be read, since a press on it does nothing', () => {
+  it('lets the eye be pressed unless the field is disabled, also where it may only be read', () => {
     const { rerender } = render(
       <PasswordInput
         value="hunter2"
@@ -166,7 +166,7 @@ describe('PasswordInput', () => {
       disabled,
     ]).toEqual([
       false,
-      true,
+      false,
       true,
     ]);
   });

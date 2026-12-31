@@ -69,7 +69,7 @@ export const ScrollArea: FC<ScrollAreaProps> = ({
 
   const named = elementLabel !== undefined || elementLabelledby !== undefined;
   const rootProps = machinePart(api.getRootProps(), cx('burni-scroll-area', className), styles.root);
-  // Zag 1.49 gives the viewport a tab stop only when both axes overflow.
+  // Zag 1.50 gives the viewport a tab stop only when both axes overflow.
   const viewportMergedProps = mergeProps(
     api.getViewportProps(),
     {

@@ -30,7 +30,7 @@ export const styles = stylex.create({
       'default': 'calc(1 - var(--drawer-swipe-progress, 0))',
       '@starting-style': 0,
     },
-    // A transition, since Zag 1.49 turns the scrim's animations off for good after one swipe.
+    // A transition, since Zag 1.50 turns the scrim's animations off for good after one swipe.
     transitionProperty: {
       'default': 'opacity',
       '@media (prefers-reduced-motion: reduce)': 'none',

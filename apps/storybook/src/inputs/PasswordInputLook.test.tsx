@@ -72,8 +72,8 @@ describe('PasswordInput', () => {
     expect(crossed).toEqual(['0', '1']);
   });
 
-  it('lights the eye under a pointer, unless the field may only be read', async () => {
-    await draw();
+  it.each([false, true])('lights the eye and shows what was typed, with readOnly %s', async (readOnly) => {
+    await draw({ readOnly });
 
     const [rest] = styles(REVEAL, 'color');
 
@@ -81,22 +81,14 @@ describe('PasswordInput', () => {
 
     const lit = [...styles(REVEAL, 'color'), ...styles(REVEAL, 'background-color')];
 
-    await draw({ readOnly: true });
-
-    const still = [
-      ...styles(REVEAL, 'color'),
-      ...styles(REVEAL, 'background-color'),
-      ...styles(REVEAL, 'cursor'),
-    ];
+    await userEvent.click(one(REVEAL));
 
     expect(lit).not.toContain(rest);
     expect(lit).not.toContain('rgba(0, 0, 0, 0)');
 
-    expect(still).toEqual([
-      rest,
-      'rgba(0, 0, 0, 0)',
-      'default',
-    ]);
+    await expect.poll(() => {
+      return one('.burni-password-input__control').getAttribute('type');
+    }).toBe('text');
   });
 
   it('rings the eye when the keyboard reaches it', async () => {

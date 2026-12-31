@@ -63,7 +63,7 @@ export const usePopupMonth = ({
   const zone = timeZone ?? getLocalTimeZone();
   const picked = time && value !== null ? toCalendarDate(value) : value;
   const shown = picked ?? defaultFocusedValue ?? today(zone);
-  // Zag 1.49 moves a date outside the limits to the nearest one inside, and would mark that as picked.
+  // Zag 1.50 moves a date outside the limits to the nearest one inside, and would mark that as picked.
   const earliest = time && min ? toCalendarDate(min) : min;
   const latest = time && max ? toCalendarDate(max) : max;
   const drawable = picked !== null && !isOutside(picked, earliest, latest);
@@ -109,7 +109,7 @@ export const usePopupMonth = ({
     api.setFocusedValue(shown);
   });
 
-  // Zag 1.49 opens on the month last looked at. Put back out of sight, so that it does not turn as it opens.
+  // Zag 1.50 opens on the month last looked at. Put back out of sight, so that it does not turn as it opens.
   useEffect(() => {
     if (!mounted) {
       showDay();

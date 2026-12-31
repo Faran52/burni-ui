@@ -56,7 +56,7 @@ export interface CalendarProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
-// Zag 1.49 counts its own clicks, so a value changed from outside mid-range leaves a hole or a lost day.
+// Zag 1.50 counts its own clicks, so a value changed from outside mid-range leaves a hole or a lost day.
 const picked = (previous: readonly DateValue[], next: readonly DateValue[]): DateValue[] => {
   const days = compact(next);
 
@@ -101,7 +101,7 @@ export const Calendar: FC<CalendarProps> = ({
     id,
     ids: { content: elementId },
     inline: true,
-    // Zag 1.49 closes an inline calendar after a pick without this.
+    // Zag 1.50 closes an inline calendar after a pick without this.
     closeOnSelect: false,
     fixedWeeks: true,
     value: [...value],
@@ -135,7 +135,7 @@ export const Calendar: FC<CalendarProps> = ({
     }
   });
 
-  // Zag 1.49 stays on its month when the owner sets a day in another.
+  // Zag 1.50 stays on its month when the owner sets a day in another.
   useEffect(() => {
     showFirst();
   }, [firstDay]);

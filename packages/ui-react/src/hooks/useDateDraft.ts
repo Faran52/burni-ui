@@ -68,7 +68,7 @@ const drawnDate = (api: DateDraftOptions['api']): DateValue | null | undefined =
     : undefined;
 };
 
-// Zag 1.49 keeps its last date while a segment is empty, and draws a date its owner refused, so it holds a draft.
+// Zag 1.50 keeps its last date while a segment is empty, and draws a date its owner refused, so it holds a draft.
 export const useDateDraft = ({
   api,
   value,

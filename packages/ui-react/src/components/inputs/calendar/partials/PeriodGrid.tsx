@@ -72,7 +72,8 @@ export const PeriodGrid: FC<PeriodGridProps> = ({
                       state.selected && styles.cellSelected,
                     );
 
-                    const slotProps = machinePart(getSlotProps(cell),
+                    const slotProps = machinePart(
+                      getSlotProps(cell),
                       'burni-calendar__slot',
                       styles.slot,
                       styles.slotPeriod,

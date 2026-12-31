@@ -47,7 +47,7 @@ const opensElsewhere = (event: MouseEvent): boolean => {
 export const TableOfContents: FC<TableOfContentsProps> = ({
   items,
   label = 'On this page',
-  // Zag 1.49 defaults to a deep band, which marks the next heading while this section is being read.
+  // Zag 1.50 defaults to a deep band, which marks the next heading while this section is being read.
   rootMargin = '0px 0px -75% 0px',
   scrollEl,
   className,
@@ -111,7 +111,7 @@ export const TableOfContents: FC<TableOfContentsProps> = ({
               const href = `#${encodeURIComponent(value)}`;
               const inset = styles.level(item.depth - top);
               const itemProps = machinePart(api.getItemProps({ item }), 'burni-table-of-contents__item');
-              // Zag 1.49 leaves the page to the browser, which jumps, and moves focus in neither case.
+              // Zag 1.50 leaves the page to the browser, which jumps, and moves focus in neither case.
               const quietProps = omit(api.getLinkProps({ item }), ['onClick']);
               const linkProps = machinePart(
                 quietProps,

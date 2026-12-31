@@ -131,7 +131,7 @@ export const RadioGroup: FC<RadioGroupProps> = ({
               state.invalid && styles.dotInvalid,
             );
             const radioProps = omit(api.getItemHiddenInputProps(option), ['defaultChecked']);
-            // Zag 1.49 has a read-only radio post nothing, and a press the caller refused post anyway.
+            // Zag 1.50 has a read-only radio post nothing, and a press the caller refused post anyway.
             const itemInputProps = mergeProps(radioProps, {
               disabled: state.disabled,
               checked: state.checked,
