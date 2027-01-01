@@ -44,3 +44,16 @@ export const expectFocusWithin = async (layer: Locator): Promise<void> => {
 
   await held.toBe(true);
 };
+
+// A layer grows as it arrives, so its size is only its own once nothing on it moves.
+export const expectSettled = async (layer: Locator): Promise<void> => {
+  const moving = expect
+    .poll(async () => {
+      return layer
+        .evaluate((element) => {
+          return element.getAnimations().length;
+        });
+    });
+
+  await moving.toBe(0);
+};

@@ -2,6 +2,7 @@ import { expect, test } from 'playwright/test';
 
 import {
   expectInView,
+  expectSettled,
   fitToEdge,
   openDemo,
 } from '../utils/demoUtils.ts';
@@ -108,7 +109,8 @@ test('a drawer is thrown away by its head', async ({ page }) => {
 
   const box = await heading.boundingBox();
 
-  await page.mouse.move(box?.x ?? 0, (box?.y ?? 0) + 400, { steps: 8 });
+  // Firefox drops a move that ends outside the window.
+  await page.mouse.move(box?.x ?? 0, 1430, { steps: 8 });
   await page.mouse.up();
   await expect(layer).toBeHidden();
 });
@@ -193,6 +195,7 @@ test('a floating panel is dragged, folded, filled and closed by the mouse', asyn
 
   await trigger.click();
   await expectInView(panel);
+  await expectSettled(panel);
 
   const before = await panel.boundingBox();
 
