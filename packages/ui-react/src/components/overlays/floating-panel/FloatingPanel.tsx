@@ -10,6 +10,7 @@ import {
 } from '@burni-ui/design';
 import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
+import { useOpener } from '@hooks/useOpener.ts';
 import { useStageTravel } from '@hooks/useStageTravel.ts';
 import { Icon } from '@internal';
 import { portalToBody } from '@utils/portalUtils.tsx';
@@ -26,7 +27,6 @@ import {
   useEffectEvent,
   useId,
   useLayoutEffect,
-  useRef,
   useState,
 } from 'react';
 
@@ -103,12 +103,17 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const contentId = elementId ?? `${id}content`;
   const flat = useMaterialTier() === 'flat';
-  const openerRef = useRef<HTMLElement | null>(null);
   const [panel, setPanel] = useState<HTMLElement | null>(null);
 
   const [machineProps, elementProps] = floatingPanel.splitProps(rest);
-  const { finalFocusEl, onStageChange } = machineProps;
+  const {
+    finalFocusEl,
+    restoreFocus = true,
+    onStageChange,
+  } = machineProps;
+  const findOpener = useOpener(open, contentId);
   const {
     mounted,
     exiting,
@@ -122,10 +127,21 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     }
   };
 
+  // Only focus the panel had: the page stays usable, so it may be somewhere else by now.
+  const findFocus = (): HTMLElement | null => {
+    const { activeElement, body } = document;
+
+    if (activeElement !== body && panel?.contains(activeElement) !== true) {
+      return null;
+    }
+
+    return finalFocusEl?.() ?? findOpener();
+  };
+
   const service = useMachine(floatingPanel.machine, {
     ...omit(machineProps, ['finalFocusEl', 'strategy']),
     id,
-    ids: elementId === undefined ? {} : { content: elementId },
+    ids: { content: contentId },
     // Closed until it is drawn, since Zag 1.50 neither centres nor focuses a panel that starts open,
     // and until it has left the screen, since closing puts it back to its first place and size.
     open: mounted && panel !== null,
@@ -139,16 +155,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
       look();
       onStageChange?.(details);
     },
-    // Only focus the panel had: the page stays usable, so it may be somewhere else by now.
-    finalFocusEl: () => {
-      const { activeElement, body } = document;
-
-      if (activeElement !== body && panel?.contains(activeElement) !== true) {
-        return null;
-      }
-
-      return finalFocusEl?.() ?? openerRef.current;
-    },
+    finalFocusEl: findFocus,
   });
 
   const api = floatingPanel.connect(service, normalizeProps);
@@ -160,8 +167,14 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     look,
   } = useStageTravel(service.context.get('stage'), panel);
 
+  // Zag 1.50 gives the focus back when it closes, and not when it is taken off the page.
+  const giveBack = useEffectEvent(() => {
+    if (open && restoreFocus) {
+      findFocus()?.focus({ preventScroll: true });
+    }
+  });
+
   const arrive = useEffectEvent(() => {
-    openerRef.current = document.querySelector<HTMLElement>(':focus');
     // Zag 1.50 fits a panel to the screen when the screen changes, and not when the panel opens.
     api.setSize(api.size);
   });
@@ -171,6 +184,12 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
       arrive();
     }
   }, [api.open]);
+
+  useEffect(() => {
+    return () => {
+      giveBack();
+    };
+  }, []);
 
   useEffect(() => {
     setNode(panel);

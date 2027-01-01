@@ -2,6 +2,7 @@ import {
   AlertDialog,
   Dialog,
   Drawer,
+  FloatingPanel,
 } from '@burni-ui/react';
 import {
   type FC,
@@ -91,6 +92,19 @@ const SheetField: FC<OwnerProps> = ({ open, hide }) => {
     >
       <Field />
     </Drawer>
+  );
+};
+
+const PanelField: FC<OwnerProps> = ({ open, hide }) => {
+  return open && (
+    <FloatingPanel
+      open
+      closeOnEscape
+      onClose={hide}
+      title="Layer"
+    >
+      <Field />
+    </FloatingPanel>
   );
 };
 
@@ -193,6 +207,7 @@ it.each([
 it.each([
   ['a dialog', WindowField],
   ['a drawer', SheetField],
+  ['a floating panel', PanelField],
 ])('%s gives the focus back though a field in it took it as it came', async (_, Layer) => {
   const opener = await show(Layer);
 

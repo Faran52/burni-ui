@@ -49,6 +49,35 @@ const Owner: FC<OwnerProps> = (props) => {
   );
 };
 
+const Remover: FC<OwnerProps> = (props) => {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        Toggle
+      </button>
+      {open && (
+        <FloatingPanel
+          open
+          title="Build log"
+          onClose={() => {
+            setOpen(false);
+          }}
+          {...props}
+        >
+          Body
+        </FloatingPanel>
+      )}
+    </>
+  );
+};
+
 const openPanel = async (): Promise<HTMLElement> => {
   await press('Toggle');
 
@@ -122,6 +151,26 @@ describe('FloatingPanel', () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(button('Toggle'));
     });
+  });
+
+  it('gives the focus back when its owner takes it off the page to close it', async () => {
+    render(<Remover />);
+
+    await openPanel();
+    await press('Close');
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button('Toggle'));
+    });
+  });
+
+  it('keeps the focus where its owner asks for none back', async () => {
+    render(<Remover restoreFocus={false} />);
+
+    await openPanel();
+    await press('Close');
+
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('gives the focus to the element its owner names', async () => {
