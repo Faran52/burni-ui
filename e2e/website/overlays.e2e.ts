@@ -135,15 +135,18 @@ test('a popover is operated and left by the keyboard', async ({ page }) => {
 test('a tooltip answers the focus and describes its button', async ({ page }) => {
   const demo = await openDemo(page, 'tooltip', 'Basic');
   const trigger = demo.getByRole('button', { name: 'Delete run' });
-  const tip = page.getByRole('tooltip');
+  const tips = page.getByRole('tooltip');
+  const tip = tips.filter({ hasText: 'This cannot be undone.' });
 
   await page.keyboard.press('Tab');
   await trigger.focus();
-  await expect(tip).toHaveText('This cannot be undone.');
   await expectInView(tip);
+  // The one the focus left takes a moment to fade.
+  await expect(tips).toHaveCount(1);
+  await expect(tip).toHaveText('This cannot be undone.');
   await expect(trigger).toHaveAccessibleDescription('This cannot be undone.');
   await page.keyboard.press('Escape');
-  await expect(tip).toBeHidden();
+  await expect(tips).toBeHidden();
   await expect(trigger).toBeFocused();
 });
 
