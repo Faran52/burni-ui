@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Badge",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Badge }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "3 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Button",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Button }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "6 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Input",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Input }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "15 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Tabs",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Tabs }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "15 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Dialog",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Dialog }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "46 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Select",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Select }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "72 kB",
+    "brotli": false,
+    "gzip": true
+  },
+  {
+    "name": "Table",
+    "path": "packages/ui-react/dist/index.js",
+    "import": "{ Table }",
+    "ignore": [
+      "react",
+      "react-dom"
+    ],
+    "limit": "114 kB",
+    "brotli": false,
+    "gzip": true
+  }
+]
