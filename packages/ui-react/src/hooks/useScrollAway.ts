@@ -2,48 +2,20 @@ import { useEffect, useEffectEvent } from 'react';
 
 interface ScrollAwayOptions {
   readonly active: boolean;
-  // Another id is another control, watched afresh from where it stands.
+  // Another id is another control, watched afresh.
   readonly controlId: string | undefined;
   readonly onScrollAway: () => void;
 }
 
-interface Box {
-  readonly top: number;
-  readonly left: number;
-  readonly bottom: number;
-  readonly right: number;
-}
+// What a reader scrolls with.
+const GESTURES = [
+  'wheel',
+  'touchmove',
+  'pointerdown',
+  'keydown',
+] as const;
 
-const frameOf = (scroller: EventTarget | null): Box => {
-  if (scroller instanceof Element && scroller !== document.documentElement) {
-    return scroller.getBoundingClientRect();
-  }
-
-  const viewport = {
-    top: 0,
-    left: 0,
-    bottom: window.innerHeight,
-    right: window.innerWidth,
-  };
-
-  return viewport;
-};
-
-const hiddenIn = (frame: Box, box: Box): number => {
-  const sides = [
-    frame.top - box.top,
-    frame.left - box.left,
-    box.bottom - frame.bottom,
-    box.right - frame.right,
-  ];
-
-  return sides
-    .reduce((sum, side) => {
-      return sum + Math.max(0, side);
-    }, 0);
-};
-
-// A focus scrolls its control into view, and the browser reports that scroll after the focus.
+// A focus scrolls its control into view, and that scroll is not the reader's.
 export const useScrollAway = ({
   active,
   controlId,
@@ -65,28 +37,23 @@ export const useScrollAway = ({
       signal: controller.signal,
     };
 
-    let before = control.getBoundingClientRect();
-    let revealing = false;
+    let byReader = !control.contains(document.activeElement);
+
+    const takeOver = (): void => {
+      byReader = true;
+    };
 
     const follow = ({ target }: Event): void => {
-      const now = control.getBoundingClientRect();
-      const moved = now.top !== before.top || now.left !== before.left;
-      const frame = frameOf(target);
-
-      revealing ||= hiddenIn(frame, now) < hiddenIn(frame, before);
-      before = now;
-
-      if (moved && !revealing) {
+      if (byReader && target instanceof Node && target.contains(control)) {
         leave();
       }
     };
 
-    const settle = (): void => {
-      revealing = false;
-    };
+    for (const gesture of GESTURES) {
+      document.addEventListener(gesture, takeOver, options);
+    }
 
     document.addEventListener('scroll', follow, options);
-    document.addEventListener('scrollend', settle, options);
 
     return () => {
       controller.abort();

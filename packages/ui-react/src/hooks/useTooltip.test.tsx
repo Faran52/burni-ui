@@ -1,4 +1,5 @@
 import {
+  act,
   render,
   screen,
   waitFor,
@@ -73,5 +74,48 @@ it('serves many elements, and says what belongs to the one it shows for', async 
 
   await waitFor(() => {
     expect(tip.textContent).toBe('3 runs');
+  });
+});
+
+const Bar: FC = () => {
+  const undo = useTooltip({ content: 'Undo the edit' });
+  const redo = useTooltip({ content: 'Redo the edit' });
+
+  return (
+    <>
+      <button type="button" {...undo.control}>Undo</button>
+      <button type="button" {...redo.control}>Redo</button>
+      {undo.surface}
+      {redo.surface}
+    </>
+  );
+};
+
+it('hands over to the next one when a key moves the focus by script', async () => {
+  const user = userEvent.setup();
+
+  render(<Bar />);
+  await user.tab();
+
+  const first = await screen.findByRole('tooltip');
+
+  expect(first.textContent).toBe('Undo the edit');
+
+  await act(async () => {
+    screen
+      .getByText('Redo')
+      .focus();
+
+    await Promise.resolve();
+  });
+
+  await waitFor(() => {
+    const shown = screen
+      .getAllByRole('tooltip')
+      .map((tip) => {
+        return tip.textContent;
+      });
+
+    expect(shown).toEqual(['Redo the edit']);
   });
 });

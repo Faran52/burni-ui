@@ -42,12 +42,16 @@ const frames = async () => {
   }
 };
 
+const nextScrollEnd = async () => {
+  await new Promise((resolve) => {
+    document.addEventListener('scrollend', resolve, { capture: true, once: true });
+  });
+};
+
 const tabToControl = async () => {
   await userEvent.click(before);
 
-  const scrolled = new Promise((resolve) => {
-    document.addEventListener('scrollend', resolve, { capture: true, once: true });
-  });
+  const scrolled = nextScrollEnd();
 
   await userEvent.tab();
   await scrolled;
@@ -56,6 +60,7 @@ const tabToControl = async () => {
 
 afterEach(() => {
   cleanup();
+  document.documentElement.style.scrollPaddingTop = '';
   document.documentElement.style.scrollBehavior = '';
   window.scrollTo(0, 0);
 });
@@ -96,4 +101,57 @@ it.each([
   await userEvent.wheel(control, { delta: { y: 40 } });
 
   await expect.element(tip).not.toBeInTheDocument();
+});
+
+const header = {
+  position: 'sticky',
+  top: 0,
+  height: 100,
+} as const;
+
+it('a focus that brings the control out from under a sticky header leaves its tooltip open', async () => {
+  document.documentElement.style.scrollPaddingTop = '100px';
+
+  render(
+    <>
+      <div style={header}>
+        <button type="button">Before</button>
+      </div>
+      <Far />
+    </>,
+  );
+
+  await userEvent.tab();
+
+  const button = control.element();
+
+  const topOf = () => {
+    const { top } = button.getBoundingClientRect();
+
+    return top;
+  };
+
+  button.scrollIntoView();
+  window.scrollBy(0, 90);
+  await frames();
+
+  const covered = topOf();
+
+  expect(covered).toBeLessThan(100);
+
+  document.documentElement.style.scrollBehavior = 'smooth';
+
+  const scrolled = nextScrollEnd();
+
+  if (button instanceof HTMLElement) {
+    button.focus();
+  }
+
+  await scrolled;
+  await frames();
+
+  const shown = topOf();
+
+  expect(shown).toBeGreaterThanOrEqual(100);
+  await expect.element(tip).toBeVisible();
 });

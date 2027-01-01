@@ -155,10 +155,26 @@ export const useTooltip = ({
     </div>,
   );
 
+  const controlOf = (one?: Parameters<typeof api.getTriggerProps>[0]): PropTypes['element'] => {
+    const props: PropTypes['element'] = api.getTriggerProps(one);
+    const { onBlur, ...trigger } = props;
+    const control: PropTypes['element'] = {
+      ...trigger,
+      // A tooltip that closes takes one that is opening with it, so let the next one open first.
+      onBlur: (event) => {
+        queueMicrotask(() => {
+          onBlur?.(event);
+        });
+      },
+    };
+
+    return control;
+  };
+
   const anchored = {
-    control: api.getTriggerProps(),
+    control: controlOf(),
     controlFor: (value: string) => {
-      return api.getTriggerProps({ value });
+      return controlOf({ value });
     },
     surface,
   };

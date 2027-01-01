@@ -4,7 +4,6 @@ import {
   screen,
 } from '@testing-library/react';
 import {
-  afterEach,
   expect,
   it,
   vi,
@@ -29,126 +28,100 @@ const Watched: FC<WatchedProps> = ({ active = true, onScrollAway }) => {
   return <button id="control" type="button">Delete</button>;
 };
 
-const SIDE = 40;
-
-const stand = (left: number, top: number) => {
-  const box = new DOMRect(left, top, SIDE, SIDE);
-
-  vi.spyOn(HTMLButtonElement.prototype, 'getBoundingClientRect').mockReturnValue(box);
-};
-
 const fire = (type: string, target: EventTarget = document) => {
   act(() => {
-    target.dispatchEvent(new Event(type));
+    const event = new Event(type);
+
+    target.dispatchEvent(event);
   });
 };
 
-afterEach(() => {
-  vi.restoreAllMocks();
-});
+const focusControl = () => {
+  screen
+    .getByText('Delete')
+    .focus();
+};
 
-const { innerWidth, innerHeight } = window;
-
-it.each([
-  {
-    edge: 'top',
-    left: 100,
-    top: -SIDE,
-  },
-  {
-    edge: 'left',
-    left: -SIDE,
-    top: 100,
-  },
-  {
-    edge: 'bottom',
-    left: 100,
-    top: innerHeight,
-  },
-  {
-    edge: 'right',
-    left: innerWidth,
-    top: 100,
-  },
-])('lets a scroll bring the control in from the $edge, and leaves with the next one', ({ left, top }) => {
+const watchScroll = () => {
   const onScrollAway = vi.fn();
+  const { rerender } = render(<Watched active={false} onScrollAway={onScrollAway} />);
 
-  stand(left, top);
-  render(<Watched onScrollAway={onScrollAway} />);
+  const start = () => {
+    rerender(<Watched onScrollAway={onScrollAway} />);
+  };
 
-  stand(100, 100);
+  const stop = () => {
+    rerender(<Watched active={false} onScrollAway={onScrollAway} />);
+  };
+
+  const watched = {
+    onScrollAway,
+    start,
+    stop,
+  };
+
+  return watched;
+};
+
+const GESTURES = [
+  'wheel',
+  'touchmove',
+  'pointerdown',
+  'keydown',
+];
+
+it.each(GESTURES)('stays for the scroll of a focus, and leaves with one after a %s', (gesture) => {
+  const { onScrollAway, start } = watchScroll();
+
+  focusControl();
+  start();
   fire('scroll');
-  stand(100, 90);
   fire('scroll');
-  fire('scrollend');
 
   expect(onScrollAway).not.toHaveBeenCalled();
 
-  stand(100, 80);
+  fire(gesture);
   fire('scroll');
 
   expect(onScrollAway).toHaveBeenCalledOnce();
 });
 
-it.each([
-  {
-    way: 'up',
-    left: 100,
-    top: 90,
-  },
-  {
-    way: 'aside',
-    left: 90,
-    top: 100,
-  },
-])('leaves when a scroll moves the control $way', ({ left, top }) => {
-  const onScrollAway = vi.fn();
+it('leaves with any scroll when the control has no focus', () => {
+  const { onScrollAway, start } = watchScroll();
 
-  stand(100, 100);
-  render(<Watched onScrollAway={onScrollAway} />);
-  stand(left, top);
+  start();
   fire('scroll');
 
   expect(onScrollAway).toHaveBeenCalledOnce();
 });
 
-it('stays for a scroll that was over before it watched, or that moves something else', () => {
-  const onScrollAway = vi.fn();
+it('leaves only with a scroll that moves the control', () => {
+  const { onScrollAway, start } = watchScroll();
+  const other = document.createElement('div');
 
-  stand(100, 100);
-  render(<Watched onScrollAway={onScrollAway} />);
-  fire('scroll');
+  document.body.append(other);
 
-  expect(onScrollAway).not.toHaveBeenCalled();
-});
-
-it('measures against the box that scrolled', () => {
-  const onScrollAway = vi.fn();
-
-  stand(100, 300);
-  render(<Watched onScrollAway={onScrollAway} />);
-
-  const scroller = screen.getByText('Delete').parentElement ?? document.body;
-
-  vi.spyOn(scroller, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 200, 200));
-  stand(100, 100);
-  fire('scroll', scroller);
+  start();
+  fire('scroll', other);
+  other.remove();
 
   expect(onScrollAway).not.toHaveBeenCalled();
+
+  fire('scroll', document.body);
+
+  expect(onScrollAway).toHaveBeenCalledOnce();
 });
 
 it('watches only while active', () => {
-  const onScrollAway = vi.fn();
+  const {
+    onScrollAway,
+    start,
+    stop,
+  } = watchScroll();
 
-  stand(100, 100);
-
-  const { rerender } = render(<Watched active={false} onScrollAway={onScrollAway} />);
-
-  stand(100, 90);
   fire('scroll');
-  rerender(<Watched onScrollAway={onScrollAway} />);
-  rerender(<Watched active={false} onScrollAway={onScrollAway} />);
-  stand(100, 80);
+  start();
+  stop();
   fire('scroll');
 
   expect(onScrollAway).not.toHaveBeenCalled();
