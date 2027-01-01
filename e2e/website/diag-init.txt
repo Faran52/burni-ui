@@ -1,0 +1,33 @@
+(() => {
+  if (window !== window.top) { return; }
+  const log = [];
+  const pending = new Map();
+  const at = () => Math.round(performance.now());
+  const add = (kind, data) => { log.push(`${at()}${kind}${data ?? ''}`); };
+  window.diagLog = log;
+  const raf = window.requestAnimationFrame.bind(window);
+  const caf = window.cancelAnimationFrame.bind(window);
+  window.requestAnimationFrame = (cb) => {
+    const asked = at();
+    const id = raf((now) => { pending.delete(id); add('F', at() - asked); cb(now); });
+    pending.set(id, asked);
+    return id;
+  };
+  window.cancelAnimationFrame = (id) => {
+    if (pending.delete(id)) { add('CANCEL', new Error().stack.split('\n').slice(1, 3).join('<').replace(/https?:[^ ]*\//gu, '')); }
+    caf(id);
+  };
+  const scrollTo = window.scrollTo.bind(window);
+  window.scrollTo = (...args) => { scrollTo(...args); add('T', `${Math.round(args[1])}>${Math.round(window.scrollY)}`); };
+  addEventListener('scroll', () => { add('S', Math.round(window.scrollY)); }, { capture: true, passive: true });
+  addEventListener('resize', () => { add('RESIZE'); });
+  addEventListener('visibilitychange', () => { add('VIS', document.visibilityState); });
+  for (const kind of ['focus', 'blur']) { addEventListener(kind, (event) => { add(kind, event.target === window ? 'window' : event.target.tagName + '#' + (event.target.id ?? '')); }, true); }
+  addEventListener('keydown', (event) => { add('KEY', event.key); }, true);
+  for (const kind of ['animationstart', 'animationend', 'animationcancel', 'transitionrun', 'transitionend', 'transitioncancel']) { addEventListener(kind, (event) => { add(kind, event.animationName ?? event.propertyName); }, true); }
+  setInterval(() => {
+    const asked = [...pending.values()];
+    const active = document.activeElement;
+    add('TICK', `[pend=${asked.length} oldest=${asked.length ? at() - Math.min(...asked) : 0} y=${Math.round(window.scrollY)} h=${document.documentElement.scrollHeight} ${document.visibilityState} focus=${document.hasFocus()} act=${active?.tagName}#${active?.id} anims=${document.getAnimations().map((one) => `${one.playState}@${Math.round(Number(one.currentTime))}`).slice(0, 4)}]`);
+  }, 500);
+})();
