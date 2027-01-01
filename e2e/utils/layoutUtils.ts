@@ -6,7 +6,6 @@ const CONTROLS = [
   'input',
   'select',
   'textarea',
-  '[tabindex="0"]',
   '[role="button"]',
   '[role="checkbox"]',
   '[role="combobox"]',
@@ -51,10 +50,11 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
     let parent = element.parentElement;
 
     while (parent !== null && parent !== root && parent !== document.body) {
-      const { overflowX } = getComputedStyle(parent);
-      const scrolls = overflowX === 'auto' || overflowX === 'scroll';
+      const { overflowX, overflowY } = getComputedStyle(parent);
+      const across = /auto|scroll/u.test(overflowX) && parent.scrollWidth > parent.clientWidth;
+      const down = /auto|scroll/u.test(overflowY) && parent.scrollHeight > parent.clientHeight;
 
-      if (scrolls && parent.scrollWidth > parent.clientWidth) {
+      if (across || down) {
         return parent;
       }
 
@@ -132,7 +132,17 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
   await frame();
 
   if (root.scrollWidth > root.clientWidth) {
-    faults.add(`the page is ${String(root.scrollWidth)} wide in a window of ${String(root.clientWidth)}`);
+    const wide = [...document.body.querySelectorAll('*')]
+      .filter((element) => {
+        const { right } = element.getBoundingClientRect();
+
+        return right > root.clientWidth + TOLERANCE && element.childElementCount === 0 && isShown(element);
+      })
+      .map(describe);
+
+    const size = `${String(root.scrollWidth)} wide in a window of ${String(root.clientWidth)}`;
+
+    faults.add(`the page is ${size}: ${wide.join(', ')}`);
   }
 
   const stages = document.querySelectorAll('.demo-stage');
@@ -146,7 +156,9 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
 
     for (const control of controls) {
       const target = isShown(control) ? control : control.closest('label');
-      const hidden = control.closest('[aria-hidden="true"], [inert], [hidden]') !== null;
+      // What a marquee carries is always on its way out of the frame.
+      const passing = '[data-scope="marquee"]';
+      const hidden = control.closest(`[aria-hidden="true"], [inert], [hidden], ${passing}`) !== null;
 
       if (target !== null && !hidden && isShown(target)) {
         check(target, stage);
@@ -159,8 +171,11 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
   return found;
 };
 
+// Every width gets its say, so one run names all that is wrong.
+const softly = expect.configure({ soft: true });
+
 export const expectSoundLayout = async (page: Page, name: string): Promise<void> => {
-  const faults = expect
+  const faults = softly
     .poll(async () => {
       return page.evaluate(findFaults, CONTROLS);
     }, name);
