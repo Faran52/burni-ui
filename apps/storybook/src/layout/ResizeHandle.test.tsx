@@ -315,6 +315,8 @@ it('lets go when a move shows the button is up, which a context menu can hide', 
   });
 
   one(HANDLE).dispatchEvent(move);
+  // A released capture is only lost at the next real event of the pointer.
+  await mouse('mouseMoved', x + 60, y);
 
   await vi.waitFor(() => {
     expect(onResizeEnd).toHaveBeenCalledWith(220);
