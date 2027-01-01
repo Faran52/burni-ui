@@ -1,3 +1,5 @@
+import { noop } from 'es-toolkit';
+
 export interface GlassSize {
   readonly width: number;
   readonly height: number;
@@ -45,14 +47,17 @@ const paint = (data: Uint8ClampedArray, shape: GlassShape): void => {
     detail,
   } = shape;
   const columns = width * detail;
+  const rows = height * detail;
 
   for (let index = 0; index < data.length; index += CHANNELS) {
     const pixel = index / CHANNELS;
-    const x = (pixel % columns + 1 / 2) / detail - width / 2;
-    const y = (Math.floor(pixel / columns) + 1 / 2) / detail - height / 2;
-    const top = x < 0 ? topLeft : topRight;
-    const bottom = x < 0 ? bottomLeft : bottomRight;
-    const radius = y < 0 ? top : bottom;
+    const column = pixel % columns;
+    const row = Math.floor(pixel / columns);
+    const x = (column + 1 / 2) / detail - width / 2;
+    const y = (row + 1 / 2) / detail - height / 2;
+    const top = column < columns / 2 ? topLeft : topRight;
+    const bottom = column < columns / 2 ? bottomLeft : bottomRight;
+    const radius = row < rows / 2 ? top : bottom;
     const across = Math.abs(x) - width / 2 + radius;
     const down = Math.abs(y) - height / 2 + radius;
     const beside = Math.max(across, 0);
@@ -171,9 +176,7 @@ const panelBend = (panel: HTMLElement): string | undefined => {
 // Bends what is behind a glass panel round its edge, at whatever size the panel takes.
 export const bendGlass = (panel: HTMLElement): (() => void) => {
   if (!bendsBackdrops()) {
-    return () => {
-      return undefined;
-    };
+    return noop;
   }
 
   const resize = new ResizeObserver(() => {

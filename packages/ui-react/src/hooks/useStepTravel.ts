@@ -33,11 +33,6 @@ const CLOCK: KeyframeAnimationOptions = {
   duration: RISE.visualDuration * MS_PER_SECOND,
   easing: motionCss['motion-toggle-ease'],
 };
-const UNSEEN: Seen = {
-  card: undefined,
-  light: undefined,
-  pointing: false,
-};
 
 const px = (value: number): string => {
   return `${String(value)}px`;
@@ -99,12 +94,12 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
   } = place;
   const scrimRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
-  const seenRef = useRef(UNSEEN);
+  const seenRef = useRef<Seen>(null);
 
   useLayoutEffect(() => {
     const { current: seen } = seenRef;
 
-    if (!card || !seen.card?.width) {
+    if (!card || !seen?.card?.width) {
       return undefined;
     }
 
@@ -157,7 +152,7 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
     lightRef,
     look: () => {
       seenRef.current = prefersReducedMotion()
-        ? UNSEEN
+        ? null
         : {
             card: card?.getBoundingClientRect(),
             light: lightRef.current?.getBoundingClientRect(),
