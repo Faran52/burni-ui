@@ -13,6 +13,7 @@ export default defineConfig({
   clean: true,
   // Every entry holds hooks, so a server component has to import it as client code.
   banner: { js: "'use client';" },
+  unbundle: true,
   fixedExtension: false,
   deps: { neverBundle: ['react', 'react-dom'] },
   alias: {

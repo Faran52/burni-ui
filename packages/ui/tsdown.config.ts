@@ -18,6 +18,7 @@ export default defineConfig({
   format: ['esm'],
   dts: true,
   clean: true,
+  unbundle: true,
   fixedExtension: false,
   plugins: [styleX({
     fileName: 'styles.css',
