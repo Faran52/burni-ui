@@ -34,7 +34,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps "$BROWSER"
       - run: pnpm build
-      - run: pnpm e2e --project "$BROWSER" --project "$BROWSER-phone" diag
+      - run: pnpm e2e --project "$BROWSER" --project "$BROWSER-phone"
 
       - uses: actions/upload-artifact@v7
         if: failure()
