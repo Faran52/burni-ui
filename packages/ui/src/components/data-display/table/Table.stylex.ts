@@ -373,7 +373,7 @@ export const styles = stylex.create({
     marginInlineStart: 'auto',
   },
   // Holds the height of the rows outside the window. A table row cannot leave the table's layout.
-  tableMax: (value: string) => ({
+  tableMax: (value: string | undefined) => ({
     [vars['--burni-table-max']]: value,
   }),
   rowDepth: (depth: number) => ({

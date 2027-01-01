@@ -39,15 +39,10 @@ export interface TableRowProps<Row> {
   readonly onToggle: ((key: string, open: boolean) => void)
     | undefined;
   readonly expandLabel: (row: Row) => string;
-  readonly layout: 'auto' | 'fixed';
+  readonly layout: 'auto' | 'fixed' | undefined;
   readonly measure: Ref<HTMLTableRowElement> | undefined;
   readonly offset: number;
 }
-
-const VARIANT = {
-  figure: styles.figure,
-  literal: styles.literal,
-} as const;
 
 const Twisty: FC<TwistyProps> = ({
   leaf,
@@ -145,8 +140,9 @@ export const TableRow = <Row,>({
             cell === columns.length - 1 && styles.cellLast,
             last && styles.cellNoBorder,
             subject && styles.subject,
-            subject && entry.depth > 0 && styles.subjectNested,
-            column.variant !== undefined && VARIANT[column.variant],
+            child && styles.subjectNested,
+            column.variant === 'figure' && styles.figure,
+            column.variant === 'literal' && styles.literal,
             column.align === 'end' && styles.alignEnd,
             layout === 'fixed' && styles.fixedCell,
             column.frozen === true && styles.frozenCell,

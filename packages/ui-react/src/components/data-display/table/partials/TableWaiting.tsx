@@ -21,7 +21,7 @@ interface WaitingProps<Row> {
 }
 
 interface PendingProps<Row> extends WaitingProps<Row> {
-  readonly layout: 'auto' | 'fixed';
+  readonly layout: 'auto' | 'fixed' | undefined;
 }
 
 interface SpacerProps {
