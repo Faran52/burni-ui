@@ -247,6 +247,8 @@ describe('BarRow', () => {
 
   it('shows a cut label whole to the pointer, and nothing for one that fits', async () => {
     await drawCut();
+    // The tooltip repeats the label, and a locator made before it is there would match both.
+    await expect.poll(stops).toEqual(['0', null]);
     await userEvent.hover(one(LABEL));
 
     await expect.poll(shown).toEqual([LONG]);
