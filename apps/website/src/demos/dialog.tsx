@@ -3,6 +3,7 @@ import {
   Dialog,
   type DialogSize,
   Input,
+  Select,
   Stack,
 } from '@burni-ui/react';
 import { useState } from 'react';
@@ -94,6 +95,54 @@ export const WithForm = () => {
           label="Name"
           value={name}
           onValueChange={setName}
+        />
+      </Dialog>
+    </>
+  );
+};
+
+const REGIONS = [
+  {
+    value: 'fra',
+    label: 'Frankfurt',
+  },
+  {
+    value: 'lon',
+    label: 'London',
+  },
+  {
+    value: 'iad',
+    label: 'Virginia',
+  },
+];
+
+// A list opens over the dialog. Escape closes the list first, and the dialog after it.
+export const WithSelect = () => {
+  const [open, setOpen] = useState(false);
+  const [region, setRegion] = useState<string | null>('fra');
+
+  const show = () => {
+    setOpen(true);
+  };
+
+  const hide = () => {
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Button onClick={show}>Move project</Button>
+      <Dialog
+        open={open}
+        onClose={hide}
+        title="Move project"
+        footer={<Button variant="primary" onClick={hide}>Move</Button>}
+      >
+        <Select
+          label="Region"
+          options={REGIONS}
+          value={region}
+          onValueChange={setRegion}
         />
       </Dialog>
     </>

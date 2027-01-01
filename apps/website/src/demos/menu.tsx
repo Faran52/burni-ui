@@ -1,4 +1,8 @@
-import { Menu } from '@burni-ui/react';
+import {
+  Button,
+  Dialog,
+  Menu,
+} from '@burni-ui/react';
 import { useState } from 'react';
 
 const ITEMS = [
@@ -148,5 +152,47 @@ export const IconTrigger = () => {
       items={ITEMS}
       onSelect={setChosen}
     />
+  );
+};
+
+const FILE = [
+  {
+    value: 'copy',
+    label: 'Copy path',
+  },
+  {
+    value: 'details',
+    label: 'Details…',
+  },
+];
+
+// An item that needs more room opens a dialog, and focus comes back to the menu's button.
+export const OpensDialog = () => {
+  const [open, setOpen] = useState(false);
+
+  const choose = (value: string) => {
+    setOpen(value === 'details');
+  };
+
+  const hide = () => {
+    setOpen(false);
+  };
+
+  return (
+    <>
+      <Menu
+        trigger="File"
+        items={FILE}
+        onSelect={choose}
+      />
+      <Dialog
+        open={open}
+        onClose={hide}
+        title="File details"
+        footer={<Button variant="primary" onClick={hide}>Done</Button>}
+      >
+        Changed twice this week, last by Ada.
+      </Dialog>
+    </>
   );
 };
