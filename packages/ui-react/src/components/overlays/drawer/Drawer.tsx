@@ -11,6 +11,7 @@ import {
 import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMounted } from '@hooks/useMounted.ts';
+import { useOpener } from '@hooks/useOpener.ts';
 import { Icon } from '@internal';
 import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -109,23 +110,26 @@ export const Drawer: FC<DrawerProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const contentId = elementId ?? `${id}content`;
   const taken = useMounted();
   const flat = useMaterialTier() === 'flat';
   const sheet = side === 'top' || side === 'bottom';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
 
   const [machineProps, elementProps] = drawer.splitProps(rest);
-  const { initialFocusEl } = machineProps;
+  const { initialFocusEl, finalFocusEl } = machineProps;
+  const findOpener = useOpener(open, contentId);
 
   const service = useMachine(drawer.machine, {
     ...omit(machineProps, [
       'initialFocusEl',
+      'finalFocusEl',
       'snapPoints',
       'snapToSequentialPoints',
       'defaultSnapPoint',
     ]),
     id,
-    ids: elementId === undefined ? {} : { content: elementId },
+    ids: { content: contentId },
     // A layer is drawn once the page is taken over, and the machine waits one frame for it.
     open: taken && open,
     modal: true,
@@ -135,6 +139,9 @@ export const Drawer: FC<DrawerProps> = ({
     swipeDirection: SWIPE[side],
     // Left out when unset, or an alertdialog loses the machine's choice of its close button.
     ...(initialFocusEl !== undefined && { initialFocusEl }),
+    finalFocusEl: () => {
+      return finalFocusEl?.() ?? findOpener();
+    },
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
     // Zag 1.50 reports the close again once the exit has run, when the caller already knows.

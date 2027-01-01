@@ -11,6 +11,7 @@ import {
 import { useBend } from '@hooks/useBend.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useMounted } from '@hooks/useMounted.ts';
+import { useOpener } from '@hooks/useOpener.ts';
 import { Icon } from '@internal';
 import { LayerContext, portalToBody } from '@utils/portalUtils.tsx';
 import { usePresence } from '@utils/presenceUtils.ts';
@@ -107,19 +108,21 @@ export const DialogWindow: FC<DialogWindowProps> = ({
   ...rest
 }) => {
   const id = useId();
+  const contentId = elementId ?? `${id}content`;
   const taken = useMounted();
   const flat = useMaterialTier() === 'flat';
   const tall = variant === 'tall';
   const [layer, setLayer] = useState<HTMLElement | null>(null);
 
   const [machineProps, elementProps] = dialog.splitProps(rest);
-  const { initialFocusEl } = machineProps;
+  const { initialFocusEl, finalFocusEl } = machineProps;
+  const findOpener = useOpener(open, contentId);
 
   const service = useMachine(dialog.machine, {
-    ...omit(machineProps, ['initialFocusEl']),
+    ...omit(machineProps, ['initialFocusEl', 'finalFocusEl']),
     id,
     // Through the machine, so what it points at the content follows the caller's id.
-    ids: elementId === undefined ? {} : { content: elementId },
+    ids: { content: contentId },
     // A layer is drawn once the page is taken over, and the machine waits one frame for it.
     open: taken && open,
     role,
@@ -129,6 +132,9 @@ export const DialogWindow: FC<DialogWindowProps> = ({
     restoreFocus,
     // Left out when unset, or an alertdialog loses the machine's choice of its close button.
     ...(initialFocusEl !== undefined && { initialFocusEl }),
+    finalFocusEl: () => {
+      return finalFocusEl?.() ?? findOpener();
+    },
     closeOnEscape: dismissable,
     closeOnInteractOutside: dismissable,
     // The caller opens it, so the only change the machine reports is a close.
