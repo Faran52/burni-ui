@@ -3,6 +3,7 @@ import { expect, test } from 'playwright/test';
 import {
   expectFocusWithin,
   expectInView,
+  expectToStay,
   fitToEdge,
   openByKey,
   openDemo,
@@ -25,7 +26,7 @@ test('Escape closes the list in a dialog first, and the dialog after it', async 
   await expectInView(list);
   await page.keyboard.press('Escape');
   await expect(list).toBeHidden();
-  await expect(dialog).toBeVisible();
+  await expectToStay(dialog);
   await expect(region).toBeFocused();
 
   await page.keyboard.press('Enter');

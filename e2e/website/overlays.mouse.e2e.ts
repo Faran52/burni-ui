@@ -1,6 +1,8 @@
 import { expect, test } from 'playwright/test';
 
 import {
+  expectAt,
+  expectBeside,
   expectInView,
   expectSettled,
   fitToEdge,
@@ -44,11 +46,10 @@ test.beforeEach(async ({ page, hasTouch }) => {
 test('a button pressed by the mouse takes the focus and shows no ring', async ({ page }) => {
   const demo = await openDemo(page, 'button', 'Variants');
   const button = demo.getByRole('button', { name: 'Preview' });
-  const ringed = page.locator(':focus-visible');
 
   await button.click();
   await expect(button).toBeFocused();
-  await expect(ringed).toHaveCount(0);
+  await expect(button).toHaveCSS('outline-style', 'none');
 });
 
 test('an alert dialog closes on a press outside and on its answer', async ({ page }) => {
@@ -133,6 +134,7 @@ for (const side of SIDES) {
 
     await trigger.click();
     await expectInView(layer);
+    await expectBeside(layer, trigger, side);
 
     await page
       .getByRole('heading', { level: 1 })
@@ -144,13 +146,12 @@ for (const side of SIDES) {
 
   test(`a tooltip on the ${side} follows the pointer`, async ({ page }) => {
     const demo = await openDemo(page, 'tooltip', 'Placement');
+    const trigger = demo.getByRole('button', { name: side });
     const tip = page.getByRole('tooltip', { name: `On the ${side}` });
 
-    await demo
-      .getByRole('button', { name: side })
-      .hover();
-
+    await trigger.hover();
     await expectInView(tip);
+    await expectBeside(tip, trigger, side);
     await page.mouse.move(4, 4);
     await expect(tip).toBeHidden();
   });
@@ -164,7 +165,10 @@ test('the pointer reaches the link inside an interactive tooltip', async ({ page
     .getByRole('button', { name: 'Quota' })
     .hover();
 
+  await expectInView(limits);
+  await page.clock.install();
   await limits.hover();
+  await page.clock.runFor(1000);
   await expect(limits).toBeVisible();
   await page.mouse.move(4, 4);
   await expect(limits).toBeHidden();
@@ -179,7 +183,9 @@ test('a hover card stays while the pointer is on it', async ({ page }) => {
     .hover();
 
   await expectInView(card);
+  await page.clock.install();
   await card.hover();
+  await page.clock.runFor(1000);
   await expect(card).toBeVisible();
   await page.mouse.move(4, 4);
   await expect(card).toBeHidden();
@@ -282,8 +288,17 @@ test('a right click opens the context menu where the pointer is', async ({ page 
   const menu = page.getByRole('menu', { name: 'Run actions' });
   const answer = demo.getByText('You chose rename.');
 
-  await card.click({ button: 'right' });
+  await card.scrollIntoViewIfNeeded();
+
+  const box = await card.boundingBox();
+  const pointer = {
+    x: (box?.x ?? 0) + 40,
+    y: (box?.y ?? 0) + 10,
+  };
+
+  await page.mouse.click(pointer.x, pointer.y, { button: 'right' });
   await expectInView(menu);
+  await expectAt(menu, pointer);
   await page.mouse.click(4, 4);
   await expect(menu).toBeHidden();
 

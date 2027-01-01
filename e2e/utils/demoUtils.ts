@@ -4,6 +4,17 @@ import {
   type Page,
 } from 'playwright/test';
 
+export type Side =
+  | 'top'
+  | 'right'
+  | 'bottom'
+  | 'left';
+
+interface Spot {
+  readonly x: number;
+  readonly y: number;
+}
+
 const PHONE = {
   width: 320,
   height: 568,
@@ -13,6 +24,8 @@ const WINDOW = {
   width: 2560,
   height: 1440,
 };
+
+const REACH = 8;
 
 // The ends of the range: the smallest phone by touch, the largest window by mouse.
 export const fitToEdge = async (page: Page, hasTouch: boolean): Promise<void> => {
@@ -89,4 +102,82 @@ export const expectSettled = async (layer: Locator): Promise<void> => {
     });
 
   await moving.toBe(0);
+};
+
+// A layer on its way out is still visible, so what is leaving gets the time to go.
+export const expectToStay = async (layer: Locator): Promise<void> => {
+  await layer
+    .evaluate(async (element) => {
+      const frame = async (): Promise<number> => {
+        return new Promise((resolve) => {
+          requestAnimationFrame(resolve);
+        });
+      };
+
+      const finish = async (animation: Animation): Promise<Animation> => {
+        return animation.finished;
+      };
+
+      await frame();
+      await frame();
+
+      const exits = element
+        .getAnimations()
+        .map(finish);
+
+      await Promise.allSettled(exits);
+      await frame();
+      await frame();
+    });
+
+  await expect(layer).toBeVisible();
+};
+
+export const expectBeside = async (layer: Locator, trigger: Locator, side: Side): Promise<void> => {
+  const beside = expect
+    .poll(async () => {
+      const box = await layer.boundingBox();
+      const anchor = await trigger.boundingBox();
+
+      if (box === null || anchor === null) {
+        return [];
+      }
+
+      const sides = {
+        top: box.y + box.height <= anchor.y,
+        right: box.x >= anchor.x + anchor.width,
+        bottom: box.y >= anchor.y + anchor.height,
+        left: box.x + box.width <= anchor.x,
+      };
+
+      return Object
+        .entries(sides)
+        .filter(([, clear]) => {
+          return clear;
+        })
+        .map(([name]) => {
+          return name;
+        });
+    });
+
+  await beside.toEqual([side]);
+};
+
+// How far the nearest edge of the layer is from the pointer.
+export const expectAt = async (layer: Locator, { x, y }: Spot): Promise<void> => {
+  const gap = expect
+    .poll(async () => {
+      const box = await layer.boundingBox();
+
+      if (box === null) {
+        return Infinity;
+      }
+
+      const across = Math.max(box.x - x, 0, x - box.x - box.width);
+      const down = Math.max(box.y - y, 0, y - box.y - box.height);
+
+      return Math.hypot(across, down);
+    });
+
+  await gap.toBeLessThan(REACH);
 };

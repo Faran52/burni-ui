@@ -3,6 +3,7 @@ import { expect, test } from 'playwright/test';
 import {
   expectFocusWithin,
   expectInView,
+  expectToStay,
   fitToEdge,
   openByKey,
   openDemo,
@@ -95,6 +96,7 @@ test('a busy alert dialog outlasts Escape and closes when the work is done', asy
 
   await expect(working).toBeVisible();
   await page.keyboard.press('Escape');
+  await expectToStay(layer);
   await expect(working).toBeVisible();
   await expect(layer).toBeHidden();
   await expect(trigger).toBeFocused();
@@ -109,6 +111,7 @@ test('a drawer that must be answered ignores Escape', async ({ page }) => {
   await trigger.press('Enter');
   await expect(stop).toBeFocused();
   await page.keyboard.press('Escape');
+  await expectToStay(layer);
   await expect(stop).toBeFocused();
   await expectInView(layer);
   await page.keyboard.press('Enter');

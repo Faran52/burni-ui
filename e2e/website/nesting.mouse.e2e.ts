@@ -2,6 +2,7 @@ import { expect, test } from 'playwright/test';
 
 import {
   expectInView,
+  expectToStay,
   fitToEdge,
   openDemo,
 } from '../utils/demoUtils.ts';
@@ -30,7 +31,7 @@ test('a press beside the list in a dialog closes the list alone', async ({ page 
     .click();
 
   await expect(list).toBeHidden();
-  await expect(dialog).toBeVisible();
+  await expectToStay(dialog);
 
   await region.click();
 
@@ -40,7 +41,7 @@ test('a press beside the list in a dialog closes the list alone', async ({ page 
 
   await expect(list).toBeHidden();
   await expect(region).toContainText('London');
-  await expect(dialog).toBeVisible();
+  await expectToStay(dialog);
   await page.mouse.click(4, 4);
   await expect(dialog).toBeHidden();
   await expect(trigger).toBeFocused();

@@ -1,6 +1,7 @@
 import { expect, test } from 'playwright/test';
 
 import {
+  expectAt,
   expectInView,
   fitToEdge,
   openDemo,
@@ -69,12 +70,19 @@ test('a drawer fits a phone and closes by touch', async ({ page }) => {
 for (const side of SIDES) {
   test(`a popover meant for the ${side} finds room on a phone`, async ({ page }) => {
     const demo = await openDemo(page, 'popover', 'Placement');
+    const trigger = demo.getByRole('button', { name: side });
     const layer = page.getByRole('dialog', { name: `On the ${side}` });
 
-    await demo
-      .getByRole('button', { name: side })
-      .tap();
+    // At the edge of the screen the popover opens towards, where it has to turn round.
+    await trigger
+      .evaluate((element, block) => {
+        element.scrollIntoView({
+          block,
+          behavior: 'instant',
+        });
+      }, side === 'top' ? 'start' : 'end');
 
+    await trigger.tap();
     await expectInView(layer);
 
     await layer
@@ -159,16 +167,21 @@ test('a long press opens the context menu', async ({ page }) => {
   await card.scrollIntoViewIfNeeded();
 
   const box = await card.boundingBox();
+  const finger = {
+    x: (box?.x ?? 0) + 40,
+    y: (box?.y ?? 0) + 10,
+  };
 
   // Playwright's touchscreen only taps, so the finger that stays down is an event.
   await card.dispatchEvent('pointerdown', {
     pointerType: 'touch',
     isPrimary: true,
-    clientX: (box?.x ?? 0) + 40,
-    clientY: (box?.y ?? 0) + 10,
+    clientX: finger.x,
+    clientY: finger.y,
   });
 
   await expectInView(menu);
+  await expectAt(menu, finger);
 
   await card.dispatchEvent('pointerup', { pointerType: 'touch' });
 

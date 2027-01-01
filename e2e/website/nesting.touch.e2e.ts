@@ -2,6 +2,7 @@ import { expect, test } from 'playwright/test';
 
 import {
   expectInView,
+  expectToStay,
   fitToEdge,
   openDemo,
   tapOutside,
@@ -30,7 +31,7 @@ test('a list in a dialog is opened, left and answered by touch', async ({ page }
     .tap();
 
   await expect(list).toBeHidden();
-  await expect(dialog).toBeVisible();
+  await expectToStay(dialog);
   await region.tap();
 
   await list
@@ -39,7 +40,7 @@ test('a list in a dialog is opened, left and answered by touch', async ({ page }
 
   await expect(list).toBeHidden();
   await expect(region).toContainText('London');
-  await expect(dialog).toBeVisible();
+  await expectToStay(dialog);
   await tapOutside(page, 4, 4);
   await expect(dialog).toBeHidden();
 });
