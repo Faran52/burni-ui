@@ -325,8 +325,9 @@ h3 {
 
 .page h1 {
   margin: 0 0 .5rem;
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 8vw, 2rem);
   line-height: 1.2;
+  overflow-wrap: break-word;
 }
 
 .page h2 {

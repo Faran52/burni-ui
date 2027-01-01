@@ -64,6 +64,30 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
     return null;
   };
 
+  const isCutOff = (element: Element): boolean => {
+    let parent = element.parentElement;
+
+    while (parent !== null && parent !== document.body) {
+      if (getComputedStyle(parent).overflowX !== 'visible') {
+        return true;
+      }
+
+      parent = parent.parentElement;
+    }
+
+    return false;
+  };
+
+  // A word wider than its box leaves the box as it was, and only the scroll width tells.
+  const reachesOut = (element: Element): boolean => {
+    const { overflowX, position } = getComputedStyle(element);
+    const { left, width } = element.getBoundingClientRect();
+    const reach = overflowX === 'visible' ? Math.max(width, element.scrollWidth) : width;
+    const out = left + reach > root.clientWidth + TOLERANCE;
+
+    return out && position !== 'fixed' && isShown(element) && !isCutOff(element);
+  };
+
   const middleOf = (element: Element): DOMRect | undefined => {
     return element.getClientRects()[0];
   };
@@ -132,17 +156,19 @@ const findFaults = async (selector: string): Promise<readonly string[]> => {
   await frame();
 
   if (root.scrollWidth > root.clientWidth) {
-    const wide = [...document.body.querySelectorAll('*')]
+    const wide = [...document.body.querySelectorAll('*')].filter(reachesOut);
+    const causes = wide
       .filter((element) => {
-        const { right } = element.getBoundingClientRect();
-
-        return right > root.clientWidth + TOLERANCE && element.childElementCount === 0 && isShown(element);
+        return !wide
+          .some((other) => {
+            return other !== element && element.contains(other);
+          });
       })
       .map(describe);
 
     const size = `${String(root.scrollWidth)} wide in a window of ${String(root.clientWidth)}`;
 
-    faults.add(`the page is ${size}: ${wide.join(', ')}`);
+    faults.add(`the page is ${size}: ${causes.join(', ')}`);
   }
 
   const stages = document.querySelectorAll('.demo-stage');
