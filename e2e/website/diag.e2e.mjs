@@ -151,13 +151,6 @@ const dump = async (page, tag) => {
   }
 };
 
-const mark = async (page, tag) => {
-  await page
-    .evaluate((text) => {
-      window.diag.mark(text);
-    }, tag);
-};
-
 test.beforeEach(async ({ page, hasTouch }) => {
   await page.addInitScript(probe);
   await fitToEdge(page, hasTouch);
@@ -206,7 +199,7 @@ for (const [
     const opener = demo.getByRole('button', { name });
 
     await opener.tap();
-    await expectInView(page.locator('[role=dialog],[role=alertdialog]'));
+    await expectInView(page.locator('[role=dialog]:not([hidden]),[role=alertdialog]:not([hidden])'));
     await dump(page, `${tag} open`);
 
     const path = await page
@@ -225,53 +218,5 @@ for (const [
 
     await page.touchscreen.tap(...point);
     await dump(page, `${tag} tap2`);
-  });
-}
-
-const MODES = [
-  'asis',
-  'again',
-  'wait',
-  'fast',
-  'slow',
-];
-
-for (const mode of MODES) {
-  test(`tooltip ${mode}`, async ({ page, hasTouch }) => {
-    if (hasTouch) {
-      return;
-    }
-
-    test.setTimeout(120_000);
-
-    const demo = await openDemo(page, 'tooltip', 'Basic');
-    const trigger = demo.getByRole('button', { name: 'Delete run' });
-    const tabs = mode === 'fast' || mode === 'slow' ? 80 : 1;
-
-    await trigger.waitFor();
-    await mark(page, 'start');
-
-    for (let step = 0; step < tabs; step += 1) {
-      await page.keyboard.press('Tab');
-
-      if (mode === 'slow' || mode === 'wait') {
-        await settle(page, mode === 'slow' ? 400 : 1200);
-      }
-
-      const reached = await trigger
-        .evaluate((element) => {
-          return element === document.activeElement;
-        });
-
-      if (reached || tabs === 1) {
-        break;
-      }
-    }
-
-    await mark(page, 'tabbed');
-    await trigger.focus();
-    await settle(page);
-    await mark(page, 'end');
-    await dump(page, `tip-${mode}`);
   });
 }
