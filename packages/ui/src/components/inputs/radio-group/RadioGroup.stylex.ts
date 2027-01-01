@@ -15,9 +15,10 @@ export const styles = stylex.create({
     justifyItems: 'start',
   },
   horizontal: {
-    gridAutoFlow: 'column',
-    gridAutoColumns: 'max-content',
-    gap: '18px',
+    display: 'flex',
+    flexWrap: 'wrap',
+    rowGap: '10px',
+    columnGap: '18px',
     alignItems: 'center',
   },
   item: {

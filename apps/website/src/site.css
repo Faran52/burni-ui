@@ -901,6 +901,30 @@ h3 {
   .setting {
     grid-template-columns: 3.5rem 1fr;
   }
+
+  .api thead {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+
+  .api tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .25rem 1rem;
+    padding-block: .75rem;
+    border-bottom: 1px solid var(--hair);
+  }
+
+  .api tbody :is(th, td) {
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    border: 0;
+  }
+
+  .api tbody td {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (width < 48rem) {
@@ -941,29 +965,6 @@ h3 {
 
   .side a {
     font-size: var(--text-value);
-  }
-
-  .api thead {
-    position: absolute;
-    clip-path: inset(50%);
-  }
-
-  .api tbody tr {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: .25rem 1rem;
-    padding-block: .75rem;
-    border-bottom: 1px solid var(--hair);
-  }
-
-  .api tbody :is(th, td) {
-    min-width: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .api tbody td {
-    grid-column: 1 / -1;
   }
 }
 
