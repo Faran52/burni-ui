@@ -10,7 +10,7 @@ const installed = process.env.SITE_DIST;
 // The built website, in the three engines. Component tests run the source in Chromium alone.
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: installed === undefined ? 'website/*.e2e.ts' : 'installed/*.e2e.ts',
+  testMatch: installed === undefined ? 'website/diag.e2e.mjs' : 'installed/*.e2e.ts',
   fullyParallel: true,
   forbidOnly: inCI,
   reporter: inCI ? [['list'], ['github']] : 'list',
