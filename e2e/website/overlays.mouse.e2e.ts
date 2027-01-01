@@ -41,6 +41,16 @@ test.beforeEach(async ({ page, hasTouch }) => {
   await fitToEdge(page, hasTouch);
 });
 
+test('a button pressed by the mouse takes the focus and shows no ring', async ({ page }) => {
+  const demo = await openDemo(page, 'button', 'Variants');
+  const button = demo.getByRole('button', { name: 'Preview' });
+  const ringed = page.locator(':focus-visible');
+
+  await button.click();
+  await expect(button).toBeFocused();
+  await expect(ringed).toHaveCount(0);
+});
+
 test('an alert dialog closes on a press outside and on its answer', async ({ page }) => {
   const demo = await openDemo(page, 'alert-dialog', 'Basic');
   const trigger = demo.getByRole('button', { name: 'Delete project' });
