@@ -27,6 +27,8 @@ jobs:
         shard: [1, 2, 3]
     env:
       BROWSER: ${{ matrix.browser }}
+      # The runner has no GPU: compiling WebKit's shaders on the CPU held its first frame for five seconds.
+      WEBKIT_SKIA_ENABLE_CPU_RENDERING: 1
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
