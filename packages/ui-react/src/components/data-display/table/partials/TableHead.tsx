@@ -25,7 +25,7 @@ export interface TableHeadProps<Row> {
   readonly sticky: boolean;
   readonly busy: boolean;
   readonly busyLabel: string | undefined;
-  readonly layout: 'auto' | 'fixed';
+  readonly layout: 'auto' | 'fixed' | undefined;
 }
 
 interface HeadCellProps<Row> extends TableHeadProps<Row> {

@@ -1,4 +1,9 @@
 import {
+  part,
+  type StyleArg,
+  tableStyles as styles,
+} from '@burni-ui/design';
+import {
   cleanup,
   fireEvent,
   render,
@@ -71,6 +76,17 @@ const rowKey = (row: Row): string => {
 
 const childrenOf = (row: Row): readonly Row[] | undefined => {
   return row.children;
+};
+
+const wears = (element: Element, style: StyleArg): boolean => {
+  const names = part('', style).className
+    .trim()
+    .split(' ');
+
+  return names
+    .every((name) => {
+      return element.classList.contains(name);
+    });
 };
 
 describe('Table', () => {
@@ -462,6 +478,97 @@ describe('Table', () => {
     expect(mark?.getAttribute('aria-hidden')).toBe('true');
   });
 
+  it('carries its own class beside the one a caller gives it', () => {
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        className="sessions"
+      />,
+    );
+
+    const table = screen.getByRole('table');
+    const named = table.classList.contains('burni-table') && table.classList.contains('sessions');
+
+    expect(named).toBe(true);
+  });
+
+  it('holds its columns to their widths only when it is told they are fixed', () => {
+    const { rerender } = render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+      />,
+    );
+    const table = screen.getByRole('table');
+    const auto = [table.getAttribute('data-layout'), wears(table, styles.fixedLayout)];
+
+    rerender(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        layout="fixed"
+      />,
+    );
+
+    const fixed = [table.getAttribute('data-layout'), wears(table, styles.fixedLayout)];
+
+    expect(auto).toEqual([null, false]);
+    expect(fixed).toEqual(['fixed', true]);
+  });
+
+  it('names its paginator for a caller that does not', () => {
+    render(
+      <Table
+        columns={columns}
+        rows={rows}
+        rowKey={rowKey}
+        paging="pages"
+        onPageChange={vi.fn()}
+      />,
+    );
+
+    const pages = screen.queryByRole('navigation', { name: 'Pages' });
+
+    expect(pages).not.toBeNull();
+  });
+
+  it('puts a loader over its rows while it fetches, once it has words for it', () => {
+    const loaders = (props: Partial<TableProps<Row>>): readonly (string | null)[] => {
+      cleanup();
+
+      render(
+        <Table
+          columns={columns}
+          rows={rows}
+          rowKey={rowKey}
+          {...props}
+        />,
+      );
+
+      const found = document.querySelectorAll('.burni-table__frame > .burni-table__busy');
+
+      return Array.from(found)
+        .map((loader) => {
+          return loader.textContent;
+        });
+    };
+
+    const busy = loaders({
+      busy: true,
+      busyLabel: 'Sorting',
+    });
+    const idle = loaders({ busyLabel: 'Sorting' });
+    const wordless = loaders({ busy: true });
+
+    expect(busy).toEqual(['Sorting']);
+    expect(idle).toEqual([]);
+    expect(wordless).toEqual([]);
+  });
+
   describe('a nested row', () => {
     it('does nothing when it is pressed and nobody is told', async () => {
       const user = userEvent.setup();
@@ -584,14 +691,18 @@ describe('Table', () => {
       });
 
       const held = table.getAttribute('data-resizing');
+      const grabbing = wears(table, styles.resizing);
 
       expect(held).toBe('');
+      expect(grabbing).toBe(true);
 
       await user.pointer({ keys: '[/MouseLeft]' });
 
       const isResizing = table.hasAttribute('data-resizing');
+      const stillGrabbing = wears(table, styles.resizing);
 
       expect(isResizing).toBe(false);
+      expect(stillGrabbing).toBe(false);
     });
 
     it('draws no handle for a caller that takes no width', () => {

@@ -150,7 +150,7 @@ export const Table = <Row,>({
   busyLabel,
   loading,
   empty,
-  layout = 'auto',
+  layout,
   maxHeight,
   paging,
   page = 1,
@@ -164,7 +164,6 @@ export const Table = <Row,>({
 }: TableProps<Row>): ReactNode => {
   const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const loadedRef = useRef('');
   const scrollTabIndex = useScrollTabIndex(scrollRef);
 
   const nested = getChildren !== undefined;
@@ -202,15 +201,8 @@ export const Table = <Row,>({
     return present.concat(pending);
   }, [present, total]);
 
-  // Joined: a fresh array as a dep fires the effect every render.
-  // Every key closed off, so a list that only grew starts with the one before it.
-  const loaded = useMemo(() => {
-    return present
-      .map((key) => {
-        return `${key}\u0000`;
-      })
-      .join('');
-  }, [present]);
+  const shownRef = useRef(present);
+
   // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
   const rowWindow = useWindow(keys, ROW_ESTIMATE, (async || paging === 'infinite') && maxHeight !== undefined);
 
@@ -241,14 +233,17 @@ export const Table = <Row,>({
 
   // Before paint, or it undoes a scroll made in between. Rows added after the rest move nobody.
   useLayoutEffect(() => {
-    const grown = loaded.startsWith(loadedRef.current);
+    const grown = shownRef.current
+      .every((key, index) => {
+        return key === present[index];
+      });
 
-    loadedRef.current = loaded;
+    shownRef.current = present;
 
     if (scrollRef.current !== null && !grown) {
       scrollRef.current.scrollTop = 0;
     }
-  }, [loaded]);
+  }, [present]);
 
   const rootProps = part(
     cx('burni-table', className),
@@ -306,7 +301,7 @@ export const Table = <Row,>({
     reset.focusRing,
     scrollMarker,
     styles.scroll,
-    maxHeight !== undefined && styles.tableMax(maxHeight),
+    styles.tableMax(maxHeight),
   );
 
   return (

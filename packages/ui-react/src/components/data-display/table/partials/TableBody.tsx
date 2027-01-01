@@ -37,7 +37,7 @@ export interface TableBodyProps<Row> {
   readonly loading: ReactNode | undefined;
   readonly empty: ReactNode | undefined;
   readonly busy: boolean;
-  readonly layout: 'auto' | 'fixed';
+  readonly layout: 'auto' | 'fixed' | undefined;
   readonly window: Windowed;
   // Rows the caller has, plus the ones it has said exist but has not fetched.
   readonly total: number;
