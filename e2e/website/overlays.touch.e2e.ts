@@ -75,12 +75,12 @@ for (const side of SIDES) {
 
     // At the edge of the screen the popover opens towards, where it has to turn round.
     await trigger
-      .evaluate((element, block) => {
+      .evaluate((element, atTop) => {
         element.scrollIntoView({
-          block,
+          block: atTop ? 'start' : 'end',
           behavior: 'instant',
         });
-      }, side === 'top' ? 'start' : 'end');
+      }, side === 'top');
 
     await trigger.tap();
     await expectInView(layer);
