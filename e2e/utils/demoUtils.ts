@@ -33,6 +33,13 @@ export const expectInView = async (layer: Locator): Promise<void> => {
   await expect(layer).toBeInViewport({ ratio: 0.99 });
 };
 
+// WebKit scrolls to a focused control a moment later, and not at all once a layer has the focus.
+export const openByKey = async (trigger: Locator): Promise<void> => {
+  await trigger.focus();
+  await expectInView(trigger);
+  await trigger.press('Enter');
+};
+
 export const expectFocusWithin = async (layer: Locator): Promise<void> => {
   const held = expect
     .poll(async () => {

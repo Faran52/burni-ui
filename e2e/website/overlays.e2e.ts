@@ -4,6 +4,7 @@ import {
   expectFocusWithin,
   expectInView,
   fitToEdge,
+  openByKey,
   openDemo,
 } from '../utils/demoUtils.ts';
 
@@ -50,8 +51,7 @@ for (const modal of MODALS) {
     const trigger = demo.getByRole('button', { name: modal.trigger });
     const layer = page.getByRole(modal.role, { name: modal.name });
 
-    await trigger.focus();
-    await page.keyboard.press('Enter');
+    await openByKey(trigger);
     await expect(layer).toBeVisible();
     await expectInView(layer);
     await expectFocusWithin(layer);
@@ -122,7 +122,7 @@ test('a popover is operated and left by the keyboard', async ({ page }) => {
   const layer = page.getByRole('dialog', { name: 'Filters' });
   const failed = layer.getByRole('switch', { name: 'Failed only' });
 
-  await trigger.press('Enter');
+  await openByKey(trigger);
   await expectInView(layer);
   await expectFocusWithin(layer);
   await failed.press('Space');

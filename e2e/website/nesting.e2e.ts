@@ -4,6 +4,7 @@ import {
   expectFocusWithin,
   expectInView,
   fitToEdge,
+  openByKey,
   openDemo,
 } from '../utils/demoUtils.ts';
 
@@ -48,7 +49,7 @@ test('a dialog opened from a menu hands the focus to the menu button', async ({ 
   const menu = page.getByRole('menu');
   const dialog = page.getByRole('dialog', { name: 'File details' });
 
-  await trigger.press('Enter');
+  await openByKey(trigger);
   await expectInView(menu);
   await page.keyboard.press('End');
   await page.keyboard.press('Enter');
