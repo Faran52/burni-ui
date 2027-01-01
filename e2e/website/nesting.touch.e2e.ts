@@ -4,6 +4,7 @@ import {
   expectInView,
   fitToEdge,
   openDemo,
+  tapOutside,
 } from '../utils/demoUtils.ts';
 
 test.beforeEach(async ({ page, hasTouch }) => {
@@ -39,7 +40,7 @@ test('a list in a dialog is opened, left and answered by touch', async ({ page }
   await expect(list).toBeHidden();
   await expect(region).toContainText('London');
   await expect(dialog).toBeVisible();
-  await page.touchscreen.tap(4, 4);
+  await tapOutside(page, 4, 4);
   await expect(dialog).toBeHidden();
 });
 

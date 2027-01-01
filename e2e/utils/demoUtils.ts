@@ -45,6 +45,32 @@ export const expectFocusWithin = async (layer: Locator): Promise<void> => {
   await held.toBe(true);
 };
 
+// Playwright's WebKit taps without the click when only the document listens for one; an iPhone sends it.
+export const tapOutside = async (page: Page, x: number, y: number): Promise<void> => {
+  const engine = page
+    .context()
+    .browser()
+    ?.browserType()
+    .name();
+
+  await page.touchscreen.tap(x, y);
+
+  if (engine === 'webkit') {
+    await page
+      .evaluate((point) => {
+        const click = new MouseEvent('click', {
+          bubbles: true,
+          clientX: point.x,
+          clientY: point.y,
+        });
+
+        document
+          .elementFromPoint(point.x, point.y)
+          ?.dispatchEvent(click);
+      }, { x, y });
+  }
+};
+
 // A layer grows as it arrives, so its size is only its own once nothing on it moves.
 export const expectSettled = async (layer: Locator): Promise<void> => {
   const moving = expect

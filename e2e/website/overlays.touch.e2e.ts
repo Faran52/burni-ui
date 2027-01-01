@@ -4,6 +4,7 @@ import {
   expectInView,
   fitToEdge,
   openDemo,
+  tapOutside,
 } from '../utils/demoUtils.ts';
 
 const SIDES = [
@@ -30,7 +31,7 @@ test('an alert dialog is answered by touch', async ({ page }) => {
   };
 
   await open();
-  await page.touchscreen.tap(4, 4);
+  await tapOutside(page, 4, 4);
   await expect(layer).toBeHidden();
   await open();
 
@@ -61,7 +62,7 @@ test('a drawer fits a phone and closes by touch', async ({ page }) => {
 
   await expect(layer).toBeHidden();
   await open();
-  await page.touchscreen.tap(160, 20);
+  await tapOutside(page, 160, 20);
   await expect(layer).toBeHidden();
 });
 
