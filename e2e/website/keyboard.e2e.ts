@@ -39,6 +39,10 @@ test('a menu runs the item the arrow keys reach', async ({ page }) => {
   const rename = page.getByRole('menuitem', { name: /Rename/u });
 
   await expect(rename).toBeVisible();
+
+  const menu = page.getByRole('menu');
+
+  await expect(menu).toBeFocused();
   await page.keyboard.press('End');
 
   const remove = page.getByRole('menuitem', { name: /Delete/u });
