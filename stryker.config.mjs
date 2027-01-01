@@ -1,7 +1,7 @@
 // A file goes to the first part matching it, so each part excludes every earlier one.
 const PARTS = {
   'tokens-design': ['packages/{tokens,ui}/src/**/*.{ts,tsx}'],
-  'inputs-a': ['packages/ui-react/src/components/inputs/[A-F]*/**/*.{ts,tsx}'],
+  'inputs-a': ['packages/ui-react/src/components/inputs/[a-f]*/**/*.{ts,tsx}'],
   'inputs-b': ['packages/ui-react/src/components/inputs/**/*.{ts,tsx}'],
   'data-display': ['packages/ui-react/src/components/data-display/**/*.{ts,tsx}'],
   'navigation-overlays': ['packages/ui-react/src/components/{navigation,overlays}/**/*.{ts,tsx}'],
