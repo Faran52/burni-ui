@@ -12,7 +12,7 @@ catalog:
   es-toolkit: ^1.54.0
   eslint: ^10.17.0
   jiti: ^2.7.0
-  motion: ^15.0.3
+  motion: ^15.0.4
   playwright: ^1.66.1
   react: ^19.3.1
   react-dom: ^19.3.1
@@ -23,6 +23,11 @@ catalog:
 minimumReleaseAge: 2880
 minimumReleaseAgeExclude:
   - '@linteljs/*'
+
+# The audit tool pins an older minimatch and typed-rest-client, both with known flaws.
+overrides:
+  '@stryker-mutator/core>minimatch': ^11.0.1
+  'typed-rest-client>qs': ^6.16.1
 
 # The plugin's types import rollup without declaring it.
 packageExtensions:
