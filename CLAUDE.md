@@ -7,8 +7,8 @@ Open work is tracked in the ledger: `led -p ljd`.
 
 ## Commands
 
-- `pnpm check`: build, lint, lint:css, typecheck, test:coverage (both Vitest projects). Run it
-  before calling work done. The browser project fails on every axe violation, by the user's
+- `pnpm check`: build, lint, lint:css, typecheck, test:coverage (both Vitest projects). CI runs
+  it on every push. A commit waits only for the staged files' lint, the build and the types. The browser project fails on every axe violation, by the user's
   choice: do not relax it, skip stories or loosen axe without asking.
 - `pnpm lint:fix`, never plain lint while working.
 - `pnpm vitest run --project unit|browser [path]`. The browser project needs

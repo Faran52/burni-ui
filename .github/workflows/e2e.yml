@@ -1,0 +1,76 @@
+name: e2e
+
+# The built website in every browser engine, and the packages installed the way a reader installs them.
+
+on:
+  schedule:
+    # Noon UTC on the first of the month, for an upstream release that breaks a fresh install.
+    - cron: '0 12 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  website:
+    name: website in ${{ matrix.browser }}, shard ${{ matrix.shard }} of 3
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+        shard: [1, 2, 3]
+    env:
+      BROWSER: ${{ matrix.browser }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps "$BROWSER"
+      - run: pnpm build
+      - run: pnpm e2e --project "$BROWSER" --shard ${{ matrix.shard }}/3
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-${{ matrix.browser }}-${{ matrix.shard }}
+          path: test-results
+          retention-days: 7
+
+  installed:
+    name: a new app installs the packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+
+      # Outside the checkout, so nothing resolves from the workspace.
+      - name: Build an app on the packed packages
+        run: |
+          for pkg in tokens ui ui-react; do
+            pnpm --dir "packages/$pkg" pack --pack-destination "$RUNNER_TEMP/packs"
+          done
+          mkdir "$RUNNER_TEMP/app"
+          cp -R apps/installed/{index.html,package.json,tsconfig.json,src} "$RUNNER_TEMP/app"
+          cd "$RUNNER_TEMP/app"
+          npm pkg delete dependencies devDependencies
+          npm install "$RUNNER_TEMP"/packs/*.tgz react@19 react-dom@19
+          npm install --save-dev vite@8 typescript@6 @types/react@19 @types/react-dom@19
+          npm run typecheck
+          npm run build
+
+      - run: SITE_DIST="$RUNNER_TEMP/app/dist" pnpm e2e --project chromium
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: e2e-installed
+          path: test-results
+          retention-days: 7

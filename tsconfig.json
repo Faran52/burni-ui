@@ -8,6 +8,7 @@
     ],
     "module": "esnext",
     "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
     "verbatimModuleSyntax": true,
@@ -24,7 +25,10 @@
     ]
   },
   "include": [
+    "e2e/**/*.ts",
     "eslint.config.ts",
+    "playwright.config.ts",
+    "vitest.audit.config.ts",
     "vitest.config.ts",
     "vitest.setup.ts"
   ]

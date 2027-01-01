@@ -12,3 +12,10 @@ storybook-static
 
 # Built from the types and the demos by apps/website/scripts.
 apps/website/src/generated
+
+# mutation audit
+reports/mutation
+.stryker-tmp
+
+# end-to-end traces
+test-results

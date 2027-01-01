@@ -14,6 +14,8 @@ packages/ui-react/     @burni-ui/react
     <role>/<name>/       one folder and one entry file for each component
 apps/storybook/        every state of every component, and the browser tests
 apps/website/          the documentation site
+apps/installed/        a small app that CI builds on the packed packages
+e2e/                   the built website in Chromium, Firefox and WebKit
 ```
 
 The roles are `general`, `layout`, `navigation`, `inputs`, `data-display`, `feedback` and `overlays`,
@@ -54,6 +56,9 @@ pnpm vitest run --project browser <path>
 
 The browser tests need `pnpm exec playwright install chromium` once. They fail on any axe violation,
 and coverage has to stay at 100%. Every push runs all of it on GitHub, split over several machines.
+
+Two workflows are started by hand from the Actions tab. `e2e` opens the built website in every engine and
+also runs on the first of the month. `audit` breaks the code on purpose and lists what no test notices.
 
 A test counts only once you have seen it fail: break the code it covers and watch it go red.
 
