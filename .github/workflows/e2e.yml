@@ -53,7 +53,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install webkit
       - run: pnpm build
-      - run: pnpm e2e --project webkit overlays.mouse nesting.mouse
+      - run: pnpm e2e overlays.mouse nesting.mouse --project webkit
 
       - uses: actions/upload-artifact@v7
         if: failure()
