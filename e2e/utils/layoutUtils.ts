@@ -1,0 +1,169 @@
+import { expect, type Page } from 'playwright/test';
+
+const CONTROLS = [
+  'a[href]',
+  'button',
+  'input',
+  'select',
+  'textarea',
+  '[tabindex="0"]',
+  '[role="button"]',
+  '[role="checkbox"]',
+  '[role="combobox"]',
+  '[role="menuitem"]',
+  '[role="option"]',
+  '[role="radio"]',
+  '[role="slider"]',
+  '[role="switch"]',
+  '[role="tab"]',
+].join(', ');
+
+// Runs in the page, so it can only use what is passed to it.
+const findFaults = async (selector: string): Promise<readonly string[]> => {
+  const TOLERANCE = 1;
+  const faults = new Set<string>();
+  const root = document.documentElement;
+
+  const frame = async (): Promise<number> => {
+    return new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+  };
+
+  const describe = (element: Element): string => {
+    const words = element.getAttribute('aria-label') ?? element.textContent.trim();
+    const part = element.getAttribute('data-part') ?? element.getAttribute('class') ?? '';
+
+    return `${element.tagName.toLowerCase()} "${words.slice(0, 40)}" (${part.slice(0, 40)})`;
+  };
+
+  const isShown = (element: Element): boolean => {
+    const { width, height } = element.getBoundingClientRect();
+    const drawn = element.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+    });
+
+    return drawn && width > TOLERANCE && height > TOLERANCE;
+  };
+
+  const scrollerOf = (element: Element): Element | null => {
+    let parent = element.parentElement;
+
+    while (parent !== null && parent !== root && parent !== document.body) {
+      const { overflowX } = getComputedStyle(parent);
+      const scrolls = overflowX === 'auto' || overflowX === 'scroll';
+
+      if (scrolls && parent.scrollWidth > parent.clientWidth) {
+        return parent;
+      }
+
+      parent = parent.parentElement;
+    }
+
+    return null;
+  };
+
+  const middleOf = (element: Element): DOMRect | undefined => {
+    return element.getClientRects()[0];
+  };
+
+  const check = (element: Element, stage: Element): void => {
+    const scroller = scrollerOf(element);
+    const start = middleOf(element);
+
+    if (start === undefined) {
+      return;
+    }
+
+    window.scrollBy({
+      top: start.top + start.height / 2 - innerHeight / 2,
+      behavior: 'instant',
+    });
+
+    if (scroller !== null) {
+      element.scrollIntoView({
+        block: 'center',
+        inline: 'center',
+        behavior: 'instant',
+      });
+    }
+
+    const box = middleOf(element);
+
+    if (box === undefined) {
+      return;
+    }
+
+    const bounds = (scroller ?? stage).getBoundingClientRect();
+    const left = Math.max(0, bounds.left);
+    const right = Math.min(root.clientWidth, bounds.right);
+
+    const fits = box.left >= left - TOLERANCE && box.right <= right + TOLERANCE;
+
+    if (!fits && box.width <= right - left) {
+      const name = describe(element);
+      const span = [box.left, box.right]
+        .map(Math.round)
+        .join(' to ');
+      const room = [left, right]
+        .map(Math.round)
+        .join(' to ');
+
+      faults.add(`${name} spans ${span}, outside ${room}`);
+
+      return;
+    }
+
+    if (getComputedStyle(element).pointerEvents === 'none') {
+      return;
+    }
+
+    const x = box.left + box.width / 2;
+    const y = box.top + box.height / 2;
+    const top = document.elementFromPoint(x, y);
+
+    if (top === null || !element.contains(top)) {
+      faults.add(`${describe(element)} is covered by ${top === null ? 'nothing' : describe(top)}`);
+    }
+  };
+
+  await frame();
+  await frame();
+
+  if (root.scrollWidth > root.clientWidth) {
+    faults.add(`the page is ${String(root.scrollWidth)} wide in a window of ${String(root.clientWidth)}`);
+  }
+
+  const stages = document.querySelectorAll('.demo-stage');
+
+  for (const stage of stages) {
+    if (!isShown(stage)) {
+      faults.add('a demo is not visible');
+    }
+
+    const controls = stage.querySelectorAll(selector);
+
+    for (const control of controls) {
+      const target = isShown(control) ? control : control.closest('label');
+      const hidden = control.closest('[aria-hidden="true"], [inert], [hidden]') !== null;
+
+      if (target !== null && !hidden && isShown(target)) {
+        check(target, stage);
+      }
+    }
+  }
+
+  const found = [...faults];
+
+  return found;
+};
+
+export const expectSoundLayout = async (page: Page, name: string): Promise<void> => {
+  const faults = expect
+    .poll(async () => {
+      return page.evaluate(findFaults, CONTROLS);
+    }, name);
+
+  await faults.toEqual([]);
+};

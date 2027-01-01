@@ -34,7 +34,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps "$BROWSER"
       - run: pnpm build
-      - run: pnpm e2e --project "$BROWSER" --shard ${{ matrix.shard }}/3
+      - run: pnpm e2e --project "$BROWSER" --project "$BROWSER-phone" --shard ${{ matrix.shard }}/3
 
       - uses: actions/upload-artifact@v7
         if: failure()

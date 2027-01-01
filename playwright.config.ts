@@ -29,6 +29,22 @@ export default defineConfig({
       name: 'webkit',
       use: devices['Desktop Safari'],
     },
+    {
+      name: 'chromium-phone',
+      use: devices['Pixel 7'],
+    },
+    {
+      // Playwright has no mobile Firefox: `isMobile` throws there, touch alone works.
+      name: 'firefox-phone',
+      use: {
+        ...devices['Desktop Firefox'],
+        hasTouch: true,
+      },
+    },
+    {
+      name: 'webkit-phone',
+      use: devices['iPhone 15'],
+    },
   ],
   webServer: {
     command: `pnpm exec vite preview --port ${PORT} --strictPort --outDir ${installed ?? 'dist'}`,
