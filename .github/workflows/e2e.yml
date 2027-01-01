@@ -17,37 +17,36 @@ concurrency:
 
 jobs:
   website:
-    name: website in ${{ matrix.browser }} on ${{ matrix.os }}
+    name: website in ${{ matrix.browser }} ${{ matrix.variant }} ${{ matrix.sample }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         browser: [webkit]
-        os: [ubuntu-26.04, ubuntu-24.04, macos-latest]
+        os: [ubuntu-26.04]
+        sample: [1, 2, 3]
+        variant: [A=1, WEBKIT_SKIA_ENABLE_CPU_RENDERING=1, MESA_SHADER_CACHE_DISABLE=true]
     env:
       BROWSER: ${{ matrix.browser }}
+      VARIANT: ${{ matrix.variant }}
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - run: pnpm exec playwright install --with-deps "$BROWSER"
       - run: pnpm build
-      - name: diag headless
-        run: pnpm e2e --project webkit --repeat-each 3 diag || true
-      - name: diag headless, no trace
-        if: always()
-        run: pnpm e2e --project webkit --repeat-each 3 --trace off diag || true
-      - name: diag headed
-        if: always()
-        run: ${{ runner.os == 'Linux' && 'xvfb-run -a' || '' }} pnpm e2e --project webkit --repeat-each 3 --headed diag || true
-      - name: machine
-        if: always()
-        run: nproc || sysctl -n hw.ncpu
-
+      - name: diag
+        run: |
+          (top -H -b -d 1 -n 30 > "$RUNNER_TEMP/top.txt") &
+          env $VARIANT pnpm e2e --project webkit --repeat-each 2 --timeout 90000 diag > "$RUNNER_TEMP/out.txt" 2>&1 || true
+          echo "RESULT variant=$VARIANT"
+          grep '^DIAG' "$RUNNER_TEMP/out.txt" | while read -r l; do echo "RESULT $(echo "$l" | cut -d' ' -f3) longest frame $(echo "$l" | grep -oE '[0-9]F[0-9]+' | cut -dF -f2 | sort -n | tail -1)"; done
+          grep -E '  [✓✘]' "$RUNNER_TEMP/out.txt" | sed 's/^/RESULT /' | cut -c1-90
+          awk '$9>40{print "RESULT thread", $12, $13}' "$RUNNER_TEMP/top.txt" | sort | uniq -c | sort -rn | head -7
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
-          name: e2e-${{ matrix.browser }}-${{ matrix.os }}
+          name: e2e-${{ matrix.browser }}-${{ matrix.variant }}-${{ matrix.sample }}
           path: test-results
           retention-days: 7
 

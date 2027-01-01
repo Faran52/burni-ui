@@ -42,10 +42,10 @@ test('diag dialog', async ({ page }, testInfo) => {
   const dialog = page.getByRole('dialog', { name: 'Rename project' });
 
   try {
-    await expect(dialog).toBeVisible();
+    await expect(dialog).toBeVisible({ timeout: 60_000 });
     await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(trigger).toBeFocused();
+    await expect(dialog).toBeHidden({ timeout: 60_000 });
+    await expect(trigger).toBeFocused({ timeout: 60_000 });
   }
   finally {
     await dump(page, testInfo);
@@ -66,8 +66,8 @@ test('diag menu', async ({ page }, testInfo) => {
   const menu = page.getByRole('menu');
 
   try {
-    await expect(menu).toBeVisible();
-    await expect(menu).toBeFocused();
+    await expect(menu).toBeVisible({ timeout: 60_000 });
+    await expect(menu).toBeFocused({ timeout: 60_000 });
   }
   finally {
     await dump(page, testInfo);
