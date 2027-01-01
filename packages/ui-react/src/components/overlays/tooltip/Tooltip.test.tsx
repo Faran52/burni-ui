@@ -78,8 +78,9 @@ describe('Tooltip', () => {
     ['Escape is pressed', (trigger: HTMLElement) => {
       fireEvent.keyDown(trigger, { key: 'Escape' });
     }],
-    ['the page scrolls', () => {
-      fireEvent.scroll(window);
+    ['the page scrolls', (trigger: HTMLElement) => {
+      vi.spyOn(trigger, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -10));
+      fireEvent.scroll(document);
     }],
   ])('closes when %s, and says so', async (_, dismiss) => {
     const user = userEvent.setup();

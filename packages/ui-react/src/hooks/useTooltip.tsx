@@ -18,6 +18,7 @@ import { type ReactNode, useId } from 'react';
 import { useBend } from './useBend.ts';
 import { useMachine } from './useMachine.ts';
 import { useReposition } from './useReposition.ts';
+import { useScrollAway } from './useScrollAway.ts';
 
 import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
 
@@ -92,7 +93,8 @@ export const useTooltip = ({
     closeOnClick,
     closeOnEscape,
     closeOnPointerDown,
-    closeOnScroll,
+    // Zag closes on any scroll, the one that brings a focused control into view included.
+    closeOnScroll: false,
     positioning: {
       placement,
       gutter: 8,
@@ -106,6 +108,16 @@ export const useTooltip = ({
   const api = tooltip.connect(service, normalizeProps);
 
   useReposition(api, placement);
+
+  const shownFor = api.triggerValue === null ? {} : { value: api.triggerValue };
+
+  useScrollAway({
+    active: closeOnScroll && service.state.matches('opening', 'open'),
+    controlId: api.getTriggerProps(shownFor).id,
+    onScrollAway: () => {
+      api.setOpen(false);
+    },
+  });
 
   const {
     mounted,
