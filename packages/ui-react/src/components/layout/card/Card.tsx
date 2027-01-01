@@ -6,6 +6,7 @@ import {
   type PassthroughProps,
   reset,
 } from '@burni-ui/design';
+import { focusPressed } from '@utils/focusUtils.ts';
 
 import { useMaterialTier } from '../material/Material.tsx';
 
@@ -77,7 +78,10 @@ export const Card: FC<CardProps> = ({
       <button
         {...shared}
         type="button"
-        onClick={onClick}
+        onClick={(event) => {
+          focusPressed(event);
+          onClick();
+        }}
       >
         {body}
       </button>

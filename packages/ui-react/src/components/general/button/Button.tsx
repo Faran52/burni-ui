@@ -9,6 +9,7 @@ import {
   reset,
   type StyleProp,
 } from '@burni-ui/design';
+import { focusPressed } from '@utils/focusUtils.ts';
 import { mergeProps } from '@zag-js/react';
 import {
   type AnchorHTMLAttributes,
@@ -148,7 +149,7 @@ export const Button: FC<ButtonProps> = ({
     ...mergeProps({
       onClick: busy ? undefined : onClick,
       onPointerMove: lit ? followPointer : undefined,
-    }, control),
+    }, control, { onClick: focusPressed }),
     ...passthrough(rest),
     ...rootProps,
   };
