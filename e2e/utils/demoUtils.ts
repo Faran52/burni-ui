@@ -121,8 +121,12 @@ export const expectToStay = async (layer: Locator): Promise<void> => {
       await frame();
       await frame();
 
-      const exits = element
+      // What leaves may be an ancestor of what is looked for.
+      const exits = document
         .getAnimations()
+        .filter(({ effect }) => {
+          return effect instanceof KeyframeEffect && effect.target?.contains(element) === true;
+        })
         .map(finish);
 
       await Promise.allSettled(exits);

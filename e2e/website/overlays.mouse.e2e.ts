@@ -5,6 +5,7 @@ import {
   expectBeside,
   expectInView,
   expectSettled,
+  expectToStay,
   fitToEdge,
   openDemo,
 } from '../utils/demoUtils.ts';
@@ -169,7 +170,7 @@ test('the pointer reaches the link inside an interactive tooltip', async ({ page
   await page.clock.install();
   await limits.hover();
   await page.clock.runFor(1000);
-  await expect(limits).toBeVisible();
+  await expectToStay(limits);
   await page.mouse.move(4, 4);
   await expect(limits).toBeHidden();
 });
@@ -186,7 +187,7 @@ test('a hover card stays while the pointer is on it', async ({ page }) => {
   await page.clock.install();
   await card.hover();
   await page.clock.runFor(1000);
-  await expect(card).toBeVisible();
+  await expectToStay(card);
   await page.mouse.move(4, 4);
   await expect(card).toBeHidden();
 });
