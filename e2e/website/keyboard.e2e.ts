@@ -40,6 +40,10 @@ test('a menu runs the item the arrow keys reach', async ({ page }) => {
 
   await expect(rename).toBeVisible();
   await page.keyboard.press('End');
+
+  const remove = page.getByRole('menuitem', { name: /Delete/u });
+
+  await expect(remove).toHaveAttribute('data-highlighted');
   await page.keyboard.press('Enter');
 
   const answer = demo.getByText('You chose delete.');
