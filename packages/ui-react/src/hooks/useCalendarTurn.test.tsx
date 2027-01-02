@@ -47,6 +47,11 @@ const YEAR: CalendarPlace = {
   view: 'month',
   title: '2026',
 };
+const NEXT_YEAR: CalendarPlace = {
+  ...YEAR,
+  title: '2027',
+  start: new CalendarDate(2027, 1, 1),
+};
 const DECADE: CalendarPlace = {
   ...MAY,
   view: 'year',
@@ -93,35 +98,41 @@ describe('useCalendarTurn', () => {
     [
       'ltr',
       'on',
-      MAY,
-      JUNE,
+      YEAR,
+      NEXT_YEAR,
       '10px',
     ],
     [
       'ltr',
       'back',
-      JUNE,
-      MAY,
+      NEXT_YEAR,
+      YEAR,
       '-10px',
     ],
     [
       'rtl',
       'on',
-      MAY,
-      JUNE,
+      YEAR,
+      NEXT_YEAR,
       '-10px',
     ],
     [
       'rtl',
       'back',
-      JUNE,
-      MAY,
+      NEXT_YEAR,
+      YEAR,
       '10px',
     ],
-  ] as const)('brings the days in from the side they lie on, %s and %s', (dir, _, from, to, translate) => {
+  ] as const)('brings the months in from the side they lie on, %s and %s', (dir, _, from, to, translate) => {
     turn(from, to, dir);
 
     expect(moved.mock.calls).toEqual([entry('span', {}), entry('tbody', { translate })]);
+  });
+
+  it('leaves the days to their own slide', () => {
+    turn(MAY, JUNE);
+
+    expect(moved.mock.calls).toEqual([entry('span', {})]);
   });
 
   it.each([
@@ -168,11 +179,11 @@ describe('useCalendarTurn', () => {
   });
 
   it('measures each turn from the last one', () => {
-    const { rerender } = render(<Calendar {...MAY} />);
+    const { rerender } = render(<Calendar {...YEAR} />);
 
-    rerender(<Calendar {...JUNE} />);
+    rerender(<Calendar {...NEXT_YEAR} />);
     moved.mockClear();
-    rerender(<Calendar {...MAY} />);
+    rerender(<Calendar {...YEAR} />);
 
     expect(moved.mock.calls).toEqual([entry('span', {}), entry('tbody', { translate: '-10px' })]);
   });

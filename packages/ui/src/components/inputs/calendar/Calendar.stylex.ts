@@ -62,6 +62,18 @@ export const styles = stylex.create({
   stepMarkSpent: {
     opacity: 0.4,
   },
+  // Cuts a month off on its way in or out, clear of the ring around a day in the first or last column.
+  month: {
+    position: 'relative',
+    paddingInline: '4px',
+    marginInline: '-4px',
+    overflowX: 'clip',
+  },
+  last: {
+    position: 'absolute',
+    insetBlock: 0,
+    insetInline: '4px',
+  },
   // One size in every view, so what stands under the calendar never moves.
   table: {
     width: '224px',

@@ -68,7 +68,8 @@ export const useCalendarTurn = ({
     tableRef: (table: HTMLTableElement) => {
       const { current: before } = seenRef;
 
-      if (before.view === view) {
+      // The days slide on their own.
+      if (before.view === view && view !== 'day') {
         const order = start.compare(before.start);
         const offset = String(Math.sign(order) * ahead);
 
@@ -76,7 +77,7 @@ export const useCalendarTurn = ({
           enter(body, { translate: `${offset}px` });
         }
       }
-      else {
+      else if (before.view !== view) {
         const out = before.view === 'day' || view === 'year';
 
         enter(table, out ? NEARER : FURTHER);

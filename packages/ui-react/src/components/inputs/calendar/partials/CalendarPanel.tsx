@@ -103,6 +103,7 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
             <DayGrid
               api={api}
               label={title}
+              still={still}
               tableRef={tableRef}
             />
           )
