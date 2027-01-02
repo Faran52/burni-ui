@@ -1,4 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
   describe,
@@ -8,10 +12,13 @@ import {
   vi,
 } from 'vitest';
 
+import { Material, type MaterialTier } from '../../layout/material/Material.tsx';
+
 import {
   Button,
   type ButtonBaseProps,
   type ButtonProps,
+  type ButtonVariant,
 } from './Button.tsx';
 
 import type { MouseEvent } from 'react';
@@ -31,6 +38,40 @@ interface BusyLink extends PlainLink {
 interface SubmitLink extends PlainLink {
   readonly type: 'submit';
 }
+
+interface Light {
+  readonly variant: ButtonVariant;
+  readonly tier: MaterialTier;
+  readonly at: readonly [string, string];
+}
+
+const lights: readonly Light[] = [
+  {
+    variant: 'subtle',
+    tier: 'chrome',
+    at: ['12px', '7px'],
+  },
+  {
+    variant: 'primary',
+    tier: 'chrome',
+    at: ['12px', '7px'],
+  },
+  {
+    variant: 'destructive',
+    tier: 'chrome',
+    at: ['12px', '7px'],
+  },
+  {
+    variant: 'ghost',
+    tier: 'chrome',
+    at: ['', ''],
+  },
+  {
+    variant: 'primary',
+    tier: 'flat',
+    at: ['', ''],
+  },
+];
 
 describe('Button', () => {
   it('refuses the press it is already answering', async () => {
@@ -118,6 +159,63 @@ describe('Button', () => {
     const lastLabelElement = container.querySelector('.burni-button__label');
 
     expect(lastLabelElement).toBe(labelElement);
+  });
+
+  it('has no spinner until it is busy', () => {
+    const { container } = render(<Button>Archive</Button>);
+
+    const spinner = container.querySelector('.burni-spinner');
+
+    expect(spinner).toBeNull();
+  });
+
+  it('names its intent only where it has one', () => {
+    const { rerender } = render(<Button variant="ghost">Remove</Button>);
+    const button = screen.getByRole('button');
+    const plain = button.hasAttribute('data-intent');
+
+    expect(plain).toBe(false);
+
+    rerender(<Button variant="ghost" intent="destructive">Remove</Button>);
+
+    const intent = button.getAttribute('data-intent');
+
+    expect(intent).toBe('destructive');
+  });
+
+  it('takes the focus of a press in a browser that gives it none', () => {
+    render(<Button>Archive</Button>);
+
+    const button = screen.getByRole('button');
+
+    fireEvent.click(button, { detail: 1 });
+
+    expect(document.activeElement).toBe(button);
+  });
+
+  it.each(lights)('follows the pointer with its light at $at where $variant on $tier', ({
+    variant,
+    tier,
+    at,
+  }) => {
+    render(
+      <Material tier={tier}>
+        <Button variant={variant}>Save</Button>
+      </Material>,
+    );
+
+    const button = screen.getByRole('button');
+    const box = new DOMRect(10, 20, 80, 30);
+
+    vi.spyOn(button, 'getBoundingClientRect').mockReturnValue(box);
+    fireEvent.pointerMove(button, { clientX: 22, clientY: 27 });
+
+    const light = ['--burni-x', '--burni-y']
+      .map((name) => {
+        return button.style.getPropertyValue(name);
+      });
+
+    expect(light).toEqual(at);
   });
 });
 

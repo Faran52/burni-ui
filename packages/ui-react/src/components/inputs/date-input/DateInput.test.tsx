@@ -27,6 +27,7 @@ interface OwnerProps extends Partial<DateInputProps> {
 }
 
 const MARCH = parseDate('2026-03-09');
+const MAY = parseDate('2026-05-31');
 const heard = vi.fn<(value: string | undefined) => void>();
 
 const Owner: FC<OwnerProps> = ({
@@ -87,6 +88,31 @@ const type = async (element: HTMLElement, data: string): Promise<void> => {
     fireEvent(element, typed);
     await Promise.resolve();
   });
+};
+
+const postedBy = (container: HTMLElement): (string | null | undefined)[] => {
+  const input = container.querySelector('.burni-date-input__input');
+
+  const given = [
+    'min',
+    'max',
+    'value',
+    'tabindex',
+  ]
+    .map((name) => {
+      return input?.getAttribute(name);
+    });
+
+  return given;
+};
+
+const requiredIn = (container: HTMLElement): (string | null)[] => {
+  const texts = [...container.querySelectorAll('[aria-required="true"]')]
+    .map((element) => {
+      return element.textContent;
+    });
+
+  return texts;
 };
 
 const drawn = (): string | null => {
@@ -488,6 +514,46 @@ describe('DateInput', () => {
     expect(shown).toBe('3/9/2026');
     expect(kept).toBe(value);
     expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('tells the form its limits, from an input out of the order of the page', () => {
+    const { container, rerender } = render(<Owner />);
+    const free = postedBy(container);
+
+    rerender(<Owner min={MARCH} max={MAY} />);
+
+    const limited = postedBy(container);
+
+    expect(free).toEqual([
+      null,
+      null,
+      '',
+      '-1',
+    ]);
+
+    expect(limited).toEqual([
+      '2026-03-09',
+      '2026-05-31',
+      '',
+      '-1',
+    ]);
+  });
+
+  it('requires its segments, and not what stands between them', () => {
+    const { container, rerender } = render(<Owner />);
+    const free = requiredIn(container);
+
+    rerender(<Owner required />);
+
+    const all = requiredIn(container);
+
+    expect(free).toEqual([]);
+
+    expect(all).toEqual([
+      'mm',
+      'dd',
+      'yyyy',
+    ]);
   });
 
   it('takes the press on the space around the date', async () => {

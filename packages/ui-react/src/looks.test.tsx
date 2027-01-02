@@ -28,6 +28,7 @@ import {
   menuStyles,
   navigationMenuStyles,
   optionStyles,
+  paginationStyles,
   paneDividerStyles,
   part,
   passwordInputStyles,
@@ -53,6 +54,7 @@ import {
   toastStyles,
   toggleStyles,
   track,
+  turn,
 } from '@burni-ui/design';
 import { Accordion } from '@components/data-display/accordion/Accordion.tsx';
 import { BarRow } from '@components/data-display/bar-row/BarRow.tsx';
@@ -99,6 +101,7 @@ import { Stack } from '@components/layout/stack/Stack.tsx';
 import { BottomNavigation } from '@components/navigation/bottom-navigation/BottomNavigation.tsx';
 import { Menu } from '@components/navigation/menu/Menu.tsx';
 import { NavigationMenu } from '@components/navigation/navigation-menu/NavigationMenu.tsx';
+import { Pagination } from '@components/navigation/pagination/Pagination.tsx';
 import { Sidebar } from '@components/navigation/sidebar/Sidebar.tsx';
 import { TableOfContents } from '@components/navigation/table-of-contents/TableOfContents.tsx';
 import { Tabs } from '@components/navigation/tabs/Tabs.tsx';
@@ -342,6 +345,7 @@ const options = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }]
 const files = [new File(['x'], 'notes.txt')];
 const day = new CalendarDate(2026, 5, 6);
 const days = [day];
+const firstOfMay = new CalendarDate(2026, 5, 1);
 const lateDays = [new CalendarDate(2026, 12, 6)];
 const span = [day, new CalendarDate(2026, 5, 9)];
 
@@ -2634,6 +2638,86 @@ const looks: readonly Look[] = [
     asked: (<Icon name="chevronLeft" className="burni-icon" />),
     within: rightToLeft,
   },
+  {
+    component: 'PaneDivider',
+    look: 'a handle across where horizontal',
+    part: 'panes__handle',
+    wears: paneDividerStyles.handleHorizontal,
+    asked: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="horizontal"
+      />
+    ),
+    otherwise: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="vertical"
+      />
+    ),
+  },
+  {
+    component: 'PaneDivider',
+    look: 'a grip across where horizontal',
+    part: 'panes__grip',
+    wears: paneDividerStyles.gripHorizontal,
+    asked: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="horizontal"
+      />
+    ),
+    otherwise: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="vertical"
+      />
+    ),
+  },
+  {
+    component: 'PaneDivider',
+    look: 'a handle across where vertical',
+    part: 'panes__handle',
+    wears: paneDividerStyles.handleVertical,
+    asked: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="vertical"
+      />
+    ),
+    otherwise: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="horizontal"
+      />
+    ),
+  },
+  {
+    component: 'PaneDivider',
+    look: 'a grip across where vertical',
+    part: 'panes__grip',
+    wears: paneDividerStyles.gripVertical,
+    asked: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="vertical"
+      />
+    ),
+    otherwise: (
+      <PaneDivider
+        panes={panes}
+        label="Width"
+        orientation="horizontal"
+      />
+    ),
+  },
 ];
 
 const chosen: readonly Chosen[] = [
@@ -3386,6 +3470,363 @@ const chosen: readonly Chosen[] = [
       false,
       false,
       true,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'the button of its page a look of its own',
+    part: 'button',
+    wears: paginationStyles.pageCurrent,
+    asked: (
+      <Pagination
+        page={2}
+        count={30}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      false,
+      true,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'no turn to the numbers it opens with',
+    part: 'pagination__number',
+    wears: turn.fromEnd,
+    asked: (
+      <Pagination
+        page={5}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      false,
+      false,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'the numbers that grew a turn from the end',
+    part: 'pagination__number',
+    wears: turn.fromEnd,
+    earlier: (
+      <Pagination
+        page={5}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    asked: (
+      <Pagination
+        page={20}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      true,
+      true,
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'the numbers that fell a turn from the start',
+    part: 'pagination__number',
+    wears: turn.fromStart,
+    earlier: (
+      <Pagination
+        page={20}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    asked: (
+      <Pagination
+        page={5}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      true,
+      true,
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'a gap that took the place of page two a turn from the end',
+    part: 'pagination__gap',
+    wears: turn.fromEnd,
+    earlier: (
+      <Pagination
+        page={1}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    asked: (
+      <Pagination
+        page={20}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'a gap that took the place of page 39 a turn from the start',
+    part: 'pagination__gap',
+    wears: turn.fromStart,
+    earlier: (
+      <Pagination
+        page={40}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    asked: (
+      <Pagination
+        page={20}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      true,
+    ],
+  },
+  {
+    component: 'Pagination',
+    look: 'the gap before the last pages a turn when there are more of them',
+    part: 'pagination__gap',
+    wears: turn.fromEnd,
+    earlier: (
+      <Pagination
+        page={20}
+        count={400}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    asked: (
+      <Pagination
+        page={20}
+        count={410}
+        pageSize={10}
+        onPageChange={ignore}
+        label="Rows"
+      />
+    ),
+    expected: [
+      false,
+      true,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'its title, and not its steps, the look of a name to press',
+    part: 'button',
+    wears: [calendarStyles.title, calendarStyles.titlePressable],
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    expected: [
+      true,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'its steps a look of their own',
+    part: 'button',
+    wears: calendarStyles.step,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    expected: [
+      false,
+      true,
+      true,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'the step past its first month a spent look',
+    part: 'button',
+    wears: calendarStyles.stepSpent,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        min={firstOfMay}
+      />
+    ),
+    expected: [
+      false,
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'no step a spent look where it is off as a whole',
+    part: 'button',
+    wears: calendarStyles.stepSpent,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        min={firstOfMay}
+        disabled
+      />
+    ),
+    expected: [
+      false,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'the marks of its steps a look of their own',
+    part: 'button svg',
+    wears: calendarStyles.stepMark,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    expected: [
+      false,
+      true,
+      true,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'the mark of a spent step a spent look',
+    part: 'button svg',
+    wears: calendarStyles.stepMarkSpent,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        min={firstOfMay}
+      />
+    ),
+    expected: [
+      false,
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'its title a chevron',
+    part: 'button svg',
+    wears: calendarStyles.chevron,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    expected: [
+      true,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'the chevron over its days no turn',
+    part: 'button svg',
+    wears: calendarStyles.chevronTurned,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    expected: [
+      false,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'Calendar',
+    look: 'the chevron over its months a turn',
+    part: 'button svg',
+    wears: calendarStyles.chevronTurned,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    opens: clickTitle,
+    expected: [
+      true,
+      false,
+      false,
     ],
   },
 ];

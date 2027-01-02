@@ -13,6 +13,15 @@ import {
 
 import { Option, type OptionProps } from './Option.tsx';
 
+interface Drawn {
+  readonly intent: string | null | undefined;
+  readonly icon: string | undefined;
+  readonly detail: string | undefined;
+  readonly unsaid: string | null | undefined;
+  readonly hint: string | undefined;
+  readonly tick: string | undefined;
+}
+
 const LONG = 'A label that does not fit the list it is in';
 
 const resized: (() => void)[] = [];
@@ -45,6 +54,25 @@ const resize = (): void => {
 
 const row: OptionProps['rowProps'] = {};
 const highlighted = { ...row, 'data-highlighted': '' };
+
+const chosen = { id: 'chosen' };
+
+const drawn = (container: HTMLElement): Drawn => {
+  const detail = container.querySelector('.burni-option__detail');
+
+  const parts: Drawn = {
+    intent: container
+      .querySelector('.burni-option')
+      ?.getAttribute('data-intent'),
+    icon: container.querySelector('.burni-option__icon')?.textContent,
+    detail: detail?.textContent,
+    unsaid: detail?.getAttribute('aria-hidden'),
+    hint: container.querySelector('.burni-option__hint')?.textContent,
+    tick: container.querySelector('.burni-option__state')?.id,
+  };
+
+  return parts;
+};
 
 describe('Option', () => {
   afterEach(() => {
@@ -105,5 +133,82 @@ describe('Option', () => {
     const shown = screen.getAllByText(LONG);
 
     expect(shown).toHaveLength(1);
+  });
+
+  it('says a label once more when it fits again', () => {
+    vi.stubGlobal('ResizeObserver', Observer);
+
+    const needed = vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(40);
+
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(20);
+
+    render(<Option label={LONG} rowProps={highlighted} />);
+    resize();
+
+    const cut = screen.getAllByText(LONG).length;
+
+    needed.mockReturnValue(20);
+    resize();
+
+    const whole = screen.getAllByText(LONG).length;
+
+    expect(cut).toBe(2);
+    expect(whole).toBe(1);
+  });
+
+  it('draws what it is given round its label, and nothing else', () => {
+    const { container, rerender } = render(<Option label="One" rowProps={row} />);
+    const bare = drawn(container);
+
+    rerender(
+      <Option
+        label="One"
+        rowProps={row}
+        icon="I"
+        detail="First"
+        hint="H"
+        indicatorProps={chosen}
+        intent="destructive"
+      />,
+    );
+
+    const full = drawn(container);
+
+    rerender(
+      <Option
+        label="One"
+        rowProps={row}
+        detailLine
+      />,
+    );
+
+    const lined = drawn(container);
+
+    expect(bare).toEqual({
+      intent: null,
+      icon: undefined,
+      detail: undefined,
+      unsaid: undefined,
+      hint: undefined,
+      tick: undefined,
+    });
+
+    expect(full).toEqual({
+      intent: 'destructive',
+      icon: 'I',
+      detail: 'First',
+      unsaid: null,
+      hint: 'H',
+      tick: 'chosen',
+    });
+
+    expect(lined).toEqual({
+      intent: null,
+      icon: undefined,
+      detail: '\u00a0',
+      unsaid: 'true',
+      hint: undefined,
+      tick: undefined,
+    });
   });
 });

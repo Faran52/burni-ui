@@ -179,4 +179,24 @@ describe('Pagination', () => {
     expect(middle).toEqual([]);
     expect(last).toEqual(['Next page']);
   });
+
+  it('gives each of its gaps an id of its own', () => {
+    render(
+      <Pagination
+        page={20}
+        pageSize={10}
+        onPageChange={vi.fn()}
+        count={400}
+        label="Rows"
+      />,
+    );
+
+    const ids = [...document.querySelectorAll('.burni-pagination__gap')]
+      .map((gap) => {
+        return gap.id;
+      });
+
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
 });
