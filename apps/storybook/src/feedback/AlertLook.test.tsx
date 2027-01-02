@@ -51,20 +51,24 @@ const Notices: FC<NoticesProps> = ({ direction = 'column' }) => {
   );
 };
 
-const folding = (): Animation => {
-  const [animation] = one(ALERT)
-    .getAnimations()
-    .filter((found) => {
-      return !(found instanceof CSSTransition);
-    });
+const folding = async (): Promise<Animation> => {
+  const found = await vi.waitFor(() => {
+    const [animation] = one(ALERT)
+      .getAnimations()
+      .filter((running) => {
+        return !(running instanceof CSSTransition);
+      });
 
-  if (animation === undefined) {
-    throw new Error('The alert is not folding.');
-  }
+    if (animation === undefined) {
+      throw new Error('The alert is not folding.');
+    }
 
-  animation.pause();
+    return animation;
+  });
 
-  return animation;
+  found.pause();
+
+  return found;
 };
 
 const seek = (animation: Animation, share: number): void => {
@@ -87,7 +91,7 @@ describe('an alert that is dismissed', () => {
 
     await userEvent.click(close);
 
-    const animation = folding();
+    const animation = await folding();
 
     seek(animation, HALF);
 
@@ -118,7 +122,7 @@ describe('an alert that is dismissed', () => {
 
     await userEvent.click(close);
 
-    const animation = folding();
+    const animation = await folding();
 
     seek(animation, HALF);
 
@@ -133,7 +137,7 @@ describe('an alert that is dismissed', () => {
     await stage.draw(<div style={COLUMN}><Alert onDismiss={vi.fn()}>Disk full.</Alert></div>);
     one(CLOSE).click();
 
-    const animation = folding();
+    const animation = await folding();
 
     seek(animation, HALF);
 
@@ -155,7 +159,9 @@ describe('an alert that is dismissed', () => {
 
     const early = onDismiss.mock.calls.length;
 
-    folding().finish();
+    const animation = await folding();
+
+    animation.finish();
 
     await vi.waitFor(() => {
       expect(onDismiss).toHaveBeenCalledOnce();
@@ -173,7 +179,7 @@ describe('an alert that is dismissed', () => {
     await stage.draw(<Alert onDismiss={onDismiss}>Disk full.</Alert>);
     one(CLOSE).click();
 
-    const animation = folding();
+    const animation = await folding();
     const finished = new Promise((resolve) => {
       animation.addEventListener('finish', resolve);
     });
