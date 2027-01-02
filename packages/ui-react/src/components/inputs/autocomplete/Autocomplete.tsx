@@ -178,15 +178,6 @@ export const Autocomplete: FC<AutocompleteProps> = ({
   const collection = useMemo(() => {
     return combobox.collection({
       items: custom === undefined ? [...options] : [...options, custom],
-      itemToString: (item) => {
-        return item.label;
-      },
-      itemToValue: (item) => {
-        return item.value;
-      },
-      isItemDisabled: (item) => {
-        return item.disabled === true;
-      },
     });
   }, [custom, options]);
 

@@ -83,4 +83,25 @@ describe('Pagination', () => {
 
     expect(onPageSizeChange).toHaveBeenCalledWith(50);
   });
+
+  it('marks the page it is on, and no other', () => {
+    render(
+      <Pagination
+        page={2}
+        onPageChange={vi.fn()}
+        count={100}
+        label="Rows"
+      />,
+    );
+
+    const marked = screen.getAllByRole('button')
+      .filter((button) => {
+        return button.querySelector('.burni-pagination__mark') !== null;
+      })
+      .map((button) => {
+        return button.textContent;
+      });
+
+    expect(marked).toEqual(['2']);
+  });
 });

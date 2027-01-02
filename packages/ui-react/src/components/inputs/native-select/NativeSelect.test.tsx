@@ -149,4 +149,34 @@ describe('NativeSelect', () => {
 
     expect(returned).toEqual([false, true]);
   });
+
+  it('shows the placeholder only until something is chosen', () => {
+    const { rerender } = render(
+      <NativeSelect
+        options={options}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Runs"
+        placeholder="Pick a run"
+      />,
+    );
+
+    const offered = screen.queryByText('Pick a run');
+
+    expect(offered).not.toBeNull();
+
+    rerender(
+      <NativeSelect
+        options={options}
+        value="a"
+        onValueChange={vi.fn()}
+        label="Runs"
+        placeholder="Pick a run"
+      />,
+    );
+
+    const left = screen.queryByText('Pick a run');
+
+    expect(left).toBeNull();
+  });
 });

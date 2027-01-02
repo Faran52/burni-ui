@@ -1,4 +1,8 @@
-import { type DateValue, parseDate } from '@internationalized/date';
+import {
+  CalendarDate,
+  type DateValue,
+  parseDate,
+} from '@internationalized/date';
 import {
   render,
   screen,
@@ -385,6 +389,28 @@ describe('Calendar', () => {
 
     expect(june).toBe('true');
     expect(february).toBeNull();
+  });
+
+  it.each([
+    {
+      edge: 'first',
+      limits: { min: new CalendarDate(2026, 2, 20) },
+      name: 'February 2026',
+    },
+    {
+      edge: 'last',
+      limits: { max: new CalendarDate(2026, 4, 2) },
+      name: 'April 2026',
+    },
+  ])('offers the $edge month its limits reach into, whatever the day of the month', async ({ limits, name }) => {
+    render(<Owner days={FIFTH_ONLY} {...limits} />);
+
+    await userEvent.click(screen.getByRole('button', { name: 'March 2026' }));
+    await userEvent.click(screen.getByRole('button', { name }));
+
+    const title = screen.getByRole('button', { name });
+
+    expect(title.className).toContain('burni-calendar__title');
   });
 
   it('can be read but not changed when it is read-only', async () => {

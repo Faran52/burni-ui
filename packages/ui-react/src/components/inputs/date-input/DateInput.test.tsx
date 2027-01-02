@@ -1,5 +1,10 @@
 import { type DateValue, parseDate } from '@internationalized/date';
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type FC, useState } from 'react';
 import {
@@ -128,6 +133,41 @@ describe('DateInput', () => {
     expect(shown).toBe(text);
     expect(direction).toBe(dir);
     expect(value).toBe('2026-03-09');
+  });
+
+  it('keeps a press that lands while its owner takes the date before it', async () => {
+    const Hurried: FC = () => {
+      const [value, setValue] = useState<DateValue | null>(MARCH);
+
+      return (
+        <DateInput
+          label="Visit"
+          value={value}
+          onValueChange={(next) => {
+            if (next?.day === 10) {
+              const day = segment('Day');
+
+              fireEvent.keyDown(day, { key: 'ArrowUp' });
+            }
+
+            setValue(next);
+          }}
+        />
+      );
+    };
+
+    render(<Hurried />);
+
+    const day = segment('Day');
+
+    await userEvent.click(day);
+    await userEvent.keyboard('{ArrowUp}');
+
+    await waitFor(() => {
+      const shown = drawn();
+
+      expect(shown).toBe('3/11/2026');
+    });
   });
 
   it('starts empty, and reports a date once each segment has a value', async () => {

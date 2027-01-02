@@ -10,6 +10,7 @@ import { EmptyState } from '@components/data-display/empty-state/EmptyState.tsx'
 import { Marquee } from '@components/data-display/marquee/Marquee.tsx';
 import { MetricCard } from '@components/data-display/metric-card/MetricCard.tsx';
 import { OutputBlock } from '@components/data-display/output-block/OutputBlock.tsx';
+import { proseElements } from '@components/data-display/prose/partials/proseElements.tsx';
 import { Prose } from '@components/data-display/prose/Prose.tsx';
 import { QRCode } from '@components/data-display/qr-code/QRCode.tsx';
 import { Status } from '@components/data-display/status/Status.tsx';
@@ -20,6 +21,7 @@ import { ProgressCircular } from '@components/feedback/progress-circular/Progres
 import { ProgressLinear } from '@components/feedback/progress-linear/ProgressLinear.tsx';
 import { Skeleton } from '@components/feedback/skeleton/Skeleton.tsx';
 import { Spinner } from '@components/feedback/spinner/Spinner.tsx';
+import { ToastProvider, useToast } from '@components/feedback/toast/ToastProvider.tsx';
 import { Button } from '@components/general/button/Button.tsx';
 import { ButtonGroup } from '@components/general/button-group/ButtonGroup.tsx';
 import { Clipboard } from '@components/general/clipboard/Clipboard.tsx';
@@ -61,6 +63,7 @@ import { AspectRatio } from '@components/layout/aspect-ratio/AspectRatio.tsx';
 import { Card } from '@components/layout/card/Card.tsx';
 import { DividerLabel } from '@components/layout/divider-label/DividerLabel.tsx';
 import { Eyebrow } from '@components/layout/eyebrow/Eyebrow.tsx';
+import { Material } from '@components/layout/material/Material.tsx';
 import { PaneDivider } from '@components/layout/pane-divider/PaneDivider.tsx';
 import { Panel } from '@components/layout/panel/Panel.tsx';
 import { ResizeHandle } from '@components/layout/resize-handle/ResizeHandle.tsx';
@@ -75,6 +78,7 @@ import { Pagination } from '@components/navigation/pagination/Pagination.tsx';
 import { Sidebar } from '@components/navigation/sidebar/Sidebar.tsx';
 import { SkipNav } from '@components/navigation/skip-nav/SkipNav.tsx';
 import { TableOfContents } from '@components/navigation/table-of-contents/TableOfContents.tsx';
+import { TabsPanel } from '@components/navigation/tabs/partials/TabsPanel.tsx';
 import { Tabs } from '@components/navigation/tabs/Tabs.tsx';
 import { Dialog } from '@components/overlays/dialog/Dialog.tsx';
 import { Drawer } from '@components/overlays/drawer/Drawer.tsx';
@@ -85,20 +89,35 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { range } from 'es-toolkit';
 import {
+  afterEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
 
-import type { ReactElement } from 'react';
+import type { FC, ReactElement } from 'react';
 
 interface Sample {
   readonly component: string;
   readonly element: ReactElement;
   readonly opens?: 'button' | 'combobox';
+  readonly names: readonly string[];
+}
+
+interface State {
+  readonly component: string;
+  readonly state: string;
+  readonly element: ReactElement;
+  readonly opens?: 'button' | 'combobox';
+  // A list only draws some of its rows once its height is known.
+  readonly tall?: boolean;
+  readonly does?: () => Promise<void>;
   readonly names: readonly string[];
 }
 
@@ -180,6 +199,12 @@ const sections = [{
   value: 'all',
   heading: 'All',
   links,
+}];
+
+const shortcuts = [{
+  value: 'copy',
+  label: 'Copy',
+  hint: 'C',
 }];
 
 const headings = [{
@@ -1908,6 +1933,399 @@ const SAMPLES: readonly Sample[] = [
   },
 ];
 
+const everything = range(300)
+  .map((index) => {
+    const option = { value: String(index), label: `Row ${String(index)}` };
+
+    return option;
+  });
+
+const described = [{
+  value: 'one',
+  label: 'One',
+  detail: 'First',
+  icon: '1',
+}];
+
+const places = [
+  { label: 'Team' },
+  { label: 'Log', onClick: ignore },
+  { label: 'Here' },
+];
+
+const Teller: FC = () => {
+  const toast = useToast();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        toast.push({
+          text: 'Saved',
+          detail: 'Just now',
+          action: 'Undo',
+        });
+      }}
+    >
+      Tell
+    </button>
+  );
+};
+
+const Cell = proseElements.table;
+const Fence = proseElements.pre;
+const Box = proseElements.input;
+
+const showMonths = async (): Promise<void> => {
+  const user = userEvent.setup();
+
+  await user.click(screen.getByText('May 2026'));
+};
+
+const typeOne = async (): Promise<void> => {
+  const user = userEvent.setup();
+
+  await user.type(screen.getByRole('combobox'), 'on');
+};
+
+// Names that only a state of the component draws.
+const STATES: readonly State[] = [
+  {
+    component: 'Diff',
+    state: 'with a changed line',
+    element: <Diff hunks={hunks} />,
+    names: ['diff__number', 'diff__sign'],
+  },
+  {
+    component: 'OutputBlock',
+    state: 'around content of its own',
+    element: <OutputBlock label="Log" text="done">Words</OutputBlock>,
+    names: ['output-block__well', 'output-block__copy'],
+  },
+  {
+    component: 'Prose',
+    state: 'with a table, a fence and a task',
+    element: (
+      <Prose>
+        <Cell><tbody /></Cell>
+        <Fence><code>x</code></Fence>
+        <Box checked />
+      </Prose>
+    ),
+    names: [
+      'prose__scroll',
+      'prose__table',
+      'prose__pre',
+      'prose__input',
+    ],
+  },
+  {
+    component: 'Loader',
+    state: 'with an icon',
+    element: <Loader label="Loading" icon="x" />,
+    names: ['loader__glyph'],
+  },
+  {
+    component: 'Toast',
+    state: 'with a detail and an action',
+    element: <ToastProvider closeLabel="Close"><Teller /></ToastProvider>,
+    opens: 'button',
+    names: [
+      'toast-stack',
+      'toast__icon',
+      'toast__body',
+      'toast__text',
+      'toast__detail',
+      'toast__action',
+      'toast__close',
+    ],
+  },
+  {
+    component: 'Autocomplete',
+    state: 'with no match',
+    element: (
+      <Autocomplete
+        options={[]}
+        value={null}
+        onValueChange={ignore}
+        label="City"
+      />
+    ),
+    names: ['listbox__empty'],
+  },
+  {
+    component: 'Autocomplete',
+    state: 'while it loads',
+    element: (
+      <Autocomplete
+        options={[]}
+        value={null}
+        onValueChange={ignore}
+        label="City"
+        loading
+      />
+    ),
+    names: ['listbox__loading'],
+  },
+  {
+    component: 'Select',
+    state: 'with more rows than it draws',
+    element: (
+      <Select
+        options={everything}
+        value={null}
+        onValueChange={ignore}
+        label="Row"
+        async
+      />
+    ),
+    tall: true,
+    opens: 'combobox',
+    names: ['listbox__sizer', 'listbox__row'],
+  },
+  {
+    component: 'Select',
+    state: 'with described options',
+    element: (
+      <Select
+        options={described}
+        value="one"
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    names: ['option__icon', 'option__detail'],
+  },
+  {
+    component: 'Calendar',
+    state: 'that is only read',
+    element: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        readOnly
+      />
+    ),
+    names: ['calendar__title'],
+  },
+  {
+    component: 'NativeSelect',
+    state: 'with nothing chosen',
+    element: (
+      <NativeSelect
+        options={options}
+        value={null}
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    names: ['select__option'],
+  },
+  {
+    component: 'Breadcrumb',
+    state: 'with steps that are not links',
+    element: <Breadcrumb items={places} label="Path" />,
+    names: ['breadcrumb__step', 'breadcrumb__link'],
+  },
+  {
+    component: 'Pagination',
+    state: 'made compact',
+    element: (
+      <Pagination
+        page={2}
+        count={200}
+        onPageChange={ignore}
+        label="Pages"
+        compact
+      />
+    ),
+    names: ['pagination__count', 'pagination__number'],
+  },
+  {
+    component: 'Prose',
+    state: 'with a fence that is already coloured',
+    element: <Prose><Fence><code><b>x</b></code></Fence></Prose>,
+    names: ['prose__pre'],
+  },
+  {
+    component: 'ProgressCircular',
+    state: 'with its value',
+    element: (
+      <ProgressCircular
+        value={40}
+        label="Upload"
+        showValue
+      />
+    ),
+    names: ['progress-circular__value'],
+  },
+  {
+    component: 'ProgressLinear',
+    state: 'with its value',
+    element: (
+      <ProgressLinear
+        value={40}
+        label="Upload"
+        showValue
+      />
+    ),
+    names: ['progress__value'],
+  },
+  {
+    component: 'Slider',
+    state: 'with its value',
+    element: (
+      <Slider
+        value={40}
+        onValueChange={ignore}
+        label="Turn"
+        formatValue={String}
+      />
+    ),
+    names: ['slider__value'],
+  },
+  {
+    component: 'AngleSlider',
+    state: 'with its value',
+    element: (
+      <AngleSlider
+        value={90}
+        onValueChange={ignore}
+        label="Turn"
+        formatValue={String}
+      />
+    ),
+    names: ['angle-slider__value'],
+  },
+  {
+    component: 'Calendar',
+    state: 'showing its months',
+    element: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    does: showMonths,
+    names: ['calendar__table', 'calendar__slot'],
+  },
+  {
+    component: 'ColorPicker',
+    state: 'with a swatch chosen',
+    element: (
+      <ColorPicker
+        value="#00ff00"
+        onValueChange={ignore}
+        label="Accent"
+        swatches={swatches}
+      />
+    ),
+    opens: 'button',
+    names: ['color-picker__dot'],
+  },
+  {
+    component: 'Tabs',
+    state: 'with a panel of its own',
+    element: (
+      <Tabs
+        items={options}
+        value="one"
+        onValueChange={ignore}
+        label="Views"
+      >
+        <TabsPanel value="one">Body</TabsPanel>
+      </Tabs>
+    ),
+    names: ['tabs__panel'],
+  },
+  {
+    component: 'Drawer',
+    state: 'from the bottom',
+    element: (
+      <Drawer
+        open
+        onClose={ignore}
+        title="Plan"
+        side="bottom"
+      >
+        Words
+      </Drawer>
+    ),
+    names: ['drawer__grip'],
+  },
+  {
+    component: 'Select',
+    state: 'with its rows in groups',
+    element: (
+      <Select
+        options={grouped}
+        value="one"
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    names: ['optgroup__label'],
+  },
+  {
+    component: 'Autocomplete',
+    state: 'with a word typed',
+    element: (
+      <Autocomplete
+        options={options}
+        value={null}
+        onValueChange={ignore}
+        label="City"
+      />
+    ),
+    does: typeOne,
+    names: ['option__match'],
+  },
+  {
+    component: 'Menu',
+    state: 'with a shortcut',
+    element: (
+      <Menu
+        items={shortcuts}
+        onSelect={ignore}
+        trigger="Edit"
+      />
+    ),
+    opens: 'button',
+    names: ['option__hint'],
+  },
+  {
+    component: 'Material',
+    state: 'around an app',
+    element: <Material>Words</Material>,
+    names: ['material-root'],
+  },
+];
+
+const press = (role: Sample['opens']): void => {
+  if (role !== undefined) {
+    const [opener] = screen.getAllByRole(role);
+
+    fireEvent.click(opener ?? document.body);
+  }
+};
+
+// A mark that is only drawn, an icon or a filter, is styled through the part that holds it.
+const WORN = '[class]:not(svg, svg *)';
+
+const unnamed = (): string[] => {
+  const worn = [...document.querySelectorAll(WORN)];
+
+  return worn
+    .filter((element) => {
+      return !element.className.includes('burni-');
+    })
+    .map((element) => {
+      return element.outerHTML.slice(0, 160);
+    });
+};
+
 const publicNames = (): string[] => {
   const classes = [...document.querySelectorAll('[class]')]
     .flatMap((element) => {
@@ -1931,6 +2349,10 @@ const publicNames = (): string[] => {
 
 // An app styles the kit by these names, so one that goes missing breaks it without an error.
 describe('The class names an app can style', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it.each(SAMPLES)('has those of $component', ({
     element,
     opens,
@@ -1938,14 +2360,40 @@ describe('The class names an app can style', () => {
   }) => {
     render(element);
 
-    if (opens !== undefined) {
-      const [opener] = screen.getAllByRole(opens);
-
-      fireEvent.click(opener ?? document.body);
-    }
+    press(opens);
 
     const found = publicNames();
+    const nameless = unnamed();
 
     expect(found).toEqual(names);
+    expect(nameless).toEqual([]);
+  });
+
+  it.each(STATES)('has those of $component $state', async ({
+    element,
+    opens,
+    tall = false,
+    does,
+    names,
+  }) => {
+    if (tall) {
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    }
+
+    render(element);
+
+    press(opens);
+
+    await does?.();
+
+    await waitFor(() => {
+      const found = publicNames();
+
+      expect(found).toEqual(expect.arrayContaining([...names]));
+    });
+
+    const nameless = unnamed();
+
+    expect(nameless).toEqual([]);
   });
 });

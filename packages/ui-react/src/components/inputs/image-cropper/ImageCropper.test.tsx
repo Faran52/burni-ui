@@ -1,3 +1,4 @@
+import { imageCropperStyles, part } from '@burni-ui/design';
 import {
   act,
   render,
@@ -342,6 +343,105 @@ describe('ImageCropper', () => {
     const text = said('aria-valuetext');
 
     expect(text).toBe('128 by 64 pixels, 316 from the left, 168 from the top');
+  });
+
+  it.each([
+    {
+      how: 'at rest',
+      keys: '',
+      on: 'crop',
+      worn: [],
+    },
+    {
+      how: 'zoomed in',
+      keys: '+',
+      on: 'crop',
+      worn: ['pannable'],
+    },
+    {
+      how: 'with the crop in hand',
+      keys: '',
+      on: 'crop',
+      held: true,
+      worn: ['held', 'grid'],
+    },
+    {
+      how: 'with the picture in hand',
+      keys: '+',
+      on: 'viewport',
+      held: true,
+      worn: [
+        'panning',
+        'held',
+        'grid',
+      ],
+    },
+  ])('looks the part $how', async ({
+    keys,
+    on,
+    held = false,
+    worn,
+  }) => {
+    const { container } = render(<ImageCropper label="Photo" src={PICTURE} />);
+
+    await load();
+    await focusCrop();
+
+    if (keys !== '') {
+      await userEvent.keyboard(keys);
+    }
+
+    const target = container.querySelector(`.burni-image-cropper__${on}`) ?? container;
+
+    if (held) {
+      await userEvent.pointer([
+        {
+          keys: '[MouseLeft>]',
+          target,
+          coords: { clientX: 5, clientY: 5 },
+        },
+        { coords: { clientX: 15, clientY: 9 } },
+      ]);
+    }
+
+    const looks = [
+      {
+        name: 'pannable',
+        on: 'viewport',
+        style: imageCropperStyles.pannable,
+      },
+      {
+        name: 'panning',
+        on: 'viewport',
+        style: imageCropperStyles.panning,
+      },
+      {
+        name: 'held',
+        on: 'crop',
+        style: imageCropperStyles.held,
+      },
+      {
+        name: 'grid',
+        on: 'grid',
+        style: imageCropperStyles.gridShown,
+      },
+    ]
+      .filter(({ on: wearer, style }) => {
+        const classes = part('', style).className
+          .trim()
+          .split(' ');
+        const element = container.querySelector(`.burni-image-cropper__${wearer}`);
+
+        return classes
+          .every((name) => {
+            return element?.classList.contains(name);
+          });
+      })
+      .map(({ name }) => {
+        return name;
+      });
+
+    expect(looks).toEqual(worn);
   });
 
   it('leaves the crop alone under any but the main button', async () => {

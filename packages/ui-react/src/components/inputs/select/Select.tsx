@@ -119,15 +119,6 @@ export const Select: FC<SelectProps> = ({
   const collection = useMemo(() => {
     return select.collection({
       items: [...options],
-      itemToString: (item) => {
-        return item.label;
-      },
-      itemToValue: (item) => {
-        return item.value;
-      },
-      isItemDisabled: (item) => {
-        return item.disabled === true;
-      },
     });
   }, [options]);
 

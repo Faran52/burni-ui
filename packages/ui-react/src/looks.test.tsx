@@ -8,6 +8,7 @@ import {
   calendarStyles,
   cardStyles,
   checkboxStyles,
+  clipboardStyles,
   code,
   codeBlockStyles,
   codeLineStyles,
@@ -21,10 +22,12 @@ import {
   drawerStyles,
   fileUploadStyles,
   floatingPanelStyles,
+  iconStyles,
   lensStyles,
   marqueeStyles,
   menuStyles,
   navigationMenuStyles,
+  optionStyles,
   paneDividerStyles,
   part,
   passwordInputStyles,
@@ -39,6 +42,7 @@ import {
   sidebarStyles,
   signaturePadStyles,
   skeletonStyles,
+  sliderStyles,
   spinnerStyles,
   stackStyles,
   type StyleArg,
@@ -46,6 +50,7 @@ import {
   tableOfContentsStyles,
   tabsStyles,
   tagsInputStyles,
+  toastStyles,
   toggleStyles,
   track,
 } from '@burni-ui/design';
@@ -62,10 +67,13 @@ import { ProgressCircular } from '@components/feedback/progress-circular/Progres
 import { ProgressLinear } from '@components/feedback/progress-linear/ProgressLinear.tsx';
 import { Skeleton } from '@components/feedback/skeleton/Skeleton.tsx';
 import { Spinner } from '@components/feedback/spinner/Spinner.tsx';
+import { ToastProvider, useToast } from '@components/feedback/toast/ToastProvider.tsx';
 import { Button } from '@components/general/button/Button.tsx';
 import { ButtonGroup } from '@components/general/button-group/ButtonGroup.tsx';
+import { Clipboard } from '@components/general/clipboard/Clipboard.tsx';
 import { Toggle } from '@components/general/toggle/Toggle.tsx';
 import { AngleSlider } from '@components/inputs/angle-slider/AngleSlider.tsx';
+import { Autocomplete } from '@components/inputs/autocomplete/Autocomplete.tsx';
 import { Calendar } from '@components/inputs/calendar/Calendar.tsx';
 import { Checkbox } from '@components/inputs/checkbox/Checkbox.tsx';
 import { CheckboxGroup } from '@components/inputs/checkbox-group/CheckboxGroup.tsx';
@@ -80,6 +88,8 @@ import { SignaturePad } from '@components/inputs/signature-pad/SignaturePad.tsx'
 import { Slider } from '@components/inputs/slider/Slider.tsx';
 import { Switch } from '@components/inputs/switch/Switch.tsx';
 import { TagsInput } from '@components/inputs/tags-input/TagsInput.tsx';
+import { TimePicker } from '@components/inputs/time-picker/TimePicker.tsx';
+import { Icon } from '@components/internal/icons/Icon.tsx';
 import { Card } from '@components/layout/card/Card.tsx';
 import { Material, type MaterialProps } from '@components/layout/material/Material.tsx';
 import { PaneDivider } from '@components/layout/pane-divider/PaneDivider.tsx';
@@ -95,7 +105,9 @@ import { Tabs } from '@components/navigation/tabs/Tabs.tsx';
 import { Dialog } from '@components/overlays/dialog/Dialog.tsx';
 import { Drawer } from '@components/overlays/drawer/Drawer.tsx';
 import { FloatingPanel } from '@components/overlays/floating-panel/FloatingPanel.tsx';
+import { HoverCard } from '@components/overlays/hover-card/HoverCard.tsx';
 import { Popover } from '@components/overlays/popover/Popover.tsx';
+import { Tooltip } from '@components/overlays/tooltip/Tooltip.tsx';
 import { CalendarDate, type DateValue } from '@internationalized/date';
 import {
   act,
@@ -113,7 +125,7 @@ import {
   vi,
 } from 'vitest';
 
-import type { ReactElement } from 'react';
+import type { FC, ReactElement } from 'react';
 
 interface Drawing {
   readonly component: string;
@@ -294,10 +306,38 @@ const viewport = {};
 const CODE = 'a\nb\nc\nd';
 const TALL = '9rem';
 
+const oneAction = [{ value: 'one', label: 'One' }];
+const destroying = [{
+  value: 'one',
+  label: 'One',
+  intent: 'destructive' as const,
+}];
+const barredAction = [{
+  value: 'one',
+  label: 'One',
+  disabled: true,
+}];
+
+const Pusher: FC = () => {
+  const toast = useToast();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        toast.push({ text: 'Saved' });
+      }}
+    >
+      Push
+    </button>
+  );
+};
+
 const options = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }];
 const files = [new File(['x'], 'notes.txt')];
 const day = new CalendarDate(2026, 5, 6);
 const days = [day];
+const lateDays = [new CalendarDate(2026, 12, 6)];
 const span = [day, new CalendarDate(2026, 5, 9)];
 
 const closedDay = (date: DateValue): boolean => {
@@ -330,16 +370,26 @@ const clickCombobox = async (): Promise<void> => {
   await userEvent.click(screen.getByRole('combobox'));
 };
 
-const partOf = (name: string): Element => {
-  return document.querySelector(`.burni-${name}`) ?? document.body;
+const partOf = (name: string, nth = 0): Element => {
+  return document.querySelectorAll(`.burni-${name}`)[nth] ?? document.body;
 };
 
-const hold = (name: string) => {
+const clickNamed = (name: string) => {
+  return async (): Promise<void> => {
+    await userEvent.click(screen.getByRole('button', { name }));
+  };
+};
+
+const clickTitle = async (): Promise<void> => {
+  await userEvent.click(partOf('calendar__title'));
+};
+
+const hold = (name: string, nth = 0) => {
   return async (): Promise<void> => {
     await userEvent.pointer([
       {
         keys: '[MouseLeft>]',
-        target: partOf(name),
+        target: partOf(name, nth),
         coords: { clientX: 20, clientY: 20 },
       },
       { coords: { clientX: 40, clientY: 30 } },
@@ -2266,6 +2316,289 @@ const looks: readonly Look[] = [
       />
     ),
   },
+  {
+    component: 'Autocomplete',
+    look: 'a flat list',
+    part: 'listbox',
+    wears: surface.flat,
+    asked: (
+      <Autocomplete
+        options={options}
+        value="one"
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    within: flat,
+  },
+  {
+    component: 'Select',
+    look: 'a flat list',
+    part: 'listbox',
+    wears: surface.flat,
+    asked: (
+      <Select
+        options={options}
+        value="one"
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    within: flat,
+  },
+  {
+    component: 'ColorPicker',
+    look: 'a flat panel',
+    part: 'color-picker__panel',
+    wears: surface.flat,
+    asked: (
+      <ColorPicker
+        value="#ff0000"
+        onValueChange={ignore}
+        label="Accent"
+      />
+    ),
+    within: flat,
+  },
+  {
+    component: 'DatePicker',
+    look: 'a flat panel',
+    part: 'date-picker__panel',
+    wears: surface.flat,
+    asked: (
+      <DatePicker
+        value={null}
+        onValueChange={ignore}
+        label="Due"
+      />
+    ),
+    within: flat,
+  },
+  {
+    component: 'TimePicker',
+    look: 'a flat panel',
+    part: 'time-picker__panel',
+    wears: surface.flat,
+    asked: (
+      <TimePicker
+        value={null}
+        onValueChange={ignore}
+        label="At"
+      />
+    ),
+    within: flat,
+    opens: clickButton,
+  },
+  {
+    component: 'NavigationMenu',
+    look: 'a flat panel',
+    part: 'navigation-menu__viewport',
+    wears: surface.flat,
+    asked: (<NavigationMenu items={entries} label="Main" />),
+    within: flat,
+  },
+  {
+    component: 'HoverCard',
+    look: 'a flat look',
+    part: 'hover-card',
+    wears: surface.flat,
+    asked: (<HoverCard trigger="Session">Words</HoverCard>),
+    within: flat,
+  },
+  {
+    component: 'Tooltip',
+    look: 'a flat look',
+    part: 'tooltip',
+    wears: surface.flat,
+    asked: (<Tooltip trigger="Save" content="Words" />),
+    within: flat,
+  },
+  {
+    component: 'Toast',
+    look: 'a flat look',
+    part: 'toast',
+    wears: toastStyles.toastFlat,
+    asked: (<ToastProvider><Pusher /></ToastProvider>),
+    within: flat,
+    opens: clickButton,
+  },
+  {
+    component: 'Slider',
+    look: 'no easing behind the hand',
+    part: 'slider',
+    wears: sliderStyles.following,
+    asked: (
+      <Slider
+        value={4}
+        onValueChange={ignore}
+        label="Size"
+      />
+    ),
+    does: hold('slider__thumb'),
+  },
+  {
+    component: 'AngleSlider',
+    look: 'no easing behind the hand',
+    part: 'angle-slider',
+    wears: angleSliderStyles.following,
+    asked: (
+      <AngleSlider
+        value={90}
+        onValueChange={ignore}
+        label="Turn"
+      />
+    ),
+    does: hold('angle-slider__thumb'),
+  },
+  {
+    component: 'AngleSlider',
+    look: 'a round copy under the glass',
+    part: 'lens__copy',
+    wears: lensStyles.copyRound,
+    asked: (
+      <AngleSlider
+        value={90}
+        onValueChange={ignore}
+        label="Turn"
+      />
+    ),
+    otherwise: (
+      <Switch
+        checked
+        onCheckedChange={ignore}
+        label="Indexing"
+      />
+    ),
+  },
+  ...[
+    { part: 'lens', wears: lensStyles.lensHeld },
+    { part: 'lens__cover', wears: lensStyles.coverHeld },
+    { part: 'lens__rim', wears: lensStyles.rimHeld },
+  ]
+    .map((worn) => {
+      const look: Look = {
+        ...worn,
+        component: 'Lens',
+        look: 'a clear glass while held',
+        asked: (
+          <Switch
+            checked
+            onCheckedChange={ignore}
+            label="Indexing"
+          />
+        ),
+        does: hold('switch'),
+      };
+
+      return look;
+    }),
+  {
+    component: 'SignaturePad',
+    look: 'a quiet line from the first stroke',
+    part: 'signature-pad__guide',
+    wears: signaturePadStyles.signed,
+    asked: (
+      <SignaturePad
+        value={blank}
+        onValueChange={ignore}
+        label="Sign"
+      />
+    ),
+    does: hold('signature-pad'),
+  },
+  {
+    component: 'Tabs',
+    look: 'its labels for a screen reader alone where it shows icons',
+    part: 'tabs__label',
+    wears: reset.srOnly,
+    asked: (
+      <Tabs
+        items={views}
+        value="one"
+        onValueChange={ignore}
+        label="Views"
+        iconOnly
+      >
+        Body
+      </Tabs>
+    ),
+    otherwise: (
+      <Tabs
+        items={views}
+        value="one"
+        onValueChange={ignore}
+        label="Views"
+      >
+        Body
+      </Tabs>
+    ),
+  },
+  {
+    component: 'FloatingPanel',
+    look: 'the whole window once maximized',
+    part: 'floating-panel',
+    wears: floatingPanelStyles.maximized,
+    asked: (
+      <FloatingPanel
+        open
+        onClose={ignore}
+        title="Plan"
+      >
+        Words
+      </FloatingPanel>
+    ),
+    does: clickNamed('Maximise'),
+  },
+  {
+    component: 'Option',
+    look: 'a warning where it destroys',
+    part: 'option',
+    wears: optionStyles.rowDestructive,
+    asked: (
+      <Menu
+        items={destroying}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    otherwise: (
+      <Menu
+        items={oneAction}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    opens: clickButton,
+  },
+  {
+    component: 'Option',
+    look: 'a dim look while disabled',
+    part: 'option',
+    wears: optionStyles.rowDisabled,
+    asked: (
+      <Menu
+        items={barredAction}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    otherwise: (
+      <Menu
+        items={oneAction}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    opens: clickButton,
+  },
+  {
+    component: 'Icon',
+    look: 'a chevron the other way from the right',
+    part: 'icon',
+    wears: iconStyles.mirrored,
+    asked: (<Icon name="chevronLeft" className="burni-icon" />),
+    within: rightToLeft,
+  },
 ];
 
 const chosen: readonly Chosen[] = [
@@ -2908,6 +3241,103 @@ const chosen: readonly Chosen[] = [
     ),
     expected: [true],
   },
+  {
+    component: 'Clipboard',
+    look: 'the copy mark until it has copied',
+    part: 'clipboard__copy',
+    wears: clipboardStyles.away,
+    asked: (<Clipboard value="words" />),
+    expected: [false],
+  },
+  {
+    component: 'Clipboard',
+    look: 'no copy mark once it has copied',
+    part: 'clipboard__copy',
+    wears: clipboardStyles.away,
+    asked: (<Clipboard value="words" />),
+    opens: clickButton,
+    expected: [true],
+  },
+  {
+    component: 'Clipboard',
+    look: 'no tick until it has copied',
+    part: 'clipboard__copied',
+    wears: clipboardStyles.away,
+    asked: (<Clipboard value="words" />),
+    expected: [true],
+  },
+  {
+    component: 'Clipboard',
+    look: 'a tick once it has copied',
+    part: 'clipboard__copied',
+    wears: clipboardStyles.away,
+    asked: (<Clipboard value="words" />),
+    opens: clickButton,
+    expected: [false],
+  },
+  {
+    component: 'ColorPicker',
+    look: 'the knob on the area a look of its own while held',
+    part: 'color-picker__thumb',
+    wears: lensStyles.controlHeld,
+    asked: (
+      <ColorPicker
+        value="#ff0000"
+        onValueChange={ignore}
+        label="Accent"
+        alpha
+      />
+    ),
+    opens: clickButton,
+    does: hold('color-picker__thumb'),
+    expected: [
+      true,
+      false,
+      false,
+    ],
+  },
+  {
+    component: 'ColorPicker',
+    look: 'the knob of the hue a look of its own while held',
+    part: 'color-picker__thumb',
+    wears: lensStyles.controlHeld,
+    asked: (
+      <ColorPicker
+        value="#ff0000"
+        onValueChange={ignore}
+        label="Accent"
+        alpha
+      />
+    ),
+    opens: clickButton,
+    does: hold('color-picker__thumb', 1),
+    expected: [
+      false,
+      true,
+      false,
+    ],
+  },
+  {
+    component: 'ColorPicker',
+    look: 'the knob of the alpha a look of its own while held',
+    part: 'color-picker__thumb',
+    wears: lensStyles.controlHeld,
+    asked: (
+      <ColorPicker
+        value="#ff0000"
+        onValueChange={ignore}
+        label="Accent"
+        alpha
+      />
+    ),
+    opens: clickButton,
+    does: hold('color-picker__thumb', 2),
+    expected: [
+      false,
+      false,
+      true,
+    ],
+  },
 ];
 
 const calendarDays: readonly Days[] = [
@@ -3078,6 +3508,53 @@ const calendarDays: readonly Days[] = [
       />
     ),
     expected: [],
+  },
+  {
+    component: 'Calendar',
+    look: 'the month picked a mark',
+    part: 'calendar__cell',
+    wears: calendarStyles.cellSelected,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+      />
+    ),
+    opens: clickTitle,
+    expected: ['May'],
+  },
+  {
+    component: 'Calendar',
+    look: 'the months before the first a dim look',
+    part: 'calendar__cell',
+    wears: calendarStyles.cellBarred,
+    asked: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        min={new CalendarDate(2026, 3, 1)}
+      />
+    ),
+    opens: clickTitle,
+    expected: ['Jan', 'Feb'],
+  },
+  {
+    component: 'Calendar',
+    look: 'the months to choose from a look of their own',
+    part: 'calendar__cell',
+    wears: calendarStyles.cellFree,
+    asked: (
+      <Calendar
+        value={lateDays}
+        onValueChange={ignore}
+        label="Day"
+        min={new CalendarDate(2026, 11, 1)}
+      />
+    ),
+    opens: clickTitle,
+    expected: ['Nov'],
   },
 ];
 
