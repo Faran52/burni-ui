@@ -109,4 +109,34 @@ describe('Input', () => {
     expect(onValueChange).toHaveBeenCalledExactlyOnceWith('a');
     expect(onSubmit).toHaveBeenCalledOnce();
   });
+
+  it('can be taken away by the press that clears it', async () => {
+    const failed = vi.fn((event: ErrorEvent) => {
+      event.preventDefault();
+    });
+
+    window.addEventListener('error', failed);
+
+    const { unmount } = render(
+      <Input
+        value="a"
+        onValueChange={vi.fn()}
+        onClear={() => {
+          unmount();
+        }}
+        clearLabel="Clear"
+        label="Name"
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: 'Clear' });
+
+    await userEvent.click(button);
+    window.removeEventListener('error', failed);
+
+    const field = screen.queryByRole('textbox');
+
+    expect(field).toBeNull();
+    expect(failed).not.toHaveBeenCalled();
+  });
 });

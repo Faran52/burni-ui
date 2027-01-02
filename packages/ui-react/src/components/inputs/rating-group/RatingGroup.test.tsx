@@ -185,4 +185,21 @@ describe('RatingGroup', () => {
     expect(names).toEqual(['2 stars']);
     expect(kept).toBe(value);
   });
+
+  it('has no star to give the focus to when it has none', () => {
+    const failed = vi.fn((event: ErrorEvent) => {
+      event.preventDefault();
+    });
+
+    window.addEventListener('error', failed);
+
+    render(<Owner count={0} />);
+    document.querySelector<HTMLInputElement>('.burni-rating-group__input')?.focus();
+    window.removeEventListener('error', failed);
+
+    const stars = screen.queryAllByRole('radio');
+
+    expect(stars).toEqual([]);
+    expect(failed).not.toHaveBeenCalled();
+  });
 });

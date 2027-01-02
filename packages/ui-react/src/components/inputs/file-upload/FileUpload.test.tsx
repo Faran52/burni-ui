@@ -282,4 +282,29 @@ describe('FileUpload', () => {
     expect(disabled).toEqual([true, true]);
     expect(files).toEqual([]);
   });
+
+  it('has no button to give the focus to when it is read only', () => {
+    const failed = vi.fn((event: ErrorEvent) => {
+      event.preventDefault();
+    });
+
+    window.addEventListener('error', failed);
+
+    render(
+      <FileUpload
+        label="Logs"
+        readOnly
+        value={[]}
+        onValueChange={vi.fn()}
+      />,
+    );
+
+    document.querySelector<HTMLInputElement>('.burni-file-upload__input')?.focus();
+    window.removeEventListener('error', failed);
+
+    const buttons = screen.queryAllByRole('button');
+
+    expect(buttons).toEqual([]);
+    expect(failed).not.toHaveBeenCalled();
+  });
 });
