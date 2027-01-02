@@ -34,12 +34,10 @@ export const useTitleTrade = (title: string, still: boolean): TitleTrade => {
     title,
     last: null,
   });
-  const seenRef = useRef({
-    // Of the holder, which may be on its way to the width of its title.
-    width: 0,
-    titleWidth: 0,
-    opacity: 1,
-  });
+  // Of the holder, which may be on its way to the width of its title.
+  const widthRef = useRef(0);
+  const titleWidthRef = useRef(0);
+  const opacityRef = useRef(1);
 
   if (title !== trade.title) {
     setTrade({
@@ -49,39 +47,37 @@ export const useTitleTrade = (title: string, still: boolean): TitleTrade => {
   }
 
   const holderRef = useCallback((holder: HTMLElement) => {
-    const { current: seen } = seenRef;
-
     if (trade.last === null) {
-      seen.width = seen.titleWidth;
+      widthRef.current = titleWidthRef.current;
 
       return noop;
     }
 
     holder.animate({
-      width: [`${String(seen.width)}px`, `${String(seen.titleWidth)}px`],
+      width: [`${String(widthRef.current)}px`, `${String(titleWidthRef.current)}px`],
     }, TRAVEL_CLOCK);
 
     return () => {
-      seen.width = holder.offsetWidth;
+      widthRef.current = holder.offsetWidth;
     };
   }, [trade]);
 
   const titleRef = useCallback((name: HTMLElement) => {
-    seenRef.current.titleWidth = name.offsetWidth;
+    titleWidthRef.current = name.offsetWidth;
 
     if (trade.last !== null) {
       name.animate({ opacity: ARRIVING_OPACITY }, TRAVEL_CLOCK);
     }
 
     return () => {
-      seenRef.current.opacity = Number(getComputedStyle(name).opacity);
+      opacityRef.current = Number(getComputedStyle(name).opacity);
     };
   }, [trade]);
 
   const lastRef = useCallback((name: HTMLElement) => {
     const leaving = name.animate({
       opacity: [
-        seenRef.current.opacity,
+        opacityRef.current,
         0,
         0,
       ],

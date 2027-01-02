@@ -210,6 +210,7 @@ describe('useMonthSlide', () => {
     const { textContent } = screen.getByTestId('last');
 
     expect(textContent).toBe(String(JUNE));
+    expect(slides).toHaveLength(4);
   });
 
   it('draws the same month again without a turn', () => {

@@ -10,6 +10,7 @@ import {
   within,
 } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
+import { uniq } from 'es-toolkit';
 import { type FC, useState } from 'react';
 import {
   afterEach,
@@ -511,6 +512,143 @@ describe('Calendar', () => {
     animate.mockRestore();
 
     expect(turns).toBeGreaterThan(0);
+  });
+
+  it('draws the month that leaves with the next one, out of reach, and only then', async () => {
+    vi.spyOn(Element.prototype, 'animate')
+      .mockImplementation(() => {
+        return new Animation();
+      });
+
+    const { container } = render(<Owner />);
+
+    const textsOf = (name: string): (string | null)[] => {
+      const texts = [...container.querySelectorAll(`.burni-calendar__${name}`)]
+        .map((element) => {
+          return element.textContent;
+        });
+
+      return texts;
+    };
+
+    const march = textsOf('cell');
+    const before = [...textsOf('last'), ...textsOf('last-name')];
+
+    await userEvent.click(screen.getByRole('button', { name: 'Switch to next month' }));
+
+    const leaving = container.querySelector('.burni-calendar__last');
+    const inert = leaving?.hasAttribute('inert');
+    const rows = leaving?.querySelectorAll('.burni-calendar__last-table > tbody > tr');
+    const slots = textsOf('last-slot');
+    const bands = textsOf('last-band');
+    const days = textsOf('last-cell');
+    const weekdays = textsOf('last-weekday');
+    const names = textsOf('last-name');
+
+    vi.restoreAllMocks();
+
+    expect(before).toEqual([]);
+    expect(march).toHaveLength(42);
+    expect(inert).toBe(true);
+    expect(rows).toHaveLength(6);
+    expect(slots).toEqual(march);
+    expect(bands).toEqual(march);
+    expect(days).toEqual(march);
+    expect(weekdays).toHaveLength(7);
+    expect(names).toEqual(['March 2026']);
+  });
+
+  it('marks today in the zone it is given', () => {
+    vi.useFakeTimers({
+      now: NOON,
+      toFake: ['Date'],
+    });
+
+    // A day apart at any time.
+    const days = ['Pacific/Kiritimati', 'Pacific/Pago_Pago']
+      .map((timeZone) => {
+        const { container, unmount } = render(<Owner defaultFocusedValue={undefined} timeZone={timeZone} />);
+        const today = container.querySelector('[aria-current="date"]')?.textContent;
+
+        unmount();
+
+        return today;
+      });
+
+    expect(days).toEqual(['10', '9']);
+  });
+
+  it.each([
+    {
+      view: 'month',
+      presses: ['March 2026'],
+      lengths: [
+        4,
+        4,
+        4,
+      ],
+    },
+    {
+      view: 'year',
+      presses: ['March 2026', '2026'],
+      lengths: [
+        4,
+        4,
+        2,
+      ],
+    },
+  ])('lays out four in a row, and says what they are: $view', async ({
+    view,
+    presses,
+    lengths,
+  }) => {
+    render(<Owner />);
+
+    for (const name of presses) {
+      await userEvent.click(screen.getByRole('button', { name }));
+    }
+
+    const table = screen.getByRole<HTMLTableElement>('grid');
+    const { columns } = table.dataset;
+    const views = [...table.tBodies, ...table.rows]
+      .map((part) => {
+        return part.dataset.view;
+      });
+    const drawn = [...table.rows]
+      .map((row) => {
+        return row.cells.length;
+      });
+
+    const named = uniq(views);
+
+    expect(columns).toBe('4');
+    expect(named).toEqual([view]);
+    expect(drawn).toEqual(lengths);
+  });
+
+  it('lets a reader into a month with nothing free, and takes none of its days', async () => {
+    const { container } = render(
+      <Owner
+        isDateUnavailable={(date) => {
+          return date.month === 4;
+        }}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole('button', { name: 'March 2026' }));
+    await userEvent.click(screen.getByRole('button', { name: 'April 2026' }));
+
+    const april = day('April 15');
+
+    await userEvent.click(april);
+
+    const free = container.querySelectorAll('[aria-label*="April"][data-selectable]');
+    const barred = april.getAttribute('aria-disabled');
+    const value = picked();
+
+    expect(barred).toBe('true');
+    expect(free).toHaveLength(0);
+    expect(value).toBe('');
   });
 
   it('puts a range in order when it was cleared half way and its later day came first', async () => {

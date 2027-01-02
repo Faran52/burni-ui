@@ -4,6 +4,7 @@ import {
   LEAVING_CLOCK,
   TRAVEL_CLOCK,
 } from '@utils/animationUtils.ts';
+import { noop } from 'es-toolkit';
 import {
   type RefCallback,
   useCallback,
@@ -30,6 +31,11 @@ interface Turn {
 }
 
 const TRAVEL = 72;
+// Where a month stands that is not on its way.
+const REST = {
+  x: 0,
+  opacity: 1,
+};
 
 const px = (value: number): string => {
   return `${String(value)}px`;
@@ -38,40 +44,43 @@ const px = (value: number): string => {
 // Slides a month out with the next one behind it. A turn in the middle of another sets out from there.
 export const useMonthSlide = (start: DateValue, still: boolean): MonthSlide => {
   const reduced = useReducedMotion();
-  const ahead = useDirection() === 'rtl' ? -1 : 1;
+  const rtl = useDirection() === 'rtl';
   const [turn, setTurn] = useState<Turn>({
     start,
     last: null,
     side: 0,
   });
-  const placeRef = useRef({
-    x: 0,
-    opacity: 1,
-  });
+  const placeRef = useRef(REST);
 
   const order = start.compare(turn.start);
 
   if (order !== 0) {
     const moves = !still && !reduced;
+    const side = Math.sign(order);
+    const from = rtl ? -side : side;
 
     setTurn({
       start,
       last: moves ? turn.start : null,
-      side: moves ? Math.sign(order) * ahead : 0,
+      side: moves ? from : 0,
     });
   }
 
   const bodyRef = useCallback((body: HTMLTableSectionElement) => {
     const { side } = turn;
 
-    if (side !== 0) {
-      const from = placeRef.current.x + (side * TRAVEL);
+    if (side === 0) {
+      placeRef.current = REST;
 
-      body.animate({
-        opacity: ARRIVING_OPACITY,
-        translate: [px(from), '0px'],
-      }, TRAVEL_CLOCK);
+      return noop;
     }
+
+    const from = placeRef.current.x + (side * TRAVEL);
+
+    body.animate({
+      opacity: ARRIVING_OPACITY,
+      translate: [px(from), '0px'],
+    }, TRAVEL_CLOCK);
 
     return () => {
       const { translate, opacity } = getComputedStyle(body);

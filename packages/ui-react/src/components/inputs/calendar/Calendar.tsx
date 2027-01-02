@@ -128,9 +128,7 @@ export const Calendar: FC<CalendarProps> = ({
   const firstDay = first?.toString();
 
   const showFirst = useEffectEvent(() => {
-    if (first !== undefined) {
-      api.setFocusedValue(first);
-    }
+    api.setFocusedValue(first ?? api.focusedValue);
   });
 
   // Zag 1.50 stays on its month when the owner sets a day in another.

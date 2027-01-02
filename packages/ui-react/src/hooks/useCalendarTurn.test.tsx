@@ -186,13 +186,13 @@ describe('useCalendarTurn', () => {
   });
 
   it('stays where it is when its title does, or when told to', () => {
-    turn(MAY, {
-      ...JUNE,
-      title: 'May',
+    turn(YEAR, {
+      ...NEXT_YEAR,
+      title: YEAR.title,
     });
 
-    turn(MAY, {
-      ...JUNE,
+    turn(YEAR, {
+      ...NEXT_YEAR,
       still: true,
     });
 
@@ -202,8 +202,9 @@ describe('useCalendarTurn', () => {
   it('stays where it is for a reader who asked for less motion', () => {
     const query = window.matchMedia('all');
 
+    vi.spyOn(query, 'matches', 'get').mockReturnValue(true);
     vi.spyOn(window, 'matchMedia').mockReturnValue(query);
-    turn(MAY, JUNE);
+    turn(YEAR, NEXT_YEAR);
 
     expect(moved).not.toHaveBeenCalled();
   });

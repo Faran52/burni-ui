@@ -50,17 +50,10 @@ export const PeriodGrid: FC<PeriodGridProps> = ({
         {rows
           .map((row) => {
             return (
-              <tr key={row[0]?.value} {...api.getTableRowProps({ view })}>
+              <tr key={JSON.stringify(row)} {...api.getTableRowProps({ view })}>
                 {row
-                  .map(({
-                    value,
-                    label: name,
-                    disabled: barred,
-                  }) => {
-                    const cell = {
-                      value,
-                      disabled: api.disabled || barred,
-                    };
+                  .map(({ value, label: name }) => {
+                    const cell = { value };
                     const state = getState(cell);
                     const triggerProps = machinePart(
                       getTriggerProps(cell),
