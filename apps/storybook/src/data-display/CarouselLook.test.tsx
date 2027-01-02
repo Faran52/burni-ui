@@ -478,6 +478,52 @@ describe('Carousel', () => {
     await shows('Two');
   });
 
+  it('holds the page it snapped to under a second finger, and follows that one too', async () => {
+    await stage.draw(<Drawn />);
+
+    const viewport = one(VIEWPORT);
+    const ended = vi.fn<() => void>();
+
+    viewport.addEventListener('scrollend', ended);
+
+    await finger('touchStart', 0);
+    await moveFinger(-340);
+    await finger('touchEnd');
+
+    const { scrollLeft: landed } = viewport;
+
+    await finger('touchStart', 0);
+
+    await expect.poll(() => {
+      return ended.mock.calls.length;
+    }).toBe(1);
+
+    const { scrollLeft: snapped } = viewport;
+    const moved = vi.fn<() => void>();
+
+    viewport.addEventListener('scroll', moved);
+
+    await waitFor(REST);
+
+    const { scrollLeft: rested } = viewport;
+    const page = currentPage();
+    const moves = moved.mock.calls.length;
+
+    await moveFinger(-340);
+    await finger('touchEnd');
+
+    expect(landed).toBeLessThan(snapped);
+    expect(rested).toBe(snapped);
+    expect(moves).toBe(0);
+    expect(page).toBe(1);
+
+    await shows('Three');
+
+    const last = currentPage();
+
+    expect(last).toBe(2);
+  });
+
   it('stays on its last page for a swipe past it', async () => {
     await stage.draw(<Drawn />);
 

@@ -23,22 +23,14 @@ const onTake = vi.fn<() => void>();
 const onSettle = vi.fn<() => void>();
 
 const Track: FC = () => {
-  const {
-    onScrolled,
-    forget,
-    ...handlers
-  } = useSwipe({
+  const { forget, ...handlers } = useSwipe({
     onTake,
     onSettle,
   });
 
   return (
     <>
-      <div
-        data-testid="track"
-        {...handlers}
-        onScroll={onScrolled}
-      >
+      <div data-testid="track" {...handlers}>
         <p>Slide</p>
       </div>
       <button type="button" onClick={forget}>Next</button>
@@ -73,8 +65,24 @@ const down = (): void => {
   fireEvent.touchStart(slide(), { touches: [touch] });
 };
 
+const move = (): void => {
+  const touch = at(slide(), 140, 100);
+
+  fireEvent.touchMove(slide(), { touches: [touch] });
+};
+
 const lift = (): void => {
   fireEvent.touchEnd(slide(), { touches: [] });
+};
+
+const swipe = (): void => {
+  down();
+  move();
+  lift();
+};
+
+const stopScroll = (): void => {
+  fireEvent(track(), new Event('scrollend'));
 };
 
 const pass = (time: number): void => {
@@ -89,6 +97,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
 });
 
@@ -130,89 +139,6 @@ describe('useSwipe', () => {
     expect(onTake).toHaveBeenCalledTimes(times);
   });
 
-  it('never settles under a finger, however long it rests', () => {
-    render(<Track />);
-    down();
-    fireEvent.scroll(track());
-    pass(REST * 10);
-
-    expect(onSettle).not.toHaveBeenCalled();
-  });
-
-  it.each(['touchEnd', 'touchCancel'] as const)('settles once after %s, scrolled or not', (end) => {
-    render(<Track />);
-    down();
-    fireEvent[end](slide(), { touches: [] });
-    pass(REST - 1);
-
-    expect(onSettle).not.toHaveBeenCalled();
-
-    pass(REST);
-
-    expect(onSettle).toHaveBeenCalledOnce();
-  });
-
-  it('waits for the scroll that goes on after the finger lifted', () => {
-    render(<Track />);
-    down();
-    lift();
-    pass(REST - 1);
-    fireEvent.scroll(track());
-    pass(REST - 1);
-
-    expect(onSettle).not.toHaveBeenCalled();
-
-    pass(1);
-
-    expect(onSettle).toHaveBeenCalledOnce();
-  });
-
-  it('settles again when the scroll stood still and went on', () => {
-    render(<Track />);
-    down();
-    lift();
-    pass(REST);
-    fireEvent.scroll(track());
-    pass(REST);
-
-    expect(onSettle).toHaveBeenCalledTimes(2);
-  });
-
-  it('waits for a second touch to lift', () => {
-    render(<Track />);
-    down();
-    lift();
-    pass(REST - 1);
-    down();
-    fireEvent.scroll(track());
-    pass(REST * 2);
-
-    expect(onSettle).not.toHaveBeenCalled();
-
-    lift();
-    pass(REST);
-
-    expect(onSettle).toHaveBeenCalledOnce();
-  });
-
-  it('waits for the last finger on it, and for none elsewhere', () => {
-    render(<Track />);
-
-    const elsewhere = at(next());
-    const on = at(slide());
-
-    down();
-    fireEvent.touchEnd(slide(), { touches: [elsewhere, on] });
-    pass(REST * 2);
-
-    expect(onSettle).not.toHaveBeenCalled();
-
-    fireEvent.touchEnd(slide(), { touches: [elsewhere] });
-    pass(REST);
-
-    expect(onSettle).toHaveBeenCalledOnce();
-  });
-
   it.each([
     [
       60,
@@ -242,41 +168,145 @@ describe('useSwipe', () => {
       deltaY,
     });
 
-    pass(REST);
-    fireEvent.scroll(track());
-    pass(REST);
+    stopScroll();
 
     expect(onTake).toHaveBeenCalledTimes(times);
-    expect(onSettle).toHaveBeenCalledTimes(times * 2);
+    expect(onSettle).toHaveBeenCalledTimes(times);
+  });
+
+  it('settles at each end of a scroll that a finger began', () => {
+    render(<Track />);
+    swipe();
+    fireEvent.scroll(track());
+    pass(REST * 2);
+
+    expect(onSettle).not.toHaveBeenCalled();
+
+    stopScroll();
+    stopScroll();
+
+    expect(onSettle).toHaveBeenCalledTimes(2);
   });
 
   it('leaves a scroll alone that no hand began', () => {
     render(<Track />);
-    fireEvent.scroll(track());
-    pass(REST);
+    down();
+    lift();
+    stopScroll();
 
     expect(onSettle).not.toHaveBeenCalled();
   });
 
   it('forgets a swipe when something else moves it', () => {
     render(<Track />);
-    down();
-    lift();
+    swipe();
     fireEvent.click(next());
-    fireEvent.scroll(track());
-    pass(REST);
+    stopScroll();
 
     expect(onSettle).not.toHaveBeenCalled();
   });
 
-  it('settles nothing once it is gone', () => {
-    const { unmount } = render(<Track />);
+  describe('in a browser without scrollend', () => {
+    beforeEach(() => {
+      const older = new Proxy(window, {
+        has: (target, name) => {
+          return name !== 'onscrollend' && name in target;
+        },
+      });
 
-    down();
-    lift();
-    unmount();
-    pass(REST);
+      vi.stubGlobal('window', older);
+    });
 
-    expect(onSettle).not.toHaveBeenCalled();
+    it('never settles under a finger, however long it rests', () => {
+      render(<Track />);
+      down();
+      move();
+      fireEvent.scroll(track());
+      pass(REST * 10);
+
+      expect(onSettle).not.toHaveBeenCalled();
+    });
+
+    it.each(['touchEnd', 'touchCancel'] as const)('settles once after %s, scrolled or not', (end) => {
+      render(<Track />);
+      down();
+      move();
+      fireEvent[end](slide(), { touches: [] });
+      pass(REST - 1);
+
+      expect(onSettle).not.toHaveBeenCalled();
+
+      pass(REST);
+
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('waits for the scroll that goes on after the finger lifted', () => {
+      render(<Track />);
+      swipe();
+      pass(REST - 1);
+      fireEvent.scroll(track());
+      pass(REST - 1);
+
+      expect(onSettle).not.toHaveBeenCalled();
+
+      pass(1);
+
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('settles after a wheel that no finger came before', () => {
+      render(<Track />);
+      fireEvent.wheel(slide(), { deltaX: 60 });
+      fireEvent.scroll(track());
+      pass(REST);
+
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('waits for a second touch to lift', () => {
+      render(<Track />);
+      swipe();
+      pass(REST - 1);
+      down();
+      fireEvent.scroll(track());
+      pass(REST * 2);
+
+      expect(onSettle).not.toHaveBeenCalled();
+
+      lift();
+      pass(REST);
+
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('waits for the last finger on it, and for none elsewhere', () => {
+      render(<Track />);
+
+      const elsewhere = at(next());
+      const on = at(slide());
+
+      down();
+      move();
+      fireEvent.touchEnd(slide(), { touches: [elsewhere, on] });
+      pass(REST * 2);
+
+      expect(onSettle).not.toHaveBeenCalled();
+
+      fireEvent.touchEnd(slide(), { touches: [elsewhere] });
+      pass(REST);
+
+      expect(onSettle).toHaveBeenCalledOnce();
+    });
+
+    it('settles nothing once it is gone', () => {
+      const { unmount } = render(<Track />);
+
+      swipe();
+      unmount();
+      pass(REST);
+
+      expect(onSettle).not.toHaveBeenCalled();
+    });
   });
 });

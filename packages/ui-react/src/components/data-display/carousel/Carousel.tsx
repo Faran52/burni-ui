@@ -155,7 +155,7 @@ export const Carousel: FC<CarouselProps> = ({
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
     const dots = dotsRef.current;
 
-    swipe.onScrolled();
+    swipe.onScroll();
 
     if (dots !== null) {
       spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
@@ -245,6 +245,7 @@ export const Carousel: FC<CarouselProps> = ({
         {...viewportProps}
         ref={viewportRef}
         onScroll={onViewportScroll}
+        onScrollEnd={swipe.onScrollEnd}
         onTouchStart={swipe.onTouchStart}
         onTouchMove={swipe.onTouchMove}
         onTouchEnd={swipe.onTouchEnd}

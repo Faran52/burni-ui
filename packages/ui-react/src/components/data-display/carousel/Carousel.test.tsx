@@ -879,6 +879,7 @@ describe('Carousel', () => {
       const held = shownPage();
 
       fireEvent.touchEnd(viewport, { touches: [] });
+      fireEvent(viewport, new Event('scrollend'));
       await pass(DELAY * 2);
 
       const page = shownPage();
@@ -895,12 +896,11 @@ describe('Carousel', () => {
 
     const viewport = viewportOf();
 
-    fireEvent.touchStart(viewport, { touches: [] });
-    fireEvent.touchEnd(viewport, { touches: [] });
+    fireEvent.touchMove(viewport, { touches: [] });
     await press('Next page');
     await pass(DELAY);
     viewport.scrollLeft = 0;
-    fireEvent.scroll(viewport);
+    fireEvent(viewport, new Event('scrollend'));
     await pass(DELAY);
 
     const page = shownPage();
@@ -911,20 +911,19 @@ describe('Carousel', () => {
   it('takes the page of a swipe only once it has come to rest', async () => {
     layOut();
     render(<Carousel label="Releases" items={slides} />);
-    await pass();
+    await pass(DELAY);
 
     const viewport = viewportOf();
 
-    fireEvent.touchStart(viewport, { touches: [] });
-    fireEvent.touchEnd(viewport, { touches: [] });
-    await pass(100);
+    fireEvent.touchMove(viewport, { touches: [] });
     viewport.scrollLeft = WIDTH;
     fireEvent.scroll(viewport);
-    await pass(100);
+    await pass();
 
     const moving = shownPage();
 
-    await pass(100);
+    fireEvent(viewport, new Event('scrollend'));
+    await pass();
 
     const rested = shownPage();
 

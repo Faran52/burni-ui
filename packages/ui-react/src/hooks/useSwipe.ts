@@ -9,7 +9,7 @@ import {
 interface SwipeOptions {
   // A finger or a wheel moved it across.
   readonly onTake: () => void;
-  // It came to rest with no finger on it.
+  // It came to rest.
   readonly onSettle: () => void;
 }
 
@@ -19,12 +19,18 @@ interface Swipe {
   readonly onTouchEnd: (event: TouchEvent) => void;
   readonly onTouchCancel: (event: TouchEvent) => void;
   readonly onWheel: (event: WheelEvent) => void;
-  readonly onScrolled: () => void;
+  readonly onScroll: () => void;
+  readonly onScrollEnd: () => void;
   // Something other than a hand moves it from here on.
   readonly forget: () => void;
 }
 
+// Safari before 26.2 has no scrollend, and counts as ended after this long without a scroll.
 const REST = 150;
+
+const tellsEnd = (): boolean => {
+  return 'onscrollend' in window;
+};
 
 const stop = (timerRef: RefObject<number | undefined>): void => {
   window.clearTimeout(timerRef.current);
@@ -37,7 +43,7 @@ const isOn = ({ currentTarget, touches }: TouchEvent): boolean => {
     });
 };
 
-// Tells when a hand takes a sideways scroller, and when that has come to rest: never while a finger is still on it.
+// Tells when a hand takes a sideways scroller, and when that has come to rest.
 export const useSwipe = ({ onTake, onSettle }: SwipeOptions): Swipe => {
   const xRef = useRef(0);
   const yRef = useRef(0);
@@ -51,15 +57,22 @@ export const useSwipe = ({ onTake, onSettle }: SwipeOptions): Swipe => {
     };
   }, []);
 
+  const settle = (): void => {
+    if (swipedRef.current) {
+      onSettle();
+    }
+  };
+
   const rest = (): void => {
-    stop(timerRef);
-    timerRef.current = window.setTimeout(onSettle, REST);
+    if (!tellsEnd()) {
+      stop(timerRef);
+      timerRef.current = window.setTimeout(settle, REST);
+    }
   };
 
   const release = (event: TouchEvent): void => {
     if (!isOn(event)) {
       heldRef.current = false;
-      swipedRef.current = true;
       rest();
     }
   };
@@ -75,6 +88,8 @@ export const useSwipe = ({ onTake, onSettle }: SwipeOptions): Swipe => {
       }
     },
     onTouchMove: ({ touches }) => {
+      swipedRef.current = true;
+
       for (const { clientX, clientY } of Array.from(touches)) {
         if (Math.abs(clientX - xRef.current) > Math.abs(clientY - yRef.current)) {
           onTake();
@@ -85,18 +100,17 @@ export const useSwipe = ({ onTake, onSettle }: SwipeOptions): Swipe => {
     onTouchCancel: release,
     onWheel: ({ deltaX, deltaY }) => {
       if (Math.abs(deltaX) > Math.abs(deltaY)) {
-        onTake();
         swipedRef.current = true;
+        onTake();
+      }
+    },
+    onScroll: () => {
+      if (!heldRef.current) {
         rest();
       }
     },
-    onScrolled: () => {
-      if (swipedRef.current && !heldRef.current) {
-        rest();
-      }
-    },
+    onScrollEnd: settle,
     forget: () => {
-      stop(timerRef);
       swipedRef.current = false;
     },
   };
