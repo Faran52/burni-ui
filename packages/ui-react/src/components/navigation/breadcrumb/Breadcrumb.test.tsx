@@ -72,4 +72,15 @@ describe('Breadcrumb', () => {
 
     expect(isEvery).toBe(true);
   });
+
+  it('draws a separator between two crumbs, and none after the last', () => {
+    const { container } = render(<Breadcrumb items={TRAIL} separator="/" />);
+
+    const trail = TRAIL
+      .map(({ label }) => {
+        return label;
+      });
+
+    expect(container.textContent).toBe(trail.join('/'));
+  });
 });
