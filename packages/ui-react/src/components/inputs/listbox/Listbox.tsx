@@ -92,15 +92,6 @@ export const Listbox: FC<ListboxProps> = ({
   const collection = useMemo(() => {
     return listbox.collection({
       items: [...options],
-      itemToString: (item) => {
-        return item.label;
-      },
-      itemToValue: (item) => {
-        return item.value;
-      },
-      isItemDisabled: (item) => {
-        return item.disabled === true;
-      },
     });
   }, [options]);
 
