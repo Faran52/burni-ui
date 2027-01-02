@@ -246,6 +246,37 @@ describe('DateInput', () => {
     expect(heard.mock.calls).toEqual([['2026-03-01'], ['2026-03-02']]);
   });
 
+  it('leaves a refused date alone while the focus is still on it', async () => {
+    render(
+      <Owner
+        value={MARCH}
+        keep={() => {
+          return MARCH;
+        }}
+      />,
+    );
+
+    const day = segment('Day');
+
+    await userEvent.click(day);
+    await type(day, '1');
+    await type(day, '7');
+    await userEvent.click(segment('Year'));
+
+    const typed = drawn();
+
+    await userEvent.click(document.body);
+
+    await waitFor(() => {
+      const shown = drawn();
+
+      expect(shown).toBe('3/9/2026');
+    });
+
+    expect(typed).toBe('3/17/2026');
+    expect(heard.mock.calls).toEqual([['2026-03-17']]);
+  });
+
   it('starts empty, and reports a date once each segment has a value', async () => {
     render(<Owner hint="Weekdays only" />);
 
