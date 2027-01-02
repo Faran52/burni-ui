@@ -1,0 +1,35 @@
+diff --git a/dist/color-picker.connect.js b/dist/color-picker.connect.js
+index ecd15f2791f02b6887ec0630dca495b10eb708f3..9d842a89baed85e390cfa8d3412dde3999a2f07f 100644
+--- a/dist/color-picker.connect.js
++++ b/dist/color-picker.connect.js
+@@ -139,7 +139,7 @@ function connect(service, normalize) {
+ 				"data-focus": (0, _zag_js_dom_query.dataAttr)(focused),
+ 				onClick(event) {
+ 					event.preventDefault();
+-					(0, _zag_js_dom_query.query)(require_color_picker_dom.getControlEl(scope), "[data-channel=hex]")?.focus({ preventScroll: true });
++					((0, _zag_js_dom_query.query)(require_color_picker_dom.getControlEl(scope), "[data-channel=hex]") ?? require_color_picker_dom.getTriggerEl(scope))?.focus({ preventScroll: true });
+ 				}
+ 			});
+ 		},
+diff --git a/dist/color-picker.connect.mjs b/dist/color-picker.connect.mjs
+index 37c3c07faff7d42a371fad0056dcee7fc851523a..7e50a83dddb3626f4689439c39393c55260c29f0 100644
+--- a/dist/color-picker.connect.mjs
++++ b/dist/color-picker.connect.mjs
+@@ -2,7 +2,7 @@ import { getColorAreaGradient, normalizeColor } from "@zag-js/color-utils";
+ import { ariaAttr, dataAttr, getEventKey, getEventPoint, getEventStep, isComposingEvent, isLeftClick, isModifierKey, query, visuallyHiddenStyle } from "@zag-js/dom-query";
+ import { getPlacementSide, getPlacementStyles } from "@zag-js/popper";
+ import { parts } from "./color-picker.anatomy.mjs";
+-import { getAreaGradientId, getAreaId, getAreaThumbId, getChannelSliderThumbId, getChannelSliderTrackId, getContentId, getControlEl, getControlId, getHiddenInputId, getLabelId, getPositionerId, getRootId, getTriggerId } from "./color-picker.dom.mjs";
++import { getAreaGradientId, getAreaId, getAreaThumbId, getChannelSliderThumbId, getChannelSliderTrackId, getContentId, getControlEl, getControlId, getHiddenInputId, getLabelId, getPositionerId, getRootId, getTriggerEl, getTriggerId } from "./color-picker.dom.mjs";
+ import { getChannelDisplayColor } from "./utils/get-channel-display-color.mjs";
+ import { getChannelRange, getChannelValue, getEditableColor } from "./utils/get-channel-input-value.mjs";
+ import { getSliderBackground } from "./utils/get-slider-background.mjs";
+@@ -135,7 +135,7 @@ function connect(service, normalize) {
+ 				"data-focus": dataAttr(focused),
+ 				onClick(event) {
+ 					event.preventDefault();
+-					query(getControlEl(scope), "[data-channel=hex]")?.focus({ preventScroll: true });
++					(query(getControlEl(scope), "[data-channel=hex]") ?? getTriggerEl(scope))?.focus({ preventScroll: true });
+ 				}
+ 			});
+ 		},

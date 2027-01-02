@@ -239,6 +239,7 @@ overrides:
 packageExtensionsChecksum: sha256-ruEyBldMW6jMQk8+OoyZ2pnG1JNnNy/+onBVIVji80c=
 
 patchedDependencies:
+  '@zag-js/color-picker@1.50.0': 687365942a4d45c1fa22c6caadb8cc52e94a8a7d44025f27f13e3bb8beb74abc
   '@zag-js/date-picker@1.50.0': c5af87dff9ed49faab2c1b591249ecc493c949f0727f1a9086b3ea7b6f94e2e7
 
 importers:
@@ -543,8 +544,8 @@ importers:
       '@zag-js/collapsible':
         specifier: ^1.50.0
         version: 1.50.0
-      '@zag-js/color-picker':
-        specifier: ^1.50.0
+      '@zag-js/color-utils':
+        specifier: 1.50.0
         version: 1.50.0
       '@zag-js/combobox':
         specifier: ^1.50.0
@@ -700,6 +701,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
+      '@zag-js/color-picker':
+        specifier: 1.50.0
+        version: 1.50.0(patch_hash=687365942a4d45c1fa22c6caadb8cc52e94a8a7d44025f27f13e3bb8beb74abc)
       '@zag-js/date-picker':
         specifier: 1.50.0
         version: 1.50.0(patch_hash=c5af87dff9ed49faab2c1b591249ecc493c949f0727f1a9086b3ea7b6f94e2e7)(@internationalized/date@3.12.4)
@@ -6319,7 +6323,7 @@ snapshots:
     dependencies:
       '@zag-js/utils': 1.50.0
 
-  '@zag-js/color-picker@1.50.0':
+  '@zag-js/color-picker@1.50.0(patch_hash=687365942a4d45c1fa22c6caadb8cc52e94a8a7d44025f27f13e3bb8beb74abc)':
     dependencies:
       '@zag-js/anatomy': 1.50.0
       '@zag-js/color-utils': 1.50.0

@@ -12,8 +12,8 @@ import {
 import { focusPressed } from '@utils/focusUtils.ts';
 import { mergeProps } from '@zag-js/react';
 import {
-  type AnchorHTMLAttributes,
   type ButtonHTMLAttributes,
+  type ComponentProps,
   type FC,
   type PointerEvent,
   type ReactNode,
@@ -45,7 +45,7 @@ export interface ButtonActionProps extends ButtonBaseProps {
   readonly busy?: boolean | undefined;
   readonly type?: ButtonHTMLAttributes<HTMLButtonElement>['type'];
   // The one escape from the no-spreading rule: a machine's trigger props must land on the control.
-  readonly control?: ButtonHTMLAttributes<HTMLButtonElement> | undefined;
+  readonly control?: ComponentProps<'button'> | undefined;
   readonly href?: undefined;
   readonly target?: undefined;
   readonly rel?: undefined;
@@ -56,7 +56,7 @@ export interface ButtonLinkProps extends ButtonBaseProps {
   readonly target?: string | undefined;
   readonly rel?: string | undefined;
   // Its onClick gets the event, which is where a router takes the navigation over.
-  readonly control?: AnchorHTMLAttributes<HTMLAnchorElement> | undefined;
+  readonly control?: ComponentProps<'a'> | undefined;
   readonly busy?: undefined;
   readonly type?: undefined;
 }
@@ -165,6 +165,7 @@ export const Button: FC<ButtonProps> = ({
         target={target}
         rel={rel}
         {...shared}
+        ref={control?.ref}
       >
         {label}
       </a>
@@ -177,6 +178,7 @@ export const Button: FC<ButtonProps> = ({
       aria-disabled={ariaAttr(busy)}
       aria-busy={ariaAttr(busy)}
       {...shared}
+      ref={control?.ref}
     >
       {/* The spinner stands over the label rather than beside it, so the label keeps its space and
           the button is the same width busy as it was idle. */}

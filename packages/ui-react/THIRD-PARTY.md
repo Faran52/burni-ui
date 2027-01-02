@@ -1,6 +1,6 @@
 # Third-party code
 
-`@burni-ui/react` carries a patched copy of `@zag-js/date-picker` 1.50.0, under this licence:
+`@burni-ui/react` carries patched copies of `@zag-js/color-picker` and `@zag-js/date-picker` 1.50.0, under this licence:
 
 MIT License
 

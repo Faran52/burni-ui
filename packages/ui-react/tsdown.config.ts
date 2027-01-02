@@ -23,8 +23,8 @@ export default defineConfig({
   },
   deps: {
     neverBundle: ['react', 'react-dom'],
-    // Carries the fix in patches/, which an app that installs this package would not get.
-    alwaysBundle: ['@zag-js/date-picker'],
+    // Carries the fixes in patches/, which an app that installs this package would not get.
+    alwaysBundle: ['@zag-js/color-picker', '@zag-js/date-picker'],
   },
   alias: {
     '@components': './src/components',

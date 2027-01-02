@@ -111,7 +111,6 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   const {
     finalFocusEl,
     restoreFocus = true,
-    onStageChange,
   } = machineProps;
   const findOpener = useOpener(open, contentId);
   const {
@@ -151,21 +150,13 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
     allowOverflow,
     gridSize,
     onOpenChange: close,
-    onStageChange: (details) => {
-      look();
-      onStageChange?.(details);
-    },
     finalFocusEl: findFocus,
   });
 
   const api = floatingPanel.connect(service, normalizeProps);
   const minimized = service.computed('isMinimized');
   const maximized = service.computed('isMaximized');
-  const {
-    bodyRef,
-    controlsRef,
-    look,
-  } = useStageTravel(service.context.get('stage'), panel);
+  const { bodyRef, controlsRef } = useStageTravel(service.context.get('stage'), panel);
 
   // Zag 1.50 gives the focus back when it closes, and not when it is taken off the page.
   const giveBack = useEffectEvent(() => {

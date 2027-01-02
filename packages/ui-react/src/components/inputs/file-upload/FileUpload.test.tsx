@@ -247,6 +247,22 @@ describe('FileUpload', () => {
     expect(files).toEqual(['build.log']);
   });
 
+  it('takes focus on its hidden field nowhere while read-only, having no button', () => {
+    const { container } = render(<Owner readOnly required />);
+    const fields = container.querySelectorAll<HTMLInputElement>('input[aria-hidden="true"]');
+
+    expect(fields).toHaveLength(1);
+
+    const taken = [...fields]
+      .map((field) => {
+        field.focus();
+
+        return field === document.activeElement;
+      });
+
+    expect(taken).toEqual([true]);
+  });
+
   it.each([
     {
       by: 'itself',

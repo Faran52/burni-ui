@@ -57,7 +57,7 @@
     "@zag-js/checkbox": "^1.50.0",
     "@zag-js/clipboard": "^1.50.0",
     "@zag-js/collapsible": "^1.50.0",
-    "@zag-js/color-picker": "^1.50.0",
+    "@zag-js/color-utils": "1.50.0",
     "@zag-js/combobox": "^1.50.0",
     "@zag-js/core": "1.50.0",
     "@zag-js/date-input": "^1.50.0",
@@ -115,6 +115,7 @@
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zag-js/color-picker": "1.50.0",
     "@zag-js/date-picker": "1.50.0",
     "react": "catalog:",
     "react-dom": "catalog:",
