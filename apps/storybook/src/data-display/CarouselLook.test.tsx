@@ -280,15 +280,16 @@ describe('Carousel', () => {
 
     viewport.style.scrollSnapType = 'none';
 
-    // All in one go: a frame later the machine may have pulled it back to a page.
-    viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
-    viewport.dispatchEvent(new Event('scroll'));
+    // All in one go, and again until the machine has measured its pages: before that, two of them lie a pixel apart.
+    await expect.poll(() => {
+      viewport.scrollLeft = (viewport.scrollWidth - viewport.clientWidth) / 2;
+      viewport.dispatchEvent(new Event('scroll'));
 
-    const halves = styles(mark, 'width')
-      .map(Number.parseFloat)
-      .map(Math.round);
+      return styles(mark, 'width')
+        .map(Number.parseFloat)
+        .map(Math.round);
+    }).toEqual([13, 13]);
 
-    expect(halves).toEqual([13, 13]);
     expect(before).toBe('7px');
   });
 
