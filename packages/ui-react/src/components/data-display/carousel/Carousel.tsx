@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReducedMotion } from '@hooks/useReducedMotion.ts';
+import { useSwipe } from '@hooks/useSwipe.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as carousel from '@zag-js/carousel';
@@ -18,13 +19,11 @@ import {
   type FC,
   type KeyboardEvent,
   type ReactNode,
-  type TouchEvent,
   type UIEvent,
   useEffect,
   useId,
   useRef,
   useState,
-  type WheelEvent,
 } from 'react';
 
 import { Button, type ButtonActionProps } from '../../general/button/Button.tsx';
@@ -88,8 +87,6 @@ export const Carousel: FC<CarouselProps> = ({
   const still = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
-  const touchXRef = useRef(0);
-  const touchYRef = useRef(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -119,6 +116,8 @@ export const Carousel: FC<CarouselProps> = ({
     onPageChange: () => {
       const viewport = viewportRef.current;
 
+      swipe.forget();
+
       // A slide that leaves with the focus in it would drop it on the page body.
       if (viewport?.contains(document.activeElement) === true) {
         viewport.focus({ preventScroll: true });
@@ -141,42 +140,22 @@ export const Carousel: FC<CarouselProps> = ({
     send({ type: 'VIEWPORT.BLUR' });
   }, [seizesKeys, send]);
 
-  // Zag 1.50 ignores a start while it waits for a scroll to end, and a swipe past the last page never scrolls.
-  useEffect(() => {
-    if (rotating) {
-      send({ type: 'SCROLL.END' });
-      send({ type: 'AUTOPLAY.START' });
-    }
-  }, [rotating, send]);
-
-  // In place of Zag's own: 1.50 takes any touch for a swipe, and leaves them all alone while it rotates.
-  const takeOver = (across: number, down: number): void => {
-    if (Math.abs(across) > Math.abs(down)) {
+  // In place of Zag's own: 1.50 takes any touch for a swipe, and a finger that rests for the end of it.
+  const swipe = useSwipe({
+    onTake: () => {
       setPlaying(false);
       send({ type: 'AUTOPLAY.PAUSE' });
+    },
+    onSettle: () => {
       send({ type: 'USER.SCROLL' });
-    }
-  };
-
-  const onViewportTouchStart = ({ touches }: TouchEvent): void => {
-    for (const { clientX, clientY } of Array.from(touches)) {
-      touchXRef.current = clientX;
-      touchYRef.current = clientY;
-    }
-  };
-
-  const onViewportTouchMove = ({ touches }: TouchEvent): void => {
-    for (const { clientX, clientY } of Array.from(touches)) {
-      takeOver(clientX - touchXRef.current, clientY - touchYRef.current);
-    }
-  };
-
-  const onViewportWheel = ({ deltaX, deltaY }: WheelEvent): void => {
-    takeOver(deltaX, deltaY);
-  };
+      send({ type: 'SCROLL.END' });
+    },
+  });
 
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
     const dots = dotsRef.current;
+
+    swipe.onScrolled();
 
     if (dots !== null) {
       spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
@@ -266,9 +245,11 @@ export const Carousel: FC<CarouselProps> = ({
         {...viewportProps}
         ref={viewportRef}
         onScroll={onViewportScroll}
-        onTouchStart={onViewportTouchStart}
-        onTouchMove={onViewportTouchMove}
-        onWheel={onViewportWheel}
+        onTouchStart={swipe.onTouchStart}
+        onTouchMove={swipe.onTouchMove}
+        onTouchEnd={swipe.onTouchEnd}
+        onTouchCancel={swipe.onTouchCancel}
+        onWheel={swipe.onWheel}
         role="group"
         aria-label={label}
       >

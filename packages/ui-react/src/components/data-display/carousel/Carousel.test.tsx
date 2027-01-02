@@ -876,10 +876,60 @@ describe('Carousel', () => {
       fireEvent.scroll(viewport);
       await pass(DELAY * 2);
 
+      const held = shownPage();
+
+      fireEvent.touchEnd(viewport, { touches: [] });
+      await pass(DELAY * 2);
+
       const page = shownPage();
 
+      expect(held).toBe('Go to page 1');
       expect(page).toBe('Go to page 3');
     });
+  });
+
+  it('leaves the page to its buttons once one is pressed, a swipe just before it or not', async () => {
+    layOut();
+    render(<Carousel label="Releases" items={slides} />);
+    await pass();
+
+    const viewport = viewportOf();
+
+    fireEvent.touchStart(viewport, { touches: [] });
+    fireEvent.touchEnd(viewport, { touches: [] });
+    await press('Next page');
+    await pass(DELAY);
+    viewport.scrollLeft = 0;
+    fireEvent.scroll(viewport);
+    await pass(DELAY);
+
+    const page = shownPage();
+
+    expect(page).toBe('Go to page 2');
+  });
+
+  it('takes the page of a swipe only once it has come to rest', async () => {
+    layOut();
+    render(<Carousel label="Releases" items={slides} />);
+    await pass();
+
+    const viewport = viewportOf();
+
+    fireEvent.touchStart(viewport, { touches: [] });
+    fireEvent.touchEnd(viewport, { touches: [] });
+    await pass(100);
+    viewport.scrollLeft = WIDTH;
+    fireEvent.scroll(viewport);
+    await pass(100);
+
+    const moving = shownPage();
+
+    await pass(100);
+
+    const rested = shownPage();
+
+    expect(moving).toBe('Go to page 1');
+    expect(rested).toBe('Go to page 2');
   });
 
   it('offers to start again after the tab was hidden', async () => {
