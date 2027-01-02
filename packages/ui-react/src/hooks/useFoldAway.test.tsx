@@ -33,11 +33,12 @@ const close = (): void => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 };
 
+// A cancelled animation never finishes.
 const finish = (): void => {
   act(() => {
-    foldings
-      .at(-1)
-      ?.dispatchEvent(new Event('finish'));
+    for (const folding of foldings) {
+      folding.dispatchEvent(new Event('finish'));
+    }
   });
 };
 
@@ -64,7 +65,12 @@ describe('useFoldAway', () => {
 
         moved(this, keyframes, clock);
         foldings.push(folding);
-        vi.spyOn(folding, 'cancel').mockImplementation(cancel);
+
+        vi.spyOn(folding, 'cancel')
+          .mockImplementation(() => {
+            cancel();
+            foldings.splice(foldings.indexOf(folding), 1);
+          });
 
         return folding;
       });
@@ -114,6 +120,29 @@ describe('useFoldAway', () => {
       ...TOGGLE_CLOCK,
       fill: 'forwards',
     });
+  });
+
+  it('folds up where no element holds it, straight in a shadow root', () => {
+    const host = document.createElement('div');
+    const shadow = host.attachShadow({ mode: 'open' });
+
+    document.body.append(host);
+    render(<Alert onDismiss={onDismiss}>disk full</Alert>, { container: shadow });
+
+    const button = shadow.querySelector('button');
+
+    if (button === null) {
+      throw new Error('no close button drawn');
+    }
+
+    fireEvent.click(button);
+    host.remove();
+
+    expect(moved).toHaveBeenCalledExactlyOnceWith(
+      shadow.firstElementChild,
+      expect.objectContaining({ marginBlockEnd: ['0px', '0px'] }),
+      expect.anything(),
+    );
   });
 
   it('tells its owner once it is folded, and folds once however often it is pressed', () => {

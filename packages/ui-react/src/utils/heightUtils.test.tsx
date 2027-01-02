@@ -147,6 +147,19 @@ describe('easeHeight', () => {
     expect(moved).not.toHaveBeenCalled();
   });
 
+  it('waits out content that the page took out of its panel', () => {
+    const tags = drawTags();
+    const { parentElement: panel } = tags;
+
+    resize(tags, 30);
+    tags.remove();
+    resize(tags, 0);
+    panel?.append(tags);
+    resize(tags, 60);
+
+    expect(moved).not.toHaveBeenCalled();
+  });
+
   it('watches no content that has left the page', () => {
     const tags = drawTags();
     const before = watched.has(tags);

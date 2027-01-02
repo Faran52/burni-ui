@@ -10,12 +10,10 @@ import {
 import { useFocusReturn } from '@hooks/useFocusReturn.ts';
 import { useFoldAway } from '@hooks/useFoldAway.ts';
 import { Icon } from '@internal';
-import { compact } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
   useCallback,
-  useRef,
 } from 'react';
 
 import { IconButton } from '../../general/icon-button/IconButton.tsx';
@@ -55,14 +53,17 @@ export const Alert: FC<AlertProps> = ({
   className,
   ...rest
 }) => {
-  const foldAway = useFoldAway();
-  const rootRef = useRef<HTMLDivElement>(null);
+  const { ref: foldRef, foldAway } = useFoldAway();
   const { ref: returnFocus, onFocus } = useFocusReturn();
   const ref = useCallback((root: HTMLDivElement) => {
-    rootRef.current = root;
+    const giveBack = returnFocus(root);
+    const standUp = foldRef(root);
 
-    return returnFocus(root);
-  }, [returnFocus]);
+    return () => {
+      giveBack();
+      standUp();
+    };
+  }, [foldRef, returnFocus]);
   const liveRole = tone === 'error' ? 'alert' : 'status';
   const rootProps = part(cx('burni-alert', className), styles.root, TONE[tone]);
 
@@ -94,10 +95,7 @@ export const Alert: FC<AlertProps> = ({
             size="sm"
             hideTooltip
             onClick={() => {
-              compact([rootRef.current])
-                .forEach((root) => {
-                  foldAway(root, onDismiss);
-                });
+              foldAway(onDismiss);
             }}
           >
             <Icon name="close" size={13} />

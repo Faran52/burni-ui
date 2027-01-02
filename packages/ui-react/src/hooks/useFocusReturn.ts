@@ -1,12 +1,11 @@
 import {
   type FocusEvent,
-  type RefCallback,
   useCallback,
   useRef,
 } from 'react';
 
 export interface FocusReturn {
-  readonly ref: RefCallback<HTMLElement>;
+  readonly ref: (root: HTMLElement) => () => void;
   readonly onFocus: (event: FocusEvent<HTMLElement>) => void;
 }
 

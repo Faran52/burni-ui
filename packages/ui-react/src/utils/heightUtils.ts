@@ -1,5 +1,4 @@
 import { prefersReducedMotion } from '@burni-ui/design';
-import { compact } from 'es-toolkit';
 
 import { TOGGLE_CLOCK } from './animationUtils.ts';
 
@@ -10,17 +9,16 @@ export const easeHeight: RefCallback<HTMLElement> = (content: HTMLElement) => {
   let settled = 0;
 
   const resize = new ResizeObserver(() => {
-    const { offsetHeight: next } = content;
+    const { offsetHeight: next, parentElement: panel } = content;
 
-    compact([content.parentElement])
-      .forEach((panel) => {
-        const { offsetHeight: now } = panel;
-        const from = now === next ? settled : now;
+    if (panel !== null) {
+      const { offsetHeight: now } = panel;
+      const from = now === next ? settled : now;
 
-        if (settled > 0 && next > 0 && !prefersReducedMotion()) {
-          panel.animate({ height: [`${String(from)}px`, `${String(next)}px`] }, TOGGLE_CLOCK);
-        }
-      });
+      if (settled > 0 && next > 0 && !prefersReducedMotion()) {
+        panel.animate({ height: [`${String(from)}px`, `${String(next)}px`] }, TOGGLE_CLOCK);
+      }
+    }
 
     settled = next;
   });
