@@ -167,6 +167,16 @@ describe('useCalendarTurn', () => {
     expect(moved.mock.calls).toEqual([entry('span', {}), entry('table', { scale })]);
   });
 
+  it('measures each turn from the last one', () => {
+    const { rerender } = render(<Calendar {...MAY} />);
+
+    rerender(<Calendar {...JUNE} />);
+    moved.mockClear();
+    rerender(<Calendar {...MAY} />);
+
+    expect(moved.mock.calls).toEqual([entry('span', {}), entry('tbody', { translate: '-10px' })]);
+  });
+
   it('stays where it is when its title does, or when told to', () => {
     turn(MAY, {
       ...JUNE,

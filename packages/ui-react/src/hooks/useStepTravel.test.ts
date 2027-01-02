@@ -262,6 +262,20 @@ describe('useStepTravel', () => {
     expect(card.animate).not.toHaveBeenCalled();
   });
 
+  it('carries nothing to a card that was not there to be seen', () => {
+    const { element, animate } = boxAt(NEXT);
+    const initialProps = placeOf(null, 'one', true);
+    const { result, rerender } = renderHook((place: StepPlace) => {
+      return useStepTravel(place, RADIUS);
+    }, { initialProps });
+    const next = placeOf(element, 'two', true);
+
+    result.current.look();
+    rerender(next);
+
+    expect(animate).not.toHaveBeenCalled();
+  });
+
   it('carries nothing once the card is gone', () => {
     const { card, go } = startTour(true);
     const closed = placeOf(null, 'two', true);
