@@ -155,11 +155,7 @@ export const DateField: FC<DateFieldProps> = ({
   const rootMachine = omit(api.getRootProps(), ['dir']);
   const labelMachine = omit(api.getLabelProps(), ['dir']);
   const controlMachine = omit(api.getControlProps(), ['dir']);
-  const hiddenMachine = omit(api.getHiddenInputProps(), [
-    'type',
-    'style',
-    'defaultValue',
-  ]);
+  const hiddenMachine = omit(api.getHiddenInputProps(), ['style']);
 
   const rootProps = machinePart(
     rootMachine,
