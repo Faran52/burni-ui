@@ -60,6 +60,8 @@ const EVENTS = [
 
 const TENTHS = 10;
 const MS_PER_SECOND = 1000;
+const FRAMES_PER_SECOND = 60;
+const FRAME_MS = MS_PER_SECOND / FRAMES_PER_SECOND;
 
 const round = (value: number): number => {
   return Math.round(value * TENTHS) / TENTHS;
@@ -109,7 +111,8 @@ const sample = (element: Element, start: number, axis: Axis, props: readonly str
     });
 
   const measured: MeasureFrame = {
-    t: Math.round(performance.now() - start),
+    // The time the frame was drawn for, which a late reading does not move.
+    t: Math.round(Number(document.timeline.currentTime) - start),
     size: round(element.getBoundingClientRect()[axis]),
     state: element.getAttribute('data-state'),
     hidden: element.matches('[hidden], [aria-hidden="true"]'),
@@ -159,7 +162,10 @@ const summarise = (frames: readonly MeasureFrame[], events: readonly MeasureEven
 
       const step = frame.size - previous.size;
 
-      maxStep = Math.max(maxStep, Math.abs(step));
+      // Per 60th of a second, or every frame a busy machine drops reads as a jump.
+      const drawn = Math.max(1, (frame.t - previous.t) / FRAME_MS);
+
+      maxStep = Math.max(maxStep, Math.abs(step) / drawn);
 
       if (step !== 0 && direction !== 0 && Math.sign(step) !== direction) {
         reversals += 1;
