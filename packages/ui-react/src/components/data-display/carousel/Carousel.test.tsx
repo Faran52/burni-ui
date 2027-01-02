@@ -14,6 +14,11 @@ import {
 import { userEvent } from '@testing-library/user-event';
 import { invariant } from 'es-toolkit';
 import {
+  type FC,
+  useLayoutEffect,
+  useRef,
+} from 'react';
+import {
   afterEach,
   describe,
   expect,
@@ -571,6 +576,56 @@ describe('Carousel', () => {
 
     expect(page).toBe('Go to page 2');
     expect(document.activeElement).toBe(next);
+  });
+
+  it('leaves the focus on a button it went to from a slide', async () => {
+    layOut();
+    render(<Carousel label="Releases" items={slides} />);
+    await pass();
+
+    const next = named('Next page');
+
+    act(() => {
+      screen.getByRole('link', { name: 'One' })
+        .focus();
+
+      next.focus();
+    });
+
+    await press('Next page');
+
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('keeps the focus that a slide took as it was drawn', async () => {
+    const Eager: FC = () => {
+      const ref = useRef<HTMLInputElement>(null);
+
+      useLayoutEffect(() => {
+        ref.current?.focus();
+      }, []);
+
+      return <input ref={ref} aria-label="Note" />;
+    };
+
+    const items = [
+      {
+        value: 'Note',
+        content: <Eager />,
+      },
+      ...slides,
+    ];
+
+    layOut();
+    render(<Carousel label="Releases" items={items} />);
+
+    const taken = document.activeElement === screen.getByRole('textbox', { name: 'Note' });
+
+    await pass();
+    await press('Next page');
+
+    expect(taken).toBe(true);
+    expect(document.activeElement).toBe(viewportOf());
   });
 
   it('moves its dots along with a swipe', async () => {

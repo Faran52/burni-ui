@@ -54,6 +54,11 @@ const FIELD = 'input[aria-label="Note 1"]';
 const QUICK = 250;
 const FULL = { height: '100%' };
 const FRAMES = 20;
+const WIDTHS = [
+  '640px',
+  '300px',
+  '900px',
+];
 // Longer than the scroll has to stand still to count as ended.
 const REST = 400;
 
@@ -325,6 +330,25 @@ describe('Carousel', () => {
     }).toEqual([13, 13]);
 
     expect(before).toBe('7px');
+  });
+
+  it('keeps its dots right when its box takes another size', async () => {
+    await stage.draw(<Drawn defaultPage={2} />);
+
+    for (const width of WIDTHS) {
+      stage.host().style.width = width;
+
+      // The machine measures its pages again a frame or more after the box has changed.
+      await expect.poll(() => {
+        return styles('.burni-carousel__mark', 'width');
+      }).toEqual([
+        '7px',
+        '7px',
+        '18px',
+        '7px',
+        '7px',
+      ]);
+    }
   });
 
   it('goes back to the start when only one slide is left', async () => {

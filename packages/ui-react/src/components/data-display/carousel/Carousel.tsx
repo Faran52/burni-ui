@@ -15,9 +15,14 @@ import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as carousel from '@zag-js/carousel';
 import { mergeProps, normalizeProps } from '@zag-js/react';
-import { omit, range } from 'es-toolkit';
+import {
+  noop,
+  omit,
+  range,
+} from 'es-toolkit';
 import {
   type FC,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type UIEvent,
@@ -105,11 +110,12 @@ export const Carousel: FC<CarouselProps> = ({
   const id = useId();
   const rtl = useDirection() === 'rtl';
   const still = useReducedMotion();
-  const viewportRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // The viewport, for as long as the focus is in it.
+  const [held, setHeld] = useState<HTMLElement | null>(null);
   const [asked, setAsked] = useState<Ask>();
 
   const count = items.length;
@@ -137,14 +143,10 @@ export const Carousel: FC<CarouselProps> = ({
       },
     },
     onPageChange: (details) => {
-      const viewport = viewportRef.current;
-
       swipe.forget();
 
       // A slide that leaves with the focus in it would drop it on the page body.
-      if (viewport?.contains(document.activeElement) === true) {
-        viewport.focus({ preventScroll: true });
-      }
+      held?.focus({ preventScroll: true });
 
       setAsked({ from: page });
       onPageChange?.(details.page);
@@ -167,12 +169,9 @@ export const Carousel: FC<CarouselProps> = ({
 
   // Zag 1.50 scrolls to its first page only after a paint. The snapping makes up for the gaps.
   const standRef = useCallback((viewport: HTMLDivElement) => {
-    viewportRef.current = viewport;
     viewport.scrollLeft = viewport.scrollWidth * start;
 
-    return () => {
-      viewportRef.current = null;
-    };
+    return noop;
   }, [start]);
 
   // A swipe has moved the slides before the owner is asked, so one that stays has them brought back.
@@ -285,7 +284,15 @@ export const Carousel: FC<CarouselProps> = ({
     styles.root,
     edgeToEdge && styles.rootEdge,
   );
-  const heldViewport = mergeProps(api.getItemGroupProps(), hold, { onKeyDown: onViewportKeyDown });
+  const heldViewport = mergeProps(api.getItemGroupProps(), hold, {
+    onKeyDown: onViewportKeyDown,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      setHeld(event.currentTarget);
+    },
+    onBlur: () => {
+      setHeld(null);
+    },
+  });
   const heldPager = mergeProps(api.getControlProps(), hold);
   const viewportProps = machinePart(
     heldViewport,
