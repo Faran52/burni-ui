@@ -307,6 +307,11 @@ const CODE = 'a\nb\nc\nd';
 const TALL = '9rem';
 
 const oneAction = [{ value: 'one', label: 'One' }];
+const branching = [{
+  value: 'one',
+  label: 'One',
+  items: [{ value: 'two', label: 'Two' }],
+}];
 const destroying = [{
   value: 'one',
   label: 'One',
@@ -439,6 +444,36 @@ const looks: readonly Look[] = [
       />
     ),
     within: flat,
+    opens: clickButton,
+  },
+  {
+    component: 'Menu',
+    look: 'a corner to the other side from the right',
+    part: 'menu',
+    wears: surface.cornerRtl,
+    asked: (
+      <Menu
+        items={oneAction}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    within: rightToLeft,
+    opens: clickButton,
+  },
+  {
+    component: 'Menu',
+    look: 'a chevron the other way from the right',
+    part: 'menu__into',
+    wears: menuStyles.intoRtl,
+    asked: (
+      <Menu
+        items={branching}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    within: rightToLeft,
     opens: clickButton,
   },
   {
@@ -2602,6 +2637,21 @@ const looks: readonly Look[] = [
 ];
 
 const chosen: readonly Chosen[] = [
+  {
+    component: 'Menu',
+    look: 'the row of a submenu a chevron',
+    part: 'menu__into',
+    wears: menuStyles.into,
+    asked: (
+      <Menu
+        items={branching}
+        onSelect={ignore}
+        trigger="More"
+      />
+    ),
+    expected: [true],
+    opens: clickButton,
+  },
   {
     component: 'BottomNavigation',
     look: 'the link of this page a mark',

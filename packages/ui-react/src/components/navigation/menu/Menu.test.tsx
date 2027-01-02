@@ -1,4 +1,5 @@
 import {
+  act,
   render,
   screen,
   waitFor,
@@ -13,7 +14,7 @@ import {
 
 import { Material } from '../../layout/material/Material.tsx';
 
-import { Menu } from './Menu.tsx';
+import { Menu, type MenuItem } from './Menu.tsx';
 
 const items = [
   {
@@ -26,6 +27,14 @@ const items = [
     intent: 'destructive' as const,
   },
 ];
+
+const nextFrame = async (): Promise<void> => {
+  await act(async () => {
+    await new Promise((resolve) => {
+      requestAnimationFrame(resolve);
+    });
+  });
+};
 
 describe('Menu', () => {
   it('keeps its panel shut until the trigger is pressed', () => {
@@ -379,6 +388,198 @@ describe('Menu', () => {
       await waitFor(() => {
         expect(moveRow.dataset.highlighted).toBe('');
       });
+    });
+  });
+
+  describe('the rows of its panel', () => {
+    const open = async (items: readonly MenuItem[]): Promise<ReturnType<typeof render>> => {
+      const user = userEvent.setup();
+
+      const view = render(
+        <Menu
+          items={items}
+          onSelect={vi.fn()}
+          trigger="Actions"
+        />,
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+      return view;
+    };
+
+    it('are a radio where only one may be chosen, which closes the menu', async () => {
+      const user = userEvent.setup();
+
+      await open([{
+        value: 'small',
+        label: 'Small',
+        checked: false,
+        exclusive: true,
+      }]);
+
+      await user.click(screen.getByRole('menuitemradio', { name: 'Small' }));
+
+      await waitFor(() => {
+        const small = screen.queryByRole('menuitemradio', { name: 'Small' });
+
+        expect(small).toBeNull();
+      });
+    });
+
+    it('show a tick where they are checked, and have none where they are a command', async () => {
+      await open([
+        {
+          value: 'on',
+          label: 'On',
+          checked: true,
+        },
+        {
+          value: 'off',
+          label: 'Off',
+          checked: false,
+        },
+        {
+          value: 'go',
+          label: 'Go',
+        },
+      ]);
+
+      const ticks = [...document.querySelectorAll('.burni-option')]
+        .map((row) => {
+          const tick = row.querySelector<HTMLElement>('.burni-option__state');
+
+          return tick === null ? 'none' : tick.hidden;
+        });
+
+      expect(ticks).toEqual([
+        false,
+        true,
+        'none',
+      ]);
+    });
+
+    it('open no submenu while they are disabled', async () => {
+      await open([
+        {
+          value: 'share',
+          label: 'Share',
+          disabled: true,
+          items: [{ value: 'link', label: 'Link' }],
+        },
+      ]);
+
+      const share = screen.getByRole('menuitem', { name: 'Share' });
+
+      const opens = share.hasAttribute('aria-haspopup');
+
+      expect(opens).toBe(false);
+    });
+
+    it('all keep a second line when one of them has a detail, also one that comes later', async () => {
+      const copy = {
+        value: 'copy',
+        label: 'Copy',
+      };
+      const plain = [copy];
+
+      const details = (): readonly (string | null)[] => {
+        const lines = document.querySelectorAll('.burni-option__detail');
+
+        return Array.from(lines, (detail) => {
+          return detail.textContent;
+        });
+      };
+
+      const { rerender } = await open(plain);
+
+      const before = details();
+
+      expect(before).toEqual([]);
+
+      const mixed = [copy, {
+        value: 'move',
+        label: 'Move',
+        detail: 'To a folder',
+      }];
+
+      rerender(
+        <Menu
+          items={mixed}
+          onSelect={vi.fn()}
+          trigger="Actions"
+        />,
+      );
+
+      const after = details();
+
+      expect(after).toEqual(['\u00a0', 'To a folder']);
+    });
+
+    it('have a rule between two groups, and none above the first', async () => {
+      await open([
+        {
+          value: 'open',
+          label: 'Open',
+          group: 'File',
+        },
+        {
+          value: 'delete',
+          label: 'Delete',
+          group: 'Danger',
+        },
+      ]);
+
+      const order = [...document.querySelectorAll('.burni-menu__separator, .burni-menu__label')]
+        .map((element) => {
+          return element.textContent;
+        });
+
+      expect(order).toEqual([
+        'File',
+        '',
+        'Danger',
+      ]);
+    });
+
+    it('stay in sight while the panel leaves', async () => {
+      const user = userEvent.setup();
+
+      await open([{
+        value: 'open',
+        label: 'Open',
+      }]);
+
+      await nextFrame();
+
+      const fade = Object.assign(new Animation(), { animationName: 'fade' });
+
+      vi.spyOn(fade, 'playState', 'get')
+        .mockReturnValue('running');
+
+      vi.spyOn(Element.prototype, 'getAnimations')
+        .mockReturnValue([fade]);
+
+      const panel = screen.getByRole('menu').closest<HTMLElement>('.burni-menu');
+
+      panel?.style.setProperty('animation-name', 'fade');
+      await user.keyboard('{Escape}');
+
+      await waitFor(() => {
+        const trigger = screen.getByRole('button', { name: 'Actions' });
+
+        const expanded = trigger.getAttribute('aria-expanded');
+
+        expect(expanded).toBe('false');
+      });
+
+      await nextFrame();
+
+      const leaving = screen.getByRole('menuitem', { name: 'Open' });
+
+      vi.restoreAllMocks();
+
+      expect(panel?.contains(leaving)).toBe(true);
     });
   });
 });
