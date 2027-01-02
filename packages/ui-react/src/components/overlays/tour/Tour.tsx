@@ -16,7 +16,6 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tour from '@zag-js/tour';
-import { omit } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -108,13 +107,14 @@ export const Tour: FC<TourProps> = ({
   const [panel, setPanel] = useState<HTMLElement | null>(null);
 
   const rtl = useDirection() === 'rtl';
-  const [machineProps, elementProps] = tour.splitProps(rest);
+  const [taken, elementProps] = tour.splitProps(rest);
+  const machineProps: Omit<MachineProps, Reshaped> = taken;
   const { onStepChange } = machineProps;
 
   const service = useMachine(tour.machine, {
-    ...omit(machineProps, ['targetTimeout']),
+    ...machineProps,
     id,
-    ids: elementId === undefined ? {} : { content: elementId },
+    ids: { content: elementId },
     spotlightOffset,
     spotlightRadius,
     closeOnEscape,
@@ -134,6 +134,7 @@ export const Tour: FC<TourProps> = ({
     },
   });
 
+  const { refs } = service;
   const api = tour.connect(service, normalizeProps);
   const {
     mounted,
@@ -146,6 +147,7 @@ export const Tour: FC<TourProps> = ({
     .find((candidate) => {
       return candidate.id === stepId;
     });
+  const placed = Boolean(service.context.get('floatingOffset'));
   const pointing = api.step?.type === 'tooltip';
   const {
     scrimRef,
@@ -155,7 +157,7 @@ export const Tour: FC<TourProps> = ({
     card: panel,
     stepId,
     pointing,
-    placed: service.context.get('floatingOffset') !== null,
+    placed,
   }, spotlightRadius);
 
   // Zag 1.50 has no controlled `open`: it is started and dismissed.
@@ -188,17 +190,13 @@ export const Tour: FC<TourProps> = ({
   });
 
   // Zag 1.50 gives the focus back when it closes, and not when it is taken off the page.
-  const giveBack = useEffectEvent(() => {
-    service.refs
-      .get('restoreFocusEl')
-      ?.focus({ preventScroll: true });
-  });
-
   useEffect(() => {
     return () => {
-      giveBack();
+      refs
+        .get('restoreFocusEl')
+        ?.focus({ preventScroll: true });
     };
-  }, []);
+  }, [refs]);
 
   useEffect(() => {
     rearm();

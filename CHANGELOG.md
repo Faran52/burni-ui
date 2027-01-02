@@ -3,6 +3,16 @@
 The three packages share one version. Before 1.0, a minor version can change a name or a default; each
 one is listed here.
 
+## 0.3.1
+
+Fixed:
+
+- A `Carousel` no longer moves under a finger that rests on it in the middle of a swipe. It waited for the
+  scroll to stand still and took that for the end, so the page slid on by itself, and a swipe could end a page
+  too far. It now settles once the finger lifts.
+- A swipe stops a `Carousel` that turns by itself, and its button says so. Scrolling the page past it no longer
+  does.
+
 ## 0.3.0
 
 New:

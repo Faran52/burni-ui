@@ -9,6 +9,7 @@ import {
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReducedMotion } from '@hooks/useReducedMotion.ts';
+import { useSwipe } from '@hooks/useSwipe.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as carousel from '@zag-js/carousel';
@@ -115,13 +116,15 @@ export const Carousel: FC<CarouselProps> = ({
     onPageChange: () => {
       const viewport = viewportRef.current;
 
+      swipe.forget();
+
       // A slide that leaves with the focus in it would drop it on the page body.
       if (viewport?.contains(document.activeElement) === true) {
         viewport.focus({ preventScroll: true });
       }
     },
     onAutoplayStatusChange: (details) => {
-      // Zag stops by itself for a swipe or a hidden tab, and the button has to say so.
+      // Zag stops by itself for a hidden tab, and the button has to say so.
       if (rotating && !details.isPlaying) {
         setPlaying(false);
       }
@@ -137,8 +140,22 @@ export const Carousel: FC<CarouselProps> = ({
     send({ type: 'VIEWPORT.BLUR' });
   }, [seizesKeys, send]);
 
+  // In place of Zag's own: 1.50 takes any touch for a swipe, and a finger that rests for the end of it.
+  const swipe = useSwipe({
+    onTake: () => {
+      setPlaying(false);
+      send({ type: 'AUTOPLAY.PAUSE' });
+    },
+    onSettle: () => {
+      send({ type: 'USER.SCROLL' });
+      send({ type: 'SCROLL.END' });
+    },
+  });
+
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
     const dots = dotsRef.current;
+
+    swipe.onScrolled();
 
     if (dots !== null) {
       spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
@@ -228,6 +245,11 @@ export const Carousel: FC<CarouselProps> = ({
         {...viewportProps}
         ref={viewportRef}
         onScroll={onViewportScroll}
+        onTouchStart={swipe.onTouchStart}
+        onTouchMove={swipe.onTouchMove}
+        onTouchEnd={swipe.onTouchEnd}
+        onTouchCancel={swipe.onTouchCancel}
+        onWheel={swipe.onWheel}
         role="group"
         aria-label={label}
       >

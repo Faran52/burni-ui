@@ -1,4 +1,13 @@
 import {
+  dialogStyles,
+  part,
+  type StyleArg,
+  surface,
+  tourStyles as styles,
+} from '@burni-ui/design';
+import {
+  act,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -12,11 +21,15 @@ import {
   useState,
 } from 'react';
 import {
+  afterEach,
   describe,
   expect,
   it,
+  type MockInstance,
   vi,
 } from 'vitest';
+
+import { Material } from '../../layout/material/Material.tsx';
 
 import {
   Tour,
@@ -150,16 +163,11 @@ const gone = async (): Promise<void> => {
   });
 };
 
-// Where the focus is, by the name of what has it.
-const holder = (): string | null | undefined => {
-  return document.activeElement?.textContent;
-};
-
 const givenBack = async (): Promise<void> => {
   await waitFor(() => {
-    const name = holder();
+    const button = screen.getByRole('button', { name: 'Start' });
 
-    expect(name).toBe('Start');
+    expect(document.activeElement).toBe(button);
   });
 };
 
@@ -180,6 +188,41 @@ const lit = (): string[] => {
       return element.id;
     });
 };
+
+const partOf = (name: string): HTMLElement | null => {
+  return document.querySelector<HTMLElement>(`.burni-tour__${name}`);
+};
+
+const wears = (element: Element | null, ...worn: readonly StyleArg[]): boolean => {
+  return part('', ...worn).className
+    .trim()
+    .split(' ')
+    .every((name) => {
+      return element?.classList.contains(name);
+    });
+};
+
+// happy-dom lays nothing out: every box is this one, and a card has to have a width to glide.
+const layOut = (): MockInstance<Element['animate']> => {
+  const glide = new Animation();
+
+  vi.spyOn(glide, 'cancel')
+    .mockReturnValue(undefined);
+
+  vi.spyOn(Element.prototype, 'getBoundingClientRect')
+    .mockImplementation(() => {
+      return new DOMRect(20, 30, 200, 100);
+    });
+
+  return vi.spyOn(Element.prototype, 'animate')
+    .mockReturnValue(glide);
+};
+
+const PAGE_HEIGHT = 5000;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe('Tour', () => {
   it('goes there and back, one step at a time, and says how far it is', async () => {
@@ -466,5 +509,289 @@ describe('Tour', () => {
     const card = screen.queryByRole('dialog');
 
     expect(card).toBeNull();
+  });
+
+  it('follows the steps its owner changed before opening it', async () => {
+    const { rerender } = render(<Owner />);
+    const fewer = STEPS.slice(1);
+
+    await frames();
+    rerender(<Owner steps={fewer} />);
+    await press('Start');
+
+    const card = await at('Runs');
+    const count = within(card).queryByText('1 of 2');
+
+    expect(count).not.toBeNull();
+  });
+
+  it('tells its owner of each step, and glides its card there', async () => {
+    const onStepChange = vi.fn();
+    const animate = layOut();
+    render(<Owner onStepChange={onStepChange} />);
+
+    await start();
+    await frames();
+
+    const still = animate.mock.calls.length;
+
+    await press('Next');
+
+    const card = await at('Runs');
+
+    await frames();
+
+    const moved = animate.mock.contexts;
+    const second: unknown = expect.objectContaining({ stepId: 'runs' });
+
+    expect(still).toBe(0);
+    expect(moved).toContain(card);
+    expect(onStepChange).toHaveBeenLastCalledWith(second);
+  });
+
+  it('lights its target a little wider than it is, and dims the whole page round it', async () => {
+    layOut();
+
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get')
+      .mockReturnValue(PAGE_HEIGHT);
+
+    render(<Owner />);
+
+    await start();
+    await frames();
+
+    const unlit = partOf('spotlight');
+    const screenful = partOf('scrim')?.style.height;
+    const centred = wears(partOf('positioner'), styles.centred);
+
+    expect(unlit).toBeNull();
+    expect(screenful).toBe('');
+    expect(centred).toBe(true);
+
+    await press('Next');
+    await at('Runs');
+    await frames();
+
+    const light = partOf('spotlight');
+    const dimmed = partOf('scrim');
+    const size = [
+      light?.style.getPropertyValue('--spotlight-width'),
+      light?.style.getPropertyValue('--spotlight-height'),
+    ];
+    const hidden = [light?.hidden, dimmed?.hidden];
+    const aside = wears(partOf('positioner'), styles.centred);
+
+    expect(size).toEqual(['212px', '112px']);
+    expect(dimmed?.style.height).toBe(`${String(PAGE_HEIGHT)}px`);
+    expect(hidden).toEqual([false, false]);
+    expect(aside).toBe(false);
+  });
+
+  it('leaves its target in use, unless it is told not to', async () => {
+    const { rerender } = render(<Owner />);
+
+    await start();
+    await press('Next');
+    await at('Runs');
+
+    const runs = document.querySelector<HTMLElement>('#runs');
+    const used = runs?.inert;
+
+    await press('Skip');
+    await gone();
+    rerender(<Owner preventInteraction />);
+    await start();
+    await press('Next');
+    await at('Runs');
+
+    expect(used).toBe(false);
+    expect(runs?.inert).toBe(true);
+  });
+
+  it('takes and gives back the focus without moving the page', async () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+    const { rerender } = render(
+      <>
+        <button type="button">Start</button>
+        <Tour
+          open={false}
+          steps={STEPS}
+          onClose={vi.fn()}
+        />
+      </>,
+    );
+
+    await key('{Tab}');
+
+    rerender(
+      <>
+        <button type="button">Start</button>
+        <Tour
+          open
+          steps={STEPS}
+          onClose={vi.fn()}
+        />
+      </>,
+    );
+
+    await at('Welcome');
+    await frames();
+    focus.mockClear();
+    await press('Next');
+    await at('Runs');
+    await press('Back');
+    await at('Welcome');
+    rerender(<button type="button">Start</button>);
+    await givenBack();
+
+    const { calls, contexts } = focus.mock;
+    const onCard = calls
+      .filter((call, index) => {
+        const element = contexts[index];
+
+        return element instanceof Element && element.matches('.burni-tour');
+      });
+    const quiet = onCard
+      .every(([options]) => {
+        return options?.preventScroll;
+      });
+
+    expect(onCard).not.toHaveLength(0);
+    expect(quiet).toBe(true);
+    expect(focus).toHaveBeenLastCalledWith({ preventScroll: true });
+  });
+
+  it('fills its progress, from the side the words start on', async () => {
+    const { rerender } = render(<Owner />);
+
+    await start();
+    await press('Next');
+    await at('Runs');
+
+    const fill = partOf('fill');
+    const ahead = wears(fill, styles.fillRtl);
+
+    expect(fill?.style.scale).toBe(`${String(2 / 3)} 1`);
+    expect(ahead).toBe(false);
+
+    rerender(<Material dir="rtl"><Owner /></Material>);
+    await start();
+
+    const back = wears(partOf('fill'), styles.fillRtl);
+
+    expect(back).toBe(true);
+  });
+
+  it('shows no progress when it has only one step', async () => {
+    const one = STEPS.slice(0, 1);
+
+    render(<Owner steps={one} />);
+
+    await start();
+
+    const track = partOf('track');
+
+    expect(track).toBeNull();
+  });
+
+  it('names its parts for the styles of an app', async () => {
+    render(<Owner className="mine" />);
+
+    await start();
+    await press('Next');
+    await at('Runs');
+
+    const named = [
+      'scrim',
+      'spotlight',
+      'positioner',
+      'progress',
+      'track',
+      'fill',
+      'foot',
+      'title',
+      'detail',
+    ]
+      .filter((name) => {
+        return partOf(name) === null;
+      });
+    const root = document.querySelector('.burni-tour.mine');
+
+    expect(named).toEqual([]);
+    expect(root).not.toBeNull();
+  });
+
+  it('is glass, and solid on a flat page', async () => {
+    const { rerender } = render(<Owner />);
+    const glass = await start();
+    const bent = wears(glass, surface.flat);
+
+    rerender(<Material tier="flat"><Owner /></Material>);
+
+    const flat = await start();
+    const solid = wears(flat, surface.flat);
+
+    expect(bent).toBe(false);
+    expect(solid).toBe(true);
+  });
+
+  it('stays until it has faded out', async () => {
+    render(<Owner />);
+
+    await start();
+    await press('Next');
+
+    const card = await at('Runs');
+    const scrim = partOf('scrim');
+    const light = partOf('spotlight');
+    const arrived = [
+      wears(card, surface.leaving),
+      wears(card, surface.slab, dialogStyles.arriving),
+      wears(scrim, dialogStyles.dimming, dialogStyles.arriving),
+      wears(light, styles.lighting, dialogStyles.arriving),
+    ];
+
+    await frames();
+
+    const fade = Object.assign(new Animation(), { animationName: 'fade' });
+
+    vi.spyOn(fade, 'playState', 'get')
+      .mockReturnValue('running');
+
+    vi.spyOn(card, 'getAnimations')
+      .mockReturnValue([fade]);
+
+    card.style.animationName = 'fade';
+    card.style.animationDuration = '1s';
+    await press('Skip');
+    await frames();
+
+    const leaving = [
+      wears(card, surface.slabGone, surface.leaving, dialogStyles.leaving),
+      wears(scrim, surface.fadeGone, dialogStyles.leaving),
+      wears(light, surface.fadeGone, dialogStyles.leaving),
+    ];
+
+    expect(arrived).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+
+    expect(leaving).toEqual([
+      true,
+      true,
+      true,
+    ]);
+
+    expect(card.isConnected).toBe(true);
+    expect(card.hidden).toBe(false);
+
+    act(() => {
+      fireEvent.animationEnd(card);
+    });
+
+    await gone();
   });
 });

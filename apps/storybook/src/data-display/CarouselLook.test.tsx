@@ -11,11 +11,12 @@ import {
   it,
   vi,
 } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 
 import {
   all,
   createStage,
+  nextFrame,
   one,
   styles,
 } from '../utils/lookUtils.ts';
@@ -41,6 +42,8 @@ const PAUSE = '[aria-label="Pause rotation"]';
 const START = '[aria-label="Start rotation"]';
 const FIELD = 'input[aria-label="Note 1"]';
 const QUICK = 250;
+// Longer than the scroll has to stand still to count as ended.
+const REST = 400;
 
 const names = [
   'One',
@@ -147,6 +150,61 @@ const pagesOver = async (time: number): Promise<number> => {
   }
 
   return pages.size;
+};
+
+const START_X = 380;
+const START_Y = 8;
+const STEP = 20;
+
+// A finger of the browser itself, down until it is lifted: Chromium on Linux sends no move for a synthesized swipe.
+const finger = async (
+  type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel',
+  across?: number,
+  down = 0,
+): Promise<void> => {
+  const { left, top } = one(VIEWPORT).getBoundingClientRect();
+  const touchPoints = across === undefined
+    ? []
+    : [{
+        x: left + START_X + across,
+        y: top + START_Y + down,
+      }];
+
+  await cdp().send('Input.dispatchTouchEvent', {
+    type,
+    touchPoints,
+  });
+};
+
+const moveFinger = async (across: number, down = 0): Promise<void> => {
+  const steps = Math.hypot(across, down) / STEP;
+
+  for (let step = 1; step <= steps; step += 1) {
+    await finger('touchMove', across * step / steps, down * step / steps);
+    await nextFrame();
+  }
+};
+
+const gestures = {
+  touch: async (across: number, down: number): Promise<void> => {
+    await finger('touchStart', 0);
+    await moveFinger(across, down);
+    await finger('touchEnd');
+  },
+  // The pointer leaves as the page starts to move.
+  mouse: async (across: number, down: number): Promise<void> => {
+    const { left, top } = one(VIEWPORT).getBoundingClientRect();
+
+    await cdp().send('Input.synthesizeScrollGesture', {
+      x: left + START_X,
+      y: top + START_Y,
+      xDistance: across,
+      yDistance: down,
+      speed: 1500,
+      preventFling: true,
+      gestureSourceType: 'mouse',
+    });
+  },
 };
 
 const elsewhere = async (): Promise<void> => {
@@ -370,18 +428,73 @@ describe('Carousel', () => {
 
     const viewport = one(VIEWPORT);
 
-    viewport.dispatchEvent(new TouchEvent('touchstart', { bubbles: true }));
-
-    viewport.scrollTo({
-      left: viewport.clientWidth,
-      behavior: 'instant',
-    });
-
+    await gestures.touch(-360, 0);
     await shows('Two');
 
     const kept = document.activeElement === viewport;
 
     expect(kept).toBe(true);
+  });
+
+  it('stays under a finger that rests past half of the way, and settles once it lifts', async () => {
+    await stage.draw(<Drawn />);
+
+    const viewport = one(VIEWPORT);
+
+    await finger('touchStart', 0);
+    await moveFinger(-340);
+    await nextFrame();
+
+    const { scrollLeft: reached } = viewport;
+
+    await waitFor(REST);
+
+    const { scrollLeft: rested } = viewport;
+    const page = currentPage();
+
+    await finger('touchEnd');
+
+    expect(reached).toBeGreaterThan(viewport.clientWidth / 2);
+    expect(rested).toBe(reached);
+    expect(page).toBe(0);
+
+    await shows('Two');
+  });
+
+  it.each(['touchEnd', 'touchCancel'] as const)('settles after a second touch on its way: %s', async (end) => {
+    await stage.draw(<Drawn />);
+    await finger('touchStart', 0);
+    await moveFinger(-340);
+    await finger('touchEnd');
+    await finger('touchStart', 0);
+    await waitFor(REST);
+
+    const page = currentPage();
+
+    await finger(end);
+
+    expect(page).toBe(0);
+
+    await shows('Two');
+  });
+
+  it('stays on its last page for a swipe past it', async () => {
+    await stage.draw(<Drawn />);
+
+    all(DOT)
+      .at(-1)
+      ?.click();
+
+    await shows('Five');
+    await gestures.touch(-360, 0);
+    await waitFor(REST);
+
+    const page = currentPage();
+
+    expect(page).toBe(4);
+
+    await gestures.touch(360, 0);
+    await shows('Four');
   });
 
   it('takes slides that come and go', async () => {
@@ -452,6 +565,38 @@ describe('Carousel', () => {
     const started = await pagesOver(QUICK * 5);
 
     expect(started).toBeGreaterThan(1);
+  });
+
+  it.each(['touch', 'mouse'] as const)('stops for a swipe, and stays on the page it reached: %s', async (source) => {
+    await stage.draw(<Drawn autoplay={QUICK * 4} />);
+    await gestures[source](-360, 0);
+    await shows('Two');
+    await elsewhere();
+
+    const held = await pagesOver(QUICK * 6);
+    const starts = all(START).length;
+
+    expect(held).toBe(1);
+    expect(starts).toBe(1);
+
+    await userEvent.click(one(START));
+
+    const turned = await pagesOver(QUICK * 6);
+
+    expect(turned).toBeGreaterThan(1);
+  });
+
+  it.each(['touch', 'mouse'] as const)('keeps turning while the page is scrolled past it: %s', async (source) => {
+    await stage.draw(<Drawn autoplay={QUICK * 2} />);
+    await userEvent.hover(one(VIEWPORT));
+    await gestures[source](0, -60);
+    await elsewhere();
+
+    const turned = await pagesOver(QUICK * 6);
+    const pauses = all(PAUSE).length;
+
+    expect(turned).toBeGreaterThan(1);
+    expect(pauses).toBe(1);
   });
 
   it('says that it stopped when the tab was hidden', async () => {
