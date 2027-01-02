@@ -33,7 +33,6 @@ const close = (): void => {
   fireEvent.click(screen.getByRole('button', { name: 'Close' }));
 };
 
-// A cancelled animation never finishes.
 const finish = (): void => {
   act(() => {
     for (const folding of foldings) {
@@ -179,9 +178,16 @@ describe('useFoldAway', () => {
   it('says nothing for one that the page took away on the way', () => {
     draw();
     close();
-    cleanup();
-    finish();
 
+    const late = [...foldings];
+
+    cleanup();
+
+    for (const folding of late) {
+      folding.dispatchEvent(new Event('finish'));
+    }
+
+    expect(late).toHaveLength(1);
     expect(onDismiss).not.toHaveBeenCalled();
   });
 

@@ -61,13 +61,16 @@ export const useFoldAway = (): FoldAway => {
 
     const folding = fold(element);
 
-    folding
-      .addEventListener('finish', () => {
-        leaving.onGone();
-        setLeaving(null);
-      });
+    const gone = (): void => {
+      leaving.onGone();
+      setLeaving(null);
+    };
+
+    folding.addEventListener('finish', gone);
 
     return () => {
+      // Cancelling does not call back a finish that is already on its way.
+      folding.removeEventListener('finish', gone);
       folding.cancel();
     };
   }, [leaving]);
