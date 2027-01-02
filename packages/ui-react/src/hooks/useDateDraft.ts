@@ -96,7 +96,8 @@ export const useDateDraft = ({
 
   const settle = useEffectEvent(() => {
     const drawn = drawnDate(api);
-    const moved = heldRef.current !== kept;
+    // An owner that only took what it was told has not moved, and the next press may be drawn by then.
+    const moved = heldRef.current !== kept && toldRef.current !== kept;
 
     heldRef.current = kept;
 
