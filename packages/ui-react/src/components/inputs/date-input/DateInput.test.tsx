@@ -426,4 +426,12 @@ describe('DateInput', () => {
 
     expect(activeElement).toBe(month);
   });
+
+  it('is not wrong while it is empty, whatever its limits', () => {
+    render(<Owner min={MARCH} max={MARCH} />);
+
+    const invalid = segment('Month').getAttribute('aria-invalid');
+
+    expect(invalid).toBeNull();
+  });
 });

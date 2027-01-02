@@ -496,4 +496,20 @@ describe('Calendar', () => {
 
     expect(tenth.dataset.selected).toBe('');
   });
+
+  it('turns to the next month rather than swapping it', async () => {
+    const animate = vi.spyOn(Element.prototype, 'animate');
+
+    render(<Owner />);
+
+    const next = screen.getByRole('button', { name: 'Switch to next month' });
+
+    await userEvent.click(next);
+
+    const turns = animate.mock.calls.length;
+
+    animate.mockRestore();
+
+    expect(turns).toBeGreaterThan(0);
+  });
 });

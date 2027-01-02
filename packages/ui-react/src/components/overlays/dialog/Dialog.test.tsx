@@ -226,4 +226,20 @@ describe('Dialog', () => {
 
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it('tells a reader that the page behind it is out of reach', () => {
+    render(
+      <Dialog
+        open
+        title="Delete"
+        onClose={vi.fn()}
+      >
+        Body
+      </Dialog>,
+    );
+
+    const modal = screen.getByRole('dialog', { name: 'Delete' }).getAttribute('aria-modal');
+
+    expect(modal).toBe('true');
+  });
 });

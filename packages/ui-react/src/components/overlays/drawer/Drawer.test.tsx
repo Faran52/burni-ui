@@ -214,4 +214,20 @@ describe('Drawer', () => {
 
     expect(isInside).toBe(true);
   });
+
+  it('takes its whole layer off the screen once closed', () => {
+    render(
+      <Drawer
+        open={false}
+        title="Run settings"
+        onClose={vi.fn()}
+      >
+        Body
+      </Drawer>,
+    );
+
+    const layer = document.querySelector('.burni-drawer__positioner');
+
+    expect(layer?.hasAttribute('hidden')).toBe(true);
+  });
 });

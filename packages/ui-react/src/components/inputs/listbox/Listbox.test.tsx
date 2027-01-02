@@ -243,4 +243,26 @@ describe('Listbox', () => {
 
     expect(onHighlightChange).toHaveBeenLastCalledWith('sonnet');
   });
+
+  it('highlights the option under the pointer', async () => {
+    const onHighlightChange = vi.fn();
+
+    render(
+      <Listbox
+        options={options}
+        value={[]}
+        onValueChange={vi.fn()}
+        onHighlightChange={onHighlightChange}
+        label="Theme"
+      />,
+    );
+
+    const [, second] = screen.getAllByRole('option');
+
+    if (second !== undefined) {
+      await userEvent.hover(second);
+    }
+
+    expect(onHighlightChange).toHaveBeenCalledOnce();
+  });
 });

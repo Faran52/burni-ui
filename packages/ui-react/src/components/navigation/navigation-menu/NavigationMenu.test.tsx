@@ -230,4 +230,21 @@ describe('NavigationMenu', () => {
     expect(expanded).toBe('true');
     expect(document.activeElement).toBe(usage);
   });
+
+  it('gives the focus back when its owner closes the panel it is in', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<NavigationMenu items={ITEMS} value="product" />);
+
+    link(/^Runs/).focus();
+
+    const inside = document.activeElement?.textContent;
+
+    rerender(<NavigationMenu items={ITEMS} value="" />);
+    await user.keyboard('{Shift}');
+
+    const product = trigger('Product');
+
+    expect(inside).toContain('Runs');
+    expect(document.activeElement).toBe(product);
+  });
 });
