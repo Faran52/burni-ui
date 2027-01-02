@@ -163,4 +163,44 @@ describe('PaneDivider', () => {
     expect(onCollapse.mock.calls).toEqual([['list']]);
     expect(onExpand.mock.calls).toEqual([['list']]);
   });
+
+  it('stands each pane at the size its owner gives', () => {
+    const size = [40, 60];
+
+    render(
+      <PaneDivider
+        panes={PANES}
+        label="Resize the session list"
+        size={size}
+      />,
+    );
+
+    const at = screen.getByRole('separator').getAttribute('aria-valuenow');
+    const ids = [...document.querySelectorAll('.burni-panes__pane')]
+      .map((pane) => {
+        return pane.getAttribute('data-id');
+      });
+
+    expect(at).toBe('40');
+    expect(ids).toEqual(['list', 'detail']);
+  });
+
+  it('dims the grip of a handle that is off', () => {
+    const { rerender } = render(<PaneDivider panes={PANES} label="Width" />);
+    const grip = document.querySelector('.burni-panes__grip');
+    const on = grip?.hasAttribute('data-disabled');
+
+    rerender(
+      <PaneDivider
+        panes={PANES}
+        label="Width"
+        disabled
+      />,
+    );
+
+    const off = grip?.hasAttribute('data-disabled');
+
+    expect(on).toBe(false);
+    expect(off).toBe(true);
+  });
 });

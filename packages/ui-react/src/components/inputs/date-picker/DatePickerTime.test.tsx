@@ -273,8 +273,8 @@ describe('DatePicker, with a time', () => {
     const month = screen.getByRole('spinbutton', { name: 'Month' });
     const event = createEvent.paste(month, {
       clipboardData: {
-        getData: () => {
-          return '2026-05-01T14:05';
+        getData: (type: string) => {
+          return type === 'text/plain' ? ' 2026-05-01T14:05\n' : '';
         },
       },
     });

@@ -10,6 +10,15 @@ import { CodeBlock } from './CodeBlock.tsx';
 
 const SOURCE = 'if (a) {\n  b();\n}';
 
+const linesOf = (container: HTMLElement): (string | null)[] => {
+  const texts = [...container.querySelectorAll('.burni-code-block__line')]
+    .map((line) => {
+      return line.textContent;
+    });
+
+  return texts;
+};
+
 describe('CodeBlock', () => {
   it('captions the language it was told', () => {
     render(<CodeBlock code="const answer = 42;" language="ts" />);
@@ -56,5 +65,50 @@ describe('CodeBlock', () => {
     const copied = await navigator.clipboard.readText();
 
     expect(copied).toBe(SOURCE);
+  });
+
+  it('numbers its lines and signs the changed ones, and draws the code it is given next', () => {
+    const highlighted = [1];
+    const added = [2];
+    const removed = [3];
+
+    const { container, rerender } = render(
+      <CodeBlock
+        code={SOURCE}
+        lineNumbers
+        highlightLines={highlighted}
+        addedLines={added}
+        removedLines={removed}
+      />,
+    );
+
+    const marked = linesOf(container);
+
+    rerender(<CodeBlock code="last();" />);
+
+    const plain = linesOf(container);
+    const sign = container.querySelector('.burni-code-block__diff-sign');
+
+    expect(marked).toEqual([
+      '1if (a) {',
+      '2+  b();',
+      '3−}',
+    ]);
+
+    expect(plain).toEqual(['last();']);
+    expect(sign).toBeNull();
+  });
+
+  it('leaves the line between two changes without a sign', () => {
+    const added = [1, 3];
+    const { container } = render(<CodeBlock code={SOURCE} addedLines={added} />);
+
+    const lines = linesOf(container);
+
+    expect(lines).toEqual([
+      '+if (a) {',
+      '  b();',
+      '+}',
+    ]);
   });
 });

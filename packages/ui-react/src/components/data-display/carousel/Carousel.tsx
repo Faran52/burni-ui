@@ -6,6 +6,7 @@ import {
   passthrough,
   type PassthroughProps,
   reset,
+  surface,
 } from '@burni-ui/design';
 import { useMachine } from '@hooks/useMachine.ts';
 import { useReducedMotion } from '@hooks/useReducedMotion.ts';
@@ -14,12 +15,18 @@ import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as carousel from '@zag-js/carousel';
 import { mergeProps, normalizeProps } from '@zag-js/react';
-import { omit, range } from 'es-toolkit';
+import {
+  noop,
+  omit,
+  range,
+} from 'es-toolkit';
 import {
   type FC,
+  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
   type UIEvent,
+  useCallback,
   useEffect,
   useId,
   useRef,
@@ -42,6 +49,14 @@ export interface CarouselProps extends PassthroughProps {
   // Names the region, so two on one page are distinguishable.
   readonly label: string;
   readonly slidesPerPage?: number | undefined;
+  // Controlled, and counted from zero. Leave it off and `defaultPage` starts the machine, which then owns it.
+  readonly page?: number | undefined;
+  readonly defaultPage?: number | undefined;
+  // A swipe is told once it has come to rest, a button as it is pressed.
+  readonly onPageChange?: ((page: number) => void)
+    | undefined;
+  // Each slide fills the whole box, with the controls over it.
+  readonly edgeToEdge?: boolean | undefined;
   // Milliseconds each page stands before the next takes its place. Omit it and nothing moves by itself.
   readonly autoplay?: number | undefined;
   readonly previousLabel?: string | undefined;
@@ -56,8 +71,14 @@ export interface CarouselProps extends PassthroughProps {
   readonly className?: string | undefined;
 }
 
+interface Ask {
+  // The page of the owner at the time.
+  readonly from: number | undefined;
+}
+
 const SPACING = '12px';
 const RING_ROOM = '2px';
+const NO_ROOM = '0px';
 
 const placeOf = (place: number, count: number): string => {
   return `${String(place)} of ${String(count)}`;
@@ -71,6 +92,10 @@ export const Carousel: FC<CarouselProps> = ({
   items,
   label,
   slidesPerPage = 1,
+  page,
+  defaultPage = 0,
+  onPageChange,
+  edgeToEdge = false,
   autoplay,
   previousLabel = 'Previous page',
   nextLabel = 'Next page',
@@ -85,11 +110,13 @@ export const Carousel: FC<CarouselProps> = ({
   const id = useId();
   const rtl = useDirection() === 'rtl';
   const still = useReducedMotion();
-  const viewportRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
+  // The viewport, for as long as the focus is in it.
+  const [held, setHeld] = useState<HTMLElement | null>(null);
+  const [asked, setAsked] = useState<Ask>();
 
   const count = items.length;
   const pages = Math.ceil(count / slidesPerPage);
@@ -101,8 +128,10 @@ export const Carousel: FC<CarouselProps> = ({
     ids: { root: elementId },
     slideCount: count,
     slidesPerPage,
-    spacing: SPACING,
-    padding: RING_ROOM,
+    page,
+    defaultPage,
+    spacing: edgeToEdge ? NO_ROOM : SPACING,
+    padding: edgeToEdge ? NO_ROOM : RING_ROOM,
     loop: autoplay !== undefined,
     autoplay: rotating && { delay: autoplay },
     translations: {
@@ -113,15 +142,14 @@ export const Carousel: FC<CarouselProps> = ({
         return pageLabel(index + 1);
       },
     },
-    onPageChange: () => {
-      const viewport = viewportRef.current;
-
+    onPageChange: (details) => {
       swipe.forget();
 
       // A slide that leaves with the focus in it would drop it on the page body.
-      if (viewport?.contains(document.activeElement) === true) {
-        viewport.focus({ preventScroll: true });
-      }
+      held?.focus({ preventScroll: true });
+
+      setAsked({ from: page });
+      onPageChange?.(details.page);
     },
     onAutoplayStatusChange: (details) => {
       // Zag stops by itself for a hidden tab, and the button has to say so.
@@ -130,8 +158,34 @@ export const Carousel: FC<CarouselProps> = ({
       }
     },
   });
-  const { send } = service;
+  const { context, send } = service;
   const api = carousel.connect(service, normalizeProps);
+
+  // Reckoned here, since Zag 1.50 finds the slides in view only in a browser, and none added later.
+  const shown = Math.min(context.get('page'), pages - 1);
+  const first = Math.max(0, Math.min(shown * slidesPerPage, count - slidesPerPage));
+
+  const [start] = useState((rtl ? -first : first) / count);
+
+  // Zag 1.50 scrolls to its first page only after a paint. The snapping makes up for the gaps.
+  const standRef = useCallback((viewport: HTMLDivElement) => {
+    viewport.scrollLeft = viewport.scrollWidth * start;
+
+    return noop;
+  }, [start]);
+
+  // A swipe has moved the slides before the owner is asked, so one that stays has them brought back.
+  const refused = page !== undefined && asked?.from === page;
+
+  useEffect(() => {
+    if (refused) {
+      send({ type: 'PAGE.SCROLL' });
+    }
+  }, [
+    asked,
+    refused,
+    send,
+  ]);
 
   // Zag 1.50 takes the arrow keys of the whole window in this state, on top of the kit's own.
   const seizesKeys = service.state.matches('focus');
@@ -158,7 +212,7 @@ export const Carousel: FC<CarouselProps> = ({
     swipe.onScroll();
 
     if (dots !== null) {
-      spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
+      spreadDots(dots, context.get('pageSnapPoints'), event.currentTarget.scrollLeft);
     }
   };
 
@@ -224,13 +278,36 @@ export const Carousel: FC<CarouselProps> = ({
     );
   };
 
-  // Reckoned here, since Zag 1.50 finds the slides in view only in a browser, and none added later.
-  const first = Math.max(0, Math.min(api.page * slidesPerPage, count - slidesPerPage));
-  const rootProps = machinePart(api.getRootProps(), cx('burni-carousel', className), styles.root);
-  const heldViewport = mergeProps(api.getItemGroupProps(), hold, { onKeyDown: onViewportKeyDown });
+  const rootProps = machinePart(
+    api.getRootProps(),
+    cx('burni-carousel', className),
+    styles.root,
+    edgeToEdge && styles.rootEdge,
+  );
+  const heldViewport = mergeProps(api.getItemGroupProps(), hold, {
+    onKeyDown: onViewportKeyDown,
+    onFocus: (event: FocusEvent<HTMLElement>) => {
+      setHeld(event.currentTarget);
+    },
+    onBlur: () => {
+      setHeld(null);
+    },
+  });
   const heldPager = mergeProps(api.getControlProps(), hold);
-  const viewportProps = machinePart(heldViewport, 'burni-carousel__viewport', reset.focusRing, styles.viewport);
+  const viewportProps = machinePart(
+    heldViewport,
+    'burni-carousel__viewport',
+    reset.focusRing,
+    styles.viewport,
+    edgeToEdge && styles.viewportEdge,
+  );
   const pagerProps = machinePart(heldPager, 'burni-carousel__pager', styles.pager);
+  const controlsProps = part(
+    'burni-carousel__controls',
+    edgeToEdge && surface.glass,
+    styles.controls,
+    edgeToEdge && styles.controlsEdge,
+  );
   const previousStep = step(api.getPrevTriggerProps(), true);
   const nextStep = step(api.getNextTriggerProps(), false);
   const dotsProps = machinePart(api.getIndicatorGroupProps(), 'burni-carousel__dots', styles.dots);
@@ -243,7 +320,7 @@ export const Carousel: FC<CarouselProps> = ({
     >
       <div
         {...viewportProps}
-        ref={viewportRef}
+        ref={standRef}
         onScroll={onViewportScroll}
         onScrollEnd={swipe.onScrollEnd}
         onTouchStart={swipe.onTouchStart}
@@ -271,20 +348,21 @@ export const Carousel: FC<CarouselProps> = ({
           })}
       </div>
       {pages > 1 && (
-        <div {...part('burni-carousel__controls', styles.controls)}>
+        <div {...controlsProps}>
           <div {...pagerProps}>
             {previousStep}
             <div {...dotsProps} ref={dotsRef}>
               {range(pages)
-                .map((page) => {
-                  const current = page === api.page;
-                  const indicatorProps = api.getIndicatorProps({ index: page });
+                .map((index) => {
+                  const current = index === shown;
+                  const indicatorProps = api.getIndicatorProps({ index });
                   const dotProps = machinePart(
                     indicatorProps,
                     'burni-carousel__dot',
                     reset.bareButton,
                     reset.focusRing,
                     styles.dot,
+                    edgeToEdge && styles.dotEdge,
                     current && styles.dotCurrent,
                   );
                   const markProps = part(
@@ -295,7 +373,7 @@ export const Carousel: FC<CarouselProps> = ({
 
                   return (
                     <button
-                      key={page}
+                      key={index}
                       {...dotProps}
                       type="button"
                       aria-current={ariaAttr(current)}

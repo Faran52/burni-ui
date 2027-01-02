@@ -12,6 +12,7 @@ import * as splitter from '@zag-js/splitter';
 import { omit } from 'es-toolkit';
 import {
   type FC,
+  Fragment,
   type ReactNode,
   useId,
 } from 'react';
@@ -102,13 +103,34 @@ export const PaneDivider: FC<PaneDividerProps> = ({
   const api = splitter.connect(service, normalizeProps);
   const sizes = api.getSizes();
 
-  const handleLabel = (handleId: string): string => {
-    const before = panes
-      .findIndex((pane) => {
-        return pane.id === handleId.split(':')[0];
-      });
+  const handleBetween = (before: Pane, after: Pane, place: number): ReactNode => {
+    // Zag names a handle after the panes it stands between.
+    const handle: splitter.ResizeTriggerProps = {
+      id: `${before.id}:${after.id}`,
+      disabled,
+    };
+    const resizeTriggerProps = machinePart(
+      api.getResizeTriggerProps(handle),
+      'burni-panes__handle',
+      reset.focusRing,
+      styles.handle,
+      horizontal ? styles.handleHorizontal : styles.handleVertical,
+    );
+    const gripProps = machinePart(
+      api.getResizeTriggerIndicator(handle),
+      'burni-panes__grip',
+      styles.grip,
+      horizontal ? styles.gripHorizontal : styles.gripVertical,
+    );
 
-    return panes.length > 2 ? `${label} ${String(before + 1)}` : label;
+    return (
+      <div
+        {...resizeTriggerProps}
+        aria-label={panes.length > 2 ? `${label} ${String(place)}` : label}
+      >
+        <span {...gripProps} />
+      </div>
+    );
   };
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-panes', className));
@@ -118,56 +140,20 @@ export const PaneDivider: FC<PaneDividerProps> = ({
       {...passthrough(rest)}
       {...rootProps}
     >
-      {api
-        .getItems()
-        .map((item) => {
-          if (item.type === 'panel') {
-            const index = panes
-              .findIndex((pane) => {
-                return pane.id === item.id;
-              });
-
-            return (
-              <PaneBody
-                key={item.id}
-                control={api.getPanelProps({ id: item.id })}
-                shut={sizes[index] === 0}
-              >
-                {panes[index]?.content}
-              </PaneBody>
-            );
-          }
-
-          const resizeTriggerProps = machinePart(
-            api.getResizeTriggerProps({
-              id: item.id,
-              disabled,
-            }),
-            'burni-panes__handle',
-            reset.focusRing,
-            styles.handle,
-            horizontal ? styles.handleHorizontal : styles.handleVertical,
-          );
-          const gripProps = machinePart(
-            api.getResizeTriggerIndicator({
-              id: item.id,
-              disabled,
-            }),
-            'burni-panes__grip',
-            styles.grip,
-            horizontal ? styles.gripHorizontal : styles.gripVertical,
-          );
+      {panes
+        .map((pane, index) => {
+          const next = panes[index + 1];
 
           return (
-            <div
-              key={item.id}
-              {...resizeTriggerProps}
-              aria-label={handleLabel(item.id)}
-            >
-              <span
-                {...gripProps}
-              />
-            </div>
+            <Fragment key={pane.id}>
+              <PaneBody
+                control={api.getPanelProps({ id: pane.id })}
+                shut={sizes[index] === 0}
+              >
+                {pane.content}
+              </PaneBody>
+              {next !== undefined && handleBetween(pane, next, index + 1)}
+            </Fragment>
           );
         })}
     </div>

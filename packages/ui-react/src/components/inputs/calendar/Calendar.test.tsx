@@ -24,6 +24,8 @@ import { Fieldset } from '../fieldset/Fieldset.tsx';
 
 import { Calendar, type CalendarProps } from './Calendar.tsx';
 
+import type { DateView } from '@zag-js/date-picker';
+
 interface OwnerProps extends Partial<Omit<CalendarProps, 'value'>> {
   readonly days?: readonly string[];
 }
@@ -39,6 +41,30 @@ const LAST_OF_MARCH = ['2026-03-31'];
 const FIFTH_ONLY = ['2026-03-05'];
 const PICKED = [FIFTH];
 const IN_JUNE = [parseDate('2026-06-10')];
+
+const before = (view: DateView): string => {
+  return `before ${view}`;
+};
+
+const after = (view: DateView): string => {
+  return `after ${view}`;
+};
+
+const up = (view: DateView, next: DateView | undefined): string => {
+  return `${view} to ${String(next)}`;
+};
+
+const heading = (container: HTMLElement): string[] => {
+  const title = container.querySelector('.burni-calendar__title');
+  const named = [...container.querySelectorAll('.burni-calendar__header .burni-button')]
+    .map((button) => {
+      return button.getAttribute('aria-description') ?? button.getAttribute('aria-label') ?? '';
+    });
+
+  const all = [title?.querySelector('.burni-calendar__name')?.textContent ?? '', ...named];
+
+  return all;
+};
 
 const Owner: FC<OwnerProps> = ({ days = NONE, ...props }) => {
   const [value, setValue] = useState<readonly DateValue[]>(() => {
@@ -360,6 +386,54 @@ describe('Calendar', () => {
     expect(title).toBeNull();
     expect(grid).toBeDefined();
     expect(value).toBe('');
+  });
+
+  it('names its title and its steps after what it shows', async () => {
+    const { container } = render(
+      <Owner
+        previousLabel={before}
+        nextLabel={after}
+        viewLabel={up}
+      />,
+    );
+
+    const overDays = heading(container);
+
+    await userEvent.click(screen.getByRole('button', { name: 'March 2026' }));
+
+    const overMonths = heading(container);
+
+    await userEvent.click(screen.getByRole('button', { name: '2026' }));
+
+    const overYears = heading(container);
+
+    expect(overDays).toEqual([
+      'March 2026',
+      'day to month',
+      'before day',
+      'after day',
+    ]);
+
+    expect(overMonths).toEqual([
+      '2026',
+      'month to year',
+      'before month',
+      'after month',
+    ]);
+
+    expect(overYears).toEqual([
+      '2020 - 2029',
+      'before year',
+      'after year',
+    ]);
+  });
+
+  it('names the month of a range once', () => {
+    const { container } = render(<Owner selectionMode="range" />);
+
+    const [title] = heading(container);
+
+    expect(title).toBe('March 2026');
   });
 
   it('marks the month of the picked day, and no other', async () => {
