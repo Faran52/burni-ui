@@ -134,6 +134,7 @@ describe('DateInput', () => {
     const [slash] = styles('.burni-date-input__literal', 'color');
 
     await draw({ value: null });
+    await still(SEGMENT);
 
     const [waiting] = styles(SEGMENT, 'color');
     const inks = new Set([
