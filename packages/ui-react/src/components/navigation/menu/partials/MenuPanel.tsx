@@ -20,7 +20,6 @@ import {
   Fragment,
   useEffect,
   useId,
-  useMemo,
 } from 'react';
 
 import { useDirection } from '../../../layout/material/Material.tsx';
@@ -107,11 +106,10 @@ export const MenuBranch: FC<MenuBranchProps> = ({
     setNode,
   } = usePresence(api.open);
 
-  // Off the services, not the apis: an api dep relinks the pair every render.
   useEffect(() => {
     menu.connect(parentService, normalizeProps).setChild(service);
     menu.connect(service, normalizeProps).setParent(parentService);
-  }, [parentService, service]);
+  });
 
   const into = [styles.into, rtl && styles.intoRtl];
 
@@ -176,16 +174,11 @@ export const MenuPanel: FC<MenuPanelProps> = ({
 }) => {
   const bend = useBend(ref);
   const rtl = useDirection() === 'rtl';
-  const grouped = useMemo(() => {
-    return groupBoundaries(items);
-  }, [items]);
-
-  const twoLine = useMemo(() => {
-    return items
-      .some((item) => {
-        return item.detail !== undefined;
-      });
-  }, [items]);
+  const grouped = groupBoundaries(items);
+  const twoLine = items
+    .some((item) => {
+      return item.detail !== undefined;
+    });
 
   const rootProps = part(
     cx('burni-menu', className),
