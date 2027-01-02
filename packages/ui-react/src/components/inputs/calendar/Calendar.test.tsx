@@ -512,4 +512,17 @@ describe('Calendar', () => {
 
     expect(turns).toBeGreaterThan(0);
   });
+
+  it('puts a range in order when it was cleared half way and its later day came first', async () => {
+    render(<Owner selectionMode="range" />);
+
+    await userEvent.click(day('March 5'));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await userEvent.click(day('March 10'));
+    await userEvent.click(day('March 3'));
+
+    const whole = picked();
+
+    expect(whole).toBe('2026-03-03 to 2026-03-10');
+  });
 });
