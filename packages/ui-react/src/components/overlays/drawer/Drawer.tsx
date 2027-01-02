@@ -123,7 +123,6 @@ export const Drawer: FC<DrawerProps> = ({
   const service = useMachine(drawer.machine, {
     ...omit(machineProps, [
       'initialFocusEl',
-      'finalFocusEl',
       'snapPoints',
       'snapToSequentialPoints',
       'defaultSnapPoint',

@@ -11,7 +11,6 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as toc from '@zag-js/toc';
-import { omit } from 'es-toolkit';
 import {
   type FC,
   type MouseEvent,
@@ -73,6 +72,7 @@ export const TableOfContents: FC<TableOfContentsProps> = ({
     });
   const top = Math.min(...depths);
 
+  // Zag 1.50 leaves the page to the browser, which jumps, and moves focus in neither case.
   const follow = (event: MouseEvent, value: string, href: string): void => {
     const heading = document.getElementById(value);
 
@@ -111,10 +111,8 @@ export const TableOfContents: FC<TableOfContentsProps> = ({
               const href = `#${encodeURIComponent(value)}`;
               const inset = styles.level(item.depth - top);
               const itemProps = machinePart(api.getItemProps({ item }), 'burni-table-of-contents__item');
-              // Zag 1.50 leaves the page to the browser, which jumps, and moves focus in neither case.
-              const quietProps = omit(api.getLinkProps({ item }), ['onClick']);
               const linkProps = machinePart(
-                quietProps,
+                api.getLinkProps({ item }),
                 'burni-table-of-contents__link',
                 reset.focusRing,
                 styles.link,

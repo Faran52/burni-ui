@@ -139,7 +139,7 @@ export const FloatingPanel: FC<FloatingPanelProps> = ({
   };
 
   const service = useMachine(floatingPanel.machine, {
-    ...omit(machineProps, ['finalFocusEl', 'strategy']),
+    ...omit(machineProps, ['strategy']),
     id,
     ids: { content: contentId },
     // Closed until it is drawn, since Zag 1.50 neither centres nor focuses a panel that starts open,
