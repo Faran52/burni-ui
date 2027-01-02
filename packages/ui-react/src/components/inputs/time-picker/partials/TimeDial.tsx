@@ -88,7 +88,7 @@ export const TimeDial: FC<TimeDialProps> = ({
 }) => {
   const id = useId();
   const [unit, setUnit] = useState<ClockUnit>('hour');
-  const landedRef = useRef(false);
+  const landedRef = useRef<boolean>(null);
   const { from, to } = limits;
   const at = minutes ?? clamp(START, from, to);
   const {
@@ -206,11 +206,7 @@ export const TimeDial: FC<TimeDialProps> = ({
     following && styles.following,
   );
   // Zag 1.50 turns the thumb, stops its keys short of a full turn, and has them know neither ring nor limits.
-  const ownThumb = omit(api.getThumbProps(), [
-    'style',
-    'onKeyDown',
-    'aria-labelledby',
-  ]);
+  const ownThumb = omit(api.getThumbProps(), ['style', 'aria-labelledby']);
   const thumbProps = machinePart(
     {
       ...ownThumb,

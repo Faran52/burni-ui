@@ -107,14 +107,12 @@ export const writtenAt = (locale: string, minutes: number): string => {
 };
 
 const partOf = (parts: readonly Intl.DateTimeFormatPart[], kind: Intl.DateTimeFormatPartTypes): string => {
-  return parts
-    .filter(({ type }) => {
+  const found = parts
+    .find(({ type }) => {
       return type === kind;
-    })
-    .map(({ value }) => {
-      return value;
-    })
-    .join('');
+    });
+
+  return found?.value ?? '';
 };
 
 export const wordsAt = (locale: string, minutes: number): ClockWords => {
@@ -124,14 +122,16 @@ export const wordsAt = (locale: string, minutes: number): ClockWords => {
       return type;
     });
   const hourAt = kinds.indexOf('hour');
-  const between = parts.slice(hourAt + 1, kinds.indexOf('minute'));
+  const afterHour = parts.slice(hourAt);
 
   const words: ClockWords = {
     hour: partOf(parts, 'hour'),
     minute: partOf(parts, 'minute'),
-    separator: partOf(between, 'literal').trim(),
+    separator: partOf(afterHour, 'literal').trim(),
     period: partOf(parts, 'dayPeriod') || undefined,
-    periodFirst: kinds.indexOf('dayPeriod') < hourAt,
+    periodFirst: kinds
+      .slice(0, hourAt)
+      .includes('dayPeriod'),
   };
 
   return words;
