@@ -1,9 +1,7 @@
 import { useDirection } from '@components/layout/material/Material.tsx';
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
 import {
-  type RefObject,
-  useLayoutEffect,
+  type RefCallback,
   useRef,
 } from 'react';
 
@@ -20,24 +18,13 @@ export interface CalendarPlace {
 }
 
 export interface CalendarTurn {
-  readonly tableRef: RefObject<HTMLTableElement | null>;
-  readonly titleRef: RefObject<HTMLSpanElement | null>;
+  readonly tableRef: RefCallback<HTMLTableElement>;
+  readonly titleRef: RefCallback<HTMLSpanElement>;
 }
 
 const TRAVEL = 10;
 const NEARER = { scale: '1.04' };
 const FURTHER = { scale: '0.96' };
-
-const enter = (element: Element | null | undefined, from: Keyframe): void => {
-  compact([element])
-    .forEach((entering) => {
-      entering.animate([{
-        opacity: 0,
-        offset: 0,
-        ...from,
-      }], TOGGLE_CLOCK);
-    });
-};
 
 // The cells keep the focus, so nothing is mounted again to be moved.
 export const useCalendarTurn = ({
@@ -46,8 +33,6 @@ export const useCalendarTurn = ({
   start,
   still,
 }: CalendarPlace): CalendarTurn => {
-  const tableRef = useRef<HTMLTableElement>(null);
-  const titleRef = useRef<HTMLSpanElement>(null);
   const reduced = useReducedMotion();
   const ahead = useDirection() === 'rtl' ? -1 : 1;
   const seenRef = useRef({
@@ -56,40 +41,51 @@ export const useCalendarTurn = ({
     start,
   });
 
-  useLayoutEffect(() => {
-    const { current: before } = seenRef;
+  const enter = (element: HTMLElement, from: Keyframe): void => {
+    if (!still && !reduced && seenRef.current.title !== title) {
+      element.animate([{
+        opacity: 0,
+        offset: 0,
+        ...from,
+      }], TOGGLE_CLOCK);
+    }
+  };
 
+  const leave = (): void => {
     seenRef.current = {
       view,
       title,
       start,
     };
-
-    if (still || reduced || before.title === title) {
-      return;
-    }
-
-    enter(titleRef.current, {});
-
-    if (before.view === view) {
-      const order = start.compare(before.start);
-      const way = Math.sign(order) * ahead;
-      const offset = String(way * TRAVEL);
-      const from = { translate: `${offset}px` };
-
-      enter(tableRef.current?.tBodies[0], from);
-    }
-    else {
-      const out = before.view === 'day' || view === 'year';
-
-      enter(tableRef.current, out ? NEARER : FURTHER);
-    }
-  });
-
-  const refs: CalendarTurn = {
-    tableRef,
-    titleRef,
   };
 
-  return refs;
+  const turn: CalendarTurn = {
+    titleRef: (name: HTMLSpanElement) => {
+      enter(name, {});
+
+      return leave;
+    },
+    tableRef: (table: HTMLTableElement) => {
+      const { current: before } = seenRef;
+
+      if (before.view === view) {
+        const order = start.compare(before.start);
+        const way = Math.sign(order) * ahead;
+        const offset = String(way * TRAVEL);
+
+        for (const body of table.tBodies) {
+          enter(body, { translate: `${offset}px` });
+        }
+      }
+      else {
+        const out = before.view === 'day' || view === 'year';
+
+        enter(table, out ? NEARER : FURTHER);
+      }
+
+      return leave;
+    },
+  };
+
+  return turn;
 };

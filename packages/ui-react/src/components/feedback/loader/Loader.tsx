@@ -25,7 +25,7 @@ export const Loader: FC<LoaderProps> = ({
   className,
   ...rest
 }) => {
-  const stageRef = useFigureTrade<HTMLParagraphElement>(label);
+  const stageRef = useFigureTrade(label);
   const mark = part('burni-loader__mark', styles.mark);
 
   const rootProps = part(cx('burni-loader', className), styles.root);

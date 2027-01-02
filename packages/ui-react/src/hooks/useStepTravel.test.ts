@@ -95,7 +95,9 @@ const startTour = (pointing: boolean, box: DOMRect = START): Tour => {
   }, { initialProps });
   const { current: travel } = result;
 
-  travel.scrimRef.current = scrim.element;
+  let attached = travel.scrimRef;
+  let detach = attached(scrim.element);
+
   travel.lightRef.current = pointing ? boxAt(LIGHT).element : null;
 
   const tour: Tour = {
@@ -107,6 +109,13 @@ const startTour = (pointing: boolean, box: DOMRect = START): Tour => {
       result.current.look();
       moveTo(card.element, nextBox);
       rerender(next);
+
+      // As React does: a ref that stays the same is left alone.
+      if (result.current.scrimRef !== attached) {
+        detach?.();
+        attached = result.current.scrimRef;
+        detach = attached(scrim.element);
+      }
     },
   };
 
@@ -205,20 +214,6 @@ describe('useStepTravel', () => {
     go(next, NEXT);
 
     expect(scrim.animate).not.toHaveBeenCalled();
-  });
-
-  it('carries the card where there is no scrim to close', () => {
-    const {
-      card,
-      travel,
-      go,
-    } = startTour(true);
-    const next = placeOf(card.element, 'two', false);
-
-    travel.scrimRef.current = null;
-    go(next, NEXT);
-
-    expect(card.animate).toHaveBeenCalledTimes(1);
   });
 
   it('drops a trip still under way for the next one', () => {

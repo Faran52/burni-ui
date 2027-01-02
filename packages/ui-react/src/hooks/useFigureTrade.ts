@@ -1,7 +1,7 @@
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
 import {
-  type RefObject,
-  useLayoutEffect,
+  type RefCallback,
+  useCallback,
   useRef,
 } from 'react';
 
@@ -14,18 +14,17 @@ const LAST_FIGURE: Keyframe[] = [{
 }];
 
 // Brings a figure in where another stood. The first one is simply there.
-export const useFigureTrade = <Holder extends HTMLElement>(figure: string): RefObject<Holder | null> => {
-  const ref = useRef<Holder>(null);
+export const useFigureTrade = (figure: string): RefCallback<HTMLElement> => {
   const seenRef = useRef(figure);
   const reduced = useReducedMotion();
 
-  useLayoutEffect(() => {
+  return useCallback((holder: HTMLElement) => {
     if (seenRef.current !== figure && !reduced) {
-      ref.current?.animate(LAST_FIGURE, TOGGLE_CLOCK);
+      holder.animate(LAST_FIGURE, TOGGLE_CLOCK);
     }
 
-    seenRef.current = figure;
+    return () => {
+      seenRef.current = figure;
+    };
   }, [figure, reduced]);
-
-  return ref;
 };

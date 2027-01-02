@@ -162,7 +162,6 @@ export const Table = <Row,>({
   className,
   ...rest
 }: TableProps<Row>): ReactNode => {
-  const bodyRef = useRef<HTMLTableSectionElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scrollTabIndex = useScrollTabIndex(scrollRef);
 
@@ -276,7 +275,6 @@ export const Table = <Row,>({
         layout={layout}
       />
       <TableBody
-        ref={bodyRef}
         columns={columns}
         rows={flat}
         total={total}

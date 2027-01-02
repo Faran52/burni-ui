@@ -1,7 +1,10 @@
 import { prefersReducedMotion } from '@burni-ui/design';
 import { TRAVEL_CLOCK } from '@utils/animationUtils.ts';
+import { noop } from 'es-toolkit';
 import {
+  type RefCallback,
   type RefObject,
+  useCallback,
   useLayoutEffect,
   useRef,
 } from 'react';
@@ -22,7 +25,7 @@ export interface StepPlace {
 }
 
 export interface StepTravel {
-  readonly scrimRef: RefObject<HTMLDivElement | null>;
+  readonly scrimRef: RefCallback<HTMLDivElement>;
   readonly lightRef: RefObject<HTMLDivElement | null>;
   // Before the next step is drawn.
   readonly look: () => void;
@@ -86,7 +89,6 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
     pointing,
     placed,
   } = place;
-  const scrimRef = useRef<HTMLDivElement>(null);
   const lightRef = useRef<HTMLDivElement>(null);
   const seenRef = useRef<Seen>(null);
 
@@ -117,19 +119,6 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
       },
     ], TRAVEL_CLOCK);
 
-    if (seen.light && !pointing) {
-      const {
-        left,
-        top,
-        width,
-        height: tall,
-      } = seen.light;
-      const open = holed(left, top, width, tall, radius);
-      const shut = holed(left + (width / 2), top + (tall / 2), 0, 0, 0);
-
-      scrimRef.current?.animate({ clipPath: [open, shut] }, TRAVEL_CLOCK);
-    }
-
     return () => {
       travel.cancel();
     };
@@ -138,8 +127,26 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
     stepId,
     pointing,
     placed,
-    radius,
   ]);
+
+  const scrimRef = useCallback((scrim: HTMLDivElement) => {
+    const light = seenRef.current?.light;
+
+    if (light && !pointing) {
+      const {
+        left,
+        top,
+        width,
+        height,
+      } = light;
+      const open = holed(left, top, width, height, radius);
+      const shut = holed(left + (width / 2), top + (height / 2), 0, 0, 0);
+
+      scrim.animate({ clipPath: [open, shut] }, TRAVEL_CLOCK);
+    }
+
+    return noop;
+  }, [pointing, radius]);
 
   const travel: StepTravel = {
     scrimRef,

@@ -9,8 +9,7 @@ import { collapse as COLLAPSE, stagger as STAGGER } from '@burni-ui/tokens';
 import { partition } from 'es-toolkit';
 import {
   type ReactNode,
-  type RefObject,
-  useLayoutEffect,
+  useCallback,
   useRef,
   useState,
 } from 'react';
@@ -26,7 +25,6 @@ import type { Windowed } from '@hooks/useWindow.ts';
 import type { Column } from '../Table.tsx';
 
 export interface TableBodyProps<Row> {
-  readonly ref: RefObject<HTMLTableSectionElement | null>;
   readonly columns: readonly Column<Row>[];
   readonly rows: readonly FlatRow<Row>[];
   readonly expanded: ReadonlySet<string>;
@@ -48,7 +46,6 @@ export interface TableBodyProps<Row> {
 }
 
 export const TableBody = <Row,>({
-  ref,
   columns,
   rows,
   expanded,
@@ -72,20 +69,12 @@ export const TableBody = <Row,>({
 
   // Each child springs its own height, staggered in reading order opening and in reverse closing,
   // so a list peels away from the row that owns it rather than all of it landing at once.
-  useLayoutEffect(() => {
+  const spring = useCallback((body: HTMLTableSectionElement) => {
     const seen = openRef.current;
     const changed = rows
       .filter((entry) => {
         return seen !== undefined && entry.parent !== undefined && (seen.get(entry.key) ?? false) !== entry.open;
       });
-
-    // Built afresh, so a row that leaves the table leaves the map with it.
-    openRef.current = new Map(rows
-      .map((entry) => {
-        const seenRow: readonly [string, boolean] = [entry.key, entry.open];
-
-        return seenRow;
-      }));
 
     const [opening, closing] = partition(changed, (entry) => {
       return entry.open;
@@ -96,7 +85,7 @@ export const TableBody = <Row,>({
     const moving = [...opening, ...closing];
 
     for (const [index, entry] of moving.entries()) {
-      const element = ref.current?.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
+      const element = body.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
       travel(element, {
         reference: vars['--burni-row-open'],
@@ -106,14 +95,24 @@ export const TableBody = <Row,>({
         delay: index * STAGGER,
       });
     }
-  }, [ref, rows]);
+
+    return () => {
+      // Built afresh, so a row that leaves the table leaves the map with it.
+      openRef.current = new Map(rows
+        .map((entry) => {
+          const seenRow: readonly [string, boolean] = [entry.key, entry.open];
+
+          return seenRow;
+        }));
+    };
+  }, [rows]);
 
   // The head stays in both: removing it makes the state look like a different component.
   const wholeRow = loading ?? (rows.length === 0 ? empty : undefined);
 
   if (wholeRow !== undefined) {
     return (
-      <tbody ref={ref} {...bodyProps}>
+      <tbody ref={spring} {...bodyProps}>
         <tr>
           <td
             {...part(
@@ -150,7 +149,7 @@ export const TableBody = <Row,>({
         });
 
   return (
-    <tbody ref={ref} {...bodyProps}>
+    <tbody ref={spring} {...bodyProps}>
       {window.before > 0 && (
         <TableSpacer
           span={columns.length}

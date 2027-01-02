@@ -28,11 +28,9 @@ import { normalizeProps } from '@zag-js/react';
 import { omit } from 'es-toolkit';
 import {
   type FC,
-  useEffect,
-  useEffectEvent,
+  useCallback,
   useId,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 
@@ -238,17 +236,14 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     setNode,
   } = usePresence(api.open);
 
-  const inputRef = useRef<HTMLInputElement>(null);
-  const clear = useEffectEvent(() => {
-    api.clearValue();
-  });
+  const { send } = service;
 
   // Zag 1.50's combobox has no trackFormControl, unlike select: a form reset never reaches it.
-  useEffect(() => {
-    const form = inputRef.current?.form;
+  const followForm = useCallback((input: HTMLInputElement) => {
+    const { form } = input;
 
     const onReset = (): void => {
-      clear();
+      send({ type: 'VALUE.CLEAR' });
     };
 
     form?.addEventListener('reset', onReset);
@@ -256,7 +251,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
     return () => {
       form?.removeEventListener('reset', onReset);
     };
-  }, []);
+  }, [send]);
 
   const rootProps = machinePart(
     api.getRootProps(),
@@ -300,7 +295,7 @@ export const Autocomplete: FC<AutocompleteProps> = ({
         data-size={size}
       >
         <input
-          ref={inputRef}
+          ref={followForm}
           {...described.getDescribedProps()}
           {...inputProps}
         />

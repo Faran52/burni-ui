@@ -74,7 +74,7 @@ const Clock: FC<TimerProps> = ({
   const complete = countdown && idle && clock.over;
   const idleLabel = api.paused ? resumeLabel : startLabel;
   const word = api.running ? pauseLabel : idleLabel;
-  const wordRef = useFigureTrade<HTMLSpanElement>(word);
+  const wordRef = useFigureTrade(word);
 
   // One button for all three, so the focus stays where it was pressed.
   const press = (): void => {
