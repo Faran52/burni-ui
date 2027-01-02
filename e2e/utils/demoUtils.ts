@@ -108,10 +108,9 @@ export const expectSettled = async (layer: Locator): Promise<void> => {
 export const expectToStay = async (layer: Locator): Promise<void> => {
   await layer
     .evaluate(async (element) => {
-      const frame = async (): Promise<number> => {
-        return new Promise((resolve) => {
-          requestAnimationFrame(resolve);
-        });
+      // An animation keeps real time, where a test has stopped the clock.
+      const frame = async (): Promise<Animation> => {
+        return document.documentElement.animate([], 50).finished;
       };
 
       const finish = async (animation: Animation): Promise<Animation> => {

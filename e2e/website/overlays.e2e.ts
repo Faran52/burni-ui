@@ -89,6 +89,12 @@ test('a busy alert dialog outlasts Escape and closes when the work is done', asy
   const working = layer.getByRole('button', { name: 'Publishing' });
 
   await trigger.press('Enter');
+  await expectInView(layer);
+  await expectFocusWithin(layer);
+
+  // The work takes a second and a half, which a slow browser can spend before the key arrives.
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(1000);
 
   await layer
     .getByRole('button', { name: 'Publish' })
@@ -96,8 +102,10 @@ test('a busy alert dialog outlasts Escape and closes when the work is done', asy
 
   await expect(working).toBeVisible();
   await page.keyboard.press('Escape');
+  await page.clock.runFor(500);
   await expectToStay(layer);
   await expect(working).toBeVisible();
+  await page.clock.resume();
   await expect(layer).toBeHidden();
   await expect(trigger).toBeFocused();
 });
