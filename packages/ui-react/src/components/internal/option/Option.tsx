@@ -10,8 +10,7 @@ import { machinePart } from '@utils/propsUtils.ts';
 import {
   type FC,
   type ReactNode,
-  useEffect,
-  useRef,
+  useCallback,
   useState,
 } from 'react';
 
@@ -66,18 +65,11 @@ export const Option: FC<OptionProps> = ({
   style,
   detailLine = false,
 }) => {
-  const labelRef = useRef<HTMLSpanElement>(null);
   const highlighted = 'data-highlighted' in rowProps && rowProps['data-highlighted'] !== undefined;
   const [clamped, setClamped] = useState(false);
 
   // Observed, not read once: a list highlights its chosen row before the panel shows.
-  useEffect(() => {
-    const element = labelRef.current;
-
-    if (!highlighted || element === null) {
-      return undefined;
-    }
-
+  const watchLabel = useCallback((element: HTMLSpanElement) => {
     const resize = new ResizeObserver(() => {
       setClamped(element.scrollHeight > element.clientHeight);
     });
@@ -87,7 +79,7 @@ export const Option: FC<OptionProps> = ({
     return () => {
       resize.disconnect();
     };
-  }, [highlighted]);
+  }, []);
 
   return (
     <>
@@ -108,7 +100,7 @@ export const Option: FC<OptionProps> = ({
           <span {...part('burni-option__icon', styles.icon)}>{icon}</span>
         )}
         <span {...part('burni-option__text', styles.text)}>
-          <span ref={labelRef} {...part('burni-option__label', styles.label)}>
+          <span ref={highlighted ? watchLabel : undefined} {...part('burni-option__label', styles.label)}>
             {labelNode ?? label}
           </span>
           {(detail !== undefined || detailLine) && (
