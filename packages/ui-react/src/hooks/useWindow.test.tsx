@@ -19,9 +19,13 @@ const KEYS = range(100)
     return `row-${String(index)}`;
   });
 
-const draw = (keys: readonly string[] = KEYS, enabled = true): RenderHookResult<Windowed, unknown> => {
+const draw = (
+  keys: readonly string[] = KEYS,
+  enabled = true,
+  count = keys.length,
+): RenderHookResult<Windowed, unknown> => {
   return renderHook(() => {
-    return useWindow(keys, 40, enabled);
+    return useWindow(keys, count, 40, enabled);
   });
 };
 
@@ -96,6 +100,25 @@ describe('useWindow', () => {
       before: 0,
       after: 0,
     });
+  });
+
+  it('holds a place for each row still on its way', () => {
+    const { result } = draw(['5'], true, 6);
+    const drawn = result.current.items
+      .map((item) => {
+        return item.key;
+      });
+
+    expect(result.current.total).toBe(6 * 40);
+
+    expect(drawn).toEqual([
+      '5',
+      'pending:1',
+      'pending:2',
+      'pending:3',
+      'pending:4',
+      'pending:5',
+    ]);
   });
 
   it('follows its box as it scrolls', () => {

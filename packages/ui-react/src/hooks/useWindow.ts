@@ -28,6 +28,8 @@ const UNMEASURED = {
 
 export const useWindow = (
   keys: readonly string[],
+  // Every row there will be: one still on its way has no key yet.
+  count: number,
   estimate: number,
   enabled: boolean,
   // How far a row that is scrolled to stays from the edge.
@@ -37,7 +39,7 @@ export const useWindow = (
   const [node, setNode] = useState<HTMLElement | null>(null);
 
   const virtualizer = useVirtualizer({
-    count: keys.length,
+    count,
     getScrollElement: () => {
       return node;
     },
@@ -45,7 +47,7 @@ export const useWindow = (
       return estimate;
     },
     getItemKey: (index) => {
-      return keys[index] ?? index;
+      return keys[index] ?? `pending:${String(index)}`;
     },
     overscan: OVERSCAN,
     scrollPaddingStart: inset,

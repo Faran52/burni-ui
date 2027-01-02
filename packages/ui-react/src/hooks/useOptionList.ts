@@ -98,7 +98,7 @@ export const useOptionList = (options: readonly ListOption[], enabled: boolean):
     return out;
   }, [rows]);
 
-  const window = useWindow(keys, ROW_ESTIMATE, enabled, EDGE);
+  const window = useWindow(keys, keys.length, ROW_ESTIMATE, enabled, EDGE);
   const { scrollToIndex: scrollToRow } = window;
 
   const scrollToIndex = useCallback((details: ScrollToIndexDetails) => {

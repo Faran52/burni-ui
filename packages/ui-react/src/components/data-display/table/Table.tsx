@@ -12,7 +12,6 @@ import {
 import { useColumnResize } from '@hooks/useColumnResize.ts';
 import { useScrollTabIndex } from '@hooks/useScrollTabIndex.ts';
 import { useWindow } from '@hooks/useWindow.ts';
-import { range } from 'es-toolkit';
 import {
   type ReactNode,
   useEffect,
@@ -191,19 +190,16 @@ export const Table = <Row,>({
         return entry.key;
       });
   }, [flat]);
-  const keys = useMemo(() => {
-    const pending = range(present.length, total)
-      .map((index) => {
-        return `pending:${String(index)}`;
-      });
-
-    return present.concat(pending);
-  }, [present, total]);
 
   const shownRef = useRef(present);
 
   // Asked for, and with somewhere to scroll: a table you can count is cheaper drawn whole.
-  const rowWindow = useWindow(keys, ROW_ESTIMATE, (async || paging === 'infinite') && maxHeight !== undefined);
+  const rowWindow = useWindow(
+    present,
+    total,
+    ROW_ESTIMATE,
+    (async || paging === 'infinite') && maxHeight !== undefined,
+  );
 
   useEffect(() => {
     rowWindow.setScrollNode(scrollRef.current);

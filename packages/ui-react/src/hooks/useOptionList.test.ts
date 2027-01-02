@@ -52,7 +52,7 @@ const keysOf = (options: Parameters<typeof useOptionList>[0]): string[] => {
 const scrollerOver = (options: Parameters<typeof useOptionList>[0]) => {
   const scrollToRow = vi.fn();
   const { result: whole } = renderHook(() => {
-    return windowing.useWindow([], 32, false);
+    return windowing.useWindow([], 0, 32, false);
   });
 
   vi.spyOn(windowing, 'useWindow').mockReturnValue({
@@ -156,7 +156,7 @@ describe('useOptionList', () => {
   it('draws and scrolls by the options it was last given', () => {
     const scrollToRow = vi.fn();
     const { result: whole } = renderHook(() => {
-      return windowing.useWindow([], 32, false);
+      return windowing.useWindow([], 0, 32, false);
     });
     const useWindow = vi.spyOn(windowing, 'useWindow').mockReturnValue({
       ...whole.current,
@@ -205,7 +205,7 @@ describe('useOptionList', () => {
       'b',
       'group:c',
       'c',
-    ], 32, true, 16);
+    ], 5, 32, true, 16);
 
     expect(scrollToRow).toHaveBeenCalledExactlyOnceWith(4);
   });
