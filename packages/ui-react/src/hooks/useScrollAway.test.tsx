@@ -1,6 +1,7 @@
 import {
   act,
   render,
+  renderHook,
   screen,
 } from '@testing-library/react';
 import {
@@ -122,6 +123,22 @@ it('watches only while active', () => {
   fire('scroll');
   start();
   stop();
+  fire('scroll');
+
+  expect(onScrollAway).not.toHaveBeenCalled();
+});
+
+it('waits for a control it has not been given yet', () => {
+  const onScrollAway = vi.fn();
+
+  renderHook(() => {
+    useScrollAway({
+      active: true,
+      controlId: undefined,
+      onScrollAway,
+    });
+  });
+
   fire('scroll');
 
   expect(onScrollAway).not.toHaveBeenCalled();
