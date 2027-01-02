@@ -10,6 +10,7 @@ import { EmptyState } from '@components/data-display/empty-state/EmptyState.tsx'
 import { Marquee } from '@components/data-display/marquee/Marquee.tsx';
 import { MetricCard } from '@components/data-display/metric-card/MetricCard.tsx';
 import { OutputBlock } from '@components/data-display/output-block/OutputBlock.tsx';
+import { proseElements } from '@components/data-display/prose/partials/proseElements.tsx';
 import { Prose } from '@components/data-display/prose/Prose.tsx';
 import { QRCode } from '@components/data-display/qr-code/QRCode.tsx';
 import { Status } from '@components/data-display/status/Status.tsx';
@@ -20,6 +21,7 @@ import { ProgressCircular } from '@components/feedback/progress-circular/Progres
 import { ProgressLinear } from '@components/feedback/progress-linear/ProgressLinear.tsx';
 import { Skeleton } from '@components/feedback/skeleton/Skeleton.tsx';
 import { Spinner } from '@components/feedback/spinner/Spinner.tsx';
+import { ToastProvider, useToast } from '@components/feedback/toast/ToastProvider.tsx';
 import { Button } from '@components/general/button/Button.tsx';
 import { ButtonGroup } from '@components/general/button-group/ButtonGroup.tsx';
 import { Clipboard } from '@components/general/clipboard/Clipboard.tsx';
@@ -85,20 +87,33 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
 } from '@testing-library/react';
+import { range } from 'es-toolkit';
 import {
+  afterEach,
   describe,
   expect,
   it,
   vi,
 } from 'vitest';
 
-import type { ReactElement } from 'react';
+import type { FC, ReactElement } from 'react';
 
 interface Sample {
   readonly component: string;
   readonly element: ReactElement;
   readonly opens?: 'button' | 'combobox';
+  readonly names: readonly string[];
+}
+
+interface State {
+  readonly component: string;
+  readonly state: string;
+  readonly element: ReactElement;
+  readonly opens?: 'button' | 'combobox';
+  // A list only draws some of its rows once its height is known.
+  readonly tall?: boolean;
   readonly names: readonly string[];
 }
 
@@ -1908,6 +1923,228 @@ const SAMPLES: readonly Sample[] = [
   },
 ];
 
+const everything = range(300)
+  .map((index) => {
+    const option = { value: String(index), label: `Row ${String(index)}` };
+
+    return option;
+  });
+
+const described = [{
+  value: 'one',
+  label: 'One',
+  detail: 'First',
+  icon: '1',
+}];
+
+const places = [
+  { label: 'Team' },
+  { label: 'Log', onClick: ignore },
+  { label: 'Here' },
+];
+
+const Teller: FC = () => {
+  const toast = useToast();
+
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        toast.push({
+          text: 'Saved',
+          detail: 'Just now',
+          action: 'Undo',
+        });
+      }}
+    >
+      Tell
+    </button>
+  );
+};
+
+const Cell = proseElements.table;
+const Fence = proseElements.pre;
+const Box = proseElements.input;
+
+// Names that only a state of the component draws.
+const STATES: readonly State[] = [
+  {
+    component: 'Diff',
+    state: 'with a changed line',
+    element: <Diff hunks={hunks} />,
+    names: ['diff__number', 'diff__sign'],
+  },
+  {
+    component: 'OutputBlock',
+    state: 'around content of its own',
+    element: <OutputBlock label="Log" text="done">Words</OutputBlock>,
+    names: ['output-block__well', 'output-block__copy'],
+  },
+  {
+    component: 'Prose',
+    state: 'with a table, a fence and a task',
+    element: (
+      <Prose>
+        <Cell><tbody /></Cell>
+        <Fence><code>x</code></Fence>
+        <Box checked />
+      </Prose>
+    ),
+    names: [
+      'prose__scroll',
+      'prose__table',
+      'prose__pre',
+      'prose__input',
+    ],
+  },
+  {
+    component: 'Loader',
+    state: 'with an icon',
+    element: <Loader label="Loading" icon="x" />,
+    names: ['loader__glyph'],
+  },
+  {
+    component: 'Toast',
+    state: 'with a detail and an action',
+    element: <ToastProvider closeLabel="Close"><Teller /></ToastProvider>,
+    opens: 'button',
+    names: [
+      'toast-stack',
+      'toast__icon',
+      'toast__body',
+      'toast__text',
+      'toast__detail',
+      'toast__action',
+      'toast__close',
+    ],
+  },
+  {
+    component: 'Autocomplete',
+    state: 'with no match',
+    element: (
+      <Autocomplete
+        options={[]}
+        value={null}
+        onValueChange={ignore}
+        label="City"
+      />
+    ),
+    names: ['listbox__empty'],
+  },
+  {
+    component: 'Autocomplete',
+    state: 'while it loads',
+    element: (
+      <Autocomplete
+        options={[]}
+        value={null}
+        onValueChange={ignore}
+        label="City"
+        loading
+      />
+    ),
+    names: ['listbox__loading'],
+  },
+  {
+    component: 'Select',
+    state: 'with more rows than it draws',
+    element: (
+      <Select
+        options={everything}
+        value={null}
+        onValueChange={ignore}
+        label="Row"
+        async
+      />
+    ),
+    tall: true,
+    opens: 'combobox',
+    names: ['listbox__sizer', 'listbox__row'],
+  },
+  {
+    component: 'Select',
+    state: 'with described options',
+    element: (
+      <Select
+        options={described}
+        value="one"
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    names: ['option__icon', 'option__detail'],
+  },
+  {
+    component: 'Calendar',
+    state: 'that is only read',
+    element: (
+      <Calendar
+        value={days}
+        onValueChange={ignore}
+        label="Day"
+        readOnly
+      />
+    ),
+    names: ['calendar__title'],
+  },
+  {
+    component: 'NativeSelect',
+    state: 'with nothing chosen',
+    element: (
+      <NativeSelect
+        options={options}
+        value={null}
+        onValueChange={ignore}
+        label="Plan"
+      />
+    ),
+    names: ['select__option'],
+  },
+  {
+    component: 'Breadcrumb',
+    state: 'with steps that are not links',
+    element: <Breadcrumb items={places} label="Path" />,
+    names: ['breadcrumb__step', 'breadcrumb__link'],
+  },
+  {
+    component: 'Pagination',
+    state: 'made compact',
+    element: (
+      <Pagination
+        page={2}
+        count={200}
+        onPageChange={ignore}
+        label="Pages"
+        compact
+      />
+    ),
+    names: ['pagination__count', 'pagination__number'],
+  },
+];
+
+const press = (role: Sample['opens']): void => {
+  if (role !== undefined) {
+    const [opener] = screen.getAllByRole(role);
+
+    fireEvent.click(opener ?? document.body);
+  }
+};
+
+// A mark that is only drawn, an icon or a filter, is styled through the part that holds it.
+const WORN = '[class]:not(svg, svg *)';
+
+const unnamed = (): string[] => {
+  const worn = [...document.querySelectorAll(WORN)];
+
+  return worn
+    .filter((element) => {
+      return !element.className.includes('burni-');
+    })
+    .map((element) => {
+      return element.outerHTML.slice(0, 160);
+    });
+};
+
 const publicNames = (): string[] => {
   const classes = [...document.querySelectorAll('[class]')]
     .flatMap((element) => {
@@ -1931,6 +2168,10 @@ const publicNames = (): string[] => {
 
 // An app styles the kit by these names, so one that goes missing breaks it without an error.
 describe('The class names an app can style', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it.each(SAMPLES)('has those of $component', ({
     element,
     opens,
@@ -1938,14 +2179,37 @@ describe('The class names an app can style', () => {
   }) => {
     render(element);
 
-    if (opens !== undefined) {
-      const [opener] = screen.getAllByRole(opens);
-
-      fireEvent.click(opener ?? document.body);
-    }
+    press(opens);
 
     const found = publicNames();
+    const nameless = unnamed();
 
     expect(found).toEqual(names);
+    expect(nameless).toEqual([]);
+  });
+
+  it.each(STATES)('has those of $component $state', async ({
+    element,
+    opens,
+    tall = false,
+    names,
+  }) => {
+    if (tall) {
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(400);
+    }
+
+    render(element);
+
+    press(opens);
+
+    await waitFor(() => {
+      const found = publicNames();
+
+      expect(found).toEqual(expect.arrayContaining([...names]));
+    });
+
+    const nameless = unnamed();
+
+    expect(nameless).toEqual([]);
   });
 });
