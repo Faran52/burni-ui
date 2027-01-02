@@ -1,8 +1,10 @@
 import {
   DateInput,
   type DateInputProps,
+  type DateValue,
   parseDate,
 } from '@burni-ui/react';
+import { type FC, useState } from 'react';
 import {
   describe,
   expect,
@@ -18,6 +20,12 @@ import {
   still,
   styles,
 } from '../utils/lookUtils.ts';
+
+interface OwnerProps {
+  readonly from: string;
+  readonly onTold: (value: DateValue | null) => void;
+  readonly refuses?: boolean;
+}
 
 const stage = createStage();
 
@@ -38,6 +46,47 @@ const draw = async (props: Partial<DateInputProps> = {}): Promise<void> => {
       {...props}
     />,
   );
+};
+
+const Owner: FC<OwnerProps> = ({
+  from,
+  onTold,
+  refuses = false,
+}) => {
+  const [value, setValue] = useState<DateValue | null>(() => {
+    return parseDate(from);
+  });
+
+  return (
+    <>
+      <DateInput
+        label="Visit"
+        value={value}
+        onValueChange={(next) => {
+          onTold(next);
+
+          if (!refuses) {
+            setValue(next);
+          }
+        }}
+      />
+      <button type="button">Done</button>
+    </>
+  );
+};
+
+const segment = (name: string): HTMLElement => {
+  return one(`${SEGMENT}[aria-label="${name}"]`);
+};
+
+const reads = async (text: string): Promise<void> => {
+  await expect.poll(() => {
+    return one(GROUP).textContent;
+  }).toBe(text);
+};
+
+const leave = async (): Promise<void> => {
+  await userEvent.click(one('button'));
 };
 
 const fills = (): string[] => {
@@ -74,6 +123,64 @@ describe('DateInput', () => {
     }).toEqual(['2026-12-25']);
 
     expect(one(GROUP).textContent).toBe('12/25/2026');
+  });
+
+  it('gives up a day its month is too short for, once the focus has left', async () => {
+    const onTold = vi.fn<(value: DateValue | null) => void>();
+
+    await stage.draw(<Owner from="2026-02-28" onTold={onTold} />);
+    await userEvent.click(segment('Day'));
+    await userEvent.keyboard('31');
+    await reads('2/28/2026');
+    await leave();
+
+    await userEvent.click(segment('Month'));
+    await userEvent.keyboard('3');
+    await reads('3/28/2026');
+
+    await expect.poll(() => {
+      return onTold.mock.calls.map(String);
+    }).toEqual(['2026-03-28']);
+  });
+
+  it('takes every press of a fast hand', async () => {
+    const onTold = vi.fn<(value: DateValue | null) => void>();
+
+    await stage.draw(<Owner from="2026-03-09" onTold={onTold} />);
+    await userEvent.click(segment('Day'));
+    await userEvent.keyboard('{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
+    await reads('3/15/2026');
+    await leave();
+    await reads('3/15/2026');
+
+    const last = String(onTold.mock.lastCall);
+
+    expect(last).toBe('2026-03-15');
+  });
+
+  it('goes back from a date its owner refused, once the focus has left', async () => {
+    const onTold = vi.fn<(value: DateValue | null) => void>();
+
+    await stage.draw(
+      <Owner
+        from="2026-03-09"
+        refuses
+        onTold={onTold}
+      />,
+    );
+
+    await userEvent.click(segment('Day'));
+    await userEvent.keyboard('17');
+    await reads('3/17/2026');
+
+    await expect.poll(() => {
+      return onTold.mock.calls.map(String);
+    }).toEqual(['2026-03-17']);
+
+    await reads('3/17/2026');
+    await leave();
+    await reads('3/9/2026');
+    expect(onTold).toHaveBeenCalledOnce();
   });
 
   it('fills the segment that has focus, and rings the field', async () => {
