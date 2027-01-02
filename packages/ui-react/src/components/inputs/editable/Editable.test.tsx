@@ -363,4 +363,26 @@ describe('Editable', () => {
 
     expect(none).toBe(0);
   });
+
+  it('gives the focus back to its text after an edit', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Editable
+        value="Nightly"
+        onValueChange={vi.fn()}
+        label="Run name"
+        activationMode="click"
+        defaultEdit
+      />,
+    );
+
+    const runNameTextbox = await screen.findByRole('textbox', { name: 'Run name' });
+
+    await user.type(runNameTextbox, '{Enter}');
+
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe('Nightly');
+    });
+  });
 });

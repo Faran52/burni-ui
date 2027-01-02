@@ -512,4 +512,17 @@ describe('TimePicker, modal', () => {
     expect(note).not.toBeNull();
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  it('gives the focus to its button even when the press left it where it was', async () => {
+    render(<Owner modal />);
+
+    const button = screen.getByRole('button', { name: 'Choose a time' });
+
+    fireEvent.click(button);
+    await press('Done');
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+  });
 });

@@ -265,4 +265,59 @@ describe('Listbox', () => {
 
     expect(onHighlightChange).toHaveBeenCalledOnce();
   });
+
+  it('reports the option that was chosen', async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const value: string[] = [];
+
+    render(
+      <Listbox
+        options={options}
+        value={value}
+        onValueChange={vi.fn()}
+        onSelect={onSelect}
+        label="Model"
+      />,
+    );
+
+    await user.click(screen.getByRole('option', { name: 'Opus' }));
+
+    expect(onSelect.mock.calls).toEqual([['opus']]);
+  });
+
+  it('draws the options of no group beside those of one, all on two lines when one has a detail', () => {
+    const mixed = [
+      {
+        value: 'auto',
+        label: 'Auto',
+      },
+      {
+        value: 'opus',
+        label: 'Opus',
+        detail: 'Slowest',
+        group: 'Anthropic',
+      },
+    ];
+    const value: string[] = [];
+
+    const { container } = render(
+      <Listbox
+        options={mixed}
+        value={value}
+        onValueChange={vi.fn()}
+        label="Model"
+      />,
+    );
+
+    const details = [...container.querySelectorAll('.burni-option__detail')]
+      .map((line) => {
+        return line.textContent;
+      });
+
+    const groups = screen.getAllByRole('group');
+
+    expect(details).toEqual(['\u00a0', 'Slowest']);
+    expect(groups).toHaveLength(1);
+  });
 });

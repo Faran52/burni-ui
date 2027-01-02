@@ -236,4 +236,14 @@ describe('SignaturePad', () => {
     expect(focus).toHaveBeenCalled();
     expect(scrolling).toEqual([]);
   });
+
+  it('draws every stroke it was handed', () => {
+    const { container } = render(<Owner value={TWO} />);
+    const strokes = [...container.querySelectorAll('svg path[data-part="segment-path"]')]
+      .map((stroke) => {
+        return stroke.getAttribute('d');
+      });
+
+    expect(strokes).toEqual(TWO);
+  });
 });

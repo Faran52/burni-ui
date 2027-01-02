@@ -78,4 +78,25 @@ describe('Checkbox', () => {
     expect(onCheckedChange).not.toHaveBeenCalled();
     expect(document.activeElement).toBe(box);
   });
+
+  it('draws its tick and its dash as two strokes, each with a motion of its own', () => {
+    const { container } = render(
+      <Checkbox
+        checked
+        onCheckedChange={vi.fn()}
+        label="Every project"
+      />,
+    );
+
+    const tick = container
+      .querySelector('svg path')
+      ?.getAttribute('class');
+    const dash = container
+      .querySelector('svg rect')
+      ?.getAttribute('class');
+
+    expect(tick).toEqual(expect.any(String));
+    expect(dash).toEqual(expect.any(String));
+    expect(tick).not.toBe(dash);
+  });
 });

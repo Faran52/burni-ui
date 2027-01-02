@@ -184,4 +184,24 @@ describe('HoverCard', () => {
 
     expect(document.activeElement).toBe(document.body);
   });
+
+  it('reports that it opened', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <HoverCard
+        trigger={<a href="/runs/4128">Session 4128</a>}
+        onOpenChange={onOpenChange}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    await user.tab();
+
+    await waitFor(() => {
+      expect(onOpenChange.mock.calls).toEqual([[true]]);
+    });
+  });
 });

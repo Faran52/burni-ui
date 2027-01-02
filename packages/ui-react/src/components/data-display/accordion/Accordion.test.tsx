@@ -228,4 +228,22 @@ describe('Accordion', () => {
 
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  it('reports the section the focus is on', async () => {
+    const user = userEvent.setup();
+    const onFocusChange = vi.fn();
+
+    render(
+      <Accordion
+        items={items}
+        onFocusChange={onFocusChange}
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowDown}');
+
+    expect(onFocusChange).toHaveBeenCalledWith('scope');
+    expect(onFocusChange).toHaveBeenLastCalledWith('schedule');
+  });
 });

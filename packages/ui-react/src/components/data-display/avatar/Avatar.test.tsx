@@ -1,8 +1,14 @@
-import { render, screen } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from '@testing-library/react';
 import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { Avatar } from './Avatar.tsx';
@@ -61,5 +67,25 @@ describe('Avatar', () => {
     const drawn = document.querySelector('[data-part="fallback"]')?.textContent;
 
     expect(drawn).toBe(expected);
+  });
+
+  it('reports an image that could not be had', async () => {
+    const onStatusChange = vi.fn();
+
+    render(
+      <Avatar
+        name="Faran Ali"
+        src="/avatar.png"
+        onStatusChange={onStatusChange}
+      />,
+    );
+
+    const image = screen.getByAltText('Faran Ali');
+
+    fireEvent.error(image);
+
+    await waitFor(() => {
+      expect(onStatusChange.mock.calls).toEqual([['error']]);
+    });
   });
 });
