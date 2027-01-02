@@ -1,16 +1,11 @@
-import {
-  type RefCallback,
-  useCallback,
-  useRef,
-} from 'react';
+import { type RefCallback, useState } from 'react';
 
-// For the one mark in the current item: it sets out from where the last one was, mid-flight or not.
-export const useTravel = (): RefCallback<HTMLElement> => {
-  const leftRef = useRef<DOMRect>(null);
+const startTravel = (): RefCallback<HTMLElement> => {
+  let left: DOMRect | null = null;
 
-  return useCallback((mark: HTMLElement) => {
+  return (mark: HTMLElement) => {
     const { style } = mark;
-    const from = leftRef.current;
+    const from = left;
 
     if (from !== null) {
       style.transition = 'none';
@@ -29,12 +24,19 @@ export const useTravel = (): RefCallback<HTMLElement> => {
     }
 
     return () => {
-      leftRef.current = mark.getBoundingClientRect();
+      left = mark.getBoundingClientRect();
 
       // A mark that comes back later, on a page that may have scrolled, does not set out from here.
       queueMicrotask(() => {
-        leftRef.current = null;
+        left = null;
       });
     };
-  }, []);
+  };
+};
+
+// For the one mark in the current item: it sets out from where the last one was, mid-flight or not.
+export const useTravel = (): RefCallback<HTMLElement> => {
+  const [travel] = useState(startTravel);
+
+  return travel;
 };

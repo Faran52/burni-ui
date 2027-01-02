@@ -74,10 +74,7 @@ export const useWindow = (
     measure: virtualizer.measureElement,
     setScrollNode: setNode,
     scrollToIndex: (index) => {
-      virtualizer.scrollToIndex(index, {
-        align: 'center',
-        behavior: 'auto',
-      });
+      virtualizer.scrollToIndex(index, { align: 'center' });
     },
   };
 

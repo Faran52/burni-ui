@@ -8,7 +8,7 @@ import {
   reset,
   resizeHandleStyles as styles,
 } from '@burni-ui/design';
-import { clamp } from 'es-toolkit';
+import { clamp, noop } from 'es-toolkit';
 
 import { useDirection } from '../material/Material.tsx';
 
@@ -39,7 +39,7 @@ export const ResizeHandle: FC<ResizeHandleProps> = ({
   minSize,
   maxSize,
   onResize,
-  onResizeEnd,
+  onResizeEnd = noop,
   orientation = 'horizontal',
   side = 'start',
   keyboardResizeBy = 10,
@@ -49,7 +49,7 @@ export const ResizeHandle: FC<ResizeHandleProps> = ({
 }) => {
   const horizontal = orientation === 'horizontal';
   const mirrored = useDirection() === 'rtl' && horizontal;
-  const growth = (side === 'start') === mirrored ? -1 : 1;
+  const reversed = (side === 'start') === mirrored;
 
   const { dragging, ...pointer } = useResizeDrag({
     size,
@@ -57,13 +57,13 @@ export const ResizeHandle: FC<ResizeHandleProps> = ({
     maxSize,
     horizontal,
     disabled,
-    growth,
+    reversed,
     onResize,
     onResizeEnd,
   });
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>): void => {
-    const step = keyboardResizeBy * growth;
+    const step = reversed ? -keyboardResizeBy : keyboardResizeBy;
 
     const targets = new Map([
       [horizontal ? 'ArrowRight' : 'ArrowDown', size + step],
@@ -83,7 +83,7 @@ export const ResizeHandle: FC<ResizeHandleProps> = ({
 
     if (next !== size) {
       onResize(next);
-      onResizeEnd?.(next);
+      onResizeEnd(next);
     }
   };
 

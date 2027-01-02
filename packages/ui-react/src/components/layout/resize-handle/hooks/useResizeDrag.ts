@@ -11,11 +11,10 @@ export interface ResizeDragOptions {
   readonly maxSize: number;
   readonly horizontal: boolean;
   readonly disabled: boolean;
-  // 1 where the pane grows as the pointer goes right or down, -1 where it shrinks.
-  readonly growth: 1 | -1;
+  // The pane shrinks as the pointer goes right or down.
+  readonly reversed: boolean;
   readonly onResize: (size: number) => void;
-  readonly onResizeEnd: ((size: number) => void)
-    | undefined;
+  readonly onResizeEnd: (size: number) => void;
 }
 
 export interface ResizeDrag {
@@ -25,31 +24,37 @@ export interface ResizeDrag {
   readonly onLostPointerCapture: (event: PointerEvent<HTMLElement>) => void;
 }
 
+interface Hold {
+  // Every touch is captured by itself, so a capture does not tell which pointer has the handle.
+  readonly pointerId: number;
+  readonly origin: number;
+  // Moves can outrun a render, so the size last reported is not always the prop.
+  reported: number;
+}
+
 export const useResizeDrag = ({
   size,
   minSize,
   maxSize,
   horizontal,
   disabled,
-  growth,
+  reversed,
   onResize,
   onResizeEnd,
 }: ResizeDragOptions): ResizeDrag => {
   const [dragging, setDragging] = useState(false);
-  // Every touch is captured by itself, so a capture does not tell which pointer has the handle.
-  const pointerRef = useRef<number | null>(null);
-  const originRef = useRef(0);
-  // Moves can outrun a render, so the size last reported is not always the prop.
-  const reportedRef = useRef(size);
+  const holdRef = useRef<Hold>(null);
 
   const along = ({ clientX, clientY }: PointerEvent<HTMLElement>): number => {
-    return (horizontal ? clientX : clientY) * growth;
+    const at = horizontal ? clientX : clientY;
+
+    return reversed ? -at : at;
   };
 
   const drag: ResizeDrag = {
     dragging,
     onPointerDown: (event) => {
-      if (event.button !== 0 || disabled || pointerRef.current !== null) {
+      if (event.button !== 0 || disabled || holdRef.current !== null) {
         return;
       }
 
@@ -62,9 +67,13 @@ export const useResizeDrag = ({
       });
 
       event.currentTarget.setPointerCapture(event.pointerId);
-      pointerRef.current = event.pointerId;
-      originRef.current = along(event) - clamp(size, minSize, maxSize);
-      reportedRef.current = size;
+
+      holdRef.current = {
+        pointerId: event.pointerId,
+        origin: along(event) - clamp(size, minSize, maxSize),
+        reported: size,
+      };
+
       setDragging(true);
     },
     onPointerMove: (event) => {
@@ -74,7 +83,9 @@ export const useResizeDrag = ({
         pointerId,
       } = event;
 
-      if (disabled || pointerRef.current !== pointerId) {
+      const hold = holdRef.current;
+
+      if (disabled || hold?.pointerId !== pointerId) {
         return;
       }
 
@@ -85,22 +96,24 @@ export const useResizeDrag = ({
         return;
       }
 
-      const next = clamp(along(event) - originRef.current, minSize, maxSize);
+      const next = clamp(along(event) - hold.origin, minSize, maxSize);
 
-      if (next !== reportedRef.current) {
-        reportedRef.current = next;
+      if (next !== hold.reported) {
+        hold.reported = next;
         onResize(next);
       }
     },
     // Follows a release and a cancelled pointer alike.
     onLostPointerCapture: ({ pointerId }) => {
-      if (pointerRef.current !== pointerId) {
+      const hold = holdRef.current;
+
+      if (hold?.pointerId !== pointerId) {
         return;
       }
 
-      pointerRef.current = null;
+      holdRef.current = null;
       setDragging(false);
-      onResizeEnd?.(reportedRef.current);
+      onResizeEnd(hold.reported);
     },
   };
 
