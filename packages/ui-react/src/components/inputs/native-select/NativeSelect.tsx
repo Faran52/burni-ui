@@ -19,8 +19,6 @@ import {
   type FC,
   Fragment,
   useId,
-  useLayoutEffect,
-  useRef,
 } from 'react';
 
 export interface NativeSelectProps extends PassthroughProps {
@@ -61,7 +59,6 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   ...rest
 }) => {
   const id = useId();
-  const controlRef = useRef<HTMLSelectElement>(null);
   const described = useField({
     size,
     disabled,
@@ -71,13 +68,13 @@ export const NativeSelect: FC<NativeSelectProps> = ({
   });
 
   // A form that is reset goes back to these, and React sets none of them.
-  useLayoutEffect(() => {
-    controlRef.current
+  const keepDefaults = (control: HTMLSelectElement | null): void => {
+    control
       ?.querySelectorAll('option')
       .forEach((option) => {
         option.defaultSelected = option.value === (value ?? '');
       });
-  }, [options, value]);
+  };
 
   const rootProps = part(cx('burni-select', className), styles.select);
 
@@ -95,7 +92,7 @@ export const NativeSelect: FC<NativeSelectProps> = ({
         {label}
       </label>
       <select
-        ref={controlRef}
+        ref={keepDefaults}
         id={id}
         value={value ?? ''}
         name={name}

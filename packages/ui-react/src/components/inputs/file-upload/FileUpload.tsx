@@ -16,15 +16,11 @@ import { easeHeight } from '@utils/heightUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as fileUpload from '@zag-js/file-upload';
 import { normalizeProps } from '@zag-js/react';
-import {
-  compact,
-  omit,
-  uniqBy,
-} from 'es-toolkit';
+import { omit, uniqBy } from 'es-toolkit';
 import {
   type DragEvent,
   type FC,
-  useEffect,
+  useCallback,
   useId,
   useRef,
 } from 'react';
@@ -108,8 +104,8 @@ export const FileUpload: FC<FileUploadProps> = ({
 }) => {
   const id = useId();
   const labelId = `${id}-label`;
-  const groupRef = useFlow();
-  const postedRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const flowRef = useFlow();
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
   const described = useField({
@@ -137,14 +133,14 @@ export const FileUpload: FC<FileUploadProps> = ({
   const api = fileUpload.connect(service, normalizeProps);
 
   // Posts what the owner holds, where Zag 1.50 posts what was picked, kept by the owner or not.
-  useEffect(() => {
+  const post = useCallback((input: HTMLInputElement | null) => {
     const transfer = new DataTransfer();
 
     for (const file of value) {
       transfer.items.add(file);
     }
 
-    for (const input of compact([postedRef.current])) {
+    if (input !== null) {
       input.files = transfer.files;
     }
   }, [value]);
@@ -155,7 +151,7 @@ export const FileUpload: FC<FileUploadProps> = ({
   });
 
   const focusChoose = (): void => {
-    groupRef.current
+    fieldRef.current
       ?.querySelector('button')
       ?.focus();
   };
@@ -189,13 +185,17 @@ export const FileUpload: FC<FileUploadProps> = ({
   );
 
   return (
-    <div {...rootProps} onDragOver={refuseDrop}>
+    <div
+      {...rootProps}
+      ref={fieldRef}
+      onDragOver={refuseDrop}
+    >
       <label {...labelProps}>{label}</label>
       <div
         {...passthrough(rest)}
         {...described.getDescribedProps()}
         {...part('burni-file-upload', styles.group, disabled && styles.disabled)}
-        ref={groupRef}
+        ref={flowRef}
         id={elementId}
         role="group"
         aria-labelledby={labelId}
@@ -270,7 +270,7 @@ export const FileUpload: FC<FileUploadProps> = ({
       </div>
       <input
         {...part('burni-file-upload__input', reset.srOnly)}
-        ref={postedRef}
+        ref={post}
         type="file"
         multiple
         name={name}

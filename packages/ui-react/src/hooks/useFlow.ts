@@ -1,12 +1,7 @@
 import { prefersReducedMotion } from '@burni-ui/design';
 import { dismiss as DISMISS, motionCss } from '@burni-ui/tokens';
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
-import {
-  type RefObject,
-  useLayoutEffect,
-  useRef,
-} from 'react';
+import { type RefCallback, useRef } from 'react';
 
 interface Place {
   readonly left: number;
@@ -105,44 +100,38 @@ const fade = (list: HTMLElement, item: HTMLElement, place: Place): void => {
 };
 
 // On the positioned box around a list of items: they settle in, fade out and close the gap.
-export const useFlow = (): RefObject<HTMLDivElement | null> => {
-  const listRef = useRef<HTMLDivElement>(null);
+export const useFlow = (): RefCallback<HTMLDivElement> => {
   const placesRef = useRef<Places>(null);
 
-  // After every draw, since a tag being edited moves the ones after it too.
-  useLayoutEffect(() => {
-    compact([listRef.current])
-      .forEach((list) => {
-        const places = placesIn(list);
-        const before = placesRef.current ?? places;
+  // A new function at every draw, so it runs after each: a tag being edited moves the ones after it too.
+  return (list: HTMLDivElement) => {
+    const places = placesIn(list);
+    const before = placesRef.current ?? places;
 
-        placesRef.current = places;
+    // One in for one out is an edit in place.
+    if (before.size !== places.size && !prefersReducedMotion()) {
+      places
+        .forEach((place, item) => {
+          const from = before.get(item);
 
-        // One in for one out is an edit in place.
-        if (before.size === places.size || prefersReducedMotion()) {
-          return;
-        }
+          if (from === undefined) {
+            settle(item);
+          }
+          else {
+            glide(item, from, place);
+          }
+        });
 
-        places
-          .forEach((place, item) => {
-            const from = before.get(item);
+      before
+        .forEach((place, item) => {
+          if (!places.has(item)) {
+            fade(list, item, place);
+          }
+        });
+    }
 
-            if (from === undefined) {
-              settle(item);
-            }
-            else {
-              glide(item, from, place);
-            }
-          });
-
-        before
-          .forEach((place, item) => {
-            if (!places.has(item)) {
-              fade(list, item, place);
-            }
-          });
-      });
-  });
-
-  return listRef;
+    return () => {
+      placesRef.current = places;
+    };
+  };
 };
