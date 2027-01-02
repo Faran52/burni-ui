@@ -11,7 +11,7 @@ import {
   it,
   vi,
 } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 
 import {
   all,
@@ -147,6 +147,21 @@ const pagesOver = async (time: number): Promise<number> => {
   }
 
   return pages.size;
+};
+
+// A gesture of the browser itself, so the pointer leaves as the page starts to move.
+const gesture = async (source: 'mouse' | 'touch', across: number, down: number): Promise<void> => {
+  const box = one(VIEWPORT).getBoundingClientRect();
+
+  await cdp().send('Input.synthesizeScrollGesture', {
+    x: box.left + 360,
+    y: box.top + 8,
+    xDistance: across,
+    yDistance: down,
+    speed: 1500,
+    preventFling: true,
+    gestureSourceType: source,
+  });
 };
 
 const elsewhere = async (): Promise<void> => {
@@ -370,13 +385,7 @@ describe('Carousel', () => {
 
     const viewport = one(VIEWPORT);
 
-    viewport.dispatchEvent(new TouchEvent('touchstart', { bubbles: true }));
-
-    viewport.scrollTo({
-      left: viewport.clientWidth,
-      behavior: 'instant',
-    });
-
+    await gesture('touch', -340, 0);
     await shows('Two');
 
     const kept = document.activeElement === viewport;
@@ -452,6 +461,38 @@ describe('Carousel', () => {
     const started = await pagesOver(QUICK * 5);
 
     expect(started).toBeGreaterThan(1);
+  });
+
+  it.each(['touch', 'mouse'] as const)('stops for a swipe, and stays on the page it reached: %s', async (source) => {
+    await stage.draw(<Drawn autoplay={QUICK * 4} />);
+    await gesture(source, -340, 0);
+    await shows('Two');
+    await elsewhere();
+
+    const held = await pagesOver(QUICK * 6);
+    const starts = all(START).length;
+
+    expect(held).toBe(1);
+    expect(starts).toBe(1);
+
+    await userEvent.click(one(START));
+
+    const turned = await pagesOver(QUICK * 6);
+
+    expect(turned).toBeGreaterThan(1);
+  });
+
+  it.each(['touch', 'mouse'] as const)('keeps turning while the page is scrolled past it: %s', async (source) => {
+    await stage.draw(<Drawn autoplay={QUICK * 2} />);
+    await userEvent.hover(one(VIEWPORT));
+    await gesture(source, 0, -60);
+    await elsewhere();
+
+    const turned = await pagesOver(QUICK * 6);
+    const pauses = all(PAUSE).length;
+
+    expect(turned).toBeGreaterThan(1);
+    expect(pauses).toBe(1);
   });
 
   it('says that it stopped when the tab was hidden', async () => {

@@ -18,11 +18,13 @@ import {
   type FC,
   type KeyboardEvent,
   type ReactNode,
+  type TouchEvent,
   type UIEvent,
   useEffect,
   useId,
   useRef,
   useState,
+  type WheelEvent,
 } from 'react';
 
 import { Button, type ButtonActionProps } from '../../general/button/Button.tsx';
@@ -86,6 +88,8 @@ export const Carousel: FC<CarouselProps> = ({
   const still = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLDivElement>(null);
+  const touchXRef = useRef(0);
+  const touchYRef = useRef(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -121,7 +125,7 @@ export const Carousel: FC<CarouselProps> = ({
       }
     },
     onAutoplayStatusChange: (details) => {
-      // Zag stops by itself for a swipe or a hidden tab, and the button has to say so.
+      // Zag stops by itself for a hidden tab, and the button has to say so.
       if (rotating && !details.isPlaying) {
         setPlaying(false);
       }
@@ -136,6 +140,40 @@ export const Carousel: FC<CarouselProps> = ({
   useEffect(() => {
     send({ type: 'VIEWPORT.BLUR' });
   }, [seizesKeys, send]);
+
+  // Zag 1.50 ignores a start while it waits for a scroll to end, and a swipe past the last page never scrolls.
+  useEffect(() => {
+    if (rotating) {
+      send({ type: 'SCROLL.END' });
+      send({ type: 'AUTOPLAY.START' });
+    }
+  }, [rotating, send]);
+
+  // In place of Zag's own: 1.50 takes any touch for a swipe, and leaves them all alone while it rotates.
+  const takeOver = (across: number, down: number): void => {
+    if (Math.abs(across) > Math.abs(down)) {
+      setPlaying(false);
+      send({ type: 'AUTOPLAY.PAUSE' });
+      send({ type: 'USER.SCROLL' });
+    }
+  };
+
+  const onViewportTouchStart = ({ touches }: TouchEvent): void => {
+    for (const { clientX, clientY } of Array.from(touches)) {
+      touchXRef.current = clientX;
+      touchYRef.current = clientY;
+    }
+  };
+
+  const onViewportTouchMove = ({ touches }: TouchEvent): void => {
+    for (const { clientX, clientY } of Array.from(touches)) {
+      takeOver(clientX - touchXRef.current, clientY - touchYRef.current);
+    }
+  };
+
+  const onViewportWheel = ({ deltaX, deltaY }: WheelEvent): void => {
+    takeOver(deltaX, deltaY);
+  };
 
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
     const dots = dotsRef.current;
@@ -228,6 +266,9 @@ export const Carousel: FC<CarouselProps> = ({
         {...viewportProps}
         ref={viewportRef}
         onScroll={onViewportScroll}
+        onTouchStart={onViewportTouchStart}
+        onTouchMove={onViewportTouchMove}
+        onWheel={onViewportWheel}
         role="group"
         aria-label={label}
       >

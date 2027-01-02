@@ -726,6 +726,162 @@ describe('Carousel', () => {
     expect(started).toBe('Go to page 2');
   });
 
+  describe('under a hand while it rotates', () => {
+    const at = (clientX: number, clientY: number): TouchEventInit => {
+      const point = {
+        clientX,
+        clientY,
+      } as Touch;
+      const init = { touches: [point] };
+
+      return init;
+    };
+
+    const drag = (across: number, down: number): void => {
+      const viewport = viewportOf();
+
+      fireEvent.touchStart(viewport, at(200, 100));
+      fireEvent.touchMove(viewport, at(200 + across, 100 + down));
+    };
+
+    const wheel = (across: number, down: number): void => {
+      fireEvent.wheel(viewportOf(), {
+        deltaX: across,
+        deltaY: down,
+      });
+    };
+
+    const begin = async (): Promise<void> => {
+      layOut();
+
+      render(
+        <Carousel
+          label="Releases"
+          items={slides}
+          autoplay={DELAY}
+        />,
+      );
+
+      await pass();
+    };
+
+    it.each([
+      [
+        'a swipe on',
+        drag,
+        -60,
+        50,
+      ],
+      [
+        'a swipe back',
+        drag,
+        60,
+        -50,
+      ],
+      [
+        'a wheel on',
+        wheel,
+        60,
+        -50,
+      ],
+      [
+        'a wheel back',
+        wheel,
+        -60,
+        50,
+      ],
+    ])('stops for %s, and starts from its button', async (name, move, across, down) => {
+      await begin();
+      move(across, down);
+      await pass(DELAY * 2);
+
+      const held = shownPage();
+
+      await press('Start rotation');
+      await pass(DELAY);
+
+      const started = shownPage();
+
+      expect(held).toBe('Go to page 1');
+      expect(started).toBe('Go to page 2');
+    });
+
+    it.each([
+      [
+        'a drag down the page',
+        drag,
+        50,
+        -60,
+      ],
+      [
+        'a drag up the page',
+        drag,
+        -50,
+        60,
+      ],
+      [
+        'a drag as far down as across',
+        drag,
+        60,
+        60,
+      ],
+      [
+        'a wheel down the page',
+        wheel,
+        50,
+        60,
+      ],
+      [
+        'a wheel up the page',
+        wheel,
+        -50,
+        -60,
+      ],
+    ])('keeps turning for %s', async (name, move, across, down) => {
+      await begin();
+      move(across, down);
+      await pass(DELAY);
+
+      const page = shownPage();
+      const pause = screen.queryByRole('button', { name: 'Pause rotation' });
+
+      expect(page).toBe('Go to page 2');
+      expect(pause).not.toBeNull();
+    });
+
+    it('stops for a wheel under a pointer that already holds it', async () => {
+      await begin();
+      fireEvent.pointerEnter(viewportOf());
+      await pass();
+      wheel(60, 0);
+      fireEvent.pointerLeave(viewportOf());
+      await pass(DELAY * 2);
+
+      const page = shownPage();
+      const start = screen.queryByRole('button', { name: 'Start rotation' });
+
+      expect(page).toBe('Go to page 1');
+      expect(start).not.toBeNull();
+    });
+
+    it('stays on the page that the swipe reached', async () => {
+      await begin();
+      await pass(DELAY / 2);
+
+      const viewport = viewportOf();
+
+      drag(-60, 0);
+      await pass();
+      viewport.scrollLeft = WIDTH * 2;
+      fireEvent.scroll(viewport);
+      await pass(DELAY * 2);
+
+      const page = shownPage();
+
+      expect(page).toBe('Go to page 3');
+    });
+  });
+
   it('offers to start again after the tab was hidden', async () => {
     layOut();
 
