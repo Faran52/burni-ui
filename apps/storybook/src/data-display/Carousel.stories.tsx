@@ -46,6 +46,29 @@ const withActions = releases
     return slide;
   });
 
+const FULL = { height: '100%' };
+const SCREEN = { height: '100dvh' };
+
+const scenes = [
+  ['Dawn', 'linear-gradient(#2b4c7e, #f2b880)'],
+  ['Noon', 'linear-gradient(#f7fbff, #ffffff)'],
+  ['Dusk', 'linear-gradient(#5b2a86, #ff8c61)'],
+  ['Night', 'linear-gradient(#05070d, #000000)'],
+  ['Forest', 'repeating-linear-gradient(45deg, #0b3d20 0 12px, #d7f5c9 12px 24px)'],
+]
+  .map(([value = '', background]) => {
+    const look = {
+      ...FULL,
+      background,
+    };
+    const slide = {
+      value,
+      content: <div style={look} />,
+    };
+
+    return slide;
+  });
+
 const meta = {
   title: 'Data display/Carousel',
   component: Carousel,
@@ -61,6 +84,9 @@ const meta = {
     items: { table: { disable: true } },
     label: { control: 'text' },
     slidesPerPage: { control: 'number' },
+    page: { table: { disable: true } },
+    defaultPage: { control: 'number' },
+    edgeToEdge: { control: 'boolean' },
     autoplay: {
       control: 'number',
       description: 'Milliseconds each page stands. Omit it and nothing moves by itself.',
@@ -88,4 +114,26 @@ export const WithActions: Story = {
 
 export const Rotating: Story = {
   args: { autoplay: 5000 },
+};
+
+export const StartsInTheMiddle: Story = {
+  args: { defaultPage: 2 },
+};
+
+export const EdgeToEdge: Story = {
+  parameters: { layout: 'fullscreen' },
+  args: {
+    label: 'Scenes',
+    items: scenes,
+    defaultPage: 2,
+    edgeToEdge: true,
+  },
+
+  render: (args) => {
+    return (
+      <div style={SCREEN}>
+        <Carousel {...args} />
+      </div>
+    );
+  },
 };
