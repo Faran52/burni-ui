@@ -118,4 +118,35 @@ describe('NativeSelect', () => {
 
     expect(complete).toBe(false);
   });
+
+  it('goes back to the owner\'s choice when its form is reset', () => {
+    const months = [
+      {
+        value: 'may',
+        label: 'May',
+      },
+      {
+        value: 'june',
+        label: 'June',
+      },
+    ];
+
+    render(
+      <NativeSelect
+        label="Month"
+        value="june"
+        onValueChange={vi.fn()}
+        options={months}
+      />,
+    );
+
+    const returned = screen.getAllByRole('option')
+      .map((option) => {
+        const initial = option instanceof HTMLOptionElement && option.defaultSelected;
+
+        return initial;
+      });
+
+    expect(returned).toEqual([false, true]);
+  });
 });
