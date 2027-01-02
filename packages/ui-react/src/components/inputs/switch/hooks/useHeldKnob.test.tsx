@@ -135,6 +135,25 @@ describe('useHeldKnob', () => {
     expect(onCross).not.toHaveBeenCalled();
   });
 
+  it('stops waiting for the hold when it goes away under the press', () => {
+    vi.useFakeTimers();
+
+    const { unmount } = render(<Knob />);
+
+    fireEvent.pointerDown(place());
+
+    const waiting = vi.getTimerCount();
+
+    unmount();
+
+    const left = vi.getTimerCount();
+
+    vi.useRealTimers();
+
+    expect(waiting).toBe(1);
+    expect(left).toBe(0);
+  });
+
   it('stops only the click that ends a drag', () => {
     render(<Knob />);
 

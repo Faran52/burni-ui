@@ -25,7 +25,8 @@
     "*.css"
   ],
   "files": [
-    "dist"
+    "dist",
+    "THIRD-PARTY.md"
   ],
   "exports": {
     ".": {
@@ -49,17 +50,21 @@
     "@stylexjs/stylex": "^0.19.2",
     "@tanstack/react-virtual": "^3.15.6",
     "@zag-js/accordion": "^1.50.0",
+    "@zag-js/anatomy": "1.50.0",
     "@zag-js/angle-slider": "^1.50.0",
     "@zag-js/avatar": "^1.50.0",
     "@zag-js/carousel": "^1.50.0",
     "@zag-js/checkbox": "^1.50.0",
     "@zag-js/clipboard": "^1.50.0",
     "@zag-js/collapsible": "^1.50.0",
-    "@zag-js/color-picker": "^1.50.0",
+    "@zag-js/color-utils": "1.50.0",
     "@zag-js/combobox": "^1.50.0",
+    "@zag-js/core": "1.50.0",
     "@zag-js/date-input": "^1.50.0",
-    "@zag-js/date-picker": "^1.50.0",
+    "@zag-js/date-utils": "1.50.0",
     "@zag-js/dialog": "^1.50.0",
+    "@zag-js/dismissable": "1.50.0",
+    "@zag-js/dom-query": "1.50.0",
     "@zag-js/drawer": "^1.50.0",
     "@zag-js/editable": "^1.50.0",
     "@zag-js/file-upload": "^1.50.0",
@@ -67,6 +72,7 @@
     "@zag-js/hover-card": "^1.50.0",
     "@zag-js/image-cropper": "^1.50.0",
     "@zag-js/listbox": "^1.50.0",
+    "@zag-js/live-region": "1.50.0",
     "@zag-js/marquee": "^1.50.0",
     "@zag-js/menu": "^1.50.0",
     "@zag-js/navigation-menu": "^1.50.0",
@@ -75,6 +81,7 @@
     "@zag-js/password-input": "^1.50.0",
     "@zag-js/pin-input": "^1.50.0",
     "@zag-js/popover": "^1.50.0",
+    "@zag-js/popper": "1.50.0",
     "@zag-js/presence": "^1.50.0",
     "@zag-js/progress": "^1.50.0",
     "@zag-js/qr-code": "^1.50.0",
@@ -97,6 +104,8 @@
     "@zag-js/toggle-group": "^1.50.0",
     "@zag-js/tooltip": "^1.50.0",
     "@zag-js/tour": "^1.50.0",
+    "@zag-js/types": "1.50.0",
+    "@zag-js/utils": "1.50.0",
     "es-toolkit": "catalog:"
   },
   "peerDependencies": {
@@ -106,6 +115,8 @@
   "devDependencies": {
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
+    "@zag-js/color-picker": "1.50.0",
+    "@zag-js/date-picker": "1.50.0",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsdown": "catalog:",

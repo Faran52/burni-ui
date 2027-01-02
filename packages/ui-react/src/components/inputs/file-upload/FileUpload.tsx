@@ -104,7 +104,7 @@ export const FileUpload: FC<FileUploadProps> = ({
 }) => {
   const id = useId();
   const labelId = `${id}-label`;
-  const fieldRef = useRef<HTMLDivElement>(null);
+  const chooseRef = useRef<HTMLButtonElement>(null);
   const flowRef = useFlow();
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
@@ -151,9 +151,8 @@ export const FileUpload: FC<FileUploadProps> = ({
   });
 
   const focusChoose = (): void => {
-    fieldRef.current
-      ?.querySelector('button')
-      ?.focus();
+    // A field that is only read has none.
+    chooseRef.current?.focus();
   };
 
   const remove = (file: File, type: 'accepted' | 'rejected'): void => {
@@ -162,6 +161,10 @@ export const FileUpload: FC<FileUploadProps> = ({
     api.deleteFile(file, type);
   };
 
+  const chooseProps = {
+    ...api.getTriggerProps(),
+    ref: chooseRef,
+  };
   const rootProps = machinePart(api.getRootProps(), cx('burni-file-upload-field', className), field.root, field.column);
   const labelProps = machinePart(
     api.getLabelProps(),
@@ -187,7 +190,6 @@ export const FileUpload: FC<FileUploadProps> = ({
   return (
     <div
       {...rootProps}
-      ref={fieldRef}
       onDragOver={refuseDrop}
     >
       <label {...labelProps}>{label}</label>
@@ -215,7 +217,7 @@ export const FileUpload: FC<FileUploadProps> = ({
                 />
               </svg>
               <span>{dropLabel}</span>
-              <Button size="sm" control={api.getTriggerProps()}>{chooseLabel}</Button>
+              <Button size="sm" control={chooseProps}>{chooseLabel}</Button>
               <input {...api.getHiddenInputProps()} />
             </div>
           )}

@@ -9,7 +9,11 @@ if (!(index >= 1 && index <= total)) {
   throw new Error(`STRYKER_SHARD "${shard}" is not a shard such as 2/8.`);
 }
 
-const sized = globSync('packages/*/src/**/*.{ts,tsx}', {
+const asked = process.env.AUDIT_FILES
+  ?.split(/\s+/u)
+  .filter(Boolean) ?? [];
+
+const sized = globSync(asked.length > 0 ? asked : 'packages/*/src/**/*.{ts,tsx}', {
   exclude: [
     '**/*.test.*',
     '**/*.stylex.ts',
@@ -30,6 +34,10 @@ const sized = globSync('packages/*/src/**/*.{ts,tsx}', {
   .sort((one, other) => {
     return other.size - one.size || one.path.localeCompare(other.path);
   });
+
+if (sized.length === 0) {
+  throw new Error(`No file to audit matches "${asked.join(' ')}".`);
+}
 
 const shards = Array.from({ length: total }, () => {
   const empty = {

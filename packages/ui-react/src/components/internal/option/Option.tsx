@@ -30,6 +30,10 @@ export interface ListOption {
   readonly group?: string | undefined;
 }
 
+export interface Highlightable {
+  readonly 'data-highlighted'?: string | undefined;
+}
+
 export interface OptionProps {
   readonly label: string;
   readonly detail?: string | undefined;
@@ -43,7 +47,7 @@ export interface OptionProps {
   // A match highlight, for a row Autocomplete drew from typed text.
   readonly labelNode?: ReactNode;
   // Everything the owning machine puts on the row: role, id, aria-selected, data-highlighted.
-  readonly rowProps: PropTypes['element'];
+  readonly rowProps: PropTypes['element'] & Highlightable;
   // Only for a row that can be chosen: it draws the tick.
   readonly indicatorProps?: PropTypes['element'] | undefined;
   readonly style?: StyleProp;
@@ -65,7 +69,7 @@ export const Option: FC<OptionProps> = ({
   style,
   detailLine = false,
 }) => {
-  const highlighted = 'data-highlighted' in rowProps && rowProps['data-highlighted'] !== undefined;
+  const highlighted = rowProps['data-highlighted'] !== undefined;
   const [clamped, setClamped] = useState(false);
 
   // Observed, not read once: a list highlights its chosen row before the panel shows.

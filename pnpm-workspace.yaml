@@ -38,3 +38,6 @@ packageExtensions:
 packages:
   - 'packages/*'
   - 'apps/*'
+patchedDependencies:
+  '@zag-js/color-picker@1.50.0': patches/@zag-js__color-picker@1.50.0.patch
+  '@zag-js/date-picker@1.50.0': patches/@zag-js__date-picker@1.50.0.patch

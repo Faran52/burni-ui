@@ -1,3 +1,4 @@
+import { paginationStyles as styles, part } from '@burni-ui/design';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -8,6 +9,8 @@ import {
 } from 'vitest';
 
 import { Pagination } from './Pagination.tsx';
+
+import type { ReactElement } from 'react';
 
 describe('Pagination', () => {
   it('names the nav, so two on one page are told apart', () => {
@@ -103,5 +106,77 @@ describe('Pagination', () => {
       });
 
     expect(marked).toEqual(['2']);
+  });
+
+  it('counts from the first row it shows, and from none when there are none', () => {
+    const { rerender } = render(
+      <Pagination
+        page={2}
+        onPageChange={vi.fn()}
+        count={30}
+        pageSize={10}
+        label="Rows"
+      />,
+    );
+    const second = document.querySelector('.burni-pagination__range')?.textContent;
+
+    rerender(
+      <Pagination
+        page={1}
+        onPageChange={vi.fn()}
+        count={0}
+        compact
+        label="Rows"
+      />,
+    );
+
+    const empty = document.querySelector('.burni-pagination__range')?.textContent;
+    const pages = document.querySelector('.burni-pagination__count')?.textContent;
+
+    expect(second).toBe('11–20 of 30');
+    expect(empty).toBe('0–0 of 0');
+    expect(pages).toBe('1 / 1');
+  });
+
+  it('dims the step that leads nowhere, and only that one', () => {
+    const { className } = part('', styles.stepSpent);
+
+    const spent = `[class~="${className.trim()}"]`;
+
+    const spentSteps = (): (string | null)[] => {
+      const steps = [...document.querySelectorAll(spent)];
+
+      return steps
+        .map((element) => {
+          return element.getAttribute('aria-label');
+        });
+    };
+
+    const pages = (page: number): ReactElement => {
+      return (
+        <Pagination
+          page={page}
+          onPageChange={vi.fn()}
+          count={30}
+          pageSize={10}
+          label="Rows"
+        />
+      );
+    };
+
+    const { rerender } = render(pages(1));
+    const first = spentSteps();
+
+    rerender(pages(2));
+
+    const middle = spentSteps();
+
+    rerender(pages(3));
+
+    const last = spentSteps();
+
+    expect(first).toEqual(['Previous page']);
+    expect(middle).toEqual([]);
+    expect(last).toEqual(['Next page']);
   });
 });

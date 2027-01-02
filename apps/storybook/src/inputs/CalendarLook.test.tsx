@@ -98,8 +98,43 @@ describe('Calendar', () => {
 
     expect(atFirst).toEqual([]);
     expect(within).toEqual([]);
-    expect(next).toEqual(['10px']);
-    expect(previous).toEqual(['-10px']);
+    expect(next).toEqual(['72px', '0px']);
+    expect(previous).toEqual(['-72px', '0px']);
+  });
+
+  it('moves the last month out in line with the one that comes in, then takes it away', async () => {
+    await draw();
+    await press('[data-part="next-trigger"]');
+
+    const table = one('.burni-calendar__table');
+    const [first] = one('.burni-calendar__last tbody').getAnimations();
+    const [second] = one('.burni-calendar__table tbody').getAnimations();
+
+    const slides = [first, second];
+
+    for (const slide of slides) {
+      slide?.pause();
+
+      if (slide) {
+        slide.currentTime = 210;
+      }
+    }
+
+    const last = one('.burni-calendar__last tbody').getBoundingClientRect();
+    const next = one('.burni-calendar__table tbody').getBoundingClientRect();
+    const box = table.getBoundingClientRect();
+
+    first?.play();
+    second?.play();
+
+    await expect.poll(() => {
+      return document.querySelector('.burni-calendar__last');
+    }).toBeNull();
+
+    expect(last.left).toBeLessThan(box.left);
+    expect(next.left - last.left).toBeCloseTo(72, 0);
+    expect(last.top).toBeCloseTo(next.top, 0);
+    expect(last.height).toBeCloseTo(next.height, 0);
   });
 
   it('zooms out to the months and back in to the days, and turns its chevron', async () => {

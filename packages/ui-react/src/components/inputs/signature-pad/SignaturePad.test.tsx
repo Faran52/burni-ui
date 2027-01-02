@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { type FC, useState } from 'react';
+import { renderToString } from 'react-dom/server';
 import {
   describe,
   expect,
@@ -235,6 +236,13 @@ describe('SignaturePad', () => {
 
     expect(focus).toHaveBeenCalled();
     expect(scrolling).toEqual([]);
+  });
+
+  it('offers no clearing from the server, where a press could not do it', () => {
+    const markup = renderToString(<Owner value={TWO} clearLabel="Start again" />);
+
+    expect(markup).toContain('burni-signature-pad');
+    expect(markup).not.toContain('Start again');
   });
 
   it('draws every stroke it was handed', () => {

@@ -1,4 +1,5 @@
 import { Card, Carousel } from '@burni-ui/react';
+import { useState } from 'react';
 
 const releases = [
   {
@@ -22,6 +23,29 @@ const releases = [
     content: <Card title="Version 2.0">Every project has its own secrets.</Card>,
   },
 ];
+
+const scenes = [
+  ['Dawn', 'linear-gradient(#2b4c7e, #f2b880)'],
+  ['Noon', 'linear-gradient(#cfe8ff, #ffffff)'],
+  ['Dusk', 'linear-gradient(#5b2a86, #ff8c61)'],
+  ['Night', 'linear-gradient(#05070d, #1d2b4f)'],
+  ['Morning', 'linear-gradient(#f6d5a8, #9fc9e8)'],
+]
+  .map(([value = '', background]) => {
+    const look = {
+      height: '100%',
+      background,
+    };
+    const slide = {
+      value,
+      content: <div style={look} />,
+    };
+
+    return slide;
+  });
+
+const MIDDLE = 2;
+const box = { height: '320px' };
 
 // One slide at a time, with buttons to move on.
 export const Basic = () => {
@@ -47,5 +71,25 @@ export const Rotating = () => {
       items={releases}
       autoplay={6000}
     />
+  );
+};
+
+// Each slide fills the box, and it starts on the middle one.
+export const EdgeToEdge = () => {
+  const [page, setPage] = useState(MIDDLE);
+
+  return (
+    <>
+      <div style={box}>
+        <Carousel
+          label="Scenes"
+          items={scenes}
+          page={page}
+          onPageChange={setPage}
+          edgeToEdge
+        />
+      </div>
+      <p>{`Now: ${String(scenes[page]?.value)}`}</p>
+    </>
   );
 };

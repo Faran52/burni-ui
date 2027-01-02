@@ -1,0 +1,66 @@
+diff --git a/dist/date-picker.connect.js b/dist/date-picker.connect.js
+index 5323a32d75aec9a265c073a4a9b1777de0eef14c..041d98f53d9b3d4e1376116c5711e894bbfa335e 100644
+--- a/dist/date-picker.connect.js
++++ b/dist/date-picker.connect.js
+@@ -26,6 +26,7 @@ function connect(service, normalize) {
+ 	const empty = selectedValue.length === 0;
+ 	const min = prop("min");
+ 	const max = prop("max");
++	const isMonthOutsideRange = (date) => (0, _zag_js_date_utils.isDateOutsideRange)(date, min && (0, _internationalized_date.startOfMonth)(min), max && (0, _internationalized_date.endOfMonth)(max));
+ 	const locale = prop("locale");
+ 	const timeZone = prop("timeZone");
+ 	const startOfWeek = prop("startOfWeek");
+@@ -56,7 +57,7 @@ function connect(service, normalize) {
+ 			return {
+ 				label,
+ 				value,
+-				disabled: (0, _zag_js_date_utils.isDateOutsideRange)(dateValue, min, max)
++				disabled: isMonthOutsideRange(dateValue)
+ 			};
+ 		});
+ 	}
+@@ -129,7 +130,7 @@ function connect(service, normalize) {
+ 		const isLastInHoveredRange = hasHoveredRange && hoveredRangeValue[1] && (0, _internationalized_date.isEqualMonth)(dateValue, hoveredRangeValue[1]);
+ 		const cellState = {
+ 			focused: focusedValue.month === props.value,
+-			selectable: !(0, _zag_js_date_utils.isDateOutsideRange)(dateValue, min, max),
++			selectable: !isMonthOutsideRange(dateValue),
+ 			selected: !!selectedValue.find((date) => date && date.month === value && date.year === focusedValue.year),
+ 			valueText: formatter.format(dateValue.toDate(timeZone)),
+ 			inRange: isInSelectedRange || isInHoveredRange,
+diff --git a/dist/date-picker.connect.mjs b/dist/date-picker.connect.mjs
+index 47b63571ce7cd8185811e83ecc044d36478b9e55..075d4afa738256aa9689106edb486ce1e410678a 100644
+--- a/dist/date-picker.connect.mjs
++++ b/dist/date-picker.connect.mjs
+@@ -1,4 +1,4 @@
+-import { DateFormatter, isEqualDay, isEqualMonth, isEqualYear, isSameDay, isToday, isWeekend, toCalendarDateTime } from "@internationalized/date";
++import { DateFormatter, endOfMonth, isEqualDay, isEqualMonth, isEqualYear, isSameDay, isToday, isWeekend, startOfMonth, toCalendarDateTime } from "@internationalized/date";
+ import { constrainValue, ensureValidCharacters, getDateRangePreset, getDayFormatter, getDaysInWeek, getDecadeRange, getDefaultYearRange, getLocaleSeparator, getMonthDays, getMonthFormatter, getMonthNames, getTodayDate, getUnitDuration, getWeekDays, getYearsRange, isDateOutsideRange, isDateUnavailable, isValidCharacter } from "@zag-js/date-utils";
+ import { ariaAttr, dataAttr, getEventKey, getNativeEvent, isComposingEvent } from "@zag-js/dom-query";
+ import { getPlacementSide, getPlacementStyles } from "@zag-js/popper";
+@@ -22,6 +22,7 @@ function connect(service, normalize) {
+ 	const empty = selectedValue.length === 0;
+ 	const min = prop("min");
+ 	const max = prop("max");
++	const isMonthOutsideRange = (date) => isDateOutsideRange(date, min && startOfMonth(min), max && endOfMonth(max));
+ 	const locale = prop("locale");
+ 	const timeZone = prop("timeZone");
+ 	const startOfWeek = prop("startOfWeek");
+@@ -52,7 +53,7 @@ function connect(service, normalize) {
+ 			return {
+ 				label,
+ 				value,
+-				disabled: isDateOutsideRange(dateValue, min, max)
++				disabled: isMonthOutsideRange(dateValue)
+ 			};
+ 		});
+ 	}
+@@ -125,7 +126,7 @@ function connect(service, normalize) {
+ 		const isLastInHoveredRange = hasHoveredRange && hoveredRangeValue[1] && isEqualMonth(dateValue, hoveredRangeValue[1]);
+ 		const cellState = {
+ 			focused: focusedValue.month === props.value,
+-			selectable: !isDateOutsideRange(dateValue, min, max),
++			selectable: !isMonthOutsideRange(dateValue),
+ 			selected: !!selectedValue.find((date) => date && date.month === value && date.year === focusedValue.year),
+ 			valueText: formatter.format(dateValue.toDate(timeZone)),
+ 			inRange: isInSelectedRange || isInHoveredRange,

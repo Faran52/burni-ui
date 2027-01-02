@@ -23,7 +23,6 @@ import { noop, omit } from 'es-toolkit';
 import {
   type FC,
   type KeyboardEvent,
-  type MouseEvent,
   useId,
   useRef,
   useState,
@@ -177,14 +176,6 @@ export const ColorPicker: FC<ColorPickerProps> = ({
       });
     },
   };
-  // Zag 1.50 sends a press on the label to a text field in the control, and this one has a button there.
-  const labelHandlers = {
-    onClick: (event: MouseEvent<HTMLElement>): void => {
-      event.preventDefault();
-      triggerRef.current?.focus();
-    },
-  };
-
   const rootProps = machinePart(api.getRootProps(), cx('burni-color-picker', className), field.root, field.column);
   const ownTriggerProps = omit(api.getTriggerProps(), ['aria-label']);
   const postedProps = omit(api.getHiddenInputProps(), ['defaultValue']);
@@ -232,7 +223,6 @@ export const ColorPicker: FC<ColorPickerProps> = ({
       <label
         {...labelProps}
         htmlFor={triggerId}
-        {...labelHandlers}
       >
         {label}
       </label>

@@ -7,11 +7,27 @@ export const styles = stylex.create({
     gap: '8px',
     minWidth: 0,
   },
+  // One cell for both, so the controls stand over the slides, and a level of its own for them.
+  rootEdge: {
+    gridTemplateRows: 'minmax(0, 1fr)',
+    gap: 0,
+    isolation: 'isolate',
+    height: '100%',
+  },
   // A scroller clips the focus ring of what stands at its edge, so there is room for one.
   viewport: {
     paddingBlock: '2px',
     overflowY: 'hidden',
     borderRadius: 'var(--radius-lg)',
+  },
+  // Nothing is left around it, so the focus ring goes inside.
+  viewportEdge: {
+    gridRow: 1,
+    gridColumn: 1,
+    gridTemplateRows: 'minmax(0, 1fr)',
+    paddingBlock: 0,
+    outlineOffset: '-2px',
+    borderRadius: 0,
   },
   slide: {
     minWidth: 0,
@@ -22,6 +38,19 @@ export const styles = stylex.create({
     alignItems: 'center',
     justifyContent: 'center',
     minWidth: 0,
+  },
+  // As wide as it has to be, so a swipe can start on either side.
+  controlsEdge: {
+    gridRow: 1,
+    gridColumn: 1,
+    alignSelf: 'end',
+    justifySelf: 'center',
+    padding: '4px',
+    marginTop: 'calc(12px + env(safe-area-inset-top, 0px))',
+    marginRight: 'calc(12px + env(safe-area-inset-right, 0px))',
+    marginBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+    marginLeft: 'calc(12px + env(safe-area-inset-left, 0px))',
+    borderRadius: 'var(--radius-lg)',
   },
   pager: {
     display: 'flex',
@@ -63,6 +92,12 @@ export const styles = stylex.create({
     transition: {
       'default': 'color var(--motion-hover) var(--motion-ease)',
       '@media (prefers-reduced-motion: reduce)': 'none',
+    },
+  },
+  dotEdge: {
+    color: {
+      'default': 'var(--muted-foreground)',
+      ':hover': 'var(--foreground)',
     },
   },
   dotCurrent: {

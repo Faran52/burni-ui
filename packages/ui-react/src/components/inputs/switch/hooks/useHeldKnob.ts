@@ -1,6 +1,7 @@
 import {
   type MouseEvent,
   type PointerEvent,
+  useEffect,
   useRef,
   useState,
 } from 'react';
@@ -38,6 +39,12 @@ export const useHeldKnob = ({
   const holdRef = useRef(0);
   const startRef = useRef(0);
   const draggedRef = useRef(false);
+
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(holdRef.current);
+    };
+  }, []);
 
   const letGo = (): void => {
     window.clearTimeout(holdRef.current);

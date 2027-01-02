@@ -18,7 +18,7 @@ import { uniq } from 'es-toolkit';
 import {
   type FC,
   useId,
-  useRef,
+  useState,
 } from 'react';
 
 import { Button } from '../../general/button/Button.tsx';
@@ -72,7 +72,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({
   ...rest
 }) => {
   const id = useId();
-  const padRef = useRef<HTMLDivElement>(null);
+  const [pad, setPad] = useState<HTMLElement | null>(null);
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
   const described = useField({
@@ -100,12 +100,6 @@ export const SignaturePad: FC<SignaturePadProps> = ({
   const api = signaturePad.connect(service, normalizeProps);
 
   const signed = !api.empty || api.currentPath !== null;
-
-  // The button goes with the last stroke, and would take the focus along.
-  const clear = (): void => {
-    api.clear();
-    padRef.current?.focus({ preventScroll: true });
-  };
 
   const rootProps = machinePart(
     api.getRootProps(),
@@ -141,7 +135,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({
       <label {...labelProps}>{label}</label>
       <div {...part('burni-signature-pad__frame', styles.frame)}>
         <div
-          ref={padRef}
+          ref={setPad}
           {...passthrough(rest)}
           {...padProps}
           {...described.getDescribedProps()}
@@ -156,7 +150,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({
             {api.currentPath !== null && <path {...api.getSegmentPathProps({ path: api.currentPath })} />}
           </svg>
         </div>
-        {!inert && !readOnly && (
+        {!inert && !readOnly && pad && (
           <span
             {...part('burni-signature-pad__clear', styles.clear, api.empty && styles.clearGone)}
             aria-hidden={ariaAttr(api.empty)}
@@ -164,7 +158,11 @@ export const SignaturePad: FC<SignaturePadProps> = ({
             <Button
               variant="ghost"
               size="sm"
-              onClick={clear}
+              onClick={() => {
+                api.clear();
+                // The button goes with the last stroke, and would take the focus along.
+                pad.focus({ preventScroll: true });
+              }}
             >
               {clearLabel}
             </Button>

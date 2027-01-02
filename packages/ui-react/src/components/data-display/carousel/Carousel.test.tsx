@@ -2,6 +2,7 @@ import {
   carouselStyles as styles,
   part,
   type StyleArg,
+  surface,
 } from '@burni-ui/design';
 import {
   act,
@@ -12,6 +13,11 @@ import {
 } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { invariant } from 'es-toolkit';
+import {
+  type FC,
+  useLayoutEffect,
+  useRef,
+} from 'react';
 import {
   afterEach,
   describe,
@@ -572,6 +578,56 @@ describe('Carousel', () => {
     expect(document.activeElement).toBe(next);
   });
 
+  it('leaves the focus on a button it went to from a slide', async () => {
+    layOut();
+    render(<Carousel label="Releases" items={slides} />);
+    await pass();
+
+    const next = named('Next page');
+
+    act(() => {
+      screen.getByRole('link', { name: 'One' })
+        .focus();
+
+      next.focus();
+    });
+
+    await press('Next page');
+
+    expect(document.activeElement).toBe(next);
+  });
+
+  it('keeps the focus that a slide took as it was drawn', async () => {
+    const Eager: FC = () => {
+      const ref = useRef<HTMLInputElement>(null);
+
+      useLayoutEffect(() => {
+        ref.current?.focus();
+      }, []);
+
+      return <input ref={ref} aria-label="Note" />;
+    };
+
+    const items = [
+      {
+        value: 'Note',
+        content: <Eager />,
+      },
+      ...slides,
+    ];
+
+    layOut();
+    render(<Carousel label="Releases" items={items} />);
+
+    const taken = document.activeElement === screen.getByRole('textbox', { name: 'Note' });
+
+    await pass();
+    await press('Next page');
+
+    expect(taken).toBe(true);
+    expect(document.activeElement).toBe(viewportOf());
+  });
+
   it('moves its dots along with a swipe', async () => {
     layOut();
     render(<Carousel label="Releases" items={slides} />);
@@ -1001,5 +1057,158 @@ describe('Carousel', () => {
 
     expect(still).toBe('polite');
     expect(turning).toBe('off');
+  });
+
+  it.each([
+    ['ltr', WIDTH * 2],
+    ['rtl', WIDTH * -2],
+  ] as const)('stands on its first page at once when it reads %s', (dir, place) => {
+    const heard = vi.fn<(page: number) => void>();
+
+    layOut();
+
+    const { unmount } = render(
+      <Material dir={dir}>
+        <Carousel
+          label="Releases"
+          items={slides}
+          defaultPage={2}
+          onPageChange={heard}
+        />
+      </Material>,
+    );
+
+    const { scrollLeft } = viewportOf();
+    const page = shownPage();
+    const within_ = reachable();
+
+    unmount();
+
+    expect(scrollLeft).toBe(place);
+    expect(page).toBe('Go to page 3');
+    expect(within_).toEqual(['3 of 5']);
+    expect(heard).not.toHaveBeenCalled();
+  });
+
+  it('starts on a last page that is not full', () => {
+    render(
+      <Carousel
+        label="Releases"
+        items={slides}
+        slidesPerPage={2}
+        defaultPage={2}
+      />,
+    );
+
+    const page = shownPage();
+    const last = reachable();
+
+    expect(page).toBe('Go to page 3');
+    expect(last).toEqual(['4 of 5', '5 of 5']);
+  });
+
+  it('tells the page it goes to, counted from zero', async () => {
+    const heard = vi.fn<(page: number) => void>();
+
+    layOut();
+
+    render(
+      <Carousel
+        label="Releases"
+        items={slides}
+        onPageChange={heard}
+      />,
+    );
+
+    await pass();
+    await press('Next page');
+
+    expect(heard).toHaveBeenCalledExactlyOnceWith(1);
+  });
+
+  it('stays on the page of its owner, and scrolls back to it each time', async () => {
+    layOut();
+
+    render(
+      <Carousel
+        label="Releases"
+        items={slides}
+        page={1}
+      />,
+    );
+
+    await pass(DELAY);
+
+    const scrolled = vi.spyOn(viewportOf(), 'scrollTo');
+
+    await press('Next page');
+
+    const once = scrolled.mock.calls.length;
+
+    await press('Next page');
+
+    const page = shownPage();
+
+    expect(page).toBe('Go to page 2');
+    expect(once).toBe(1);
+    expect(scrolled).toHaveBeenCalledTimes(2);
+
+    expect(scrolled).toHaveBeenLastCalledWith({
+      left: WIDTH,
+      behavior: 'smooth',
+    });
+  });
+
+  it('scrolls once to a page that nobody has to take back', async () => {
+    layOut();
+    render(<Carousel label="Releases" items={slides} />);
+    await pass(DELAY);
+
+    const scrolled = vi.spyOn(viewportOf(), 'scrollTo');
+
+    await press('Next page');
+
+    expect(scrolled).toHaveBeenCalledTimes(1);
+  });
+
+  it('fills its box from edge to edge only when asked', () => {
+    const edges = (): boolean[] => {
+      const root = wears(screen.getByRole('region'), styles.rootEdge);
+      const viewport = wears(partOf('viewport'), styles.viewportEdge);
+      const controls = wears(partOf('controls'), styles.controlsEdge);
+      const glass = wears(partOf('controls'), surface.glass);
+      const dot = wears(named('Go to page 2'), styles.dotEdge);
+
+      const worn = [
+        root,
+        viewport,
+        controls,
+        glass,
+        dot,
+      ];
+
+      return worn;
+    };
+
+    const { rerender } = render(<Carousel label="Releases" items={slides} />);
+    const before = edges();
+
+    rerender(
+      <Carousel
+        label="Releases"
+        items={slides}
+        edgeToEdge
+      />,
+    );
+
+    const after = edges();
+    const gap = screen.getByRole('region')
+      .style.getPropertyValue('--slide-spacing');
+    const room = viewportOf().style.paddingInline;
+
+    expect(before).not.toContain(true);
+    expect(after).not.toContain(false);
+    expect(gap).toBe('0px');
+    expect(room).toBe('0px');
   });
 });
