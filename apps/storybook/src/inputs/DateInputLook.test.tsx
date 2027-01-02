@@ -22,7 +22,7 @@ import {
 } from '../utils/lookUtils.ts';
 
 interface OwnerProps {
-  readonly from: string;
+  readonly from: string | null;
   readonly onTold: (value: DateValue | null) => void;
   readonly refuses?: boolean;
 }
@@ -54,7 +54,7 @@ const Owner: FC<OwnerProps> = ({
   refuses = false,
 }) => {
   const [value, setValue] = useState<DateValue | null>(() => {
-    return parseDate(from);
+    return from === null ? null : parseDate(from);
   });
 
   return (
@@ -180,6 +180,103 @@ describe('DateInput', () => {
     await reads('3/17/2026');
     await leave();
     await reads('3/9/2026');
+    expect(onTold).toHaveBeenCalledOnce();
+  });
+
+  it.each([
+    {
+      given: '2026-03-09',
+      name: 'Day',
+      keys: '1',
+      typed: '3/1/2026',
+      back: '3/9/2026',
+      told: '2026-03-01',
+    },
+    {
+      given: '2026-03-09',
+      name: 'Month',
+      keys: '1',
+      typed: '1/9/2026',
+      back: '3/9/2026',
+      told: '2026-01-09',
+    },
+    {
+      given: '2026-03-31',
+      name: 'Month',
+      keys: '{ArrowDown}',
+      typed: '2/28/2026',
+      back: '3/31/2026',
+      told: '2026-02-28',
+    },
+    {
+      given: '2026-03-09',
+      name: 'Day',
+      keys: '{Backspace}',
+      typed: '3/dd/2026',
+      back: '3/9/2026',
+      told: '',
+    },
+  ])('goes back each time from $typed, left at once and refused', async ({
+    given,
+    name,
+    keys,
+    typed,
+    back,
+    told,
+  }) => {
+    const onTold = vi.fn<(value: DateValue | null) => void>();
+
+    await stage.draw(
+      <Owner
+        from={given}
+        refuses
+        onTold={onTold}
+      />,
+    );
+
+    const pass = async (): Promise<void> => {
+      await userEvent.click(segment(name));
+      await userEvent.keyboard(keys);
+
+      const shown = one(GROUP).textContent;
+
+      await leave();
+      await reads(back);
+
+      expect(shown).toBe(typed);
+    };
+
+    await pass();
+    await pass();
+    await reads(back);
+
+    const calls = onTold.mock.calls.map(String);
+
+    expect(calls).toEqual([told, told]);
+  });
+
+  it('empties itself again when its first date is refused as the focus leaves', async () => {
+    const onTold = vi.fn<(value: DateValue | null) => void>();
+
+    await stage.draw(
+      <Owner
+        from={null}
+        refuses
+        onTold={onTold}
+      />,
+    );
+
+    await userEvent.click(segment('Day'));
+    await userEvent.keyboard('{ArrowUp}{ArrowRight}{ArrowUp}');
+    await userEvent.click(segment('Month'));
+    await userEvent.keyboard('1');
+
+    const shown = one(GROUP).textContent;
+
+    await leave();
+    await reads('mm/dd/yyyy');
+
+    expect(shown).toMatch(/^1\/\d+\/\d{4}$/);
     expect(onTold).toHaveBeenCalledOnce();
   });
 

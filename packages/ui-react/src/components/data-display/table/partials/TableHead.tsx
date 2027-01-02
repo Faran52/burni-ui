@@ -8,7 +8,8 @@ import { Icon } from '@internal';
 
 import { Spinner } from '../../../feedback/spinner/Spinner.tsx';
 
-import type { PointerEvent, ReactNode } from 'react';
+import type { ColumnResize } from '@hooks/useColumnResize.ts';
+import type { ReactNode } from 'react';
 import type { Column, SortState } from '../Table.tsx';
 
 export interface TableHeadProps<Row> {
@@ -16,11 +17,8 @@ export interface TableHeadProps<Row> {
   readonly sort: SortState | undefined;
   readonly onSort: ((key: string) => void)
     | undefined;
-  readonly resizable: boolean;
-  readonly resizing: string | undefined;
-  readonly onResizeStart: (key: string, event: PointerEvent<HTMLElement>) => void;
-  readonly onResizeMove: (event: PointerEvent<HTMLElement>) => void;
-  readonly onResizeEnd: () => void;
+  // Left out, no column can be resized.
+  readonly resize: ColumnResize | undefined;
   readonly resizeLabel: (column: Column<Row>) => string;
   readonly sticky: boolean;
   readonly busy: boolean;
@@ -85,11 +83,7 @@ const HeadCell = <Row,>({
   last,
   sort,
   onSort,
-  resizable,
-  resizing,
-  onResizeStart,
-  onResizeMove,
-  onResizeEnd,
+  resize,
   resizeLabel,
   sticky,
   busy,
@@ -99,7 +93,7 @@ const HeadCell = <Row,>({
   const sorted = sort?.key === column.key ? sort.direction : undefined;
   // The last column gets no handle: it would drag against the table edge rather than a neighbour,
   // so it has nothing to trade width with. It carries the busy mark instead.
-  const handle = resizable && column.resizable === true && !last;
+  const handle = resize !== undefined && column.resizable === true && !last;
   const mark = last && busy && busyLabel !== undefined;
 
   const cellProps = part(
@@ -133,18 +127,18 @@ const HeadCell = <Row,>({
         <button
           type="button"
           aria-label={resizeLabel(column)}
-          data-active={dataAttr(resizing === column.key)}
+          data-active={dataAttr(resize.resizing === column.key)}
           onPointerDown={(event) => {
-            onResizeStart(column.key, event);
+            resize.start(column.key, event);
           }}
-          onPointerMove={onResizeMove}
-          onPointerUp={onResizeEnd}
-          onPointerCancel={onResizeEnd}
+          onPointerMove={resize.move}
+          onPointerUp={resize.end}
+          onPointerCancel={resize.end}
           {...part(
             'burni-table__resize',
             reset.bareButton,
             styles.resize,
-            resizing === column.key && styles.resizeLit,
+            resize.resizing === column.key && styles.resizeLit,
           )}
         />
       )}

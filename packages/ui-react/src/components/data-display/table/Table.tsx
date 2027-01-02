@@ -223,12 +223,8 @@ export const Table = <Row,>({
     rowWindow.start,
   ]);
 
-  const {
-    resizing,
-    start,
-    move,
-    end,
-  } = useColumnResize(onColumnResize);
+  const resize = useColumnResize(onColumnResize);
+  const resizing = resize?.resizing !== undefined;
 
   // Before paint, or it undoes a scroll made in between. Rows added after the rest move nobody.
   useLayoutEffect(() => {
@@ -248,13 +244,13 @@ export const Table = <Row,>({
     cx('burni-table', className),
     styles.table,
     layout === 'fixed' && styles.fixedLayout,
-    resizing !== undefined && styles.resizing,
+    resizing && styles.resizing,
   );
   const table = (
     <table
       {...rootProps}
       data-busy={dataAttr(busy)}
-      data-resizing={dataAttr(resizing !== undefined)}
+      data-resizing={dataAttr(resizing)}
       data-layout={layout === 'fixed' ? 'fixed' : undefined}
       aria-rowcount={(pages ? count ?? total : total) + 1}
       {...passthrough(rest)}
@@ -263,11 +259,7 @@ export const Table = <Row,>({
         columns={columns}
         sort={sort}
         onSort={onSort}
-        resizable={onColumnResize !== undefined}
-        resizing={resizing}
-        onResizeStart={start}
-        onResizeMove={move}
-        onResizeEnd={end}
+        resize={resize}
         resizeLabel={resizeLabel ?? RESIZE_LABEL}
         sticky={maxHeight !== undefined}
         busy={busy}

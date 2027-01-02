@@ -79,4 +79,19 @@ describe('useScrollTabIndex', () => {
     expect(stopResize).toHaveBeenCalledOnce();
     expect(stopMutation).toHaveBeenCalled();
   });
+
+  it('takes no focus when what is in it fits to the pixel', async () => {
+    render(<Box />);
+
+    const box = screen.getByTestId('box');
+
+    await act(async () => {
+      box.append(document.createElement('p'));
+      await Promise.resolve();
+    });
+
+    const tabIndex = box.getAttribute('tabindex');
+
+    expect(tabIndex).toBeNull();
+  });
 });

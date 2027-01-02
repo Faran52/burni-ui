@@ -93,4 +93,11 @@ describe('Field', () => {
     expect(control.required).toBe(true);
     expect(hidden).toBe('true');
   });
+
+  it('points at no hint when it has none', () => {
+    const control = draw();
+    const described = control.getAttribute('aria-describedby');
+
+    expect(described).toBeNull();
+  });
 });

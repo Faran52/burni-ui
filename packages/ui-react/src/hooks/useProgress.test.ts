@@ -46,4 +46,13 @@ describe('useProgress', () => {
     expect(result.current.valueAsString).toBe('0%');
     expect(result.current.percent).toBe(0);
   });
+
+  it('lies down when nobody says which way it goes', () => {
+    const { result } = renderHook(() => {
+      return useProgress({ value: 50 });
+    });
+    const root = result.current.getRootProps();
+
+    expect(root).toHaveProperty('data-orientation', 'horizontal');
+  });
 });

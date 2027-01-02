@@ -1,3 +1,4 @@
+import { menuStyles as styles, part } from '@burni-ui/design';
 import {
   act,
   render,
@@ -16,6 +17,8 @@ import { Material } from '../../layout/material/Material.tsx';
 
 import { Menu, type MenuItem } from './Menu.tsx';
 
+import type { ReactElement } from 'react';
+
 const items = [
   {
     value: 'open',
@@ -27,6 +30,15 @@ const items = [
     intent: 'destructive' as const,
   },
 ];
+
+const open = async (menu: ReactElement): Promise<ReturnType<typeof userEvent.setup>> => {
+  const user = userEvent.setup();
+
+  render(menu);
+  await user.click(screen.getByRole('button', { name: 'Actions' }));
+
+  return user;
+};
 
 const nextFrame = async (): Promise<void> => {
   await act(async () => {
@@ -130,8 +142,9 @@ describe('Menu', () => {
     expect(row.className).not.toBe(shut);
   });
 
-  it('draws its group rule differently in the flat tier', async () => {
+  it('draws its group rule flat in the flat tier alone', async () => {
     const user = userEvent.setup();
+    const flat = part('', styles.separatorFlat).className.split(' ');
     const menuItems = [
       {
         value: 'open',
@@ -152,21 +165,78 @@ describe('Menu', () => {
       />
     );
 
-    const rule = async (): Promise<string> => {
+    const wornFlat = async (): Promise<boolean> => {
       await user.click(screen.getByRole('button', { name: 'Actions' }));
 
-      return screen.getByRole('separator').className;
+      const { classList } = screen.getByRole('separator');
+
+      return flat
+        .every((name) => {
+          return classList.contains(name);
+        });
     };
 
     const { unmount } = render(grouped);
-    const chrome = await rule();
+    const chrome = await wornFlat();
 
     unmount();
     render(<Material tier="flat">{grouped}</Material>);
 
-    const menuRule = await rule();
+    const inFlat = await wornFlat();
 
-    expect(menuRule).not.toBe(chrome);
+    expect(chrome).toBe(false);
+    expect(inFlat).toBe(true);
+  });
+
+  it('goes to a row by its first letter', async () => {
+    const user = await open(
+      <Menu
+        items={items}
+        onSelect={vi.fn()}
+        trigger="Actions"
+      />,
+    );
+
+    await user.keyboard('d');
+
+    const row = screen.getByRole('menuitem', { name: 'Delete' });
+
+    await waitFor(() => {
+      expect(row.dataset.highlighted).toBe('');
+    });
+  });
+
+  it('stops at its first row', async () => {
+    const user = await open(
+      <Menu
+        items={items}
+        onSelect={vi.fn()}
+        trigger="Actions"
+      />,
+    );
+
+    await user.keyboard('{ArrowDown}{ArrowDown}{ArrowUp}{ArrowUp}');
+    await nextFrame();
+
+    const first = screen.getByRole('menuitem', { name: 'Open' });
+
+    await waitFor(() => {
+      expect(first.dataset.highlighted).toBe('');
+    });
+  });
+
+  it('is placed by the window, which a page that scrolls inside a box does not move', async () => {
+    await open(
+      <Menu
+        items={items}
+        onSelect={vi.fn()}
+        trigger="Actions"
+      />,
+    );
+
+    const positioner = screen.getByRole('menu').closest<HTMLElement>('[data-part="positioner"]');
+
+    expect(positioner?.style.position).toBe('fixed');
   });
 
   it('stays open after a choice when told to, and says when it opens', async () => {
@@ -392,7 +462,7 @@ describe('Menu', () => {
   });
 
   describe('the rows of its panel', () => {
-    const open = async (items: readonly MenuItem[]): Promise<ReturnType<typeof render>> => {
+    const openRows = async (items: readonly MenuItem[]): Promise<ReturnType<typeof render>> => {
       const user = userEvent.setup();
 
       const view = render(
@@ -411,7 +481,7 @@ describe('Menu', () => {
     it('are a radio where only one may be chosen, which closes the menu', async () => {
       const user = userEvent.setup();
 
-      await open([{
+      await openRows([{
         value: 'small',
         label: 'Small',
         checked: false,
@@ -428,7 +498,7 @@ describe('Menu', () => {
     });
 
     it('show a tick where they are checked, and have none where they are a command', async () => {
-      await open([
+      await openRows([
         {
           value: 'on',
           label: 'On',
@@ -460,7 +530,7 @@ describe('Menu', () => {
     });
 
     it('open no submenu while they are disabled', async () => {
-      await open([
+      await openRows([
         {
           value: 'share',
           label: 'Share',
@@ -491,7 +561,7 @@ describe('Menu', () => {
         });
       };
 
-      const { rerender } = await open(plain);
+      const { rerender } = await openRows(plain);
 
       const before = details();
 
@@ -517,7 +587,7 @@ describe('Menu', () => {
     });
 
     it('have a rule between two groups, and none above the first', async () => {
-      await open([
+      await openRows([
         {
           value: 'open',
           label: 'Open',
@@ -545,7 +615,7 @@ describe('Menu', () => {
     it('stay in sight while the panel leaves', async () => {
       const user = userEvent.setup();
 
-      await open([{
+      await openRows([{
         value: 'open',
         label: 'Open',
       }]);

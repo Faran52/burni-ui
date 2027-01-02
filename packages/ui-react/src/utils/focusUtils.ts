@@ -4,7 +4,7 @@ import type { MouseEvent } from 'react';
 export const focusPressed = ({ currentTarget, detail }: MouseEvent<HTMLElement>): void => {
   const { activeElement } = document;
 
-  if (detail > 0 && activeElement !== currentTarget && activeElement?.contains(currentTarget) === true) {
+  if (detail > 0 && activeElement?.contains(currentTarget) === true) {
     currentTarget.focus({ preventScroll: true });
   }
 };

@@ -1,7 +1,6 @@
 import {
   useEffect,
   useEffectEvent,
-  useReducer,
   useRef,
 } from 'react';
 
@@ -47,9 +46,6 @@ export const useDateDraft = ({
   value,
   onValueChange,
 }: DateDraftOptions): void => {
-  const [, askAgain] = useReducer((count: number) => {
-    return count + 1;
-  }, 0);
   const kept = String(value);
   const heldRef = useRef(kept);
   // What the owner was last told, undefined while the segments are being redrawn.
@@ -94,7 +90,6 @@ export const useDateDraft = ({
     if (drawn !== undefined && toldRef.current !== String(drawn)) {
       toldRef.current = String(drawn);
       onValueChange(drawn);
-      askAgain();
 
       return;
     }

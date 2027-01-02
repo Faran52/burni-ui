@@ -139,4 +139,74 @@ describe('useOptionList', () => {
     expect(intoView).toHaveBeenCalledExactlyOnceWith({ block: 'nearest' });
     expect(scrollToRow).not.toHaveBeenCalled();
   });
+
+  it('leaves the page alone when the row past the last option is not drawn', () => {
+    const { scrollToRow, scrollToIndex } = scrollerOver(grouped);
+
+    scrollToIndex?.({
+      index: 3,
+      getElement: () => {
+        return null;
+      },
+    });
+
+    expect(scrollToRow).not.toHaveBeenCalled();
+  });
+
+  it('draws and scrolls by the options it was last given', () => {
+    const scrollToRow = vi.fn();
+    const { result: whole } = renderHook(() => {
+      return windowing.useWindow([], 32, false);
+    });
+    const useWindow = vi.spyOn(windowing, 'useWindow').mockReturnValue({
+      ...whole.current,
+      scrollToIndex: scrollToRow,
+    });
+    const detailed = grouped
+      .map((option) => {
+        const more = {
+          ...option,
+          detail: 'More',
+        };
+
+        return more;
+      });
+    const { result, rerender } = renderHook((options: Parameters<typeof useOptionList>[0]) => {
+      return useOptionList(options, true);
+    }, { initialProps: loose });
+
+    rerender(detailed);
+
+    result.current.scrollToIndex?.({
+      index: 2,
+      getElement: () => {
+        return null;
+      },
+    });
+
+    const kinds = result.current.rows
+      .map((row) => {
+        return row.kind;
+      });
+
+    expect(kinds).toEqual([
+      'group',
+      'option',
+      'option',
+      'group',
+      'option',
+    ]);
+
+    expect(result.current.twoLine).toBe(true);
+
+    expect(useWindow).toHaveBeenLastCalledWith([
+      'group:a',
+      'a',
+      'b',
+      'group:c',
+      'c',
+    ], 32, true, 16);
+
+    expect(scrollToRow).toHaveBeenCalledExactlyOnceWith(4);
+  });
 });

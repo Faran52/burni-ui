@@ -196,4 +196,39 @@ describe('the focus after an alert is closed', () => {
 
     expect(document.activeElement).toBe(email);
   });
+
+  it('is not fetched back when it had already left the alert for nothing', async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <>
+        <input aria-label="Name" />
+        <Alert onDismiss={vi.fn()}>disk full</Alert>
+      </>,
+    );
+
+    await user.tab();
+    await user.tab();
+    await user.click(document.body);
+
+    rerender(<input aria-label="Name" />);
+
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it('goes back without scrolling the page to it', async () => {
+    const user = userEvent.setup();
+
+    render(<Dismissable />);
+    await user.click(screen.getByRole('textbox', { name: 'Name' }));
+    await user.tab();
+    await user.tab();
+
+    const focus = vi.spyOn(screen.getByRole('textbox', { name: 'Name' }), 'focus');
+
+    await user.keyboard('{Enter}');
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
 });
