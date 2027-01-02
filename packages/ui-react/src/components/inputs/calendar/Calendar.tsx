@@ -101,8 +101,6 @@ export const Calendar: FC<CalendarProps> = ({
     id,
     ids: { content: elementId },
     inline: true,
-    // Zag 1.50 closes an inline calendar after a pick without this.
-    closeOnSelect: false,
     fixedWeeks: true,
     value: [...value],
     selectionMode,

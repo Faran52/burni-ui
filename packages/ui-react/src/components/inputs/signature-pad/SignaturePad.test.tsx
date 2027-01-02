@@ -219,4 +219,31 @@ describe('SignaturePad', () => {
     expect(button).toBeNull();
     expect(value).toBeNull();
   });
+
+  it('does not scroll the page to the pad when it clears', async () => {
+    render(<Owner value={TWO} clearLabel="Start again" />);
+
+    const focus = vi.spyOn(pad(), 'focus');
+    const button = screen.getByRole('button', { name: 'Start again' });
+
+    await userEvent.click(button);
+
+    const scrolling = focus.mock.calls
+      .filter(([options]) => {
+        return options?.preventScroll !== true;
+      });
+
+    expect(focus).toHaveBeenCalled();
+    expect(scrolling).toEqual([]);
+  });
+
+  it('draws every stroke it was handed', () => {
+    const { container } = render(<Owner value={TWO} />);
+    const strokes = [...container.querySelectorAll('svg path[data-part="segment-path"]')]
+      .map((stroke) => {
+        return stroke.getAttribute('d');
+      });
+
+    expect(strokes).toEqual(TWO);
+  });
 });

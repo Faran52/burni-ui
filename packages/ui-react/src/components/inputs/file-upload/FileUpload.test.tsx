@@ -1,4 +1,6 @@
 import {
+  createEvent,
+  fireEvent,
   render,
   screen,
   within,
@@ -306,5 +308,17 @@ describe('FileUpload', () => {
 
     expect(buttons).toEqual([]);
     expect(failed).not.toHaveBeenCalled();
+  });
+
+  it('keeps the page from opening a file dropped beside the zone', () => {
+    render(<Owner />);
+
+    const label = screen.getByText('Logs');
+    const over = createEvent.dragOver(label, { dataTransfer: { dropEffect: 'copy' } });
+
+    fireEvent(label, over);
+
+    expect(over.defaultPrevented).toBe(true);
+    expect(over).toHaveProperty('dataTransfer.dropEffect', 'none');
   });
 });

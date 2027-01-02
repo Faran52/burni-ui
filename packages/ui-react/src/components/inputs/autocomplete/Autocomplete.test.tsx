@@ -232,4 +232,27 @@ describe('Autocomplete', () => {
 
     expect(onOpenChange).toHaveBeenCalledWith(true);
   });
+
+  it('does not offer to add what it already has, however it is typed', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Autocomplete
+        options={options}
+        value={null}
+        onValueChange={vi.fn()}
+        label="Find"
+        allowCustom
+      />,
+    );
+
+    await user.type(screen.getByRole('combobox', { name: 'Find' }), 'codex');
+
+    const names = screen.getAllByRole('option')
+      .map((row) => {
+        return row.textContent;
+      });
+
+    expect(names).toEqual(['Claude Code', 'Codex']);
+  });
 });

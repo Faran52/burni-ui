@@ -538,4 +538,20 @@ describe('TagsInput', () => {
     expect(box?.contains(control)).toBe(true);
     expect(posted?.getAttribute('form')).toBe('settings');
   });
+
+  it('tells two tags with the same text apart', () => {
+    const warn = vi.spyOn(console, 'error').mockReturnValue();
+    const value = ['zag', 'zag'];
+
+    render(
+      <TagsInput
+        value={value}
+        onValueChange={vi.fn()}
+        label="Topics"
+        allowDuplicates
+      />,
+    );
+
+    expect(warn).not.toHaveBeenCalled();
+  });
 });

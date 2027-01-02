@@ -146,7 +146,7 @@ export const DateField: FC<DateFieldProps> = ({
     event.preventDefault();
     event.stopPropagation();
 
-    if (pasted !== undefined && !inert && !readOnly) {
+    if (pasted !== null && !inert && !readOnly) {
       api.setValue([pasted]);
     }
   };

@@ -1,5 +1,10 @@
-import { type DateValue, parseDate } from '@internationalized/date';
 import {
+  type DateValue,
+  parseDate,
+  parseDateTime,
+} from '@internationalized/date';
+import {
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -683,5 +688,93 @@ describe('DatePicker, modal', () => {
     const { disabled } = screen.getByRole<HTMLButtonElement>('button', { name: 'Choose a date' });
 
     expect(disabled).toBe(true);
+  });
+
+  it('has six weeks in every month, so that its popup keeps one height', async () => {
+    render(<Owner defaultFocusedValue={parseDate('2026-02-09')} />);
+    await open(/February 9, 2026$/u);
+
+    const days = screen.getAllByRole('gridcell');
+
+    expect(days).toHaveLength(42);
+  });
+
+  it('turns a month under the eye of the reader, and not on its way in', async () => {
+    const animate = vi.spyOn(Element.prototype, 'animate');
+
+    const turned = (): boolean => {
+      return animate.mock.contexts
+        .some((element) => {
+          return element instanceof HTMLTableSectionElement;
+        });
+    };
+
+    render(<Owner />);
+    await open(/March 9, 2026$/u);
+
+    const next = screen.getByRole('button', { name: 'Switch to next month' });
+
+    await userEvent.click(next);
+
+    const seen = turned();
+
+    await userEvent.keyboard('{Escape}');
+    await closed();
+    animate.mockClear();
+    await open(/March 9, 2026$/u);
+
+    const unseen = turned();
+
+    animate.mockRestore();
+
+    expect(seen).toBe(true);
+    expect(unseen).toBe(false);
+  });
+
+  it('opens with the day of its time chosen', async () => {
+    const at = parseDateTime('2026-03-09T14:30');
+
+    render(
+      <Owner
+        value={at}
+        time
+        modal
+      />,
+    );
+
+    await press('Choose a date');
+
+    const chosen = screen.getAllByRole('gridcell', { selected: true })
+      .map((cell) => {
+        return cell.textContent;
+      });
+
+    expect(chosen).toEqual(['9']);
+  });
+
+  it('gives the focus to its button even when the press left it where it was', async () => {
+    render(<Owner value={MARCH} modal />);
+
+    const button = screen.getByRole('button', { name: 'Choose a date' });
+
+    fireEvent.click(button);
+    await press('Done');
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
+  it('keeps a press on its button from being one on its date', async () => {
+    render(<Owner value={MARCH} />);
+
+    const button = screen.getByRole('button', { name: 'Choose a date' });
+
+    await userEvent.pointer({
+      keys: '[MouseLeft>]',
+      target: button,
+    });
+
+    expect(document.activeElement).toBe(button);
   });
 });

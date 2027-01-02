@@ -177,4 +177,20 @@ describe('TableOfContents', () => {
     expect(scrolled).not.toHaveBeenCalled();
     expect(mark).toBeNull();
   });
+
+  it('leaves the scroll to its own when it moves the focus, out of the tab order', async () => {
+    const user = userEvent.setup();
+
+    drawPage();
+
+    const target = heading('The café');
+    const focus = vi.spyOn(target, 'focus');
+
+    await user.click(link('Café'));
+
+    const written = target.getAttribute('tabindex');
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+    expect(written).toBe('-1');
+  });
 });

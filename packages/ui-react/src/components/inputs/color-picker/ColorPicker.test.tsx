@@ -390,4 +390,13 @@ describe('ColorPicker', () => {
     expect(textContent).toBe('#0969da');
     expect(value).toBeNull();
   });
+
+  it('has no spelling mistakes in its code', async () => {
+    render(<Owner />);
+    await open();
+
+    const checked = code().getAttribute('spellcheck');
+
+    expect(checked).toBe('false');
+  });
 });

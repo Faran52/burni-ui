@@ -178,4 +178,25 @@ describe('ToggleGroup', () => {
 
     expect(screen.getByRole('radio', { name: 'Bold' }).className).not.toBe(chrome);
   });
+
+  it('is no tab stop when every item is disabled', () => {
+    const barred = [{
+      value: 'one',
+      label: 'One',
+      disabled: true,
+    }];
+
+    render(
+      <ToggleGroup
+        items={barred}
+        value={[]}
+        onValueChange={vi.fn()}
+        label="Only"
+      />,
+    );
+
+    const stop = screen.getByRole('radiogroup', { name: 'Only' }).getAttribute('tabindex');
+
+    expect(stop).toBeNull();
+  });
 });

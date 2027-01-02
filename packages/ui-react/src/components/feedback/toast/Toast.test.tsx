@@ -133,4 +133,15 @@ describe('Toast', () => {
       expect(indexedText).toBeNull();
     });
   });
+
+  it('has a shape beside its colour, for a reader who sees no colour', async () => {
+    const user = userEvent.setup();
+
+    render(<ToastProvider><Pusher /></ToastProvider>);
+    await user.click(screen.getByRole('button', { name: 'Push' }));
+
+    const shape = document.querySelector('.burni-toast__icon svg');
+
+    expect(shape).not.toBeNull();
+  });
 });

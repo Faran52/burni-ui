@@ -4,6 +4,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import { PaneDivider } from './PaneDivider.tsx';
@@ -99,5 +100,67 @@ describe('PaneDivider', () => {
     const separatorTabindex = screen.getByRole('separator').getAttribute('tabindex');
 
     expect(separatorTabindex).toBeNull();
+  });
+
+  it('reports its sizes as a key moves it, and when the move is over', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 400));
+
+    const user = userEvent.setup();
+    const onResize = vi.fn();
+    const onResizeEnd = vi.fn();
+    const defaultSize = [30, 70];
+
+    render(
+      <PaneDivider
+        panes={PANES}
+        label="Resize the session list"
+        defaultSize={defaultSize}
+        keyboardResizeBy={5}
+        onResize={onResize}
+        onResizeEnd={onResizeEnd}
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard('{ArrowRight}');
+
+    expect(onResize).toHaveBeenLastCalledWith([35, 65]);
+    expect(onResizeEnd).toHaveBeenLastCalledWith([35, 65]);
+  });
+
+  it('reports the pane that Enter folds away and brings back', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 1000, 400));
+
+    const user = userEvent.setup();
+    const onCollapse = vi.fn();
+    const onExpand = vi.fn();
+    const defaultSize = [30, 70];
+    const [list, detail] = PANES;
+    const folding = {
+      ...list,
+      collapsible: true,
+    };
+    const panes = [folding, detail];
+
+    render(
+      <PaneDivider
+        panes={panes}
+        label="Resize the session list"
+        defaultSize={defaultSize}
+        onCollapse={onCollapse}
+        onExpand={onExpand}
+      />,
+    );
+
+    await user.tab();
+    await user.keyboard('{Enter}');
+
+    const before = onExpand.mock.calls.length;
+
+    await user.keyboard('{Enter}');
+
+    expect(before).toBe(0);
+    expect(onCollapse.mock.calls).toEqual([['list']]);
+    expect(onExpand.mock.calls).toEqual([['list']]);
   });
 });
