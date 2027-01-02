@@ -119,7 +119,7 @@ export const DialogWindow: FC<DialogWindowProps> = ({
   const findOpener = useOpener(open, contentId);
 
   const service = useMachine(dialog.machine, {
-    ...omit(machineProps, ['initialFocusEl', 'finalFocusEl']),
+    ...omit(machineProps, ['initialFocusEl']),
     id,
     // Through the machine, so what it points at the content follows the caller's id.
     ids: { content: contentId },

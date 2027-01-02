@@ -177,6 +177,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
       });
     },
   };
+  // Zag 1.50 sends a press on the label to a text field in the control, and this one has a button there.
   const labelHandlers = {
     onClick: (event: MouseEvent<HTMLElement>): void => {
       event.preventDefault();
@@ -185,13 +186,11 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   };
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-color-picker', className), field.root, field.column);
-  // Zag 1.50 sends a press on the label to a text field in the control, and this one has a button there.
-  const ownLabelProps = omit(api.getLabelProps(), ['onClick']);
   const ownTriggerProps = omit(api.getTriggerProps(), ['aria-label']);
   const postedProps = omit(api.getHiddenInputProps(), ['defaultValue']);
   const ownThumbProps = omit(api.getAreaThumbProps(), ['aria-roledescription']);
   const labelProps = machinePart(
-    ownLabelProps,
+    api.getLabelProps(),
     'burni-field__label',
     field.label,
     hideLabel && reset.srOnly,
