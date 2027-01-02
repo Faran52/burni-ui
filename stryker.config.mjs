@@ -1,4 +1,9 @@
-import { globSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  globSync,
+  readFileSync,
+  statSync,
+} from 'node:fs';
 
 const shard = process.env.STRYKER_SHARD ?? '1/1';
 const [index = 0, total = 0] = shard
@@ -13,7 +18,10 @@ const asked = process.env.AUDIT_FILES
   ?.split(/\s+/u)
   .filter(Boolean) ?? [];
 
-const sized = globSync(asked.length > 0 ? asked : 'packages/*/src/**/*.{ts,tsx}', {
+// Seconds of testing each file took, written by auditCosts.mjs from the last full audit.
+const costs = JSON.parse(readFileSync('audit-costs.json', 'utf8'));
+
+const paths = globSync(asked.length > 0 ? asked : 'packages/*/src/**/*.{ts,tsx}', {
   exclude: [
     '**/*.test.*',
     '**/*.stylex.ts',
@@ -24,38 +32,60 @@ const sized = globSync(asked.length > 0 ? asked : 'packages/*/src/**/*.{ts,tsx}'
   ],
 })
   .map((path) => {
+    return path.replaceAll('\\', '/');
+  });
+
+const timed = Object.keys(costs)
+  .filter((path) => {
+    return existsSync(path);
+  });
+
+const timedSeconds = timed
+  .reduce((total, path) => {
+    return total + costs[path];
+  }, 0);
+
+const timedBytes = timed
+  .reduce((total, path) => {
+    return total + statSync(path).size;
+  }, 0);
+
+const costed = paths
+  .map((path) => {
+    // A file that no audit has timed yet goes by its size.
+    const guess = statSync(path).size * timedSeconds / timedBytes;
     const file = {
-      path: path.replaceAll('\\', '/'),
-      size: statSync(path).size,
+      path,
+      cost: costs[path] ?? guess,
     };
 
     return file;
   })
   .sort((one, other) => {
-    return other.size - one.size || one.path.localeCompare(other.path);
+    return other.cost - one.cost || one.path.localeCompare(other.path);
   });
 
-if (sized.length === 0) {
+if (costed.length === 0) {
   throw new Error(`No file to audit matches "${asked.join(' ')}".`);
 }
 
 const shards = Array.from({ length: total }, () => {
   const empty = {
-    size: 0,
+    cost: 0,
     paths: [],
   };
 
   return empty;
 });
 
-// The largest file left goes to the lightest shard, which keeps their run times close.
-for (const { path, size } of sized) {
+// The slowest file left goes to the lightest shard, which keeps their run times close.
+for (const { path, cost } of costed) {
   const lightest = shards
     .reduce((light, candidate) => {
-      return candidate.size < light.size ? candidate : light;
+      return candidate.cost < light.cost ? candidate : light;
     });
 
-  lightest.size += size;
+  lightest.cost += cost;
   lightest.paths.push(path);
 }
 
