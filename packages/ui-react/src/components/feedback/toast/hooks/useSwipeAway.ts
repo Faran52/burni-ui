@@ -24,11 +24,11 @@ const pull = (toast: HTMLElement, distance: number): void => {
 
 // Zag 1.50 has no swipe for a toast.
 export const useSwipeAway = (onAway: () => void): SwipeAway => {
-  const [swiping, setSwiping] = useState(false);
+  const [swipedFrom, setSwipedFrom] = useState<number | null>(null);
   const startRef = useRef<number | null>(null);
 
   const swipe: SwipeAway = {
-    swiping,
+    swiping: swipedFrom !== null,
     // A mouse selects the text instead, and has the close button.
     onPointerDown: ({ clientX, pointerType }) => {
       startRef.current = pointerType === 'mouse' ? null : clientX;
@@ -46,21 +46,21 @@ export const useSwipeAway = (onAway: () => void): SwipeAway => {
 
       const distance = clientX - startRef.current;
 
-      if (!swiping && Math.abs(distance) <= SLOP) {
+      if (swipedFrom === null && Math.abs(distance) <= SLOP) {
         return;
       }
 
       // Only now, or a press on a button inside would end on the toast.
       currentTarget.setPointerCapture(pointerId);
-      setSwiping(true);
+      setSwipedFrom(startRef.current);
       pull(currentTarget, distance);
     },
     onPointerUp: ({ clientX, currentTarget }) => {
-      const distance = clientX - (startRef.current ?? clientX);
-      const away = swiping && Math.abs(distance) >= ENOUGH;
+      const distance = swipedFrom === null ? 0 : clientX - swipedFrom;
+      const away = Math.abs(distance) >= ENOUGH;
 
       startRef.current = null;
-      setSwiping(false);
+      setSwipedFrom(null);
       pull(currentTarget, away ? distance + Math.sign(distance) * ONWARD : 0);
 
       if (away) {
@@ -69,7 +69,7 @@ export const useSwipeAway = (onAway: () => void): SwipeAway => {
     },
     onPointerCancel: ({ currentTarget }) => {
       startRef.current = null;
-      setSwiping(false);
+      setSwipedFrom(null);
       pull(currentTarget, 0);
     },
   };
