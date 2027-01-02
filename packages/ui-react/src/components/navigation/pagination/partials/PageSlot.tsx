@@ -61,10 +61,7 @@ export const PageSlot: FC<PageSlotProps> = ({
 
   return (
     <Button
-      control={api.getItemProps({
-        type: 'page',
-        value,
-      })}
+      control={api.getItemProps(slot)}
       variant="ghost"
       size="sm"
       style={style}

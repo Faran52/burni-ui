@@ -6,7 +6,7 @@ import { useCalendarTurn } from '@hooks/useCalendarTurn.ts';
 import { Icon } from '@internal';
 import { omit } from 'es-toolkit';
 
-import { Button, type ButtonActionProps } from '../../../general/button/Button.tsx';
+import { Button } from '../../../general/button/Button.tsx';
 
 import { DayGrid } from './DayGrid.tsx';
 import { PeriodGrid } from './PeriodGrid.tsx';
@@ -40,15 +40,14 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
   });
   const titled = view === 'year' || api.readOnly;
 
-  const step = (control: ButtonActionProps['control'], name: 'chevronLeft' | 'chevronRight'): ReactNode => {
-    const spent = control?.disabled === true && !api.disabled;
+  const step = (control: PropTypes['button'], name: 'chevronLeft' | 'chevronRight'): ReactNode => {
+    const spent = control.disabled === true && !api.disabled;
     // A button disabled under the keyboard drops the focus on the page body.
     const stepStyle = [styles.step, spent && styles.stepSpent];
     const markStyle = [styles.stepMark, spent && styles.stepMarkSpent];
-    const kept = { ...control };
-    const spentProps: ButtonActionProps['control'] = {
-      ...omit(kept, PRESSABLE),
-      'aria-disabled': spent,
+    const spentProps: PropTypes['button'] = {
+      ...omit(control, PRESSABLE),
+      'aria-disabled': true,
     };
 
     return (

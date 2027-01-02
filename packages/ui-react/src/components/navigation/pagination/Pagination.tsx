@@ -1,5 +1,6 @@
 import {
   cx,
+  type IconName,
   paginationStyles as styles,
   part,
   passthrough,
@@ -11,14 +12,14 @@ import { useTurn } from '@hooks/useTurn.ts';
 import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as pagination from '@zag-js/pagination';
-import { normalizeProps } from '@zag-js/react';
+import { normalizeProps, type PropTypes } from '@zag-js/react';
 import {
   type FC,
   type ReactNode,
   useId,
 } from 'react';
 
-import { Button, type ButtonActionProps } from '../../general/button/Button.tsx';
+import { Button } from '../../general/button/Button.tsx';
 import { Select } from '../../inputs/select/Select.tsx';
 
 import { PageSlot } from './partials/PageSlot.tsx';
@@ -86,22 +87,17 @@ export const Pagination: FC<PaginationProps> = ({
     onPageChange: (details) => {
       onPageChange(details.page);
     },
-    onPageSizeChange: (details) => {
-      onPageSizeChange?.(details.pageSize);
-    },
   });
   const markRef = useTravel();
   const turned = useTurn(page);
   const api = pagination.connect(service, normalizeProps);
   const { start, end } = api.pageRange;
-  const from = count === 0 ? 0 : start + 1;
+  const from = Math.min(start + 1, end);
   // An empty list is still one page, though Zag counts none.
   const totalPages = Math.max(api.totalPages, 1);
 
-  const step = (control: ButtonActionProps['control'], back: boolean, ariaLabel: string): ReactNode => {
-    const spent = back ? api.page === 1 : api.page >= totalPages;
-
-    const style = [styles.step, spent && styles.stepSpent];
+  const step = (control: PropTypes['button'], mark: IconName, ariaLabel: string): ReactNode => {
+    const style = [styles.step, control.disabled && styles.stepSpent];
 
     return (
       <Button
@@ -111,14 +107,14 @@ export const Pagination: FC<PaginationProps> = ({
         aria-label={ariaLabel}
         style={style}
       >
-        <Icon name={back ? 'chevronLeft' : 'chevronRight'} size={14} />
+        <Icon name={mark} size={14} />
       </Button>
     );
   };
 
   const rootProps = machinePart(api.getRootProps(), cx('burni-pagination', className), styles.root);
-  const previousStep = step(api.getPrevTriggerProps(), true, previousLabel);
-  const nextStep = step(api.getNextTriggerProps(), false, nextLabel);
+  const previousStep = step(api.getPrevTriggerProps(), 'chevronLeft', previousLabel);
+  const nextStep = step(api.getNextTriggerProps(), 'chevronRight', nextLabel);
 
   return (
     <nav
@@ -151,7 +147,7 @@ export const Pagination: FC<PaginationProps> = ({
                   return sizeOption;
                 })}
               onValueChange={(next) => {
-                api.setPageSize(Number(next));
+                onPageSizeChange(Number(next));
               }}
             />
           </div>
