@@ -31,7 +31,7 @@ export interface DisclosureCardProps extends PassthroughProps {
   readonly icon?: ReactNode;
   // The one figure that decides whether to open it: a duration, a count, an error code.
   readonly meta?: ReactNode;
-  // Decided by what it sits in, not by taste. See the note in disclosure-card.css.
+  // Decided by what it sits in, not by taste.
   readonly orientation?: CardOrientation | undefined;
   readonly open?: boolean | undefined;
   readonly onOpenChange?: ((open: boolean) => void)
@@ -53,31 +53,13 @@ const ICON_TONE: Readonly<Record<CardTone, StyleArg>> = {
   error: contentSurface.inkError,
 };
 
-// Rotation is 2x2 (orientation x open), not two independent toggles, so it resolves to one
-// variant here rather than layering styles.markOpen and styles.markHorizontal in array order.
-const markRotation = (horizontal: boolean, open: boolean): StyleArg => {
-  if (horizontal && open) {
-    return styles.markOpenHorizontal;
-  }
-
-  if (horizontal) {
-    return styles.markHorizontal;
-  }
-
-  if (open) {
-    return styles.markOpen;
-  }
-
-  return null;
-};
-
 export const DisclosureCard: FC<DisclosureCardProps> = ({
   summary,
   children,
   tone = 'neutral',
   icon,
   meta,
-  orientation = 'vertical',
+  orientation,
   open,
   onOpenChange,
   defaultOpen = false,
@@ -113,7 +95,12 @@ export const DisclosureCard: FC<DisclosureCardProps> = ({
           styles.trigger,
           horizontal && styles.triggerHorizontal,
         );
-        const markProps = part('burni-dcard__mark', styles.mark, markRotation(horizontal, api.open));
+        const markProps = part(
+          'burni-dcard__mark',
+          styles.mark,
+          api.open && styles.markOpen,
+          horizontal && (api.open ? styles.markOpenHorizontal : styles.markHorizontal),
+        );
         const content = api.getContentProps();
         const contentProps = machinePart(
           keptInLayout(content),
