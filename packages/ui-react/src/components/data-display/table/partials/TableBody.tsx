@@ -6,7 +6,7 @@ import {
   travel,
 } from '@burni-ui/design';
 import { collapse as COLLAPSE, stagger as STAGGER } from '@burni-ui/tokens';
-import { partition } from 'es-toolkit';
+import { compact, partition } from 'es-toolkit';
 import {
   type ReactNode,
   type RefObject,
@@ -95,16 +95,18 @@ export const TableBody = <Row,>({
 
     const moving = [...opening, ...closing];
 
-    for (const [index, entry] of moving.entries()) {
-      const element = ref.current?.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
+    for (const body of compact([ref.current])) {
+      for (const [index, entry] of moving.entries()) {
+        const element = body.querySelector<HTMLTableRowElement>(`[data-key="${CSS.escape(entry.key)}"]`);
 
-      travel(element, {
-        reference: vars['--burni-row-open'],
-        attribute: 'data-open',
-        open: entry.open,
-        spring: COLLAPSE,
-        delay: index * STAGGER,
-      });
+        travel(element, {
+          reference: vars['--burni-row-open'],
+          attribute: 'data-open',
+          open: entry.open,
+          spring: COLLAPSE,
+          delay: index * STAGGER,
+        });
+      }
     }
   }, [ref, rows]);
 

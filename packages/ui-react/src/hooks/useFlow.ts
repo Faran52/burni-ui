@@ -1,9 +1,6 @@
 import { prefersReducedMotion } from '@burni-ui/design';
-import {
-  dismiss as DISMISS,
-  motionCss,
-  toggle as TOGGLE,
-} from '@burni-ui/tokens';
+import { dismiss as DISMISS, motionCss } from '@burni-ui/tokens';
+import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
 import { compact } from 'es-toolkit';
 import {
   type RefObject,
@@ -28,10 +25,6 @@ const ARRIVE: PropertyIndexedKeyframes = {
 const LEAVE: PropertyIndexedKeyframes = {
   opacity: [1, 0],
   scale: ['1', '.96'],
-};
-const CLOCK: KeyframeAnimationOptions = {
-  duration: TOGGLE.duration * MS_PER_SECOND,
-  easing: motionCss['motion-pop-ease'],
 };
 const AWAY: KeyframeAnimationOptions = {
   duration: DISMISS.duration * MS_PER_SECOND,
@@ -62,7 +55,7 @@ const placesIn = (list: HTMLElement): Places => {
 };
 
 const settle = (item: HTMLElement): void => {
-  item.animate(ARRIVE, CLOCK);
+  item.animate(ARRIVE, TOGGLE_CLOCK);
 };
 
 const glide = (item: HTMLElement, from: Place, to: Place): void => {
@@ -76,7 +69,7 @@ const glide = (item: HTMLElement, from: Place, to: Place): void => {
   else if (x !== y) {
     // Added to a glide still under way, so neither starts over.
     item.animate({ translate: [`${px(x)} ${px(y)}`, '0px 0px'] }, {
-      ...CLOCK,
+      ...TOGGLE_CLOCK,
       composite: 'add',
     });
   }

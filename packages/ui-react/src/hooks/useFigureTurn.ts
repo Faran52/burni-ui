@@ -1,4 +1,5 @@
-import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
+import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
+import { compact } from 'es-toolkit';
 import {
   type KeyboardEvent,
   type RefObject,
@@ -24,11 +25,6 @@ export interface FigureTurn {
   readonly handlers: FigureHandlers;
 }
 
-const MS_PER_SECOND = 1000;
-const CLOCK: KeyframeAnimationOptions = {
-  duration: TOGGLE.duration * MS_PER_SECOND,
-  easing: motionCss['motion-pop-ease'],
-};
 const TRAVEL = 5;
 const STEP_KEYS = ['ArrowUp', 'ArrowDown'];
 
@@ -53,11 +49,14 @@ export const useFigureTurn = ({ value, pressed }: FigurePlace): FigureTurn => {
     turnRef.current?.cancel();
 
     // The colour, not the opacity: the caret and the selection stay as they are.
-    turnRef.current = figureRef.current?.animate([{
-      color: 'transparent',
-      translate: `0 ${offset}px`,
-      offset: 0,
-    }], CLOCK);
+    compact([figureRef.current])
+      .forEach((figure) => {
+        turnRef.current = figure.animate([{
+          color: 'transparent',
+          translate: `0 ${offset}px`,
+          offset: 0,
+        }], TOGGLE_CLOCK);
+      });
   });
 
   const turn: FigureTurn = {

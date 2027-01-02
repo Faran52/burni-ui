@@ -10,6 +10,7 @@ import {
 } from '@burni-ui/design';
 import { useField } from '@hooks/useField.ts';
 import { FieldNotes, Icon } from '@internal';
+import { compact } from 'es-toolkit';
 import {
   type FC,
   type ReactNode,
@@ -131,7 +132,11 @@ export const Input: FC<InputProps> = ({
             disabled={!clearable}
             onClick={() => {
               onClear();
-              controlRef.current?.focus();
+
+              compact([controlRef.current])
+                .forEach((control) => {
+                  control.focus();
+                });
             }}
             {...part('burni-input__clear', reset.bareButton, reset.focusRing, styles.clear)}
           >

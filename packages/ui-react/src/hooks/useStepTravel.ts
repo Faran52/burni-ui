@@ -1,5 +1,6 @@
 import { prefersReducedMotion } from '@burni-ui/design';
-import { motionCss, rise as RISE } from '@burni-ui/tokens';
+import { TRAVEL_CLOCK } from '@utils/animationUtils.ts';
+import { compact } from 'es-toolkit';
 import {
   type RefObject,
   useLayoutEffect,
@@ -27,12 +28,6 @@ export interface StepTravel {
   // Before the next step is drawn.
   readonly look: () => void;
 }
-
-const MS_PER_SECOND = 1000;
-const CLOCK: KeyframeAnimationOptions = {
-  duration: RISE.visualDuration * MS_PER_SECOND,
-  easing: motionCss['motion-toggle-ease'],
-};
 
 const px = (value: number): string => {
   return `${String(value)}px`;
@@ -121,7 +116,7 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
         marginBottom: '0px',
         translate: '0px 0px',
       },
-    ], CLOCK);
+    ], TRAVEL_CLOCK);
 
     if (seen.light && !pointing) {
       const {
@@ -133,7 +128,10 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
       const open = holed(left, top, width, tall, radius);
       const shut = holed(left + (width / 2), top + (tall / 2), 0, 0, 0);
 
-      scrimRef.current?.animate({ clipPath: [open, shut] }, CLOCK);
+      compact([scrimRef.current])
+        .forEach((scrim) => {
+          scrim.animate({ clipPath: [open, shut] }, TRAVEL_CLOCK);
+        });
     }
 
     return () => {

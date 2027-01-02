@@ -1,24 +1,18 @@
 import { prefersReducedMotion } from '@burni-ui/design';
-import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
+import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
 import { compact, sum } from 'es-toolkit';
 import {
   useCallback,
   useLayoutEffect,
-  useReducer,
   useRef,
+  useState,
 } from 'react';
 
 type FoldAway = (element: HTMLElement, onGone: () => void) => void;
 
-const MS_PER_SECOND = 1000;
 const CLOCK: KeyframeAnimationOptions = {
-  duration: TOGGLE.duration * MS_PER_SECOND,
-  easing: motionCss['motion-pop-ease'],
+  ...TOGGLE_CLOCK,
   fill: 'forwards',
-};
-
-const next = (round: number): number => {
-  return round + 1;
 };
 
 // What a column leaves between its items, which would otherwise close in one jump at the end.
@@ -55,13 +49,13 @@ const fold = (element: HTMLElement): Animation => {
 // Folds an element up, then tells the caller, who takes it away.
 export const useFoldAway = (): FoldAway => {
   const foldingRef = useRef<Animation>(null);
-  const [round, finishRound] = useReducer(next, 0);
+  const [folded, setFolded] = useState<Animation | null>(null);
 
   // Drawn with whatever the caller did: an element that was kept stands up again.
   useLayoutEffect(() => {
-    foldingRef.current?.cancel();
+    folded?.cancel();
     foldingRef.current = null;
-  }, [round]);
+  }, [folded]);
 
   return useCallback((element, onGone) => {
     if (foldingRef.current !== null) {
@@ -83,7 +77,7 @@ export const useFoldAway = (): FoldAway => {
         // The page may have taken it away already.
         if (element.isConnected) {
           onGone();
-          finishRound();
+          setFolded(folding);
         }
       });
   }, []);

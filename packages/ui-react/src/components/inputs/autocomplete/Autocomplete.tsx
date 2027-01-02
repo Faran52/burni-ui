@@ -25,7 +25,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as combobox from '@zag-js/combobox';
 import { normalizeProps } from '@zag-js/react';
-import { omit } from 'es-toolkit';
+import { compact, omit } from 'es-toolkit';
 import {
   type FC,
   useEffect,
@@ -245,16 +245,20 @@ export const Autocomplete: FC<AutocompleteProps> = ({
 
   // Zag 1.50's combobox has no trackFormControl, unlike select: a form reset never reaches it.
   useEffect(() => {
-    const form = inputRef.current?.form;
+    const listening = new AbortController();
+    const { signal } = listening;
 
     const onReset = (): void => {
       clear();
     };
 
-    form?.addEventListener('reset', onReset);
+    compact([inputRef.current])
+      .forEach(({ form }) => {
+        form?.addEventListener('reset', onReset, { signal });
+      });
 
     return () => {
-      form?.removeEventListener('reset', onReset);
+      listening.abort();
     };
   }, []);
 

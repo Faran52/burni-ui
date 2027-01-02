@@ -1,4 +1,5 @@
-import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
+import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
+import { compact } from 'es-toolkit';
 import {
   type RefObject,
   useLayoutEffect,
@@ -7,11 +8,6 @@ import {
 
 import { useReducedMotion } from './useReducedMotion.ts';
 
-const MS_PER_SECOND = 1000;
-const CLOCK: KeyframeAnimationOptions = {
-  duration: TOGGLE.duration * MS_PER_SECOND,
-  easing: motionCss['motion-pop-ease'],
-};
 const LAST_FIGURE: Keyframe[] = [{
   opacity: 0,
   translate: '0 4px',
@@ -26,7 +22,10 @@ export const useFigureTrade = <Holder extends HTMLElement>(figure: string): RefO
 
   useLayoutEffect(() => {
     if (seenRef.current !== figure && !reduced) {
-      ref.current?.animate(LAST_FIGURE, CLOCK);
+      compact([ref.current])
+        .forEach((holder) => {
+          holder.animate(LAST_FIGURE, TOGGLE_CLOCK);
+        });
     }
 
     seenRef.current = figure;
