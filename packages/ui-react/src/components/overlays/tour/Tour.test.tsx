@@ -378,6 +378,38 @@ describe('Tour', () => {
     expect(card).toBeNull();
   });
 
+  it('leaves no frame behind when it is taken off the page at once', () => {
+    const waiting = new Set<number>();
+    let last = 0;
+
+    vi.spyOn(window, 'requestAnimationFrame')
+      .mockImplementation(() => {
+        last += 1;
+        waiting.add(last);
+
+        return last;
+      });
+
+    vi.spyOn(window, 'cancelAnimationFrame')
+      .mockImplementation((frame) => {
+        waiting.delete(frame);
+      });
+
+    const { unmount } = render(
+      <Tour
+        open
+        steps={STEPS}
+        onClose={vi.fn()}
+      />,
+    );
+    const { size: asked } = waiting;
+
+    unmount();
+
+    expect(asked).toBeGreaterThan(0);
+    expect(waiting.size).toBe(0);
+  });
+
   it('shows a step whose target is missing, and finds it once it is there', async () => {
     const { rerender } = render(<Owner filter={false} />);
 
