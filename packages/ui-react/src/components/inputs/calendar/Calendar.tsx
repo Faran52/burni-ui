@@ -8,7 +8,6 @@ import { useMachine } from '@hooks/useMachine.ts';
 import { getLocalTimeZone, today } from '@internationalized/date';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as datePicker from '@zag-js/date-picker';
-import { normalizeProps } from '@zag-js/react';
 import { compact } from 'es-toolkit';
 import {
   type FC,
@@ -20,6 +19,7 @@ import {
 import { useInDisabledFieldset } from '../fieldset/Fieldset.tsx';
 
 import { CalendarPanel } from './partials/CalendarPanel.tsx';
+import { connectCalendar } from './utils/connectUtils.ts';
 
 import type {
   DateValue,
@@ -125,7 +125,7 @@ export const Calendar: FC<CalendarProps> = ({
       onValueChange(selectionMode === 'range' ? picked(value, details.value) : details.value);
     },
   });
-  const api = datePicker.connect(service, normalizeProps);
+  const api = connectCalendar(service);
   const [first] = value;
   const firstDay = first?.toString();
 

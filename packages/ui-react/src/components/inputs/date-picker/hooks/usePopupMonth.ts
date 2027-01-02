@@ -7,16 +7,17 @@ import {
 } from '@internationalized/date';
 import { type Presence, usePresence } from '@utils/presenceUtils.ts';
 import * as datePicker from '@zag-js/date-picker';
-import { normalizeProps, type PropTypes } from '@zag-js/react';
 import {
   useEffect,
   useEffectEvent,
   useId,
 } from 'react';
 
+import { connectCalendar } from '../../calendar/utils/connectUtils.ts';
 import { isOutside } from '../../date-input/utils/limitUtils.ts';
 import { onDay } from '../utils/dayTimeUtils.ts';
 
+import type { PropTypes } from '@zag-js/react';
 import type { MonthPickerProps } from '../DatePicker.tsx';
 
 export interface PopupMonthOptions extends MonthPickerProps {
@@ -100,7 +101,7 @@ export const usePopupMonth = ({
         });
     },
   });
-  const api = datePicker.connect(service, normalizeProps);
+  const api = connectCalendar(service);
   const presence = usePresence(api.open);
   const { mounted } = presence;
   const shownDay = shown.toString();
