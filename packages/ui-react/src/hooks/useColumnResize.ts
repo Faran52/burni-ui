@@ -9,6 +9,8 @@ interface Drag {
   readonly key: string;
   readonly x: number;
   readonly width: number;
+  // Takes what to run, so that a report goes to the handler of the latest render.
+  readonly report: ReturnType<typeof throttle<(send: () => void) => void>>;
 }
 
 export interface ColumnResize {
@@ -29,20 +31,19 @@ const REPORT_MS = 16;
 export const useColumnResize = (
   onResize: ((key: string, width: number) => void)
     | undefined,
-): ColumnResize => {
+): ColumnResize | undefined => {
   const [drag, setDrag] = useState<Drag | undefined>(undefined);
-  const [report] = useState(() => {
-    return throttle((fn: () => void) => {
-      fn();
-    }, REPORT_MS);
-  });
 
   // Cancel, not flush: the consumer that would take the report is the thing going away.
   useEffect(() => {
     return () => {
-      report.cancel();
+      drag?.report.cancel();
     };
-  }, [report]);
+  }, [drag]);
+
+  if (onResize === undefined) {
+    return undefined;
+  }
 
   const start = (key: string, event: PointerEvent<HTMLElement>): void => {
     const cell = event.currentTarget.closest('th');
@@ -56,6 +57,9 @@ export const useColumnResize = (
       key,
       x: event.clientX,
       width: cell.getBoundingClientRect().width,
+      report: throttle((send: () => void) => {
+        send();
+      }, REPORT_MS),
     });
   };
 
@@ -66,15 +70,16 @@ export const useColumnResize = (
 
     const width = Math.max(MIN_WIDTH_PX, drag.width + (event.clientX - drag.x));
 
-    report(() => {
-      onResize?.(drag.key, width);
-    });
+    drag
+      .report(() => {
+        onResize(drag.key, width);
+      });
   };
 
   const end = (): void => {
     // Flush, not cancel: cancel drops the pending trailing call, settling the column up to a
     // frame behind where the pointer was released.
-    report.flush();
+    drag?.report.flush();
     setDrag(undefined);
   };
 

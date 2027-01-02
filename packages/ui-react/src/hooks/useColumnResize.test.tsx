@@ -21,20 +21,16 @@ interface HandleProps {
 }
 
 const Handle: FC<HandleProps> = ({ onResize }) => {
-  const {
-    start,
-    move,
-    end,
-  } = useColumnResize(onResize);
+  const resize = useColumnResize(onResize);
 
   return (
     <button
       type="button"
       onPointerDown={(event) => {
-        start('name', event);
+        resize?.start('name', event);
       }}
-      onPointerMove={move}
-      onPointerUp={end}
+      onPointerMove={resize?.move}
+      onPointerUp={resize?.end}
     >
       Resize
     </button>
@@ -86,7 +82,7 @@ describe('useColumnResize', () => {
     expect(allowed).toBe(false);
   });
 
-  it('ignores a pointer that passes without pressing', () => {
+  it('ignores a pointer that passes, or is let go, without having pressed', () => {
     const onResize = vi.fn();
 
     render(<Head onResize={onResize} />);
@@ -94,6 +90,7 @@ describe('useColumnResize', () => {
     const handle = screen.getByRole('button');
 
     fireEvent.pointerMove(handle, { clientX: 90 });
+    fireEvent.pointerUp(handle);
 
     expect(onResize).not.toHaveBeenCalled();
     expect(errors).toEqual([]);

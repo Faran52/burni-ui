@@ -24,8 +24,7 @@ export const usePresence = (present: boolean): Presence => {
 
   const surfacePresence = {
     mounted: api.present,
-    // `skip` is the first render: a surface that starts open has not arrived, it was always there.
-    exiting: !present && api.present && !api.skip,
+    exiting: !present && api.present,
     setNode,
   };
 

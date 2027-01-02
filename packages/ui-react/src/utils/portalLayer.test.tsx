@@ -23,6 +23,7 @@ describe('portal', () => {
     rerender(within(layer));
 
     expect(layer.textContent).toBe('Tip');
+    expect(layer.firstElementChild?.classList).toContain('burni-layer');
 
     layer.remove();
   });

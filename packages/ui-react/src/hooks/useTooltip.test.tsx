@@ -1,3 +1,5 @@
+import { part, surface } from '@burni-ui/design';
+import { Material } from '@components/layout/material/Material.tsx';
 import {
   act,
   render,
@@ -125,17 +127,19 @@ it('hands over to the next one when a key moves the focus by script', async () =
 });
 
 const Row: FC = () => {
-  const { surface } = useTooltip({
-    content: 'The whole of its name',
-    id: 'whole',
-    ids: { trigger: 'row' },
-    open: true,
+  const { surface: tip } = useTooltip({
+    'content': 'The whole of its name',
+    'id': 'whole',
+    'ids': { trigger: 'row' },
+    'aria-label': 'Its name',
+    'data-shade': 'dark',
+    'open': true,
   });
 
   return (
     <>
       <span id="row">The whole</span>
-      {surface}
+      {tip}
     </>
   );
 };
@@ -151,5 +155,79 @@ it('hangs on the element whose id it is given, and keeps its own', async () => {
     expect(anchored).toHaveBeenCalledWith('row');
   });
 
+  const name = tip.getAttribute('aria-label');
+
   expect(tip.id).toBe('whole');
+  expect(name).toBe('Its name');
+  expect(tip.dataset.shade).toBe('dark');
+});
+
+it('asks for the content of an element only once it shows for one', async () => {
+  const user = userEvent.setup();
+  const content = vi.fn(() => {
+    return '12 runs';
+  });
+
+  const Day: FC = () => {
+    const { controlFor, surface: tip } = useTooltip({
+      content,
+      openDelay: 0,
+    });
+
+    return (
+      <>
+        <span {...controlFor('monday')}>Mon</span>
+        {tip}
+      </>
+    );
+  };
+
+  render(<Day />);
+
+  const early = content.mock.calls.length;
+
+  await user.hover(screen.getByText('Mon'));
+  await screen.findByRole('tooltip');
+
+  expect(early).toBe(0);
+  expect(content).toHaveBeenLastCalledWith('monday');
+});
+
+it('opens over its element, where the window puts it', async () => {
+  const user = userEvent.setup();
+
+  render(<Path />);
+  await user.hover(screen.getByText('engine'));
+
+  const tip = await screen.findByRole('tooltip');
+
+  await waitFor(() => {
+    expect(tip.dataset.placement).toBe('top');
+  });
+
+  expect(tip.parentElement?.style.position).toBe('fixed');
+});
+
+it('is flat in the flat tier alone', () => {
+  const flat = part('', surface.arrowTipFlat).className.split(' ');
+
+  const wornFlat = (): boolean => {
+    const tip = document.querySelector('.burni-popup__arrow-tip');
+
+    return flat
+      .every((name) => {
+        return tip?.classList.contains(name) === true;
+      });
+  };
+
+  const { unmount } = render(<Row />);
+  const chrome = wornFlat();
+
+  unmount();
+  render(<Material tier="flat"><Row /></Material>);
+
+  const inFlat = wornFlat();
+
+  expect(chrome).toBe(false);
+  expect(inFlat).toBe(true);
 });

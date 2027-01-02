@@ -41,6 +41,16 @@ describe('highlight', () => {
   });
 });
 
+describe('the mark of a match', () => {
+  it('carries the class a caller styles it by', () => {
+    render(highlight('Open', 'op'));
+
+    const mark = screen.getByText('Op');
+
+    expect(mark.classList).toContain('burni-option__match');
+  });
+});
+
 describe('GroupLabel', () => {
   it('is drawn without being one of the options', () => {
     render(<GroupLabel label="Recent" />);
@@ -48,5 +58,13 @@ describe('GroupLabel', () => {
     const role = screen.getByText('Recent').getAttribute('role');
 
     expect(role).toBe('presentation');
+  });
+
+  it('carries the class a caller styles it by', () => {
+    render(<GroupLabel label="Recent" />);
+
+    const label = screen.getByText('Recent');
+
+    expect(label.classList).toContain('burni-optgroup__label');
   });
 });

@@ -22,15 +22,13 @@ import { useScrollAway } from './useScrollAway.ts';
 
 import type { Placement, Props as MachineProps } from '@zag-js/tooltip';
 
-// Reshaped, not forwarded; aria-label too, because handed it Zag drops role=tooltip and the id.
 type Reshaped =
   | 'id'
   | 'positioning'
   | 'onOpenChange'
   | 'triggerValue'
   | 'defaultTriggerValue'
-  | 'onTriggerValueChange'
-  | 'aria-label';
+  | 'onTriggerValueChange';
 
 export interface TooltipOptions extends PassthroughProps, Omit<MachineProps, Reshaped> {
   // A function, when one tooltip serves many elements: it is given the value of the one it shows for.
@@ -73,9 +71,8 @@ export const useTooltip = ({
   closeOnPointerDown = true,
   closeOnScroll = true,
   className,
-  // The element's id and label, which the machine would otherwise take for its own.
+  // The element's id, which the machine would otherwise take for its own.
   id: elementId,
-  'aria-label': elementLabel,
   ...rest
 }: TooltipOptions): TooltipParts => {
   const id = useId();
@@ -141,10 +138,7 @@ export const useTooltip = ({
     <div {...api.getPositionerProps()}>
       <div
         ref={bend}
-        {...passthrough({
-          ...elementProps,
-          'aria-label': elementLabel,
-        })}
+        {...passthrough(elementProps)}
         {...contentProps}
         hidden={!mounted}
       >

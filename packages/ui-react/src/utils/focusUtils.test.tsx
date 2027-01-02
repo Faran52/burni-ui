@@ -10,6 +10,7 @@ import {
   describe,
   expect,
   it,
+  vi,
 } from 'vitest';
 
 import type { ReactNode } from 'react';
@@ -99,5 +100,29 @@ describe('focusPressed', () => {
       .click();
 
     expect(document.activeElement).toBe(document.body);
+  });
+
+  it('gives the focus without scrolling the page to the button', () => {
+    render(<Button>Open</Button>);
+
+    const control = screen.getByRole('button');
+    const focus = vi.spyOn(control, 'focus');
+
+    fireEvent.click(control, { detail: 1 });
+
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
+  });
+
+  it('still lets the button answer where nothing can hold the focus', () => {
+    const onClick = vi.fn();
+
+    render(<Button onClick={onClick}>Open</Button>);
+
+    const none = vi.spyOn(document, 'activeElement', 'get').mockReturnValue(null);
+
+    fireEvent.click(screen.getByRole('button'), { detail: 1 });
+    none.mockRestore();
+
+    expect(onClick).toHaveBeenCalledOnce();
   });
 });
