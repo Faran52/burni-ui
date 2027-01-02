@@ -3,13 +3,15 @@
 A design system in three packages: `@burni-ui/tokens` (values and CSS custom properties),
 `@burni-ui/design` (framework-free: compiled StyleX styles, icons, motion, types) and
 `@burni-ui/react` (markup and Zag machines over it). `apps/storybook` is the specimen.
-Open work is tracked in the ledger: `led -p ljd`.
+Open work, rulings and recipes are in this repo's own ledger: `led -p burni-ui`.
 
 ## Commands
 
 - `pnpm check`: build, lint, lint:css, typecheck, test:coverage (both Vitest projects). CI runs
   it on every push. A commit waits only for the staged files' lint, the build and the types. The browser project fails on every axe violation, by the user's
   choice: do not relax it, skip stories or loosen axe without asking.
+- The mutation audit and e2e run only in CI: `gh workflow run audit` (`-f files="<globs>"` for new code) and
+  `gh workflow run e2e`. Every miss is a missing test or code to improve; there are no exceptions.
 - `pnpm lint:fix`, never plain lint while working.
 - `pnpm vitest run --project unit|browser [path]`. The browser project needs
   `pnpm exec playwright install chromium` once.
@@ -81,6 +83,7 @@ count what the diff added: `git diff -U0 | grep -cE '^\+\s*(//|/\*|\*)'`. No em 
 
 - One commit per piece of work; the tree is clean before the next item starts.
 - Never `git stash`, `git reset`, `--amend`, `--no-verify`, `git add -A` or `git add .`.
-- Write the message to a file and `git add <paths> && git commit -F <file>`. Chain with `&&`.
+- Write the message to a file. Stage with `git -C <folder> add <paths>`, then commit in a call of its own:
+  `git -C <folder> commit -F <file>`.
 - No `Co-Authored-By` or tool-attribution trailers.
 - Shipping a queue item end to end: see the `ship-item` skill.
