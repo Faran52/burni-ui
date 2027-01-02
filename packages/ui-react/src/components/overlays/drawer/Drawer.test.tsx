@@ -1,4 +1,6 @@
 import {
+  act,
+  fireEvent,
   render,
   screen,
   waitFor,
@@ -6,6 +8,7 @@ import {
 import userEvent from '@testing-library/user-event';
 import { type FC, useState } from 'react';
 import {
+  afterEach,
   describe,
   expect,
   it,
@@ -38,7 +41,48 @@ const Owner: FC<OwnerProps> = ({ onClose }) => {
   );
 };
 
+const frames = async (): Promise<void> => {
+  await act(async () => {
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+  });
+};
+
+const at = (clientX: number): PointerEventInit => {
+  const point = {
+    button: 0,
+    buttons: 1,
+    clientX,
+    clientY: 50,
+    isPrimary: true,
+    pointerId: 1,
+    pointerType: 'mouse',
+  };
+
+  return point;
+};
+
+const pull = async (element: Element, path: readonly number[]): Promise<void> => {
+  const [start = 0, ...stops] = path;
+
+  fireEvent.pointerDown(element, at(start));
+
+  for (const stop of stops) {
+    fireEvent.pointerMove(element, at(stop));
+  }
+
+  await frames();
+};
+
+const offset = (panel: HTMLElement): string => {
+  return panel.style.getPropertyValue('--drawer-translate-x');
+};
+
 describe('Drawer', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('is a dialog named by its title and described by its note, even when the title is for a reader only', () => {
     render(
       <Drawer
@@ -229,5 +273,71 @@ describe('Drawer', () => {
     const layer = document.querySelector('.burni-drawer__positioner');
 
     expect(layer?.hasAttribute('hidden')).toBe(true);
+  });
+
+  it('goes back to its place when it is swiped away and its owner keeps it open', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 400));
+
+    const onClose = vi.fn();
+
+    render(
+      <Drawer
+        open
+        title="Run settings"
+        onClose={onClose}
+      >
+        Body
+      </Drawer>,
+    );
+
+    const panel = await screen.findByRole('dialog');
+    const head = document.querySelector('.burni-drawer__head') ?? document.body;
+
+    await frames();
+
+    await pull(head, [
+      100,
+      200,
+      520,
+    ]);
+
+    const pulled = offset(panel);
+
+    fireEvent.pointerUp(document, at(520));
+    await frames();
+
+    const back = offset(panel);
+
+    expect(pulled).toBe('420px');
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(back).toBe('0px');
+  });
+
+  it('is pulled by its head, and not by what it holds', async () => {
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 400, 400));
+
+    render(
+      <Drawer
+        open
+        title="Run settings"
+        onClose={vi.fn()}
+      >
+        Body
+      </Drawer>,
+    );
+
+    const panel = await screen.findByRole('dialog');
+
+    await frames();
+
+    await pull(screen.getByText('Body'), [
+      100,
+      200,
+      380,
+    ]);
+
+    const pulled = offset(panel);
+
+    expect(pulled).toBe('0px');
   });
 });

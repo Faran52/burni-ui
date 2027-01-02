@@ -193,4 +193,23 @@ describe('TableOfContents', () => {
     expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true });
     expect(written).toBe('-1');
   });
+
+  it('sets each heading in by how far it lies under the highest one', () => {
+    render(<TableOfContents items={ITEMS} />);
+
+    const insets = [
+      'Install',
+      'Café',
+      'Nowhere',
+    ]
+      .map((name) => {
+        return link(name).style.getPropertyValue('--x-paddingInlineStart');
+      });
+
+    expect(insets).toEqual([
+      '12px',
+      '24px',
+      '12px',
+    ]);
+  });
 });

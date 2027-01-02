@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { type ReactElement, StrictMode } from 'react';
 import {
   describe,
   expect,
@@ -8,8 +9,6 @@ import {
 } from 'vitest';
 
 import { Autocomplete } from './Autocomplete.tsx';
-
-import type { ReactElement } from 'react';
 
 const options = [
   {
@@ -254,5 +253,32 @@ describe('Autocomplete', () => {
       });
 
     expect(names).toEqual(['Claude Code', 'Codex']);
+  });
+
+  it('reports one reset once, where its page draws every part twice', async () => {
+    const onValueChange = vi.fn();
+    const { container } = render(
+      <StrictMode>
+        <form>
+          <Autocomplete
+            options={options}
+            value="cc"
+            onValueChange={onValueChange}
+            label="Find"
+            name="agent"
+          />
+        </form>
+      </StrictMode>,
+    );
+
+    container
+      .querySelector('form')
+      ?.reset();
+
+    await vi.waitFor(() => {
+      expect(onValueChange).toHaveBeenCalled();
+    });
+
+    expect(onValueChange.mock.calls).toEqual([[null]]);
   });
 });
