@@ -122,6 +122,15 @@ const shows = async (...expected: string[]): Promise<void> => {
   await expect.poll(reachable).toEqual(expected);
 };
 
+// Over several pages the scroll alone takes most of the second that a poll waits.
+const scrolled = async (jump: () => void | Promise<void>): Promise<void> => {
+  const { promise, resolve } = Promise.withResolvers<Event>();
+
+  one(VIEWPORT).addEventListener('scrollend', resolve, { once: true });
+  await jump();
+  await promise;
+};
+
 const currentPage = (): number => {
   return all(DOT)
     .findIndex((dot) => {
@@ -357,6 +366,12 @@ describe('Carousel', () => {
   });
 
   it('turns its pages from the keyboard, the other way round from right to left', async () => {
+    const turn = async (key: string): Promise<void> => {
+      await scrolled(async () => {
+        await userEvent.keyboard(key);
+      });
+    };
+
     await stage.draw(<Drawn />);
     await userEvent.tab();
 
@@ -364,13 +379,17 @@ describe('Carousel', () => {
 
     expect(ring).toBe('solid');
 
-    await userEvent.keyboard('{ArrowRight}');
+    await turn('{ArrowRight}');
     await shows('Two');
-    await userEvent.keyboard('{ArrowLeft}');
+    await turn('{ArrowLeft}');
     await shows('One');
-    await userEvent.keyboard('{End}');
+
+    await turn('{End}');
+
     await shows('Five');
-    await userEvent.keyboard('{Home}');
+
+    await turn('{Home}');
+
     await shows('One');
     await userEvent.keyboard('{Alt>}{ArrowRight}{/Alt}x');
     await shows('One');
@@ -527,9 +546,11 @@ describe('Carousel', () => {
   it('stays on its last page for a swipe past it', async () => {
     await stage.draw(<Drawn />);
 
-    all(DOT)
-      .at(-1)
-      ?.click();
+    await scrolled(() => {
+      all(DOT)
+        .at(-1)
+        ?.click();
+    });
 
     await shows('Five');
     await gestures.touch(-360, 0);

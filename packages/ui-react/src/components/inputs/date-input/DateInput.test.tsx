@@ -1,5 +1,6 @@
 import { type DateValue, parseDate } from '@internationalized/date';
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -72,6 +73,20 @@ const posted = (): FormDataEntryValue | null => {
   const data = new FormData(form);
 
   return data.get('visit');
+};
+
+// The event of a browser that React makes its `onBeforeInput` of, which userEvent does not send.
+const type = async (element: HTMLElement, data: string): Promise<void> => {
+  const typed = new InputEvent('textInput', {
+    bubbles: true,
+    cancelable: true,
+    data,
+  });
+
+  await act(async () => {
+    fireEvent(element, typed);
+    await Promise.resolve();
+  });
 };
 
 const drawn = (): string | null => {
@@ -168,6 +183,67 @@ describe('DateInput', () => {
 
       expect(shown).toBe('3/11/2026');
     });
+  });
+
+  it('gives up a day its month is too short for, once the focus has left', async () => {
+    render(<Owner value={parseDate('2026-02-28')} />);
+
+    const day = segment('Day');
+    const month = segment('Month');
+
+    await userEvent.click(day);
+    await type(day, '3');
+    await type(day, '1');
+
+    const typed = drawn();
+
+    await userEvent.click(document.body);
+    await userEvent.click(month);
+    await type(month, '3');
+
+    await waitFor(() => {
+      const shown = drawn();
+
+      expect(shown).toBe('3/28/2026');
+    });
+
+    expect(typed).toBe('2/28/2026');
+    expect(heard.mock.calls).toEqual([['2026-03-28']]);
+  });
+
+  it('goes back each time from a date that is taken up, and refused, as the focus leaves', async () => {
+    render(
+      <Owner
+        value={MARCH}
+        keep={() => {
+          return MARCH;
+        }}
+      />,
+    );
+
+    const day = segment('Day');
+
+    const pass = async (key: string): Promise<void> => {
+      await userEvent.click(day);
+      await type(day, key);
+
+      const typed = drawn();
+
+      await userEvent.click(document.body);
+
+      await waitFor(() => {
+        const shown = drawn();
+
+        expect(shown).toBe('3/9/2026');
+      });
+
+      expect(typed).toBe(`3/${key}/2026`);
+    };
+
+    await pass('1');
+    await pass('2');
+
+    expect(heard.mock.calls).toEqual([['2026-03-01'], ['2026-03-02']]);
   });
 
   it('starts empty, and reports a date once each segment has a value', async () => {

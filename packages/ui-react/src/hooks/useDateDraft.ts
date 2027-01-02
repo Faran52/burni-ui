@@ -1,4 +1,3 @@
-import { isEqual } from 'es-toolkit';
 import {
   useEffect,
   useEffectEvent,
@@ -11,7 +10,6 @@ import type { Api } from '@zag-js/date-input';
 
 export interface DateDraftOptions {
   readonly api: Pick<Api, 'clearValue'
-  | 'displayValues'
   | 'focused'
   | 'getSegments'
   | 'setValue'
@@ -20,28 +18,11 @@ export interface DateDraftOptions {
   readonly onValueChange: (value: DateValue | null) => void;
 }
 
-const keyOf = (date: DateValue | null | undefined): string => {
-  return date?.toString() ?? '';
-};
-
-const clockOf = (date: DateValue | undefined): readonly number[] => {
-  if (date === undefined || !('hour' in date)) {
-    return [];
-  }
-
-  const { hour, minute } = date;
-
-  const clock = [hour, minute];
-
-  return clock;
-};
-
-// Null while a segment is empty, undefined while a typed one has yet to reach the machine's value.
+// Null while a segment is empty, undefined while they hold another date than the machine.
 const drawnDate = (api: DateDraftOptions['api']): DateValue | null | undefined => {
-  const [display] = api.displayValues;
-  const [date] = api.value;
-  const empty = api
-    .getSegments()
+  const segments = api.getSegments();
+
+  const empty = segments
     .some((segment) => {
       return segment.isPlaceholder;
     });
@@ -50,22 +31,14 @@ const drawnDate = (api: DateDraftOptions['api']): DateValue | null | undefined =
     return null;
   }
 
-  // A time on its own draws no day, and one that was emptied has none to compare.
-  const drawn = [
-    display?.year ?? date?.year,
-    display?.month ?? date?.month,
-    display?.day ?? date?.day,
-    ...clockOf(date && display?.toValue(date)),
-  ];
-
-  return isEqual(drawn, [
-    date?.year,
-    date?.month,
-    date?.day,
-    ...clockOf(date),
-  ])
-    ? date
-    : undefined;
+  return api.value
+    .find(({ day }) => {
+      // A 31 typed in February is printed as the 28 of the machine, and comes back with the next month.
+      return segments
+        .every(({ type, value }) => {
+          return type !== 'day' || value === day;
+        });
+    });
 };
 
 // Zag 1.50 keeps its last date while a segment is empty, and draws a date its owner refused, so it holds a draft.
@@ -77,16 +50,16 @@ export const useDateDraft = ({
   const [, askAgain] = useReducer((count: number) => {
     return count + 1;
   }, 0);
-  const kept = keyOf(value);
+  const kept = String(value);
   const heldRef = useRef(kept);
-  const toldRef = useRef(kept);
-  const redrawingRef = useRef(false);
+  // What the owner was last told, undefined while the segments are being redrawn.
+  const toldRef = useRef<string | undefined>(kept);
 
   const redraw = (): void => {
-    redrawingRef.current = true;
+    toldRef.current = undefined;
 
     // The machine ignores the date it already has, so that one is cleared first.
-    if (value === null || keyOf(api.value[0]) === kept) {
+    if (value === null || String(api.value[0]) === kept) {
       api.clearValue();
     }
     else {
@@ -101,16 +74,15 @@ export const useDateDraft = ({
 
     heldRef.current = kept;
 
-    if (drawn !== undefined && keyOf(drawn) === kept) {
+    if (drawn !== undefined && String(drawn) === kept) {
       toldRef.current = kept;
-      redrawingRef.current = false;
 
       return;
     }
 
-    if (moved || redrawingRef.current) {
+    if (moved || toldRef.current === undefined) {
       // What was sent is still on its way to the segments.
-      const arriving = !moved && keyOf(api.value[0]) === kept;
+      const arriving = !moved && String(api.value[0]) === kept;
 
       if (!arriving) {
         redraw();
@@ -119,8 +91,8 @@ export const useDateDraft = ({
       return;
     }
 
-    if (drawn !== undefined && toldRef.current !== keyOf(drawn)) {
-      toldRef.current = keyOf(drawn);
+    if (drawn !== undefined && toldRef.current !== String(drawn)) {
+      toldRef.current = String(drawn);
       onValueChange(drawn);
       askAgain();
 
@@ -128,7 +100,7 @@ export const useDateDraft = ({
     }
 
     // A date on its way from the machine to the segments is not a refused one.
-    const refused = drawn !== undefined || keyOf(api.value[0]) === kept;
+    const refused = drawn !== undefined || String(api.value[0]) === kept;
 
     if (!api.focused && refused) {
       redraw();
