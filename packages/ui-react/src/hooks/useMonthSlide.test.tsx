@@ -24,7 +24,7 @@ interface MonthProps {
   readonly still?: boolean;
 }
 
-const WIDTH = 200;
+const TRAVEL = 72;
 const DRAWN = { opacity: 1 };
 const MAY = new CalendarDate(2026, 5, 1);
 const JUNE = new CalendarDate(2026, 6, 1);
@@ -64,7 +64,12 @@ const Month: FC<MonthProps> = ({ start, still = false }) => {
 
 const arrives = (month: DateValue, x: number): readonly unknown[] => {
   const keyframes = {
-    opacity: [0, 1],
+    opacity: [
+      0,
+      0,
+      0.5,
+      1,
+    ],
     translate: [`${String(x)}px`, '0px'],
   };
 
@@ -79,7 +84,11 @@ const arrives = (month: DateValue, x: number): readonly unknown[] => {
 
 const leaves = (month: DateValue, x: number, from = 0, opacity = 1): readonly unknown[] => {
   const keyframes = {
-    opacity: [opacity, 0],
+    opacity: [
+      opacity,
+      0,
+      0,
+    ],
     translate: [`${String(from)}px`, `${String(x)}px`],
   };
   const clock = {
@@ -105,7 +114,6 @@ const finish = (slide: Animation | undefined): void => {
 describe('useMonthSlide', () => {
   beforeEach(() => {
     slides = [];
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(WIDTH);
 
     vi.spyOn(Element.prototype, 'animate')
       .mockImplementation(function animate(this: Element, keyframes, clock) {
@@ -128,25 +136,25 @@ describe('useMonthSlide', () => {
       'ltr',
       MAY,
       JUNE,
-      WIDTH,
+      TRAVEL,
     ],
     [
       'ltr',
       JUNE,
       MAY,
-      -WIDTH,
+      -TRAVEL,
     ],
     [
       'rtl',
       MAY,
       JUNE,
-      -WIDTH,
+      -TRAVEL,
     ],
     [
       'rtl',
       JUNE,
       MAY,
-      WIDTH,
+      TRAVEL,
     ],
   ] as const)('slides one month out with the next behind it, in %s from %s to %s', (dir, from, to, x) => {
     const { rerender } = render(<Material dir={dir}><Month start={from} /></Material>);
@@ -186,7 +194,7 @@ describe('useMonthSlide', () => {
     moved.mockClear();
     rerender(<Month start={JULY} />);
 
-    expect(moved.mock.calls).toEqual([arrives(JULY, 80 + WIDTH), leaves(JUNE, -WIDTH, 80, 0.4)]);
+    expect(moved.mock.calls).toEqual([arrives(JULY, 80 + TRAVEL), leaves(JUNE, -TRAVEL, 80, 0.4)]);
   });
 
   it('keeps the month on its way out when one before it comes to its end', () => {

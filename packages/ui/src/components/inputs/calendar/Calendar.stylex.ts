@@ -62,6 +62,16 @@ export const styles = stylex.create({
   stepMarkSpent: {
     opacity: 0.4,
   },
+  names: {
+    position: 'relative',
+    display: 'inline-block',
+    whiteSpace: 'nowrap',
+  },
+  lastName: {
+    position: 'absolute',
+    insetBlockStart: 0,
+    insetInlineStart: 0,
+  },
   // Cuts a month off on its way in or out, clear of the ring around a day in the first or last column.
   month: {
     position: 'relative',

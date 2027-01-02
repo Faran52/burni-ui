@@ -98,11 +98,11 @@ describe('Calendar', () => {
 
     expect(atFirst).toEqual([]);
     expect(within).toEqual([]);
-    expect(next).toEqual(['224px', '0px']);
-    expect(previous).toEqual(['-224px', '0px']);
+    expect(next).toEqual(['72px', '0px']);
+    expect(previous).toEqual(['-72px', '0px']);
   });
 
-  it('moves the last month out next to the one that comes in, then takes it away', async () => {
+  it('moves the last month out in line with the one that comes in, then takes it away', async () => {
     await draw();
     await press('[data-part="next-trigger"]');
 
@@ -132,7 +132,7 @@ describe('Calendar', () => {
     }).toBeNull();
 
     expect(last.left).toBeLessThan(box.left);
-    expect(last.right).toBeCloseTo(next.left, 0);
+    expect(next.left - last.left).toBeCloseTo(72, 0);
     expect(last.top).toBeCloseTo(next.top, 0);
     expect(last.height).toBeCloseTo(next.height, 0);
   });

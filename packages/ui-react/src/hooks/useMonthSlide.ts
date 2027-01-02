@@ -1,5 +1,9 @@
 import { useDirection } from '@components/layout/material/Material.tsx';
-import { TRAVEL_CLOCK } from '@utils/animationUtils.ts';
+import {
+  ARRIVING_OPACITY,
+  LEAVING_CLOCK,
+  TRAVEL_CLOCK,
+} from '@utils/animationUtils.ts';
 import {
   type RefCallback,
   useCallback,
@@ -25,10 +29,7 @@ interface Turn {
   readonly side: number;
 }
 
-const LAST_CLOCK: KeyframeAnimationOptions = {
-  ...TRAVEL_CLOCK,
-  fill: 'forwards',
-};
+const TRAVEL = 72;
 
 const px = (value: number): string => {
   return `${String(value)}px`;
@@ -64,10 +65,10 @@ export const useMonthSlide = (start: DateValue, still: boolean): MonthSlide => {
     const { side } = turn;
 
     if (side !== 0) {
-      const from = placeRef.current.x + (side * body.offsetWidth);
+      const from = placeRef.current.x + (side * TRAVEL);
 
       body.animate({
-        opacity: [0, 1],
+        opacity: ARRIVING_OPACITY,
         translate: [px(from), '0px'],
       }, TRAVEL_CLOCK);
     }
@@ -87,9 +88,13 @@ export const useMonthSlide = (start: DateValue, still: boolean): MonthSlide => {
   const lastBodyRef = useCallback((body: HTMLTableSectionElement) => {
     const { x, opacity } = placeRef.current;
     const leaving = body.animate({
-      opacity: [opacity, 0],
-      translate: [px(x), px(-turn.side * body.offsetWidth)],
-    }, LAST_CLOCK);
+      opacity: [
+        opacity,
+        0,
+        0,
+      ],
+      translate: [px(x), px(-turn.side * TRAVEL)],
+    }, LEAVING_CLOCK);
 
     const gone = (): void => {
       setTurn({

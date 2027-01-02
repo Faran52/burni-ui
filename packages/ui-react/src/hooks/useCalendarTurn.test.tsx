@@ -18,16 +18,13 @@ import type { FC } from 'react';
 const moved = vi.fn<(tag: string, keyframes: unknown, clock: unknown) => void>();
 
 const Calendar: FC<CalendarPlace> = (place) => {
-  const { tableRef, titleRef } = useCalendarTurn(place);
+  const { tableRef } = useCalendarTurn(place);
 
   return (
-    <>
-      <span ref={titleRef}>{place.title}</span>
-      <table ref={tableRef}>
-        <thead><tr><th>Monday</th></tr></thead>
-        <tbody />
-      </table>
-    </>
+    <table ref={tableRef}>
+      <thead><tr><th>Monday</th></tr></thead>
+      <tbody />
+    </table>
   );
 };
 
@@ -126,13 +123,13 @@ describe('useCalendarTurn', () => {
   ] as const)('brings the months in from the side they lie on, %s and %s', (dir, _, from, to, translate) => {
     turn(from, to, dir);
 
-    expect(moved.mock.calls).toEqual([entry('span', {}), entry('tbody', { translate })]);
+    expect(moved.mock.calls).toEqual([entry('tbody', { translate })]);
   });
 
   it('leaves the days to their own slide', () => {
     turn(MAY, JUNE);
 
-    expect(moved.mock.calls).toEqual([entry('span', {})]);
+    expect(moved.mock.calls).toEqual([]);
   });
 
   it.each([
@@ -175,7 +172,7 @@ describe('useCalendarTurn', () => {
   ])('comes nearer or goes further %s', (_, from, to, scale) => {
     turn(from, to);
 
-    expect(moved.mock.calls).toEqual([entry('span', {}), entry('table', { scale })]);
+    expect(moved.mock.calls).toEqual([entry('table', { scale })]);
   });
 
   it('measures each turn from the last one', () => {
@@ -185,7 +182,7 @@ describe('useCalendarTurn', () => {
     moved.mockClear();
     rerender(<Calendar {...YEAR} />);
 
-    expect(moved.mock.calls).toEqual([entry('span', {}), entry('tbody', { translate: '-10px' })]);
+    expect(moved.mock.calls).toEqual([entry('tbody', { translate: '-10px' })]);
   });
 
   it('stays where it is when its title does, or when told to', () => {

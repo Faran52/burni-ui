@@ -8,6 +8,7 @@ import { omit } from 'es-toolkit';
 
 import { Button, type ButtonActionProps } from '../../../general/button/Button.tsx';
 
+import { CalendarName } from './CalendarName.tsx';
 import { DayGrid } from './DayGrid.tsx';
 import { PeriodGrid } from './PeriodGrid.tsx';
 
@@ -32,7 +33,7 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
   // Zag 1.50 writes a range calendar's one month twice, as "March 2026 - March 2026".
   const title = view === 'year' ? visibleRangeText.formatted : visibleRangeText.start;
   const viewProps = api.getViewTriggerProps({ view });
-  const { tableRef, titleRef } = useCalendarTurn({
+  const { tableRef } = useCalendarTurn({
     view,
     title,
     start: visibleRange.start,
@@ -70,7 +71,7 @@ export const CalendarPanel: FC<CalendarPanelProps> = ({ api, still = false }) =>
   const previousStep = step(api.getPrevTriggerProps({ view }), 'chevronLeft');
   const nextStep = step(api.getNextTriggerProps({ view }), 'chevronRight');
 
-  const name = <span ref={titleRef} {...part('burni-calendar__name')}>{title}</span>;
+  const name = <CalendarName title={title} still={still} />;
   const titleStyle = [styles.title, styles.titlePressable];
   const chevronStyle = [styles.chevron, view === 'month' && styles.chevronTurned];
 

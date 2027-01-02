@@ -19,7 +19,6 @@ export interface CalendarPlace {
 
 export interface CalendarTurn {
   readonly tableRef: RefCallback<HTMLTableElement>;
-  readonly titleRef: RefCallback<HTMLSpanElement>;
 }
 
 const TRAVEL = 10;
@@ -60,11 +59,6 @@ export const useCalendarTurn = ({
   };
 
   const turn: CalendarTurn = {
-    titleRef: (name: HTMLSpanElement) => {
-      enter(name, {});
-
-      return leave;
-    },
     tableRef: (table: HTMLTableElement) => {
       const { current: before } = seenRef;
 
