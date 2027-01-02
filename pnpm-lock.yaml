@@ -238,6 +238,9 @@ overrides:
 
 packageExtensionsChecksum: sha256-ruEyBldMW6jMQk8+OoyZ2pnG1JNnNy/+onBVIVji80c=
 
+patchedDependencies:
+  '@zag-js/date-picker@1.50.0': c5af87dff9ed49faab2c1b591249ecc493c949f0727f1a9086b3ea7b6f94e2e7
+
 importers:
 
   .:
@@ -519,6 +522,9 @@ importers:
       '@zag-js/accordion':
         specifier: ^1.50.0
         version: 1.50.0
+      '@zag-js/anatomy':
+        specifier: 1.50.0
+        version: 1.50.0
       '@zag-js/angle-slider':
         specifier: ^1.50.0
         version: 1.50.0
@@ -543,14 +549,23 @@ importers:
       '@zag-js/combobox':
         specifier: ^1.50.0
         version: 1.50.0
+      '@zag-js/core':
+        specifier: 1.50.0
+        version: 1.50.0
       '@zag-js/date-input':
         specifier: ^1.50.0
         version: 1.50.0(@internationalized/date@3.12.4)
-      '@zag-js/date-picker':
-        specifier: ^1.50.0
+      '@zag-js/date-utils':
+        specifier: 1.50.0
         version: 1.50.0(@internationalized/date@3.12.4)
       '@zag-js/dialog':
         specifier: ^1.50.0
+        version: 1.50.0
+      '@zag-js/dismissable':
+        specifier: 1.50.0
+        version: 1.50.0
+      '@zag-js/dom-query':
+        specifier: 1.50.0
         version: 1.50.0
       '@zag-js/drawer':
         specifier: ^1.50.0
@@ -572,6 +587,9 @@ importers:
         version: 1.50.0
       '@zag-js/listbox':
         specifier: ^1.50.0
+        version: 1.50.0
+      '@zag-js/live-region':
+        specifier: 1.50.0
         version: 1.50.0
       '@zag-js/marquee':
         specifier: ^1.50.0
@@ -596,6 +614,9 @@ importers:
         version: 1.50.0
       '@zag-js/popover':
         specifier: ^1.50.0
+        version: 1.50.0
+      '@zag-js/popper':
+        specifier: 1.50.0
         version: 1.50.0
       '@zag-js/presence':
         specifier: ^1.50.0
@@ -663,6 +684,12 @@ importers:
       '@zag-js/tour':
         specifier: ^1.50.0
         version: 1.50.0
+      '@zag-js/types':
+        specifier: 1.50.0
+        version: 1.50.0
+      '@zag-js/utils':
+        specifier: 1.50.0
+        version: 1.50.0
       es-toolkit:
         specifier: 'catalog:'
         version: 1.54.0
@@ -673,6 +700,9 @@ importers:
       '@types/react-dom':
         specifier: 'catalog:'
         version: 19.3.0(@types/react@19.3.4)
+      '@zag-js/date-picker':
+        specifier: 1.50.0
+        version: 1.50.0(patch_hash=c5af87dff9ed49faab2c1b591249ecc493c949f0727f1a9086b3ea7b6f94e2e7)(@internationalized/date@3.12.4)
       react:
         specifier: 'catalog:'
         version: 19.3.1
@@ -6333,7 +6363,7 @@ snapshots:
       '@zag-js/types': 1.50.0
       '@zag-js/utils': 1.50.0
 
-  '@zag-js/date-picker@1.50.0(@internationalized/date@3.12.4)':
+  '@zag-js/date-picker@1.50.0(patch_hash=c5af87dff9ed49faab2c1b591249ecc493c949f0727f1a9086b3ea7b6f94e2e7)(@internationalized/date@3.12.4)':
     dependencies:
       '@internationalized/date': 3.12.4
       '@zag-js/anatomy': 1.50.0
