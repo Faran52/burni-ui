@@ -1,6 +1,5 @@
 import { prefersReducedMotion } from '@burni-ui/design';
 import { TRAVEL_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
 import {
   type RefObject,
   useLayoutEffect,
@@ -128,10 +127,7 @@ export const useStepTravel = (place: StepPlace, radius: number): StepTravel => {
       const open = holed(left, top, width, tall, radius);
       const shut = holed(left + (width / 2), top + (tall / 2), 0, 0, 0);
 
-      compact([scrimRef.current])
-        .forEach((scrim) => {
-          scrim.animate({ clipPath: [open, shut] }, TRAVEL_CLOCK);
-        });
+      scrimRef.current?.animate({ clipPath: [open, shut] }, TRAVEL_CLOCK);
     }
 
     return () => {

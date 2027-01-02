@@ -1,5 +1,4 @@
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
 import {
   type RefObject,
   useLayoutEffect,
@@ -22,10 +21,7 @@ export const useFigureTrade = <Holder extends HTMLElement>(figure: string): RefO
 
   useLayoutEffect(() => {
     if (seenRef.current !== figure && !reduced) {
-      compact([ref.current])
-        .forEach((holder) => {
-          holder.animate(LAST_FIGURE, TOGGLE_CLOCK);
-        });
+      ref.current?.animate(LAST_FIGURE, TOGGLE_CLOCK);
     }
 
     seenRef.current = figure;

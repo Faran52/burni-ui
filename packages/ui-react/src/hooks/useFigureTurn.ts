@@ -1,5 +1,4 @@
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
 import {
   type KeyboardEvent,
   type RefObject,
@@ -49,14 +48,11 @@ export const useFigureTurn = ({ value, pressed }: FigurePlace): FigureTurn => {
     turnRef.current?.cancel();
 
     // The colour, not the opacity: the caret and the selection stay as they are.
-    compact([figureRef.current])
-      .forEach((figure) => {
-        turnRef.current = figure.animate([{
-          color: 'transparent',
-          translate: `0 ${offset}px`,
-          offset: 0,
-        }], TOGGLE_CLOCK);
-      });
+    turnRef.current = figureRef.current?.animate([{
+      color: 'transparent',
+      translate: `0 ${offset}px`,
+      offset: 0,
+    }], TOGGLE_CLOCK);
   });
 
   const turn: FigureTurn = {

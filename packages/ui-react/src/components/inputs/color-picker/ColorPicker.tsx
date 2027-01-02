@@ -19,11 +19,7 @@ import { usePresence } from '@utils/presenceUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as colorPicker from '@zag-js/color-picker';
 import { normalizeProps } from '@zag-js/react';
-import {
-  compact,
-  noop,
-  omit,
-} from 'es-toolkit';
+import { noop, omit } from 'es-toolkit';
 import {
   type FC,
   type KeyboardEvent,
@@ -185,11 +181,7 @@ export const ColorPicker: FC<ColorPickerProps> = ({
   const labelHandlers = {
     onClick: (event: MouseEvent<HTMLElement>): void => {
       event.preventDefault();
-
-      compact([triggerRef.current])
-        .forEach((trigger) => {
-          trigger.focus();
-        });
+      triggerRef.current?.focus();
     },
   };
 

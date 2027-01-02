@@ -14,11 +14,7 @@ import { Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as carousel from '@zag-js/carousel';
 import { mergeProps, normalizeProps } from '@zag-js/react';
-import {
-  compact,
-  omit,
-  range,
-} from 'es-toolkit';
+import { omit, range } from 'es-toolkit';
 import {
   type FC,
   type KeyboardEvent,
@@ -118,16 +114,14 @@ export const Carousel: FC<CarouselProps> = ({
       },
     },
     onPageChange: () => {
+      const viewport = viewportRef.current;
+
       swipe.forget();
 
       // A slide that leaves with the focus in it would drop it on the page body.
-      compact([viewportRef.current])
-        .filter((viewport) => {
-          return viewport.contains(document.activeElement);
-        })
-        .forEach((viewport) => {
-          viewport.focus({ preventScroll: true });
-        });
+      if (viewport?.contains(document.activeElement) === true) {
+        viewport.focus({ preventScroll: true });
+      }
     },
     onAutoplayStatusChange: (details) => {
       // Zag stops by itself for a hidden tab, and the button has to say so.
@@ -159,14 +153,13 @@ export const Carousel: FC<CarouselProps> = ({
   });
 
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
-    const { scrollLeft } = event.currentTarget;
+    const dots = dotsRef.current;
 
     swipe.onScroll();
 
-    compact([dotsRef.current])
-      .forEach((dots) => {
-        spreadDots(dots, api.pageSnapPoints, scrollLeft);
-      });
+    if (dots !== null) {
+      spreadDots(dots, api.pageSnapPoints, event.currentTarget.scrollLeft);
+    }
   };
 
   const onViewportKeyDown = (event: KeyboardEvent<HTMLElement>): void => {

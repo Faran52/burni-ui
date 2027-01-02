@@ -156,12 +156,9 @@ export const FileUpload: FC<FileUploadProps> = ({
   });
 
   const focusChoose = (): void => {
-    compact([groupRef.current])
-      .forEach((group) => {
-        group
-          .querySelector('button')
-          ?.focus();
-      });
+    groupRef.current
+      ?.querySelector('button')
+      ?.focus();
   };
 
   const remove = (file: File, type: 'accepted' | 'rejected'): void => {

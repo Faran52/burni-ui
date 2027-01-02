@@ -28,8 +28,8 @@ const TRAVEL = 10;
 const NEARER = { scale: '1.04' };
 const FURTHER = { scale: '0.96' };
 
-const enter = (elements: readonly (Element | null)[], from: Keyframe): void => {
-  compact(elements)
+const enter = (element: Element | null | undefined, from: Keyframe): void => {
+  compact([element])
     .forEach((entering) => {
       entering.animate([{
         opacity: 0,
@@ -69,26 +69,20 @@ export const useCalendarTurn = ({
       return;
     }
 
-    enter([titleRef.current], {});
+    enter(titleRef.current, {});
 
     if (before.view === view) {
       const order = start.compare(before.start);
       const way = Math.sign(order) * ahead;
       const offset = String(way * TRAVEL);
       const from = { translate: `${offset}px` };
-      const bodies = compact([tableRef.current])
-        .flatMap((table) => {
-          const sections = [...table.tBodies];
 
-          return sections;
-        });
-
-      enter(bodies, from);
+      enter(tableRef.current?.tBodies[0], from);
     }
     else {
       const out = before.view === 'day' || view === 'year';
 
-      enter([tableRef.current], out ? NEARER : FURTHER);
+      enter(tableRef.current, out ? NEARER : FURTHER);
     }
   });
 

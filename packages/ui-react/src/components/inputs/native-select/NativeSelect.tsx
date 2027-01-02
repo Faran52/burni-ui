@@ -15,7 +15,6 @@ import {
   Icon,
   type ListOption,
 } from '@internal';
-import { compact } from 'es-toolkit';
 import {
   type FC,
   Fragment,
@@ -73,12 +72,8 @@ export const NativeSelect: FC<NativeSelectProps> = ({
 
   // A form that is reset goes back to these, and React sets none of them.
   useLayoutEffect(() => {
-    compact([controlRef.current])
-      .flatMap((control) => {
-        const drawn = [...control.options];
-
-        return drawn;
-      })
+    controlRef.current
+      ?.querySelectorAll('option')
       .forEach((option) => {
         option.defaultSelected = option.value === (value ?? '');
       });

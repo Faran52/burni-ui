@@ -1,7 +1,6 @@
 import { prefersReducedMotion } from '@burni-ui/design';
 import { motionCss, toggle as TOGGLE } from '@burni-ui/tokens';
 import { TRAVEL_CLOCK } from '@utils/animationUtils.ts';
-import { compact } from 'es-toolkit';
 import {
   type RefObject,
   useLayoutEffect,
@@ -86,13 +85,10 @@ export const useStageTravel = (stage: string, panel: HTMLElement | null): StageT
       },
     ], FADE);
 
-    compact([controlsRef.current])
-      .forEach((controls) => {
-        controls.animate([{
-          opacity: 0,
-          offset: 0,
-        }], FADE);
-      });
+    controlsRef.current?.animate([{
+      opacity: 0,
+      offset: 0,
+    }], FADE);
 
     runningRef.current = [travel, fade];
   }, [stage, panel]);

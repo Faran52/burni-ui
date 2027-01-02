@@ -14,11 +14,7 @@ import { FieldNotes, Icon } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as rating from '@zag-js/rating-group';
 import { normalizeProps } from '@zag-js/react';
-import {
-  compact,
-  noop,
-  omit,
-} from 'es-toolkit';
+import { noop, omit } from 'es-toolkit';
 import {
   type FC,
   useId,
@@ -177,10 +173,7 @@ export const RatingGroup: FC<RatingGroupProps> = ({
           value={value > 0 ? value : ''}
           onChange={noop}
           onFocus={() => {
-            compact([firstRef.current])
-              .forEach((first) => {
-                first.focus();
-              });
+            firstRef.current?.focus();
           }}
         />
       </div>

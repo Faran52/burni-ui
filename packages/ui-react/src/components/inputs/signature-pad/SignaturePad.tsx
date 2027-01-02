@@ -14,7 +14,7 @@ import { FieldNotes } from '@internal';
 import { machinePart } from '@utils/propsUtils.ts';
 import { normalizeProps } from '@zag-js/react';
 import * as signaturePad from '@zag-js/signature-pad';
-import { compact, uniq } from 'es-toolkit';
+import { uniq } from 'es-toolkit';
 import {
   type FC,
   useId,
@@ -104,11 +104,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({
   // The button goes with the last stroke, and would take the focus along.
   const clear = (): void => {
     api.clear();
-
-    compact([padRef.current])
-      .forEach((pad) => {
-        pad.focus({ preventScroll: true });
-      });
+    padRef.current?.focus({ preventScroll: true });
   };
 
   const rootProps = machinePart(
