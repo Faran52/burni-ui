@@ -91,7 +91,10 @@ export const Popover: FC<PopoverProps> = ({
   const service = useMachine(popover.machine, {
     ...machineProps,
     id,
-    ids: { trigger: elementId },
+    ids: {
+      trigger: elementId,
+      ...machineProps.ids,
+    },
     modal,
     autoFocus,
     restoreFocus,

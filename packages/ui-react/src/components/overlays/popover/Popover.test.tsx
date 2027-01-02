@@ -11,6 +11,8 @@ import { Card } from '../../layout/card/Card.tsx';
 
 import { Popover } from './Popover.tsx';
 
+const PARTS = { content: 'panel' };
+
 describe('Popover', () => {
   it('keeps its panel shut until the trigger is pressed', () => {
     render(
@@ -128,5 +130,24 @@ describe('Popover', () => {
     const panelDescribedby = panel.getAttribute('aria-describedby');
 
     expect(panelDescribedby).toBe(note.id);
+  });
+
+  it('keeps the ids its caller gives its parts, beside the one of its button', () => {
+    render(
+      <Popover
+        id="filters"
+        ids={PARTS}
+        trigger="Filters"
+        title="Filter runs"
+      >
+        Body
+      </Popover>,
+    );
+
+    const { id, attributes } = screen.getByRole('button', { name: 'Filters' });
+    const controls = attributes.getNamedItem('aria-controls')?.value;
+
+    expect(id).toBe('filters');
+    expect(controls).toBe('panel');
   });
 });

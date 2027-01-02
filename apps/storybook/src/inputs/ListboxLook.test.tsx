@@ -15,6 +15,7 @@ import {
   all,
   createStage,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
 
@@ -37,6 +38,18 @@ const OPTIONS: readonly ListOption[] = [
     value: 'c',
     label: 'Gamma',
     disabled: true,
+  },
+];
+
+const NOTHING: readonly string[] = [];
+const LONG: readonly ListOption[] = [
+  {
+    value: 'a',
+    label: 'Alpha',
+  },
+  {
+    value: 'b',
+    label: 'A label far too long for the width of its box',
   },
 ];
 
@@ -166,5 +179,40 @@ describe('Listbox', () => {
     expect(early).toBe(0);
     expect(onValueChange).toHaveBeenLastCalledWith(['b']);
     expect(onSelect).toHaveBeenLastCalledWith('b');
+  });
+
+  it('puts the full label of a row it cuts short beside that row', async () => {
+    const narrow = { width: 160 };
+
+    await stage.draw(
+      <div style={narrow}>
+        <Listbox
+          label="Letters"
+          options={LONG}
+          value={NOTHING}
+          onValueChange={vi.fn()}
+        />
+      </div>,
+    );
+
+    await userEvent.tab();
+    await userEvent.keyboard('{End}');
+
+    await expect.poll(() => {
+      return all('.burni-tooltip:not([hidden])').length;
+    }).toBe(1);
+
+    await still('.burni-tooltip');
+
+    const row = all(ROW)
+      .at(-1)
+      ?.getBoundingClientRect();
+    const full = one('.burni-tooltip').getBoundingClientRect();
+    const middle = full.top + (full.height / 2);
+    const aside = Math.abs(middle - ((row?.top ?? 0) + ((row?.height ?? 0) / 2)));
+
+    expect(one('.burni-tooltip').textContent).toBe('A label far too long for the width of its box');
+    expect(full.left).toBeCloseTo((row?.right ?? 0) + 12, 0);
+    expect(aside).toBeLessThan(1);
   });
 });

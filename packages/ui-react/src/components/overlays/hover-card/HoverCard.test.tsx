@@ -15,6 +15,8 @@ import { Card } from '../../layout/card/Card.tsx';
 
 import { HoverCard } from './HoverCard.tsx';
 
+const PARTS = { content: 'panel' };
+
 describe('HoverCard', () => {
   it('keeps the card hidden until the pointer arrives', () => {
     render(
@@ -203,5 +205,22 @@ describe('HoverCard', () => {
     await waitFor(() => {
       expect(onOpenChange.mock.calls).toEqual([[true]]);
     });
+  });
+
+  it('keeps the ids its caller gives its parts, beside the one of its trigger', () => {
+    const { container } = render(
+      <HoverCard
+        id="run"
+        ids={PARTS}
+        trigger={<a href="/runs/4128">Session 4128</a>}
+      >
+        Indexed an hour ago
+      </HoverCard>,
+    );
+
+    const trigger = container.querySelector('#run');
+
+    expect(trigger?.textContent).toBe('Session 4128');
+    expect(screen.getByText('Indexed an hour ago').id).toBe('panel');
   });
 });

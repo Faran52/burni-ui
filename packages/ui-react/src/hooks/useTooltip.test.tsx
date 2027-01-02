@@ -5,7 +5,11 @@ import {
   waitFor,
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it } from 'vitest';
+import {
+  expect,
+  it,
+  vi,
+} from 'vitest';
 
 import { useTooltip } from './useTooltip.tsx';
 
@@ -118,4 +122,34 @@ it('hands over to the next one when a key moves the focus by script', async () =
 
     expect(shown).toEqual(['Redo the edit']);
   });
+});
+
+const Row: FC = () => {
+  const { surface } = useTooltip({
+    content: 'The whole of its name',
+    id: 'whole',
+    ids: { trigger: 'row' },
+    open: true,
+  });
+
+  return (
+    <>
+      <span id="row">The whole</span>
+      {surface}
+    </>
+  );
+};
+
+it('hangs on the element whose id it is given, and keeps its own', async () => {
+  const anchored = vi.spyOn(document, 'getElementById');
+
+  render(<Row />);
+
+  const tip = await screen.findByRole('tooltip');
+
+  await waitFor(() => {
+    expect(anchored).toHaveBeenCalledWith('row');
+  });
+
+  expect(tip.id).toBe('whole');
 });

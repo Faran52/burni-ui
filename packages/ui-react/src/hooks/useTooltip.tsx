@@ -85,7 +85,10 @@ export const useTooltip = ({
   const service = useMachine(tooltip.machine, {
     ...machineProps,
     id,
-    ids: { content: elementId },
+    ids: {
+      content: elementId,
+      ...machineProps.ids,
+    },
     openDelay,
     closeDelay,
     interactive,
