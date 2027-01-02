@@ -134,9 +134,7 @@ export const Carousel: FC<CarouselProps> = ({
   const seizesKeys = service.state.matches('focus');
 
   useEffect(() => {
-    if (seizesKeys) {
-      send({ type: 'VIEWPORT.BLUR' });
-    }
+    send({ type: 'VIEWPORT.BLUR' });
   }, [seizesKeys, send]);
 
   const onViewportScroll = (event: UIEvent<HTMLElement>): void => {
