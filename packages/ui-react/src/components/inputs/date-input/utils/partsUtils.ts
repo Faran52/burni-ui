@@ -8,6 +8,7 @@ import {
   toCalendarDate,
   toCalendarDateTime,
 } from '@internationalized/date';
+import { attempt } from 'es-toolkit';
 
 // What the field types: a day, a day and a time, or a time on its own.
 export type DateParts = 'day' | 'dayTime' | 'time';
@@ -89,11 +90,10 @@ export const readTime = (text: string): CalendarDateTime => {
 };
 
 // Zag 1.50 reads a pasted date only, and empties the time beside it.
-export const readPasted = (text: string, parts: DateParts): CalendarDateTime | undefined => {
-  try {
+export const readPasted = (text: string, parts: DateParts): CalendarDateTime | null => {
+  const [, date] = attempt(() => {
     return parts === 'time' ? readTime(text) : parseDateTime(text);
-  }
-  catch {
-    return undefined;
-  }
+  });
+
+  return date;
 };
