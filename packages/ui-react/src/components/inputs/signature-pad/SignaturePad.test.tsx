@@ -245,6 +245,44 @@ describe('SignaturePad', () => {
     expect(markup).not.toContain('Start again');
   });
 
+  it('draws a stroke while the pen is down, three wide', async () => {
+    const { container } = render(<Owner />);
+
+    const strokes = (): (string | null)[] => {
+      const paths = [...container.querySelectorAll('svg path[data-part="segment-path"]')];
+
+      return paths
+        .map((stroke) => {
+          return stroke.getAttribute('d');
+        });
+    };
+
+    const before = strokes();
+
+    await userEvent.pointer([
+      {
+        keys: '[MouseLeft>]',
+        target: pad(),
+        coords: {
+          clientX: 20,
+          clientY: 20,
+        },
+      },
+      {
+        coords: {
+          clientX: 80,
+          clientY: 20,
+        },
+      },
+    ]);
+
+    const during = strokes();
+
+    expect(before).toEqual([]);
+    expect(during).toHaveLength(1);
+    expect(during[0]).toMatch(/^M20\.00,18\.50 .* 65\.44,21\.50 /);
+  });
+
   it('draws every stroke it was handed', () => {
     const { container } = render(<Owner value={TWO} />);
     const strokes = [...container.querySelectorAll('svg path[data-part="segment-path"]')]

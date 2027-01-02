@@ -250,6 +250,45 @@ describe('ColorPicker', () => {
     expect(typed).toBe('#ff000040');
   });
 
+  it('follows its owner to another colour', async () => {
+    const onValueChange = vi.fn();
+    const { rerender } = render(
+      <ColorPicker
+        label="Accent"
+        value="hsl(0 100% 50%)"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await open();
+
+    const before = spoken('Hue');
+
+    rerender(
+      <ColorPicker
+        label="Accent"
+        value="hsl(120 100% 50%)"
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await expect.poll(() => {
+      return spoken('Hue');
+    }).toBe('120°');
+
+    expect(before).toBe('0°');
+  });
+
+  it('has no group of swatches when it is given none', async () => {
+    render(<Owner />);
+
+    await open();
+
+    const group = screen.queryByRole('group', { name: 'Swatches' });
+
+    expect(group).toBeNull();
+  });
+
   it('marks the swatch that is its colour, and takes another', async () => {
     render(<Owner swatches={SWATCHES} />);
 

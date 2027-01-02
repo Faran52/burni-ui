@@ -155,7 +155,7 @@ export const FileUpload: FC<FileUploadProps> = ({
     chooseRef.current?.focus();
   };
 
-  const remove = (file: File, type: 'accepted' | 'rejected'): void => {
+  const remove = (file: File, type?: 'rejected'): void => {
     // The button that was pressed goes with its row.
     focusChoose();
     api.deleteFile(file, type);
@@ -235,7 +235,7 @@ export const FileUpload: FC<FileUploadProps> = ({
                       onRemove={readOnly
                         ? undefined
                         : () => {
-                            remove(file, 'accepted');
+                            remove(file);
                           }}
                     />
                   );

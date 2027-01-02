@@ -326,6 +326,47 @@ describe('FileUpload', () => {
     expect(failed).not.toHaveBeenCalled();
   });
 
+  it.each([
+    {
+      maxFiles: 1,
+      drop: 'Drop a file here',
+      choose: 'Choose file',
+    },
+    {
+      maxFiles: 3,
+      drop: 'Drop files here',
+      choose: 'Choose files',
+    },
+  ])('asks for as many files as it takes: $maxFiles', ({
+    maxFiles,
+    drop,
+    choose: asked,
+  }) => {
+    render(<Owner maxFiles={maxFiles} />);
+
+    const zone = screen.queryByText(drop);
+    const button = screen.queryByRole('button', { name: asked });
+    const lists = screen.queryAllByRole('list');
+
+    expect(zone).not.toBeNull();
+    expect(button).not.toBeNull();
+    expect(lists).toEqual([]);
+  });
+
+  it('gives every reason a file was refused, and keeps its posting field out of the tab order', async () => {
+    const { container } = render(<Owner accept="text/plain" maxFileSize={2} />);
+
+    await choose(photo);
+
+    const rows = listed();
+    const stop = container
+      .querySelector('.burni-file-upload__input')
+      ?.getAttribute('tabindex');
+
+    expect(rows).toEqual(['photo.pngThis type is not accepted, Too large']);
+    expect(stop).toBe('-1');
+  });
+
   it('keeps the page from opening a file dropped beside the zone', () => {
     render(<Owner />);
 
