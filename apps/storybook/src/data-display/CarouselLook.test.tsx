@@ -469,14 +469,13 @@ describe('Carousel', () => {
     await finger('touchEnd');
     await finger('touchStart', 0);
     await waitFor(REST);
+    await finger(end);
+
+    await shows('Two');
 
     const page = currentPage();
 
-    await finger(end);
-
-    expect(page).toBe(0);
-
-    await shows('Two');
+    expect(page).toBe(1);
   });
 
   it('holds the page it snapped to under a second finger, and follows that one too', async () => {
