@@ -3,7 +3,12 @@ import {
   type CarouselProps,
   Material,
 } from '@burni-ui/react';
-import { type FC, StrictMode } from 'react';
+import {
+  type FC,
+  StrictMode,
+  useLayoutEffect,
+  useState,
+} from 'react';
 import {
   afterEach,
   describe,
@@ -18,8 +23,13 @@ import {
   createStage,
   nextFrame,
   one,
+  still,
   styles,
 } from '../utils/lookUtils.ts';
+
+interface WatchedProps extends Partial<CarouselProps> {
+  readonly onPlaced: () => void;
+}
 
 const stage = createStage();
 
@@ -42,6 +52,8 @@ const PAUSE = '[aria-label="Pause rotation"]';
 const START = '[aria-label="Start rotation"]';
 const FIELD = 'input[aria-label="Note 1"]';
 const QUICK = 250;
+const FULL = { height: '100%' };
+const FRAMES = 20;
 // Longer than the scroll has to stand still to count as ended.
 const REST = 400;
 
@@ -92,6 +104,28 @@ const Drawn: FC<Partial<CarouselProps>> = (props) => {
         {...props}
       />
     </StrictMode>
+  );
+};
+
+// Looks at it before the browser has painted any of it.
+const Watched: FC<WatchedProps> = ({ onPlaced, ...props }) => {
+  useLayoutEffect(onPlaced, [onPlaced]);
+
+  return <Drawn {...props} />;
+};
+
+const Owned: FC<Partial<CarouselProps>> = ({ onPageChange, ...props }) => {
+  const [page, setPage] = useState(2);
+
+  return (
+    <Drawn
+      {...props}
+      page={page}
+      onPageChange={(next) => {
+        setPage(next);
+        onPageChange?.(next);
+      }}
+    />
   );
 };
 
@@ -685,5 +719,229 @@ describe('Carousel', () => {
     expect(buttons).toBe(0);
     expect(scrolled).toHaveBeenCalled();
     expect(scrolled).not.toHaveBeenCalledWith(smooth);
+  });
+
+  it.each(['ltr', 'rtl'] as const)('stands on its first page before it is painted: %s', async (dir) => {
+    const heard = vi.fn<(page: number) => void>();
+    const placed: (string | null)[][] = [];
+    const places = new Set<number>();
+
+    await stage.draw(
+      <Material dir={dir}>
+        <Watched
+          defaultPage={2}
+          onPageChange={heard}
+          onPlaced={() => {
+            placed.push(seen());
+            places.add(one(VIEWPORT).scrollLeft);
+          }}
+        />
+      </Material>,
+    );
+
+    for (let frame = 0; frame < FRAMES; frame += 1) {
+      places.add(one(VIEWPORT).scrollLeft);
+      await nextFrame();
+    }
+
+    const page = currentPage();
+    const widths = styles('.burni-carousel__mark', 'width');
+    const atOnce = placed.at(-1);
+
+    expect(atOnce).toEqual(['Three']);
+    expect(places.size).toBe(1);
+    expect(page).toBe(2);
+    expect(heard).not.toHaveBeenCalled();
+
+    expect(widths).toEqual([
+      '7px',
+      '7px',
+      '18px',
+      '7px',
+      '7px',
+    ]);
+  });
+
+  it('starts on a last page that is not full', async () => {
+    await stage.draw(<Drawn slidesPerPage={2} defaultPage={2} />);
+    await shows('Four', 'Five');
+
+    const page = currentPage();
+
+    expect(page).toBe(2);
+  });
+
+  it('tells its owner the page that a swipe came to rest on', async () => {
+    const heard = vi.fn<(page: number) => void>();
+
+    await stage.draw(<Drawn defaultPage={2} onPageChange={heard} />);
+    await finger('touchStart', 0);
+    await moveFinger(-340);
+    await waitFor(REST);
+
+    const moving = heard.mock.calls.length;
+
+    await finger('touchEnd');
+    await shows('Four');
+
+    expect(moving).toBe(0);
+    expect(heard).toHaveBeenCalledExactlyOnceWith(3);
+  });
+
+  it('goes where its owner says, by a swipe and by a button', async () => {
+    const heard = vi.fn<(page: number) => void>();
+
+    await stage.draw(<Owned onPageChange={heard} />);
+    await shows('Three');
+    await gestures.touch(-360, 0);
+    await shows('Four');
+    await userEvent.click(one(PREVIOUS));
+    await shows('Three');
+
+    expect(heard.mock.calls).toEqual([[3], [2]]);
+
+    await stage.draw(<Drawn page={0} />);
+    await shows('One');
+  });
+
+  it('brings a page back that its owner did not take, every time', async () => {
+    const heard = vi.fn<(page: number) => void>();
+
+    await stage.draw(<Drawn page={2} onPageChange={heard} />);
+
+    const turns = [1, 2];
+
+    for (const times of turns) {
+      await gestures.touch(-360, 0);
+
+      await expect.poll(() => {
+        return heard.mock.calls.length;
+      }).toBe(times);
+
+      await shows('Three');
+    }
+
+    const page = currentPage();
+
+    expect(heard.mock.calls).toEqual([[3], [3]]);
+    expect(page).toBe(2);
+  });
+
+  describe('from edge to edge', () => {
+    const scene = names
+      .map((name) => {
+        const slide = {
+          value: name,
+          content: <div style={FULL}>{name}</div>,
+        };
+
+        return slide;
+      });
+
+    const placeOf = (selector: string): readonly number[] => {
+      const {
+        left,
+        top,
+        width,
+        height,
+      } = one(selector).getBoundingClientRect();
+
+      const place = [
+        left,
+        top,
+        width,
+        height,
+      ];
+
+      return place
+        .map(Math.round);
+    };
+
+    it.each([
+      [
+        'ltr',
+        375,
+        667,
+      ],
+      [
+        'rtl',
+        375,
+        667,
+      ],
+      [
+        'ltr',
+        1440,
+        900,
+      ],
+    ] as const)('fills its box with each slide, the controls over it: %s at %i by %i', async (dir, width, height) => {
+      const host = stage.host();
+      const room = { height: `${String(height)}px` };
+
+      host.style.width = `${String(width)}px`;
+
+      await stage.draw(
+        <Material dir={dir}>
+          <div style={room}>
+            <Drawn
+              items={scene}
+              defaultPage={2}
+              edgeToEdge
+            />
+          </div>
+        </Material>,
+      );
+
+      await shows('Three');
+
+      const box = placeOf('.burni-carousel');
+      const viewport = placeOf(VIEWPORT);
+      const slide = placeOf(`${SLIDE}:not([inert])`);
+      const content = placeOf(`${SLIDE}:not([inert]) > div`);
+      const [
+        left = 0,
+        top = 0,
+        across = 0,
+        down = 0,
+      ] = placeOf('.burni-carousel__controls');
+      const [
+        boxLeft = 0,
+        boxTop = 0,
+        boxAcross = 0,
+      ] = box;
+      const size = box.slice(2);
+      const offCentre = Math.abs(left + across / 2 - boxLeft - boxAcross / 2);
+      const corners = styles(VIEWPORT, 'border-radius');
+
+      expect(size).toEqual([width, height]);
+      expect(viewport).toEqual(box);
+      expect(slide).toEqual(box);
+      expect(content).toEqual(box);
+      expect(corners).toEqual(['0px']);
+      expect(top + down).toBe(boxTop + height - 12);
+      expect(offCentre).toBeLessThanOrEqual(1);
+      expect(across).toBeLessThan(boxAcross - 24);
+
+      await userEvent.click(one(NEXT));
+      await shows('Four');
+    });
+
+    it('draws its focus ring inside', async () => {
+      stage.host().style.height = '300px';
+      await stage.draw(<Drawn items={scene} edgeToEdge />);
+      await userEvent.tab();
+      await still(VIEWPORT);
+
+      const ring = [
+        ...styles(VIEWPORT, 'outline-style'),
+        ...styles(VIEWPORT, 'outline-width'),
+        ...styles(VIEWPORT, 'outline-offset'),
+      ];
+
+      expect(ring).toEqual([
+        'solid',
+        '2px',
+        '-2px',
+      ]);
+    });
   });
 });

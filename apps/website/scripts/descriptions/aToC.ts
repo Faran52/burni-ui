@@ -180,6 +180,13 @@ export const A_TO_C: Readonly<Record<string, Descriptions>> = {
     items: 'The slides, in order.',
     label: 'Names the carousel for a screen reader.',
     slidesPerPage: 'How many slides are shown side by side.',
+    page: 'The current page, counted from zero. Leave it off and it keeps track by itself, starting from '
+      + '`defaultPage`.',
+    defaultPage: 'The page it starts at, counted from zero, when `page` is not set.',
+    onPageChange: 'Fires with the page, counted from zero: for a swipe once it has come to rest, for a button or a '
+      + 'key as it is pressed.',
+    edgeToEdge: 'Fills its box with each slide, with no gap and no corners, and puts the controls over the slide. '
+      + 'Give the box a height, and what is in a slide a height of `100%`.',
     autoplay: 'Milliseconds each page stays before the next one comes. Without it nothing moves by itself.',
     previousLabel: 'Names the button that goes back a page.',
     nextLabel: 'Names the button that goes forward a page.',
