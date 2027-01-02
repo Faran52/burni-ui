@@ -34,7 +34,7 @@ export const useCalendarTurn = ({
   still,
 }: CalendarPlace): CalendarTurn => {
   const reduced = useReducedMotion();
-  const ahead = useDirection() === 'rtl' ? -1 : 1;
+  const ahead = useDirection() === 'rtl' ? -TRAVEL : TRAVEL;
   const seenRef = useRef({
     view,
     title,
@@ -70,8 +70,7 @@ export const useCalendarTurn = ({
 
       if (before.view === view) {
         const order = start.compare(before.start);
-        const way = Math.sign(order) * ahead;
-        const offset = String(way * TRAVEL);
+        const offset = String(Math.sign(order) * ahead);
 
         for (const body of table.tBodies) {
           enter(body, { translate: `${offset}px` });

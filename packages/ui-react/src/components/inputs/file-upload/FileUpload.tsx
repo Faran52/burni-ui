@@ -8,11 +8,11 @@ import {
   type PassthroughProps,
   reset,
 } from '@burni-ui/design';
-import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { useField } from '@hooks/useField.ts';
 import { useFlow } from '@hooks/useFlow.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes } from '@internal';
+import { easeHeight } from '@utils/heightUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import * as fileUpload from '@zag-js/file-upload';
 import { normalizeProps } from '@zag-js/react';
@@ -109,7 +109,6 @@ export const FileUpload: FC<FileUploadProps> = ({
   const id = useId();
   const labelId = `${id}-label`;
   const groupRef = useFlow();
-  const contentRef = useEasedHeight();
   const postedRef = useRef<HTMLInputElement>(null);
   const inDisabledFieldset = useInDisabledFieldset();
   const inert = disabled || inDisabledFieldset;
@@ -202,7 +201,7 @@ export const FileUpload: FC<FileUploadProps> = ({
         aria-labelledby={labelId}
         aria-disabled={ariaAttr(inert)}
       >
-        <div ref={contentRef}>
+        <div ref={easeHeight}>
           {!readOnly && (
             <div {...zoneProps}>
               <svg aria-hidden="true" {...part('burni-file-upload__edge', styles.edge)}>

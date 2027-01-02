@@ -2,7 +2,6 @@ import { prefersReducedMotion } from '@burni-ui/design';
 import { TOGGLE_CLOCK } from '@utils/animationUtils.ts';
 import { compact, sum } from 'es-toolkit';
 import {
-  useCallback,
   useLayoutEffect,
   useRef,
   useState,
@@ -57,7 +56,7 @@ export const useFoldAway = (): FoldAway => {
     foldingRef.current = null;
   }, [folded]);
 
-  return useCallback((element, onGone) => {
+  return (element, onGone) => {
     if (foldingRef.current !== null) {
       return;
     }
@@ -80,5 +79,5 @@ export const useFoldAway = (): FoldAway => {
           setFolded(folding);
         }
       });
-  }, []);
+  };
 };

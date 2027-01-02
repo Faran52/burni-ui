@@ -9,11 +9,11 @@ import {
   reset,
   tagsInputStyles as styles,
 } from '@burni-ui/design';
-import { useEasedHeight } from '@hooks/useEasedHeight.ts';
 import { useField } from '@hooks/useField.ts';
 import { useFlow } from '@hooks/useFlow.ts';
 import { useMachine } from '@hooks/useMachine.ts';
 import { FieldNotes, Icon } from '@internal';
+import { easeHeight } from '@utils/heightUtils.ts';
 import { machinePart } from '@utils/propsUtils.ts';
 import { mergeProps, normalizeProps } from '@zag-js/react';
 import * as tagsInput from '@zag-js/tags-input';
@@ -109,7 +109,6 @@ export const TagsInput: FC<TagsInputProps> = ({
 }) => {
   const id = useId();
   const wellRef = useFlow();
-  const tagsRef = useEasedHeight();
   const described = useField({
     hideLabel,
     size,
@@ -225,7 +224,7 @@ export const TagsInput: FC<TagsInputProps> = ({
       >
         <div
           {...part('burni-tags-input__tags', styles.tags, interactive && styles.tagsClearable)}
-          ref={tagsRef}
+          ref={easeHeight}
         >
           {api.value
             .map((tag, index) => {

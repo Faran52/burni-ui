@@ -6,7 +6,7 @@ import {
 } from '@burni-ui/design';
 import { ScrollArea } from '@components/layout/scroll-area/ScrollArea.tsx';
 import { useBend } from '@hooks/useBend.ts';
-import { useEasedHeight } from '@hooks/useEasedHeight.ts';
+import { easeHeight } from '@utils/heightUtils.ts';
 import { GroupLabel, highlight } from '@utils/listUtils.tsx';
 import { portal } from '@utils/portalUtils.tsx';
 import { machinePart, raisedPositioner } from '@utils/propsUtils.ts';
@@ -64,7 +64,6 @@ export const OptionPanel: FC<OptionPanelProps> = ({
 }) => {
   const bend = useBend(ref);
   const lowered = query?.toLowerCase();
-  const easedRef = useEasedHeight();
   const scrollerRef = useRef<HTMLDivElement>(null);
 
   const { setScrollNode } = list.window;
@@ -119,7 +118,7 @@ export const OptionPanel: FC<OptionPanelProps> = ({
         )}
         hidden={!mounted}
       >
-        <div ref={easedRef}>
+        <div ref={easeHeight}>
           <ScrollArea
             maxHeight="var(--burni-listbox-max, 15.5rem)"
             viewportRef={scrollerRef}
