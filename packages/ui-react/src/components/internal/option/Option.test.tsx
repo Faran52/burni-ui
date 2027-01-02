@@ -93,4 +93,17 @@ describe('Option', () => {
     expect(during).toBe(2);
     expect(resized).toEqual([]);
   });
+
+  it('says a label that fits only once', () => {
+    vi.stubGlobal('ResizeObserver', Observer);
+    vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockReturnValue(20);
+    vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(20);
+
+    render(<Option label={LONG} rowProps={highlighted} />);
+    resize();
+
+    const shown = screen.getAllByText(LONG);
+
+    expect(shown).toHaveLength(1);
+  });
 });

@@ -1,3 +1,8 @@
+import {
+  part,
+  type StyleArg,
+  turn,
+} from '@burni-ui/design';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {
@@ -12,6 +17,8 @@ import { Material } from '../../layout/material/Material.tsx';
 
 import { TabsPanel } from './partials/TabsPanel.tsx';
 import { Tabs, type TabsProps } from './Tabs.tsx';
+
+import type { ReactElement } from 'react';
 
 const items = [
   {
@@ -32,6 +39,17 @@ const panels = items
   .map((item) => {
     return <TabsPanel key={item.value} value={item.value}>{item.label}</TabsPanel>;
   });
+
+const cameFrom = (side: StyleArg): boolean => {
+  const panel = screen.getByRole('tabpanel');
+
+  return part('', side).className
+    .trim()
+    .split(' ')
+    .every((name) => {
+      return panel.classList.contains(name);
+    });
+};
 
 describe('Tabs', () => {
   it('asks for its panels, so the selected tab controls one that exists', () => {
@@ -196,5 +214,35 @@ describe('Tabs', () => {
     await user.keyboard('{ArrowRight}');
 
     expect(onValueChange).toHaveBeenCalledWith('all');
+  });
+
+  it('brings a panel in from the side its tab is on', () => {
+    const strip = (value: string): ReactElement => {
+      return (
+        <Tabs
+          items={items}
+          value={value}
+          onValueChange={vi.fn()}
+          label="Scope"
+        >
+          {panels}
+        </Tabs>
+      );
+    };
+
+    const { rerender } = render(strip('mine'));
+    const still = [cameFrom(turn.fromEnd), cameFrom(turn.fromStart)];
+
+    rerender(strip('shared'));
+
+    const later = [cameFrom(turn.fromEnd), cameFrom(turn.fromStart)];
+
+    rerender(strip('all'));
+
+    const earlier = [cameFrom(turn.fromEnd), cameFrom(turn.fromStart)];
+
+    expect(still).toEqual([false, false]);
+    expect(later).toEqual([true, false]);
+    expect(earlier).toEqual([false, true]);
   });
 });
